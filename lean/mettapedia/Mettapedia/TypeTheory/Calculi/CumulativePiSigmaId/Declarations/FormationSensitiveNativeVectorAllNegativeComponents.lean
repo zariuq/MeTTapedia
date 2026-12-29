@@ -1,5 +1,7 @@
 module
 
+import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationAssembly
+
 public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllEvidenceComponents
 
 import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
@@ -50,21 +52,15 @@ private theorem alignment_absent :
   exact (FormationSensitiveElaboration.align_success NativeVectorAll.rules NativeVectorAll.choices
     127 contextAPWNV allEvidenceControl allTypeControl natTm evidenceCode).trans projection_absent
 
-private theorem check_application_eq {Head : Type} {RootCode : Nat → Type}
-    (R : Rules Head) (choices : FormationSensitiveElaboration.Choices Head RootCode) [DecidableEq Head]
-    (fuel : Nat) {n : Nat} (context : Ctx Head n) (function argument expected : Tm Head n) :
-    FormationSensitiveElaboration.check R choices (fuel+1) context (.app function argument) expected =
-      (FormationSensitiveElaboration.synth R choices fuel context (.app function argument)).bind
-        (fun inferred => FormationSensitiveElaboration.align R choices fuel context (.app function argument)
-          inferred.type expected inferred.evidence) := by
-  cases choices.normalize fuel expected <;> rfl
-
 private theorem check_absent : FormationSensitiveElaboration.check NativeVectorAll.rules NativeVectorAll.choices
     128 contextAPWNV allEvidenceControl natTm = none := by
   have absent := Option.isNone_iff_eq_none.mp (Option.isSome_eq_false_iff.mp alignment_absent)
   have prior := evidence_synth_origin
   rw [evidence_application] at prior absent ⊢
-  rw [check_application_eq,prior]
+  have notLambda : ∀ body, evidenceFunction ≠ .lam body := by
+    intro body h
+    cases h
+  rw [FormationSensitiveElaboration.check_application _ _ _ _ _ _ _ notLambda, prior]
   exact absent
 
 private theorem termReplayAccepted_of_none {Head : Type} (R : Rules Head) [DecidableEq Head]

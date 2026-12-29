@@ -90,7 +90,9 @@ theorem terms_patterns [∀ sort, DecidableEq (S.Op sort)] :
             (check_complete (S := S) (declaration := source) _ rightPattern)) computed
       · simp only [terms, dite_eq_right same, reduceCtorEq] at computed
 termination_by Γ sort left _right => 2 * termSize left
-decreasing_by all_goals simp_all only [termSize]; omega
+decreasing_by
+  simp_all only [termSize]
+  omega
 
 theorem arguments_patterns [∀ sort, DecidableEq (S.Op sort)] :
     ∀ {arities : List (MetaArity S)} {Γ : Ctx S} (left right : Args (signature S source) arities Γ)

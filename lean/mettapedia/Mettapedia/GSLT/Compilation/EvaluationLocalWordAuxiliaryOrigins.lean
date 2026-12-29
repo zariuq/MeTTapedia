@@ -153,7 +153,7 @@ theorem classified (image : Frames.CheckedReading mode text) (t : Pattern) (budg
     swap
     · have h : Guest.Readback.helper (substitute σ r) = true := by
         unfold Guest.Readback.helper at helper; split at helper <;> try contradiction
-        change Guest.Readback.helper (substitute σ (form "rule" _)) = true
+        change Guest.Readback.helper (substitute σ (form "transform" _)) = true
         rw [substitute_form]
         simpa only [form,List.map_cons,Frames.substitute_symbol,Guest.Readback.helper] using helper
       obtain ⟨tab,parsed,_⟩ := SetExecution.checked_beta image

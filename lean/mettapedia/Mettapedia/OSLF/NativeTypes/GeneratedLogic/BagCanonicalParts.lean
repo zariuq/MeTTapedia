@@ -143,7 +143,9 @@ theorem sortedBag_sub {elements others : List Pattern}
     sortedBag language (.collection .hashBag others none) = true := by
   obtain ⟨rule, member, checks⟩ := List.any_eq_true.mp sorted
   rw [Bool.and_eq_true] at checks
-  exact List.any_eq_true.mpr ⟨rule, member, by rw [Bool.and_eq_true]; exact ⟨checks.1, checkOpen_sub checks.2 sub⟩⟩
+  obtain ⟨free,listed,typed⟩ := List.any_eq_true.mp checks.2
+  exact List.any_eq_true.mpr ⟨rule,member,Bool.and_eq_true_iff.mpr
+    ⟨checks.1,List.any_eq_true.mpr ⟨free,listed,checkOpen_sub typed sub⟩⟩⟩
 
 /-- **A canonical collection of some of the elements of an admitted canonical collection is admitted.** -/
 theorem domain_sub {kind : CollType} {elements others : List Pattern}

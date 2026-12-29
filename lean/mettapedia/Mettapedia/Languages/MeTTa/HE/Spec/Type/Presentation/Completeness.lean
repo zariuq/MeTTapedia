@@ -85,7 +85,7 @@ decreasing_by
   all_goals simp_wf
   all_goals subst_vars
   all_goals simp
-  all_goals omega
+  omega
 
 end
 

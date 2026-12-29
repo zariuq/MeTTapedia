@@ -440,7 +440,7 @@ theorem frame_family (keys : String → Prop) (fuel : Nat) :
           subst out
           exact ReadFrame.empty keys
         | grounded | expression =>
-          all_goals simp [matchAtoms, getMetaType, Atom.symbolType, Atom.groundedType,
+          simp [matchAtoms, getMetaType, Atom.symbolType, Atom.groundedType,
             Atom.expressionType] at member
       | grounded value =>
         cases right with
@@ -457,7 +457,7 @@ theorem frame_family (keys : String → Prop) (fuel : Nat) :
           subst out
           exact ReadFrame.empty keys
         | symbol | expression =>
-          all_goals simp [matchAtoms, getMetaType, Atom.symbolType, Atom.groundedType,
+          simp [matchAtoms, getMetaType, Atom.symbolType, Atom.groundedType,
             Atom.expressionType] at member
       | expression atoms =>
         cases right with
@@ -480,7 +480,7 @@ theorem frame_family (keys : String → Prop) (fuel : Nat) :
             (by intro seed present; obtain rfl := List.mem_singleton.mp present; exact ReadFrame.empty keys)
             stored
         | symbol | grounded =>
-          all_goals simp [matchAtoms, getMetaType, Atom.symbolType, Atom.groundedType,
+          simp [matchAtoms, getMetaType, Atom.symbolType, Atom.groundedType,
             Atom.expressionType] at member
     · intro left right seeds out leftAllowed rightAllowed initial member
       cases left with
@@ -1629,14 +1629,8 @@ theorem matcher_mono : ∀ n : Nat,
         -- off-diagonals by contradiction; only the expression level
         -- (where the fuel occurs) survives
         repeat'
-          first
-            | exact hx1
-            | exact absurd ‹_› ‹_›
-            | (split at hx1 <;> split <;>
-                first
-                  | exact hx1
-                  | exact absurd ‹_› ‹_›
-                  | skip)
+          split at hx1 <;> split <;>
+            try first | exact hx1 | exact absurd ‹_› ‹_›
         -- leftover: the expression diagonal (plus one stray off-diagonal)
         all_goals
           first

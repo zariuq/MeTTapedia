@@ -29,15 +29,24 @@ open UniverseLevel (LevelOrder)
 variable {L : Type} [LevelOrder L] {S : Setting H L}
 variable {Γ : Ctx H n} {A t : ATm H n} {T : Tm H n}
 
-theorem ATm.ascribe_typed (S : Setting H L) {u : H} (hu : S.R.isUniverse u)
+theorem ATm.ascribe_equal (S : Setting H L) {u : H} (hu : S.R.isUniverse u)
     (domain : ATyped S.R Γ A (.head u)) (term : ATyped S.R Γ t A.erase) :
-    ATyped S.R Γ (ATm.ascribe A t) A.erase := by
+    AEqual S.R Γ (ATm.ascribe A t) t A.erase := by
   obtain ⟨w, join⟩ := S.levels.join_exists hu hu
   have arrow : Typed S.R Γ (.pi A.erase (Presentation.rename wk A.erase)) (.head w) :=
     .piForm domain.erase hu domain.erase.weaken hu join
   have check : ATyped S.R Γ (.lamTyped A (.var 0)) (.pi A.erase (Presentation.rename wk A.erase)) :=
     .lamTyped domain hu (.refl domain.erase) arrow (S.levels.join_level join).1 (.var 0)
-  simpa only [ascribe, inst0_rename_wk] using ATyped.appElim check term
+  refine ⟨?_,term,?_⟩
+  · simpa only [ascribe, inst0_rename_wk] using ATyped.appElim check term
+  · have beta := Derivable.betaPi arrow (S.levels.join_level join).1 (.var 0) term.erase
+    rw [inst0_rename_wk,inst0_var_zero] at beta
+    exact beta
+
+theorem ATm.ascribe_typed (S : Setting H L) {u : H} (hu : S.R.isUniverse u)
+    (domain : ATyped S.R Γ A (.head u)) (term : ATyped S.R Γ t A.erase) :
+    ATyped S.R Γ (ATm.ascribe A t) A.erase :=
+  (ATm.ascribe_equal S hu domain term).1
 
 theorem ATm.ascribe_inv (facts : FormFacts S.R S.roles) (formed : CtxFormed S.R Γ)
     (check : ATyped S.R Γ (ATm.ascribe A t) T) :

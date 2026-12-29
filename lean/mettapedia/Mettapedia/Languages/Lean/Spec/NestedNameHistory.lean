@@ -99,7 +99,7 @@ theorem installed (n : Nat) :
       decide +kernel
     exact .step (.refl _) (Check.checkDecl_sound (eqL := []) (arithL := [])
       (eqs := fun _ => False) (fun _ h => nomatch h) (fun _ _ _ h => nomatch h)
-      (Check.verdict_ok_iff.mp accepted))
+      (Check.verdict_ok_iff.mp accepted) rfl)
   | succ n ih =>
     rw [next]
     exact .step ih (.addDef _ 0 type0 (.sort .zero) .safe (.succ (.succ .zero))

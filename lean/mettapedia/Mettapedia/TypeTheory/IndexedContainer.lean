@@ -3,7 +3,7 @@ module
 public import Mathlib.Data.List.OfFn
 public import Mathlib.Data.Fintype.Basic
 public import Mathlib.Data.Fintype.EquivFin
-public import Mathlib.Data.Finite.Defs
+public import Mathlib.Basic.Finite.Defs
 
 /-!
 # Indexed containers as normal forms for unary strictly-positive families

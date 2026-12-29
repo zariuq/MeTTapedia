@@ -8,7 +8,7 @@ public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Ru
 `readingText` prints the rules of a module's reading in the text `tcalc:module-text` of
 `lib/tcalc_modules.metta` produces, one rule per line:
 
-    (rule NAME (read R1 .. Rk) (make W1 .. Wm))
+    (transform NAME (read R1 .. Rk) (make W1 .. Wm))
 
 A variable `v` prints as `$v`; a constructor, relation or head application as `(f a1 .. an)`, `(f)`
 with no argument; the stage head of rule `l` at index `i` as `l/i`. The text printed is that of the
@@ -64,7 +64,7 @@ def Names.terms (ts : List (Term (readingSignature σ L))) : String :=
 
 /-- One rule of the reading, as a line. -/
 def Names.ruleLine (name : ReadName L) (rule : Rule (Terms (Term (readingSignature σ L)))) : String :=
-  "(rule " ++ names.rule name ++ " (read " ++ names.terms rule.body.read ++ ") (make " ++
+  "(transform " ++ names.rule name ++ " (read " ++ names.terms rule.body.read ++ ") (make " ++
     names.terms rule.body.produce ++ "))\n"
 
 /-- The rules of a module's reading, in the order `labels` gives, as the library prints them. -/

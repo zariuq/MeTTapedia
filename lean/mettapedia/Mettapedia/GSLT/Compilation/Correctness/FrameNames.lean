@@ -40,10 +40,10 @@ theorem splice (f : Frame) (bs : Bindings) (d : Nat) (k : CollType) (tail : Opti
     cases f.call bs d x [] with
     | none => rfl
     | some t =>
-      cases t <;> simp only [Option.bind_eq_bind,Option.map_some,Option.bind_some,renameFVars] <;> try rfl
+      cases t <;> simp only [Option.map_some,Option.bind_some,renameFVars] <;> try rfl
       rename_i rest
       cases rest <;> try rfl
-      dsimp only
+      simp only [closedElements]
       split <;> rfl
 
 mutual

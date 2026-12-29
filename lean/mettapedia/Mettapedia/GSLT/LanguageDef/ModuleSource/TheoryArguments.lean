@@ -42,16 +42,18 @@ def calls (scope : Scope) : Calls := fun path args =>
 def requirement (scope : Scope) (x : Param) : Decode Param := do
   return ⟨x.name,(← find scope x.theory).key⟩
 
-def bindTheory (file : Option String) (scope : Scope) (t : Theory) : Decode Scope := do
+def bindTheory (visit : ParametricAssembly.Visit) (file : Option String) (scope : Scope)
+    (t : Theory) : Decode Scope := do
   let requirements ← t.params.mapM (requirement scope)
   unless (requirements.map Param.name).Nodup do throw s!"duplicate theory parameter in {t.name}"
   let key := file.toList ++ [t.name]
-  let binding : Binding := ⟨key,ParametricAssembly.invoke key t requirements (calls scope)⟩
+  let binding : Binding := ⟨key,visit key t requirements (calls scope)⟩
   return ([t.name],binding) :: scope
 
 abbrev Library := List (String × Source Atom)
 
-def bindings (lib : Library) : Nat → Option String → ModuleData → Decode Scope
+def bindingsWith (visit : ParametricAssembly.Visit) (lib : Library) :
+    Nat → Option String → ModuleData → Decode Scope
   | 0,_,_ => throw "cyclic dependency between modules"
   | n+1,file,m => do
     unless (m.imports.map Import.qualifier).Nodup do throw "duplicate import qualifier"
@@ -59,10 +61,12 @@ def bindings (lib : Library) : Nat → Option String → ModuleData → Decode S
     let mut scope : Scope := []
     for i in m.imports do
       let some d := lib.lookup i.file | throw s!"missing dependency {i.file}"
-      let imported ← bindings lib n (some i.file) d.spine
+      let imported ← bindingsWith visit lib n (some i.file) d.spine
       for (key,binding) in imported do
         if key.length == 1 then scope := (i.qualifier :: key,binding) :: scope
-    m.theories.foldlM (bindTheory file) scope
+    m.theories.foldlM (bindTheory visit file) scope
+
+def bindings := bindingsWith ParametricAssembly.invoke
 
 def node (lib : Library) (root : Source Atom) (i : ParametricAssembly.Instance) :
     Decode (ParametricAssembly.Link × ParametricAssembly.Layer BlockAt) := do
@@ -116,7 +120,7 @@ def select (library : JudgmentTelescopes.Library) (tree : Atom) (name : Option S
     Decode Selected := do
   unless (library.map Prod.fst).Nodup do throw "duplicate dependency key"
   let lib ← library.mapM fun (key,file) => return (key,← ParametricAssembly.decompose file)
-  let root ← ParametricAssembly.decompose tree
+  let root ← MovementTelescopes.scopedSource tree name
   let some (path,args) := (MovementTelescopes.choosing root.spine name).entry
     | throw "missing entry theory"
   let scope ← bindings lib (lib.length + 1) none root.spine

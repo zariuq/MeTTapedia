@@ -42,6 +42,7 @@ public import Mettapedia.OSLF.Framework.RhoInstance
 public import Mettapedia.OSLF.Bridges.GSLT.RhoSeparation
 public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Bridges.SeparationLogic
 public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Bridges.SeparationLogicControls
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.PurseBesideProcess
 public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.NativeEvidence
 public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.NativeKernel
 public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.NativeExecution
@@ -92,6 +93,7 @@ import all Mettapedia.OSLF.Framework.RhoInstance
 import all Mettapedia.OSLF.Bridges.GSLT.RhoSeparation
 import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Bridges.SeparationLogic
 import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Bridges.SeparationLogicControls
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.PurseBesideProcess
 import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.NativeEvidence
 import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.NativeKernel
 import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.NativeExecution

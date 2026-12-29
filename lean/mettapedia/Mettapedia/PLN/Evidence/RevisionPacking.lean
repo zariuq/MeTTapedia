@@ -36,6 +36,74 @@ variable {ι Name : Type*} (k : Scale)
 
 def weight (r : Report ι Name) := k.val * r.confidence / (1 - r.confidence)
 
+/-- Likelihood mass for the selected hypothesis and for all hypotheses.
+The denominator can change with the representation of the experiment. -/
+structure Ratio where
+  part : ℚ
+  total : ℚ
+  nonneg : 0 ≤ part
+  bounded : part ≤ total
+  possible : 0 < total
+
+namespace Ratio
+
+variable (name : Name) (basis : Finset ι) (used : basis.Nonempty)
+
+/-- The observer calibrates the evidence weight of a trial separately. -/
+def report (w : Scale) (r : Ratio) : Report ι Name where
+  name := name
+  basis := basis
+  used := used
+  strength := r.part / r.total
+  confidence := w.val / (w.val + k.val)
+  bounded := ⟨div_nonneg r.nonneg r.possible.le, (div_le_one r.possible).mpr r.bounded⟩
+  finite := ⟨div_pos w.property (add_pos w.property k.property),
+    (div_lt_one (add_pos w.property k.property)).mpr (lt_add_of_pos_right _ k.property)⟩
+
+theorem recover (w : Scale) (r : Ratio) : weight k (report k name basis used w r) = w.val := by
+  have pos := add_pos w.property k.property
+  have denom := sub_pos.mpr (report k name basis used w r).finite.2
+  rw [weight, div_eq_iff denom.ne']
+  simp only [report]
+  field_simp
+  ring
+
+/-- At fixed origin and support, the report remembers exactly the
+likelihood ratio and the calibration, including at the endpoints. -/
+theorem report_eq_iff (u v : Scale) (r s : Ratio) :
+    report k name basis used u r = report k name basis used v s ↔
+      r.part * s.total = s.part * r.total ∧ u = v := by
+  rw [← div_eq_div_iff r.possible.ne' s.possible.ne']
+  constructor
+  · intro h
+    have same := congrArg (weight k) h
+    rw [recover, recover] at same
+    exact ⟨congrArg Report.strength h, Subtype.ext same⟩
+  · rintro ⟨equal,rfl⟩
+    simp only [report, equal]
+
+def replicate (d : Scale) (r : Ratio) : Ratio where
+  part := d.val * r.part
+  total := d.val * r.total
+  nonneg := mul_nonneg d.property.le r.nonneg
+  bounded := mul_le_mul_of_nonneg_left r.bounded d.property.le
+  possible := mul_pos d.property r.possible
+
+theorem replication (u v d : Scale) (r : Ratio) :
+    report k name basis used u (replicate d r) = report k name basis used v r ↔ u = v := by
+  rw [report_eq_iff, and_iff_right]
+  simp only [replicate]
+  ring
+
+theorem denominator_changes_weight {d : Scale} (different : d.val ≠ 1) (r : Ratio) :
+    report k name basis used ⟨(replicate d r).total, (replicate d r).possible⟩ (replicate d r) ≠
+      report k name basis used ⟨r.total, r.possible⟩ r := by
+  intro same
+  have eq := congrArg Subtype.val ((replication k name basis used _ _ d r).mp same)
+  exact different (mul_right_cancel₀ r.possible.ne' (eq.trans (one_mul r.total).symm))
+
+end Ratio
+
 def policy : Policy (Report ι Name) ι := ⟨Report.basis, weight k⟩
 
 def positive (xs : List (Report ι Name)) :=

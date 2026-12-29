@@ -102,7 +102,8 @@ theorem and_left (declared : And.DeclaredIn E) (a b h k : Expr) :
     Added pg E eqs U safety [typed (and a b) prop, h ≡ k : and a b, typed a prop]
       (.proj `And 0 h ≡ .proj `And 0 k : a) := by
   have := Added.proofField (pg := pg) (eqs := eqs) (U := U) (safety := safety) (ls := []) (params := [a, b])
-    (indices := []) (e := h) (e' := k) (i := 0) (l := .zero) declared (by decide) (by decide) rfl rfl rfl rfl nofun rfl
+    (indices := []) (e := h) (e' := k) (i := 0) (l := .zero) (v := .zero) declared (And.stands_of_written rfl rfl)
+    (by decide) (by decide) rfl rfl rfl rfl nofun rfl
   rw [and_first] at this
   exact this
 
@@ -111,7 +112,8 @@ theorem and_right (declared : And.DeclaredIn E) (a b h k : Expr) :
     Added pg E eqs U safety [typed (and a b) prop, h ≡ k : and a b, typed b prop]
       (.proj `And 1 h ≡ .proj `And 1 k : b) := by
   have := Added.proofField (pg := pg) (eqs := eqs) (U := U) (safety := safety) (ls := []) (params := [a, b])
-    (indices := []) (e := h) (e' := k) (i := 1) (l := .zero) declared (by decide) (by decide) rfl rfl rfl rfl nofun rfl
+    (indices := []) (e := h) (e' := k) (i := 1) (l := .zero) (v := .zero) declared (And.stands_of_written rfl rfl)
+    (by decide) (by decide) rfl rfl rfl rfl nofun rfl
   rw [and_second] at this
   exact this
 
@@ -194,7 +196,8 @@ theorem sigma_fst (p q : Expr) (l : VLevel) :
       [typed (sigma u v α β) (.sort (.succ (.max u v))), p ≡ q : sigma u v α β, typed α (.sort l)]
       (.proj `Sigma 0 p ≡ .proj `Sigma 0 q : α) := by
   have := Added.field (pg := pg) (eqs := eqs) (U := U) (safety := safety) (ls := [u, v]) (params := [α, β])
-    (indices := []) (e := p) (e' := q) (i := 0) (l := l) declared (by decide) (by decide) rfl rfl rfl rfl
+    (indices := []) (e := p) (e' := q) (i := 0) (l := l) (v := .zero) declared (Sigma.stands_of_written rfl rfl)
+    (by decide) (by decide) rfl rfl rfl rfl
     (List.forall_mem_cons.mpr ⟨wf, List.forall_mem_singleton.mpr wf'⟩) (sigma_never_prop pg)
   rw [sigma_first] at this
   exact this
@@ -206,7 +209,8 @@ theorem sigma_snd (p q : Expr) (l : VLevel) :
         typed (.app β (.proj `Sigma 0 p)) (.sort l)]
       (.proj `Sigma 1 p ≡ .proj `Sigma 1 q : .app β (.proj `Sigma 0 p)) := by
   have := Added.field (pg := pg) (eqs := eqs) (U := U) (safety := safety) (ls := [u, v]) (params := [α, β])
-    (indices := []) (e := p) (e' := q) (i := 1) (l := l) declared (by decide) (by decide) rfl rfl rfl rfl
+    (indices := []) (e := p) (e' := q) (i := 1) (l := l) (v := .zero) declared (Sigma.stands_of_written rfl rfl)
+    (by decide) (by decide) rfl rfl rfl rfl
     (List.forall_mem_cons.mpr ⟨wf, List.forall_mem_singleton.mpr wf'⟩) (sigma_never_prop pg)
   rw [sigma_second] at this
   exact this
@@ -275,7 +279,7 @@ theorem and_ctorType_closed : And.ctorType.ClosedN 0 :=
   ⟨trivial, trivial, (by decide : 1 < 2), (by decide : 1 < 3), ⟨trivial, (by decide : 3 < 4)⟩, (by decide : 2 < 4)⟩
 
 theorem HasAnd.declared (h : HasAnd E) : And.DeclaredIn E :=
-  ⟨⟨_, _, _, _, h.type⟩, ⟨_, h.ctor⟩, rfl, rfl, and_ctorType_closed⟩
+  ⟨⟨_, _, _, _, h.type⟩, ⟨_, h.ctor⟩, rfl, ⟨trivial, trivial, trivial⟩, and_ctorType_closed⟩
 
 /-- The environment `andEnv` that Lean's declaration of `And` builds (`admit_and`) has them. -/
 theorem and_installed : HasAnd andEnv where
@@ -389,13 +393,13 @@ theorem sigma_checked : Block.checkB true Env.empty ((Block.typeInfos sigmaDecl 
 /-- **The declaration is admitted** from the empty environment. -/
 theorem sigma_admitted (pg : ProjGuardPolicy) (policy : AxiomPolicy) :
     TypedDeclStep true pg policy (Env.empty, fun _ => False) (sigmaEnv, sigmaEqs) :=
-  .ofCheckB sigma_checked nofun sigma_not_quotient (fun _ _ => rfl) sigma_distinct
+  .ofCheckB sigma_checked (by decide +kernel) nofun sigma_not_quotient (fun _ _ => rfl) sigma_distinct
 
 /-- **It declares `Sigma`.** -/
 theorem sigma_declared : Sigma.DeclaredIn sigmaEnv :=
   StructureDecl.declaredIn_block (d := 0)
     (Block.checkB_wf (pg := .strictNeverZero) (eqs := sigmaEqs) sigma_checked fun _ => True) sigma_distinct
-    ((sigma_admitted .strictNeverZero {}).envClosed envClosed_empty) rfl (by decide) rfl rfl
+    ((sigma_admitted .strictNeverZero {}).envClosed envClosed_empty) rfl (by decide) rfl
 
 /-- The context `α : Type, β : α → Type, p : Sigma α β`. -/
 def dependent : List LocalDecl :=

@@ -1,6 +1,7 @@
 module
 
 public import Mettapedia.Validation.Lean.PeTTa.End
+public import Mettapedia.Languages.MeTTa.PeTTa.Serial.ArgumentTrace
 
 /-!
 # The record loop of the decoded-file driver
@@ -34,32 +35,39 @@ namespace RecordSyntax
 
 def readLine := form "kernel:hear"
   [record (form "check:as-record" [form "check:decoded" [.var "line"]])]
-def skip := form "check:lines" [.var "more", .var "n", .var "source"]
+def skip := form "check:lines" [.var "policy", .var "more", .var "n", .var "source"]
 def increment := form "+" [.var "n", number 1]
-def progress := form "check:lines" [.var "more", increment, .var "rest"]
-def solveGoal := form "check:proof" [.var "goal", .var "source"]
+def progress := form "check:lines" [.var "policy", .var "more", increment, .var "rest"]
+def solveGoal := form "check:proof" [.var "policy", .var "goal", .var "source"]
 def failed := form "Unproved" [.var "n", form "check:kind" [.var "goal"],
   form "check:name" [.var "goal"]]
-def discharge (failure : Atom) :=
-  casesOn (form "collapse" [solveGoal])
-    [(singletonPattern (form "Proved" [.var "rest"]), progress), (failure, failed)]
 def reject := form "Refused" [.var "n", .var "line"]
-def alternatives (failedProof failedRead : Atom) : Cases := [
-  (singletonPattern stored, skip), (singletonPattern (.var "goal"), discharge failedProof),
+def decline := form "Declined" [.var "n", form "AxiomPolicy" [form "check:spelled" [.var "c"]]]
+def conflict (unknown : Atom) :=
+  casesOn (form "collapse" [form "kernel:conflict" [.var "goal"]])
+    [(singletonPattern (Effects.boolean true), reject), (unknown, failed)]
+def discharge (failure unknown : Atom) :=
+  casesOn (form "collapse" [solveGoal])
+    [(singletonPattern (form "Proved" [.var "rest"]), progress),
+     (singletonPattern (.symbol "Refuted"), reject),
+     (singletonPattern WitnessSyntax.barred, decline),
+     (failure, conflict unknown)]
+def alternatives (failedProof unknown failedRead : Atom) : Cases := [
+  (singletonPattern stored, skip), (singletonPattern (.var "goal"), discharge failedProof unknown),
   (failedRead, reject)]
-def process (failedProof failedRead : Atom) :=
-  casesOn (form "collapse" [readLine]) (alternatives failedProof failedRead)
-def lines (failedProof failedRead : Atom) := casesOn (.var "lines") [
+def process (failedProof unknown failedRead : Atom) :=
+  casesOn (form "collapse" [readLine]) (alternatives failedProof unknown failedRead)
+def lines (failedProof unknown failedRead : Atom) := casesOn (.var "lines") [
   (.expression [], form "check:end" [.var "n"]),
-  (form "cons" [.var "line", .var "more"], process failedProof failedRead)]
-def inputs := [Atom.var "lines", .var "n", .var "source"]
+  (form "cons" [.var "line", .var "more"], process failedProof unknown failedRead)]
+def inputs := [Atom.var "policy", .var "lines", .var "n", .var "source"]
 
-def env (rs ws : List Atom) (n : Nat) : Subst :=
-  [("source", supplied ws), ("n", number n), ("lines", .expression rs)]
-def reading (r : Atom) (rs ws : List Atom) (n : Nat) : Subst :=
-  ("more", .expression rs) :: ("line", r) :: env (r :: rs) ws n
-def proving (goal r : Atom) (rs ws : List Atom) (n : Nat) : Subst :=
-  ("goal", goal) :: reading r rs ws n
+def env (policy : Atom) (rs ws : List Atom) (n : Nat) : Subst :=
+  [("source", supplied ws), ("n", number n), ("lines", .expression rs), ("policy",policy)]
+def reading (policy r : Atom) (rs ws : List Atom) (n : Nat) : Subst :=
+  ("more", .expression rs) :: ("line", r) :: env policy (r :: rs) ws n
+def proving (policy goal r : Atom) (rs ws : List Atom) (n : Nat) : Subst :=
+  ("goal", goal) :: reading policy r rs ws n
 
 end RecordSyntax
 
@@ -68,28 +76,29 @@ open RecordSyntax
 structure RecordCode (p : Program) : Prop where
   witness : WitnessCode p
   finish : EndCode p
-  loop : ∃ f g, Definition p "check:lines" inputs (lines f g)
+  loop : ∃ f u g, Definition p "check:lines" inputs (lines f u g)
   decode : Definition p "check:decoded" [.var "record"] (.var "record")
   prepare : Definition p "check:as-record" [.var "record"] (.var "record")
   recordData : Serial.callable p "Record" = false
+  declinedData : Serial.callable p "Declined" = false
   unprovedData : Serial.callable p "Unproved" = false
 
-variable {p : Program} {s t : State} {r a g ans : Atom} {n : Nat} {b : Subst}
+variable {p : Program} {s t : State} {r a g ans policy : Atom} {n : Nat} {b : Subst}
   {rs ws : List Atom}
 
 /-- Each step of the relation carries the kernel's own answer. Only
 declaration groups require witnesses. -/
-inductive Reads (p : Program) : State → List Atom → List Atom → Nat → State → Prop
-  | endFile (s : State) : Reads p s [] [] 0 s
+inductive Reads (p : Program) (policy : Atom) : State → List Atom → List Atom → Nat → State → Prop
+  | endFile (s : State) : Reads p policy s [] [] 0 s
   | store {s u t : State} {r : Atom} {rs ws : List Atom} {n : Nat} :
       Invokes p s "kernel:hear" [record r] u [stored] →
-      Reads p u rs ws n t → Reads p s (r :: rs) ws n t
+      Reads p policy u rs ws n t → Reads p policy s (r :: rs) ws n t
   | declare {s u v t : State} {r goal : Atom} {rs used ws : List Atom} {n : Nat} :
       Invokes p s "kernel:hear" [record r] u [goal] → goal ≠ stored →
-      Settles p u goal used v → Reads p v rs ws n t →
-      Reads p s (r :: rs) (used ++ ws) (n+1) t
+      Settles p policy u goal used v → Reads p policy v rs ws n t →
+      Reads p policy s (r :: rs) (used ++ ws) (n+1) t
 
-theorem Reads.witnesses (h : Reads p s rs ws n t) : ∀ a ∈ ws, (route a).isSome := by
+theorem Reads.witnesses (h : Reads p policy s rs ws n t) : ∀ a ∈ ws, (route a).isSome := by
   induction h with
   | endFile => simp
   | store _ _ ih => exact ih
@@ -97,14 +106,14 @@ theorem Reads.witnesses (h : Reads p s rs ws n t) : ∀ a ∈ ws, (route a).isSo
     intro a ha
     exact (List.mem_append.mp ha).elim (settled.only_witnesses a) (ih a)
 
-theorem Reads.bound (h : Reads p s rs ws n t) : n ≤ rs.length := by
+theorem Reads.bound (h : Reads p policy s rs ws n t) : n ≤ rs.length := by
   induction h with
   | endFile => rfl
   | store _ _ ih => exact Nat.le_succ_of_le ih
   | declare _ _ _ _ ih => exact Nat.succ_le_succ ih
 
-theorem RecordCode.function (code : RecordCode p) : FunctionAt p "check:lines" 3 := by
-  obtain ⟨_, _, source⟩ := code.loop
+theorem RecordCode.function (code : RecordCode p) : FunctionAt p "check:lines" 4 := by
+  obtain ⟨_, _, _, source⟩ := code.loop
   exact source.dispatch
 
 theorem identity_call {head : String}
@@ -112,7 +121,7 @@ theorem identity_call {head : String}
     (called : Invokes p s head [r] t [a]) : t = s ∧ a = r :=
   Gives.lookup (eq.unary_var called) rfl
 
-theorem RecordCode.read (code : RecordCode p) (run : Gives p s (reading r rs ws n) readLine t a) :
+theorem RecordCode.read (code : RecordCode p) (run : Gives p s (reading policy r rs ws n) readLine t a) :
     Invokes p s "kernel:hear" [record r] t [a] := by
   obtain ⟨u, message, built, heard⟩ := code.witness.hear.unary_inv rfl run
   obtain ⟨x, arg, eq⟩ := Gives.unary rfl code.recordData built
@@ -135,75 +144,106 @@ theorem increment_value (found : b.lookup "n" = some (number n))
   cases sum
   exact ⟨rfl, rfl⟩
 
+theorem RecordCode.arguments {x y z : Atom} (code : RecordCode p)
+    (run : Gives p s b (form "check:lines" [.var "policy",x,y,z]) t a)
+    (found : b.lookup "policy" = some policy) :
+    ∃ u v w i j k, Gives p s b x u i ∧ Gives p u b y v j ∧ Gives p v b z w k ∧
+      Invokes p w "check:lines" [policy,i,j,k] t [a] := by
+  obtain ⟨w,vs,args,call⟩ := code.function.operands rfl rfl run
+  obtain ⟨_,_,_,rfl,first,rest⟩ := args.first
+  obtain ⟨rfl,rfl⟩ := first.lookup found
+  obtain ⟨_,_,_,rfl,left,tail⟩ := rest.first
+  obtain ⟨_,_,_,rfl,middle,last⟩ := tail.first
+  obtain ⟨_,_,_,rfl,right,empty⟩ := last.first
+  cases empty
+  exact ⟨_,_,_,_,_,_,left,middle,right,call⟩
+
 private theorem skipped (code : RecordCode p)
-    (run : Gives p s (reading r rs ws n) skip t ans) :
-    Invokes p s "check:lines" [.expression rs, number n, supplied ws] t [ans] := by
-  obtain ⟨u, first, v, second, w, third, r1, r2, r3, call⟩ := code.function.ternary_inv rfl run
+    (run : Gives p s (reading policy r rs ws n) skip t ans) :
+    Invokes p s "check:lines" [policy,.expression rs, number n, supplied ws] t [ans] := by
+  obtain ⟨u, v, w, first, second, third, r1, r2, r3, call⟩ := code.arguments (policy := policy) run rfl
   obtain ⟨rfl, rfl⟩ := r1.lookup (v := .expression rs) rfl
   obtain ⟨rfl, rfl⟩ := r2.lookup (v := number n) rfl
   obtain ⟨rfl, rfl⟩ := r3.lookup (v := supplied ws) rfl
   exact call
 
 private theorem counted {rest : List Atom} (code : RecordCode p)
-    (run : Gives p s (("rest", supplied rest) :: proving g r rs ws n) progress t ans) :
-    Invokes p s "check:lines" [.expression rs, number (n+1), supplied rest] t [ans] := by
-  obtain ⟨u, first, v, second, w, third, r1, r2, r3, call⟩ := code.function.ternary_inv rfl run
+    (run : Gives p s (("rest", supplied rest) :: proving policy g r rs ws n) progress t ans) :
+    Invokes p s "check:lines" [policy,.expression rs, number (n+1), supplied rest] t [ans] := by
+  obtain ⟨u, v, w, first, second, third, r1, r2, r3, call⟩ := code.arguments (policy := policy) run rfl
   obtain ⟨rfl, rfl⟩ := r1.lookup (v := .expression rs) rfl
   obtain ⟨rfl, rfl⟩ := increment_value (n := n) rfl r2
   obtain ⟨rfl, rfl⟩ := r3.lookup (v := supplied rest) rfl
   exact call
 
-private theorem discharged {f : Atom} (code : RecordCode p)
+private theorem discharged {f unknown : Atom} (code : RecordCode p)
     (success : ReportsSuccess ans)
-    (run : Gives p s (proving g r rs ws n) (discharge f) t ans) :
-    ∃ u used rest, ws = used ++ rest ∧ Settles p s g used u ∧
-      Invokes p u "check:lines" [.expression rs, number (n+1), supplied rest] t [ans] := by
+    (run : Gives p s (proving policy g r rs ws n) (discharge f unknown) t ans) :
+    ∃ u used rest, ws = used ++ rest ∧ Settles p policy s g used u ∧
+      Invokes p u "check:lines" [policy,.expression rs, number (n+1), supplied rest] t [ans] := by
   obtain ⟨u, values, bound, action, tried, selected, response⟩ := Gives.collectCases run
   rcases Serial.select_cons selected with ⟨one, rfl⟩ | ⟨_, fail⟩
   · obtain ⟨item, rfl, pattern⟩ := Serial.singleton_match one
     obtain ⟨left, rfl, capture⟩ := Serial.capture_form (by decide) pattern
-    have proposed := Gives.arguments tried code.witness.loop.dispatch rfl
-      (u := g) (v := supplied ws) rfl rfl
+    have proposed := three_arguments code.witness.function rfl tried
+      (x := policy) (y := g) (z := supplied ws) rfl rfl rfl
     obtain ⟨used, rest, cut, provedEq, done⟩ := code.witness.settles proposed
-    have same : left = supplied rest := by simpa [proved, form] using provedEq
     subst left
     have envEq := Serial.fresh_value (by rfl) capture
     subst bound
     exact ⟨u, used, rest, cut, done, counted code response⟩
-  · obtain ⟨_, rfl⟩ := Serial.select_single fail
-    exact (success.other (by decide) rfl code.unprovedData response).elim
+  · rcases Serial.select_cons fail with ⟨_,rfl⟩ | ⟨_,more⟩
+    · exact (success.other (by decide) rfl code.finish.refusedData response).elim
+    rcases Serial.select_cons more with ⟨_,rfl⟩ | ⟨_,last⟩
+    · exact (success.other (by decide) rfl code.declinedData response).elim
+    obtain ⟨_,rfl⟩ := Serial.select_single last
+    obtain ⟨_,_,_,_,_,chosen,diagnostic⟩ := Gives.collectCases response
+    rcases Serial.select_cons chosen with ⟨_,rfl⟩ | ⟨_,openGoal⟩
+    · exact (success.other (by decide) rfl code.finish.refusedData diagnostic).elim
+    obtain ⟨_,rfl⟩ := Serial.select_single openGoal
+    exact (success.other (by decide) rfl code.unprovedData diagnostic).elim
+
+private theorem enter {f u k : Atom} (source : Definition p "check:lines" inputs (lines f u k))
+    (run : Invokes p s "check:lines" [policy,.expression rs, number n, supplied ws] t [ans]) :
+    Gives p s (env policy rs ws n) (lines f u k) t ans := by
+  refine source.invoked ?_ run
+  simp only [inputs,matchValue.matchValues,Serial.match_fresh (b := []) (name := "policy") rfl,
+    bind,Option.bind,Serial.match_fresh (b := [("policy",policy)]) (name := "lines") rfl,
+    Serial.match_fresh (b := [("lines",.expression rs),("policy",policy)]) (name := "n") rfl,
+    Serial.match_fresh (b := [("n",number n),("lines",.expression rs),("policy",policy)])
+      (name := "source") rfl,env]
 
 /-- A provisional success at the record loop identifies a complete read of
 the remaining suffix, an exact split of the witnesses, and a final answer
 from the kernel. -/
 theorem RecordCode.complete (code : RecordCode p) (success : ReportsSuccess ans)
-    (run : Invokes p s "check:lines" [.expression rs, number n, supplied ws] t [ans]) :
-    ∃ used rest declared final, ws = used ++ rest ∧ Reads p s rs used declared final ∧
+    (run : Invokes p s "check:lines" [policy,.expression rs, number n, supplied ws] t [ans]) :
+    ∃ used rest declared final, ws = used ++ rest ∧ Reads p policy s rs used declared final ∧
       Finished p final (n + declared) t ans := by
   induction rs generalizing n s ws with
   | nil =>
-    obtain ⟨f, g, source⟩ := code.loop
-    have body := source.ternary_vars (by decide) (by decide) (by decide) run
+    obtain ⟨f, unknown, g, source⟩ := code.loop
+    have body := enter source run
     obtain ⟨u, value, bound, action, arg, chosen, closing⟩ := Gives.casesOn body
     obtain ⟨same, eq⟩ := arg.lookup (v := .expression []) rfl
     subst u value
-    have selected : SpaceSemantics.selectCase (env [] ws n) (.expression [])
+    have selected : SpaceSemantics.selectCase (env policy [] ws n) (.expression [])
         [(.expression [], form "check:end" [.var "n"]),
-         (form "cons" [.var "line", .var "more"], process f g)] =
-        some (env [] ws n, form "check:end" [.var "n"]) := by with_unfolding_all rfl
+         (form "cons" [.var "line", .var "more"], process f unknown g)] =
+        some (env policy [] ws n, form "check:end" [.var "n"]) := by with_unfolding_all rfl
     cases Option.some.inj (chosen.symm.trans selected)
     have last := Gives.argument closing code.finish.function rfl (v := number n) rfl
     exact ⟨[], ws, 0, s, rfl, .endFile _, code.finish.finish success last⟩
   | cons r rs ih =>
-    obtain ⟨f, g, source⟩ := code.loop
-    have body := source.ternary_vars (by decide) (by decide) (by decide) run
+    obtain ⟨f, unknown, g, source⟩ := code.loop
+    have body := enter source run
     obtain ⟨u, value, bound, action, arg, chosen, step⟩ := Gives.casesOn body
     obtain ⟨same, eq⟩ := arg.lookup (v := .expression (r :: rs)) rfl
     subst u value
-    have selected : SpaceSemantics.selectCase (env (r :: rs) ws n) (.expression (r :: rs))
+    have selected : SpaceSemantics.selectCase (env policy (r :: rs) ws n) (.expression (r :: rs))
         [(.expression [], form "check:end" [.var "n"]),
-         (form "cons" [.var "line", .var "more"], process f g)] =
-        some (reading r rs ws n, process f g) := by with_unfolding_all rfl
+         (form "cons" [.var "line", .var "more"], process f unknown g)] =
+        some (reading policy r rs ws n, process f unknown g) := by with_unfolding_all rfl
     cases Option.some.inj (chosen.symm.trans selected)
     obtain ⟨mid, reply, after, branch, read, picked, progress⟩ := Gives.collectCases step
     unfold alternatives at picked
@@ -217,8 +257,8 @@ theorem RecordCode.complete (code : RecordCode p) (success : ReportsSuccess ans)
         have pending : goal ≠ stored := by
           intro same
           subst goal
-          have ok : matchValue (reading r rs ws n) (singletonPattern stored) (.expression [stored]) =
-              some (reading r rs ws n) := by with_unfolding_all rfl
+          have ok : matchValue (reading policy r rs ws n) (singletonPattern stored) (.expression [stored]) =
+              some (reading policy r rs ws n) := by with_unfolding_all rfl
           cases another.symm.trans ok
         have environment := Serial.fresh_value (by rfl) assigned
         subst after

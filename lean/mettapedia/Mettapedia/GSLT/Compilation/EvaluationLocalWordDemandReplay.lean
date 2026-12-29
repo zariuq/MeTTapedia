@@ -55,7 +55,7 @@ private theorem transfer_fires {p n text} (image : Frames.Inspected p n text) {g
     substitute σ y ∈ SetStoreClosure.closure (consequence (code := image.rows)) seed := by
   let grounded := Guest.Wire.transfer id (xs.map (substitute σ)) (substitute σ y)
   have exactRule : substitute σ (Guest.Wire.transfer id xs y) = grounded := by
-    change substitute σ (form "rule" [.symbol id,form "read" xs,form "make" [y]]) = _
+    change substitute σ (form "transform" [.symbol id,form "read" xs,form "make" [y]]) = _
     simp only [substitute_form,Frames.substitute_symbol,List.map_cons,List.map_nil]; rfl
   let f : Firing image.rows := {
     command := grounded

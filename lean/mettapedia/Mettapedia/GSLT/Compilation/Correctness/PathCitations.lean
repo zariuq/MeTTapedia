@@ -54,7 +54,8 @@ theorem source_position {e out} {deps : Polymorphic.Dependencies}
     Nonempty (Address (declarations deps) e i.val
       (SortReadback.quoteScheme ParametricImports.moveRule (c.signature.rules.get i))) := by
   unfold ParametricRelations.supply at supply
-  obtain ⟨_,_,provided⟩ := SortReadback.bind_ok supply
+  obtain ⟨_,_,inferred⟩ := SortReadback.bind_ok supply
+  obtain ⟨_,_,provided⟩ := SortReadback.bind_ok inferred
   obtain ⟨_,_,rfl⟩ := ParametricDeclarations.provider_rules provided
   exact DeclarationComposition.origin read i
 

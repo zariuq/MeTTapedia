@@ -91,6 +91,7 @@ private theorem from_synth {i k : Nat} (enough : 0 < k)
   obtain ⟨m,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt enough)
   unfold type at *
   rw [check] <;> simp [normalize_const,yes,align]
+  cases i <;> simp [term]
 
 variable (h : u.Registered e)
 include h

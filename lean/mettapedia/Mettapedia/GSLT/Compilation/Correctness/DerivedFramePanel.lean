@@ -2,6 +2,14 @@ module
 
 public import Mettapedia.GSLT.Compilation.Correctness.DerivedFrameFaithful
 public import Mettapedia.GSLT.Compilation.Correctness.DerivedFrameSplit
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.LbnfDecode
+import all Init.Data.String.Basic
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.List.Basic
+import all Init.Data.Repr
 
 /-!
 # Two copies of a policy with an outer editor and a local binder

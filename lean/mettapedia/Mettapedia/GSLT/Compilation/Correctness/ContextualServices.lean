@@ -209,6 +209,7 @@ def observation {ds : Signature} (c : Call ds n) : Option (Motion.Goal ds n) := 
   match (ds.get c.index).header.observation with
   | .ordinary => none
   | .step => return .step l r
+  | .path => return .path l r
   | .equation =>
     guard (l.type = r.type)
     return .equation l.type l.value r.value
@@ -217,6 +218,7 @@ theorem observation_iff {ds : Signature} (c : Call ds n) (goal : Motion.Goal ds 
     observation c = some goal ↔ ∃ l r, endpoint c ((ds.get c.index).header.inputs.length-1) = some l ∧
       endpoint c (ds.get c.index).header.inputs.length = some r ∧
       (((ds.get c.index).header.observation = .step ∧ goal = .step l r) ∨
+       ((ds.get c.index).header.observation = .path ∧ goal = .path l r) ∨
        ((ds.get c.index).header.observation = .equation ∧ l.type = r.type ∧
         goal = .equation l.type l.value r.value)) := by
   cases l : endpoint c ((ds.get c.index).header.inputs.length-1) <;>

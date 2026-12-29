@@ -114,20 +114,20 @@ def splitCarry : RuleShape :=
     node "R16DigitIs" [.fvar "digit", successor (.fvar "carry")])
 
 def digitAdd : RuleShape :=
-  ([.congruence (node "R16NibbleCount" [.fvar "left"]) (node "R16CountIs" [.fvar "a"]),
-    .congruence (node "R16NibbleCount" [.fvar "right"]) (node "R16CountIs" [.fvar "b"]),
-    .congruence (node "R16CountAdd" [.fvar "a", .fvar "b"]) (node "R16CountIs" [.fvar "sum"]),
+  ([.congruence (node "R16NibbleCount" [.fvar "left"]) (node "R16CountIs" [.fvar "leftCount"]),
+    .congruence (node "R16NibbleCount" [.fvar "right"]) (node "R16CountIs" [.fvar "rightCount"]),
+    .congruence (node "R16CountAdd" [.fvar "leftCount", .fvar "rightCount"]) (node "R16CountIs" [.fvar "sum"]),
     .congruence (node "R16CountAdd" [.fvar "sum", .fvar "carry"]) (node "R16CountIs" [.fvar "total"]),
     .congruence (node "R16Split" [.fvar "total"]) (.fvar "answer")],
     node "R16DigitAdd" [.fvar "left", .fvar "right", .fvar "carry"],
     .fvar "answer")
 
 def digitSub : RuleShape :=
-  ([.congruence (node "R16NibbleCount" [.fvar "left"]) (node "R16CountIs" [.fvar "a"]),
-    .congruence (node "R16CountAdd" [.fvar "a", count 15]) (node "R16CountIs" [.fvar "raised"]),
+  ([.congruence (node "R16NibbleCount" [.fvar "left"]) (node "R16CountIs" [.fvar "leftCount"]),
+    .congruence (node "R16CountAdd" [.fvar "leftCount", count 15]) (node "R16CountIs" [.fvar "raised"]),
     .congruence (node "R16CountAdd" [.fvar "raised", .fvar "keep"]) (node "R16CountIs" [.fvar "total"]),
-    .congruence (node "R16NibbleCount" [.fvar "right"]) (node "R16CountIs" [.fvar "b"]),
-    .congruence (node "R16CountSub" [.fvar "total", .fvar "b"]) (node "R16CountIs" [.fvar "rest"]),
+    .congruence (node "R16NibbleCount" [.fvar "right"]) (node "R16CountIs" [.fvar "rightCount"]),
+    .congruence (node "R16CountSub" [.fvar "total", .fvar "rightCount"]) (node "R16CountIs" [.fvar "rest"]),
     .congruence (node "R16Split" [.fvar "rest"]) (.fvar "answer")],
     node "R16DigitSub" [.fvar "left", .fvar "right", .fvar "keep"],
     .fvar "answer")
@@ -246,9 +246,9 @@ def countCompareSucc : RuleShape :=
     .fvar "answer")
 
 def nibbleCompare : RuleShape :=
-  ([.congruence (node "R16NibbleCount" [.fvar "left"]) (node "R16CountIs" [.fvar "a"]),
-    .congruence (node "R16NibbleCount" [.fvar "right"]) (node "R16CountIs" [.fvar "b"]),
-    .congruence (node "R16CountCompare" [.fvar "a", .fvar "b"]) (.fvar "answer")],
+  ([.congruence (node "R16NibbleCount" [.fvar "left"]) (node "R16CountIs" [.fvar "leftCount"]),
+    .congruence (node "R16NibbleCount" [.fvar "right"]) (node "R16CountIs" [.fvar "rightCount"]),
+    .congruence (node "R16CountCompare" [.fvar "leftCount", .fvar "rightCount"]) (.fvar "answer")],
     node "R16NibbleCompare" [.fvar "left", .fvar "right"],
     .fvar "answer")
 
@@ -469,11 +469,12 @@ theorem rules_of_authors {lang : LanguageDef} (authors : ∀ shape ∈ ruleShape
   splitCarry n d c premise := by
     fire authors RuleShape.splitCarry at [("count", count n), ("digit", nibble d), ("carry", count c)]
   digitAdd x y c a b s t answer first second sum total split := by
-    fire authors RuleShape.digitAdd at [("left", nibble x), ("right", nibble y), ("carry", count c), ("a", count a),
-      ("b", count b), ("sum", count s), ("total", count t), ("answer", answer)]
+    fire authors RuleShape.digitAdd at [("left", nibble x), ("right", nibble y), ("carry", count c),
+      ("leftCount", count a), ("rightCount", count b), ("sum", count s), ("total", count t), ("answer", answer)]
   digitSub x y k a raised total b rest answer first raise add second sub split := by
-    fire authors RuleShape.digitSub at [("left", nibble x), ("right", nibble y), ("keep", count k), ("a", count a),
-      ("raised", count raised), ("total", count total), ("b", count b), ("rest", count rest), ("answer", answer)]
+    fire authors RuleShape.digitSub at [("left", nibble x), ("right", nibble y), ("keep", count k),
+      ("leftCount", count a), ("raised", count raised), ("total", count total), ("rightCount", count b),
+      ("rest", count rest), ("answer", answer)]
   addEnd := by fire authors RuleShape.addEnd at []
   addCarry c := by fire authors RuleShape.addCarry at [("carry", count c)]
   addLeft x xs c d e zs digit rest := by
@@ -517,8 +518,8 @@ theorem rules_of_authors {lang : LanguageDef} (authors : ∀ shape ∈ ruleShape
   countCompareSucc a b answer compared := by
     fire authors RuleShape.countCompareSucc at [("left", count a), ("right", count b), ("answer", answer)]
   nibbleCompare x y a b answer first second compared := by
-    fire authors RuleShape.nibbleCompare at [("left", nibble x), ("right", nibble y), ("a", count a), ("b", count b),
-      ("answer", answer)]
+    fire authors RuleShape.nibbleCompare at [("left", nibble x), ("right", nibble y),
+      ("leftCount", count a), ("rightCount", count b), ("answer", answer)]
   compareEmpty := by fire authors RuleShape.compareEmpty at []
   compareShorter y ys := by fire authors RuleShape.compareShorter at [("y", nibble y), ("ys", word ys)]
   compareLonger x xs := by fire authors RuleShape.compareLonger at [("x", nibble x), ("xs", word xs)]

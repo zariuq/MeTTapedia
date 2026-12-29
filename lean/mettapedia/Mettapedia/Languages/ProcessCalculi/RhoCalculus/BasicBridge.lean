@@ -144,7 +144,7 @@ example :
     (EncodesName.free "ch")
     (EncodesData.atom "hello")
     (by rfl)
-    (by simp [checkedSubstProc, substProc, procWF])
+    (by simp [checkedSubstProc, substProc_nil, procWF])
     (by
       unfold semanticCommSubst semanticSubstProc semanticSubstName semanticSubstNameMark
       exact EncodesProc.nil)).2

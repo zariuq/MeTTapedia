@@ -4,6 +4,7 @@ import Mettapedia.Tools.Formats.MeTTa.TheoryQuestion
 import Mettapedia.Tools.Formats.MeTTa.FamilyQuestion
 import Mettapedia.Validation.MeTTa.Relay.ConstructorReview
 import Mettapedia.Validation.MeTTa.Relay.LayerReview
+import Mettapedia.Validation.MeTTa.Relay.BasedPaths
 import Mettapedia.Validation.MeTTa.Relay.OccurrenceReview
 import Mettapedia.Validation.MeTTa.Relay.Compact
 import Mettapedia.Validation.MeTTa.Relay.CompactComparison
@@ -61,6 +62,7 @@ import Mettapedia.Tools.Formats.MeTTa.KernelArticle
   Mettapedia.Validation.MeTTa.Relay.PairedFields,
   Mettapedia.Tools.Formats.MeTTa.InductionPrinciple,
   Mettapedia.Validation.MeTTa.Relay.InductionPrinciple,
+  Mettapedia.Validation.MeTTa.Relay.BasedPaths,
   Mettapedia.Tools.Formats.MeTTa.Induction,
   Mettapedia.Tools.Formats.MeTTa.SignatureFormation,
   Mettapedia.Tools.Formats.MeTTa.MaterialSignature,

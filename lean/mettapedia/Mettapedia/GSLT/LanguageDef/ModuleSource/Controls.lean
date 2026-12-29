@@ -38,6 +38,8 @@ open Mettapedia.GSLT.LanguageDef.ModuleSource (Error)
 -- The module's empty theory does not reserve Lean's ordinary Empty type.
 example : Subsingleton Empty := inferInstance
 
+namespace Mettapedia.GSLT.LanguageDef.ModuleSource.Controls
+
 #module_file "../../../../artifacts/upstream-authoring-20261008/UnivAlg.module"
 #module_file "../../../../artifacts/upstream-authoring-20261008/Rholang.module"
 
@@ -60,8 +62,6 @@ Module QuotedTermSourceControl {
 }
 #module_roundtrip ExplicitEmptySourceControl
 #module_roundtrip QuotedTermSourceControl
-
-namespace Mettapedia.GSLT.LanguageDef.ModuleSource.Controls
 
 def labels (result : Except Error LanguageDef) : List String :=
   match result with

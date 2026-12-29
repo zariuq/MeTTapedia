@@ -30,7 +30,7 @@ open Mettapedia.GSLT.Control (FrameSet FramedAt)
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)
 open EvaluationScopedValues (scope scope_injective)
 open Hosting.EvaluationContexts (ScopedFramed scoped_framedAt_iff)
-open ScopedContexts (Reading compile)
+open ScopedContexts (Reading)
 open ContextualReduction (Observation Event between scopedBetween between_iff)
 
 /-- The event receives all three α-classes. The actual choice of a
@@ -44,14 +44,14 @@ variable (env : RelationEnv) (a : NamedPresentation) (mode : Reading)
   (select : Nat → Bool) (frames : FrameSet) {n : Nat}
 
 def atSource (event : Observation) (x y : Pattern) : Prop :=
-  let step := fun s w t => StepValid env a.language s w t (policy env a.toCore.language mode)
+  let step := fun s w t => StepValid env a.language s w t (policy env a.nameless mode)
   FramedAt frames (accepts step event.event) x event.address y
 
 def atTarget (program : Library n) (event : Observation) (x y : Tree) : Prop :=
   ScopedFramed frames (accepts (fires mode select program) event.event) x event.address y
 
 def reduction :=
-  between (congruence env a.toCore.language).r (atSource env a mode frames)
+  between (congruence env a.nameless).r (atSource env a mode frames)
 
 def run (program : Library n) :=
   scopedBetween (converts program) (atTarget mode select frames program)
@@ -60,10 +60,10 @@ variable {env} (service : Independent env)
 include service
 
 theorem at_iff (event : Observation) (s : Pattern) (z : Tree) :
-    atTarget mode select frames (compile env a.toCore.language) event (scope s) z ↔
+    atTarget mode select frames (a.compile env) event (scope s) z ↔
       ∃ t, atSource env a mode frames event s t ∧ scope t = z := by
-  have roots : accepts (fires mode select (compile env a.toCore.language)) event.event =
-      accepts (fun s w t => StepValid env a.language s w t (policy env a.toCore.language mode))
+  have roots : accepts (fires mode select (a.compile env)) event.event =
+      accepts (fun s w t => StepValid env a.language s w t (policy env a.nameless mode))
         event.event := by
     funext x y
     unfold accepts
@@ -72,12 +72,12 @@ theorem at_iff (event : Observation) (s : Pattern) (z : Tree) :
   exact scoped_framedAt_iff _ _ _ _ _
 
 theorem run_iff (event : Observation) (s : Pattern) (z : Tree) :
-    run mode select frames (compile env a.toCore.language) event (scope s) z ↔
+    run mode select frames (a.compile env) event (scope s) z ↔
       ∃ t, reduction env a mode frames event s t ∧ scope t = z :=
-  between_iff (conversion_iff env a.toCore.language) (at_iff a mode select frames service) event s z
+  between_iff (checked_equivalence env a) (at_iff a mode select frames service) event s z
 
 theorem histories (events : List Observation) (s : Pattern) (z : Tree) :
-    ContextualReduction.Trace (run mode select frames (compile env a.toCore.language)) events (scope s) z ↔
+    ContextualReduction.Trace (run mode select frames (a.compile env)) events (scope s) z ↔
       ∃ t, ContextualReduction.Trace (reduction env a mode frames) events s t ∧ scope t = z :=
   ContextualReduction.Trace.transport (run_iff a mode select frames service) events s z
 

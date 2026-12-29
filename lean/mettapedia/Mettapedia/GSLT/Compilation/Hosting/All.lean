@@ -28,6 +28,7 @@ public import Mettapedia.GSLT.Compilation.Hosting.Premises.NestedPerRule
 public import Mettapedia.GSLT.Compilation.Hosting.Premises.ComputedTables
 public import Mettapedia.GSLT.Compilation.Hosting.Premises.FormedInferences
 public import Mettapedia.GSLT.Compilation.Hosting.Premises.KeptAnswers
+public import Mettapedia.GSLT.Compilation.Hosting.Premises.AbsentAnswers
 public import Mettapedia.GSLT.Compilation.Hosting.Soup.Recognizer
 public import Mettapedia.GSLT.Compilation.Hosting.Soup.NonPrincipal
 public import Mettapedia.GSLT.Compilation.Hosting.Soup.Compiler
@@ -36,6 +37,8 @@ public import Mettapedia.GSLT.Compilation.Hosting.Soup.Renaming
 public import Mettapedia.GSLT.Compilation.Hosting.Soup.Correspondence
 public import Mettapedia.GSLT.Compilation.Hosting.Soup.DerivedRho
 public import Mettapedia.GSLT.Compilation.Hosting.Soup.CriteriaDecidable
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.OwnControls
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.CanonicalInstances
 
 /-!
 # The hostings of source classes on steps
@@ -57,6 +60,12 @@ world that moves with everything inside it), `ReadOnly` (positive range-restrict
 whose reactions do not match principally, with a witness for each refusal, and proves the hosting once for every
 presentation in its class (`Soup.soupHosting`), with prefix CCS and the reflective calculus as instances. The limits of
 structural hosting are in `Limits/`, cited by the index.
+
+The parallel composition of a definition that `Soup/` accepts is itself a space (`Soup.own_of_accepted`): its terms and
+the spaces of their atoms have the same steps and runs, up to the equations (`Soup.OwnSteps.classes`), so no transform
+has to open a composition. If each equation says that one constructor cancels another, atoms in their canonical form are
+compared as they are written (`Soup.OwnSteps.canonicalSpaces`). `Soup/OwnControls` shows for each condition what goes
+wrong without it.
 
 `Premises/WellModedInferences` and `Premises/FormedInferences` are about inferences whose judgments have an input and an
 output. They have no index entry. If every premise asks only with what is known before it, then matching alone finds

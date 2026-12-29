@@ -91,7 +91,7 @@ theorem bareCollectionElementType?_eq_some_iff
     cases parameters with
     | nil =>
       cases parameter with
-      | simple parameterName parameterType => cases parameterType <;> simp <;> aesop
+      | simple parameterName parameterType => cases parameterType <;> simp [and_assoc, eq_comm]
       | abstractionNamed binderName bodyName parameterType => simp
       | multiAbstractionNamed binderNames bodyName parameterType => simp
     | cons next remaining => simp

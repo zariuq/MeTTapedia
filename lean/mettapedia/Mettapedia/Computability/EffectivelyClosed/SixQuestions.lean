@@ -202,7 +202,7 @@ theorem learnable_not_shown :
     refine ⟨agent, fun L ⟨⟨x, all⟩, determined⟩ w lawful => ?_⟩
     have day (y : ℕ → Bool) : SomeDay y ↔ ∃ k, y (k + 1) = true :=
       ⟨fun ⟨k, one, yes⟩ => ⟨k - 1, by rwa [Nat.sub_add_cancel one]⟩, fun ⟨k, yes⟩ => ⟨k + 1, by omega, yes⟩⟩
-    obtain ⟨_, settles, w', way, barred, rfl⟩ := good L ⟨x, (day x).mp (all 0).1, fun i => (all i).2⟩
+    obtain ⟨⟨_, settles, w', way, barred, rfl⟩, _⟩ := good L ⟨x, (day x).mp (all 0).1, fun i => (all i).2⟩
     have same := determined w w' lawful fun i => ⟨(day w').mpr way, barred i⟩
     simp only [id] at same
     simpa only [id, same] using settles 0

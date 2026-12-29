@@ -547,19 +547,21 @@ theorem IsErasure.addInductive {venv' : VEnv}
       (if isUnsafe then .unsafe else .safe) venv' :=
   erasure_addInductive hfresh he.2.1 he.2.2 he.1 hwf hadd
 
-/-- **The image of a block installed in the erasure is admitted**, with or without the extensions. -/
+/-- **The image of a block installed in the erasure is admitted** when it is laid out as the
+kernel's, with or without the extensions. -/
 theorem TypedDeclStep.addInductive_ofV {ext : Bool} {policy : AxiomPolicy} {venv' : VEnv}
     (hpol : isUnsafe = true → policy.allowUnsafe = true)
     (hnotq : ∀ ci ∈ blockInfos (InductDecl.ofV vdecl) isUnsafe, isQuotFamily ci.name = false)
     (hfresh : ∀ ci ∈ blockInfos (InductDecl.ofV vdecl) isUnsafe, E.lookup ci.name = none)
     (he : IsErasure E eqs (if isUnsafe then .unsafe else .safe) venv)
-    (hwf : vdecl.WF venv) (hadd : venv.addInduct vdecl = some venv') :
+    (hwf : vdecl.WF venv) (hadd : venv.addInduct vdecl = some venv')
+    (hlaid : LaidOut (InEnvOf E eqs (if isUnsafe then .unsafe else .safe)) (InductDecl.ofV vdecl)) :
     TypedDeclStep ext pg policy (E, eqs)
       ((blockInfos (InductDecl.ofV vdecl) isUnsafe).foldl Env.extend E,
         fun df => eqs df ∨ df ∈ blockEqns (InductDecl.ofV vdecl) isUnsafe) :=
   .addInductive isUnsafe (InductDecl.ofV vdecl) hpol hnotq hfresh (blockInfos_nodup isUnsafe hadd)
     (blockWF_ofV he (fun ci hci => hfresh ci (typeInfos_sublist _ _ ci hci))
-      (Block.typeInfos_nodup (blockInfos_nodup isUnsafe hadd)) hwf)
+      (Block.typeInfos_nodup (blockInfos_nodup isUnsafe hadd)) hwf) hlaid
 
 end Agreement
 

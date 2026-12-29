@@ -10,7 +10,9 @@ The Boolean checker computes the missing sort levels and the two lists of
 inductive obligations. Recover these from its actual searches. Preserve
 the declaration data through this translation, including order and the
 safety of mutual definitions. The owner represents a single unsafe
-definition as a one-member mutual block.
+definition as a one-member mutual block. That the parameters of a block are written in the type of
+its first type former (`Decl.parametersB`) is no part of the check of a single declaration, so it is
+a hypothesis here.
 -/
 
 @[expose] public section
@@ -50,7 +52,7 @@ def prepare (ext : Bool) (pg : ProjGuardPolicy) (E : Spec.Env)
   | .inductDecl x d =>
     let et := (Block.typeInfos d x).foldl extendN E
     (blockClaims (sortOf ext pg E eqL (safetyOf x) f)
-      (sortOf ext pg et eqL (safetyOf x) f) d).toOption.map fun p => .inductD x d p.1 p.2
+      (fieldOracle ext pg et eqL (safetyOf x) f) d).toOption.map fun p => .inductD x d p.1 p.2
   | .mutualDecl u s ds =>
     (ds.mapM (annotate (sortChecked ext pg E eqL ops u s f))).map (.mutualD u s)
 
@@ -138,7 +140,8 @@ the same effect on the environment. The two claim lists in the block case
 are obtained from the very computation checked by `checkB`. -/
 theorem prepare_checked (closed : Spec.EnvClosed E eqs)
     (hL : ∀ df ∈ eqL, eqs df) (hA : ∀ U s, ∀ op ∈ ops, op.Family ext pg E eqs U s)
-    {d : Decl} (ok : checkDecl ext pg policy E eqL ops f d = true) :
+    {d : Decl} (ok : checkDecl ext pg policy E eqL ops f d = true)
+    (written : d.parametersB = true) :
     ∃ p, Prepared ext pg policy fr E eqs eqL ops f d p := by
   have two {U : ℕ} {ty v : Expr} {l : VLevel}
       (ht : sortChecked ext pg E eqL ops U .safe f ty = some l)
@@ -217,7 +220,8 @@ theorem prepare_checked (closed : Spec.EnvClosed E eqs)
       refine ⟨.inductD u b cs ct, ?_, rfl,
         ⟨fun h => hu.resolve_left (by simp [h]),
           fun ci hc => (isQuotFamily_eq _).trans (hn ci hc).1, fun ci hc => (hn ci hc).2,
-          nodup_of_namesNodupB hnd, blockClaims_wf_ofList h _⟩,
+          nodup_of_namesNodupB hnd, blockClaims_wf_ofList h _,
+          .ordinary (blockClaims_ordinary h) written⟩,
         (accepted_block_iff closed (safetyOf u) cs).mpr (allAt_of_check hL hb.1),
         (accepted_block_iff closedT (safetyOf u) ct).mpr (allAt_of_check hL hb.2)⟩
       simp only [prepare, extendN_eq, safetyOf, h]; rfl

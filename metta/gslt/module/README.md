@@ -122,7 +122,6 @@ system with each other. They are listed with their exact scope in
 
 | Files | Contents |
 | --- | --- |
-| `LeanKernel` | Program of a proof checker step by step, with the operations on terms written out |
 | [LeanLogicFixtures](LeanLogicFixtures.module), [LeanLogicFormationBlindWitness](LeanLogicFormationBlindWitness.module) | A small environment for Lean's logic, and a wrong presentation of its conversion |
 | [OpenTheory](OpenTheory.module) | The inferences and articles of OpenTheory |
 | `…To…`, [LeanExport](LeanExport.module), [Lean](Lean.module), [MeTTaCore](MeTTaCore.module) | Translations between languages, and the languages that they connect |

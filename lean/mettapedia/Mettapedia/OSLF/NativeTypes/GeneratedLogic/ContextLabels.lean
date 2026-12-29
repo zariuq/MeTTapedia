@@ -502,8 +502,9 @@ theorem listedOwn_sound (canonical : Canonical relEnv language canon domain read
   · cases listed
     cases member
 
-theorem listedOwn_complete (canonical : Canonical relEnv language canon domain reading)
-    (coherent : Coherent relEnv language fuel canon domain presentations reading) {label : StepLabel}
+theorem listedOwn_completeOn {labels : StepLabel → Bool} (canonical : Canonical relEnv language canon domain reading)
+    (coherent : CoherentOn relEnv language fuel canon domain presentations labels reading) {label : StepLabel}
+    (eligible : labels label = true)
     (own : label.isContext = false) {term : Pattern} {next : List Pattern}
     (listed : canonicalList.listedOwn relEnv language reading fuel canon domain presentations label term = some next) :
     ∀ target, (referenceStructure relEnv language reading).step term label target →
@@ -527,7 +528,7 @@ theorem listedOwn_complete (canonical : Canonical relEnv language canon domain r
           redexState valid
       have kept : entry ∈ (listedAt relEnv language fuel presentations (canon term) reading.rules).filter
           fun entry => label.admits entry.1 :=
-        List.mem_filter.mpr ⟨member, (sameLabels label).symm.trans (StepLabel.admits_of_base own admits)⟩
+        List.mem_filter.mpr ⟨member, (sameLabels label eligible).symm.trans (StepLabel.admits_of_base own admits)⟩
       have entryChecks := List.all_eq_true.mp statesAdmitted entry kept
       simp only [Bool.and_eq_true] at entryChecks
       have contractumAdmitted : domain contractum = true :=
@@ -537,6 +538,35 @@ theorem listedOwn_complete (canonical : Canonical relEnv language canon domain r
         ((canonical.equivalent_iff entryChecks.2 contractumAdmitted).mpr sameCanon) after⟩
     · cases listed
   · cases listed
+
+theorem listedOwn_complete (canonical : Canonical relEnv language canon domain reading)
+    (coherent : Coherent relEnv language fuel canon domain presentations reading) {label : StepLabel}
+    (own : label.isContext = false) {term : Pattern} {next : List Pattern}
+    (listed : canonicalList.listedOwn relEnv language reading fuel canon domain presentations label term = some next) :
+    ∀ target, (referenceStructure relEnv language reading).step term label target →
+      ∃ listed ∈ next, ObjectEquivalent relEnv language reading listed target :=
+  listedOwn_completeOn canonical (coherent.on fun _ => true) rfl own listed
+
+/-- The labels justified by the forms alone. A context label requires a
+separate congruence theorem for plugging. -/
+def ownSuccessors (forms : CanonicalForms relEnv language fuel) :
+    Successors relEnv language forms.reading where
+  list label term :=
+    if label.admittedBy forms.labels then
+      canonicalList.listedOwn relEnv language forms.reading fuel forms.canon forms.domain forms.presentations label term
+    else none
+  sound := by
+    intro label term next listed
+    split at listed
+    · exact listedOwn_sound forms.canonical listed
+    · contradiction
+  complete := by
+    intro label term next listed
+    split at listed
+    · rename_i eligible
+      exact listedOwn_completeOn forms.canonical forms.coherent (StepLabel.admissible_of_admittedBy eligible)
+        (StepLabel.isContext_of_admittedBy eligible) listed
+    · contradiction
 
 theorem canonicalList_sound (canonical : Canonical relEnv language canon domain reading) :
     ∀ {label : StepLabel} {term : Pattern} {next : List Pattern},

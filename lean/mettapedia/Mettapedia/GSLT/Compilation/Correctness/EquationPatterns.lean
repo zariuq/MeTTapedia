@@ -177,10 +177,11 @@ theorem suffix_shift (sites : Pattern) (bs : Bindings) (path : List Nat) (depth 
     | some binding =>
       obtain ⟨key, value⟩ := binding
       cases value <;> try rfl
+      · cases captureDepth name 0 sites <;> rfl
       rename_i actual values tail
       cases tail <;> try rfl
       cases captureDepth name 0 sites <;> cases h : (actual == kind) <;>
-        simp [h, shifts, ScopedPatterns.unchanged]
+        simp [h, ReferenceStep.restContribution, shifts, ScopedPatterns.unchanged]
 
 mutual
 theorem build_shift (sites : Pattern) (bs : Bindings) (path : List Nat) (depth : Nat) : ∀ p : Pattern,

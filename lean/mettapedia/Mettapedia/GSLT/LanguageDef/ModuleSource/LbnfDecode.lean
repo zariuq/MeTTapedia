@@ -1,6 +1,7 @@
 module
 
 public import Mettapedia.GSLT.LanguageDef.ModuleSource.FamilySyntax
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.DefinitionSyntax
 public import Mettapedia.GSLT.LanguageDef.ModuleSource.StrategyLbnfDecode
 public import Mettapedia.GSLT.LanguageDef.ModuleSource.Syntax
 public import Mettapedia.GSLT.LanguageDef.ModuleSource.QuotedIdentifier
@@ -264,6 +265,8 @@ def patternAt (φ : Applications) (atom : Atom) : Decode Pattern := do
       pure (.subst (← patternAt (φ.under 1) body) (← patternAt φ replacement))
   | ("PApplyFormal", [name, arguments]) =>
       φ.formal (← token name) (← callArguments arguments)
+  | ("PRewrite", [left, right]) =>
+      pure (φ.object "~>" [← patternAt φ left, ← patternAt φ right])
   | ("PCall", [label, arguments]) =>
       pure (φ.object (← operator label) (← callArguments arguments))
   | ("PConst", [label]) => pure (.apply (← operator label) [])
@@ -558,9 +561,10 @@ positions. Strategies are checked in their own lexical scope, including
 when a client selects only the underlying rule theory. -/
 def fileFields (tree : Atom) : Decode (Atom × Atom × Atom × List Atom × Atom) := do
   match ← node tree with
-  | ("MFile",[im,n,ts,entry]) => return (im,n,ts,[],entry)
+  | ("MFile",[im,n,ts,entry]) =>
+    return (im,n,← DefinitionSyntax.theories ts,[],← DefinitionSyntax.entry entry)
   | ("MFileAttached",[im,n,ts,first,rest,entry]) =>
-    return (im,n,ts,first :: (← list rest),entry)
+    return (im,n,← DefinitionSyntax.theories ts,first :: (← list rest),← DefinitionSyntax.entry entry)
   | (tag,_) => throw s!"unexpected module file {tag}"
 
 def checkedFields (tree : Atom) :

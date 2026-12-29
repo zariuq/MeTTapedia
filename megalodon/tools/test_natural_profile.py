@@ -40,7 +40,8 @@ def main():
                 "NaturalTheoryProfile.mg")]
     inputs = sources + [compiler, cetta, cetta.parent / "lib/megalodon.metta",
                         Path(__file__).resolve(), root / "tools/checked-proof-stream.patch",
-                        root / "tools/mathdata-export.patch"]
+                        root / "tools/tuple-selector.patch", root / "tools/mathdata-export.patch",
+                        root / "tools/mathdata-substitution.patch", root / "tools/test_mathdata_substitution.ml"]
     pins = {str(path): digest(path) for path in inputs}
     record = dict(qualified=False, m1_qualified=False, status="running", cases=[], inputs=pins,
                   profile="optional classical natural theory",

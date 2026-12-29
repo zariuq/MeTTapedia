@@ -425,7 +425,7 @@ example (h : checkLangUsing .empty gfLegacySemanticLanguageDef
       (saturateAtomSemUsing .empty gfLegacySemanticLanguageDef
         (gfAtomSem_isName "house"))
       (.dia (.atom "is_house")) (gfAbstractToPattern useN_house) :=
-  gfAbstract_checkSat_sound (gfAtomCheck_isName_sound "house") h
+  gfAbstract_checkSat_sound gfLegacy_rulesAligned (gfAtomCheck_isName_sound "house") h
 
 /-! ## Linguistic Theorems
 

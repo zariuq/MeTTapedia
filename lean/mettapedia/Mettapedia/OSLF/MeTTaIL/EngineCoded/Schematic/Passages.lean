@@ -75,19 +75,9 @@ theorem optionStringIsNone : CodeComputable fun rest : Option String => rest.isN
         simp only [code_optionString, optionStringCode, Option.isNone_some]
         exact decide_eq_false (Nat.pos_iff_ne_zero.mp positive)
 
-/-- The elements of a closed collection of a given kind. -/
-def closedElements (kind : CollType) (value : Pattern) : Option (List Pattern) :=
-  match value with
-  | .collection actual values none => if actual == kind then some values else none
-  | _ => none
-
-/-- The values a closed collection bound to a rest splices in, moved along a passage. -/
-def restValues (f : Frame) (port : ℕ) (bs : Bindings) (name : String) (path : List ℕ) (depth : ℕ)
-    (kind : CollType) (value : Pattern) : Option (List Pattern × Option String) :=
-  match value with
-  | .collection actual values none =>
-      if actual == kind then (values.mapM (f.sending bs port name path depth).act).map fun ys => (ys, none)
-      else some ([], some name)
-  | _ => some ([], some name)
+/-- The input layout of a remainder operation on codes. -/
+abbrev restValues (f : Frame) (port : ℕ) (bs : Bindings) (name : String) (path : List ℕ) (depth : ℕ)
+    (kind : CollType) : Pattern → Option (List Pattern × Option String) :=
+  ReferenceStep.restContribution kind name (f.sending bs port name path depth).act
 
 end Mettapedia.OSLF.MeTTaIL.EngineCoded.Schematic

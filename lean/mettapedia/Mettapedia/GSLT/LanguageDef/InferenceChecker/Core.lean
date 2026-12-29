@@ -653,7 +653,7 @@ theorem instantiateSchemasAt?_length_eq
               subst results
               simp [instantiateSchemasAt?_length_eq htail]
 termination_by sizeOf schemas
-decreasing_by all_goals sizeOf_pattern_dec
+decreasing_by sizeOf_pattern_dec
 
 /-! Ground schemas are closed under every argument environment.  This is the
 reusable fact boundary: a generated ground rule needs no metavariable replay,
@@ -1411,7 +1411,7 @@ theorem Derivation.sound_of_ruleApplications
       exact ruleSound ruleInstance _ _ application
         (DerivationList.all_meaning meaning ruleSound children)
 termination_by sizeOf derivation
-decreasing_by all_goals (subst_vars; simp only [Derivation.byRule.sizeOf_spec]; omega)
+decreasing_by (subst_vars; simp only [Derivation.byRule.sizeOf_spec]; omega)
 
 /-- Ordered derivation lists satisfy an interpretation pointwise. -/
 theorem DerivationList.all_meaning
@@ -1554,7 +1554,7 @@ def checkRaw (definition : ValidatedCalculusLanguageDef) :
           decide (conclusion = goal) &&
             checkRawChildren definition premises children
 termination_by _ proof => sizeOf proof
-decreasing_by all_goals (simp only [RawProof.node.sizeOf_spec]; omega)
+decreasing_by (simp only [RawProof.node.sizeOf_spec]; omega)
 
 def checkRawChildren (definition : ValidatedCalculusLanguageDef) :
     List Pattern → List RawProof → Bool
@@ -1654,7 +1654,7 @@ theorem checkRaw_soundness {definition : ValidatedCalculusLanguageDef}
           rcases checkRawChildren_sound hchildren with ⟨childrenDerivation⟩
           exact ⟨Derivation.byRule ruleInstance happ childrenDerivation⟩
 termination_by sizeOf proof
-decreasing_by all_goals (subst_vars; simp only [RawProof.node.sizeOf_spec]; omega)
+decreasing_by (subst_vars; simp only [RawProof.node.sizeOf_spec]; omega)
 
 theorem checkRawChildren_sound {definition : ValidatedCalculusLanguageDef}
     {premises : List Pattern} {proofs : List RawProof}
@@ -1776,7 +1776,7 @@ theorem checkRaw_exists_derivation_with_exact_erasure
           refine ⟨Derivation.byRule ruleInstance happlication childDerivations, ?_⟩
           simp [Derivation.erase, herasure]
 termination_by sizeOf proof
-decreasing_by all_goals (subst_vars; simp only [RawProof.node.sizeOf_spec]; omega)
+decreasing_by (subst_vars; simp only [RawProof.node.sizeOf_spec]; omega)
 
 theorem checkRawChildren_exists_derivations_with_exact_erasure
     {definition : ValidatedCalculusLanguageDef} {premises : List Pattern}

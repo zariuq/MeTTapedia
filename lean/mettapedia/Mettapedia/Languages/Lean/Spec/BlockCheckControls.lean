@@ -47,7 +47,7 @@ theorem bool_checked (ext : Bool) :
 /-- **`Bool` is admitted by the check by inference.** -/
 theorem admit_bool_checked (ext : Bool) (pg : ProjGuardPolicy) (policy : AxiomPolicy) :
     TypedDeclStep ext pg policy (Env.empty, fun _ => False) (boolEnv, boolEqs) :=
-  .ofCheckB (bool_checked ext) (fun h => nomatch h) bool_notQuot (fun _ _ => rfl)
+  .ofCheckB (bool_checked ext) rfl (fun h => nomatch h) bool_notQuot (fun _ _ => rfl)
     (by rw [twoCtor_names]; exact bool_names_nodup)
 
 theorem nat_checked (ext : Bool) :
@@ -58,7 +58,7 @@ theorem nat_checked (ext : Bool) :
 /-- **`Nat` is admitted by the check by inference.** -/
 theorem admit_nat_checked (ext : Bool) (pg : ProjGuardPolicy) (policy : AxiomPolicy) :
     TypedDeclStep ext pg policy (Env.empty, fun _ => False) (natEnvI, natEqs) :=
-  .ofCheckB (nat_checked ext) (fun h => nomatch h)
+  .ofCheckB (nat_checked ext) rfl (fun h => nomatch h)
     (by
       rw [← List.forall_mem_map (f := ConstInfo.name)
         (P := fun n => isQuotFamily n = false), nat_names]
@@ -77,7 +77,7 @@ theorem eq_checked (ext : Bool) :
 /-- **`Eq` is admitted by the check by inference.** -/
 theorem admit_eq_checked (ext : Bool) (pg : ProjGuardPolicy) (policy : AxiomPolicy) :
     TypedDeclStep ext pg policy (Env.empty, fun _ => False) (eqEnvI, eqEqs) :=
-  .ofCheckB (eq_checked ext) (fun h => nomatch h)
+  .ofCheckB (eq_checked ext) rfl (fun h => nomatch h)
     (by
       rw [← List.forall_mem_map (f := ConstInfo.name)
         (P := fun n => isQuotFamily n = false), eq_names]

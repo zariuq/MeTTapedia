@@ -36,6 +36,34 @@ section Conversion
 
 variable {R : Rules Head}
 
+/-- Extending a signature keeps the written domains as well as the
+erased computation. The evidence equating each domain with its
+expected type is transported by the same inclusion. -/
+theorem ATyped.mono {R' : Rules Head} (sub : RulesSub R R')
+    {n : Nat} {Γ : Ctx Head n} {t : ATm Head n} {A : Tm Head n}
+    (typing : ATyped R Γ t A) : ATyped R' Γ t A := by
+  induction typing with
+  | headType h => exact .headType (sub.headTyping h)
+  | var i => exact .var i
+  | const d t hu => exact .const (sub.constantType d) (Derivable.mono sub t) (sub.isUniverse hu)
+  | piForm _ hu _ hv join left right =>
+    exact .piForm left (sub.isUniverse hu) right (sub.isUniverse hv) (sub.join join)
+  | sigmaForm _ hu _ hv join left right =>
+    exact .sigmaForm left (sub.isUniverse hu) right (sub.isUniverse hv) (sub.join join)
+  | lamBare pi hu _ body => exact .lamBare (Derivable.mono sub pi) (sub.isUniverse hu) body
+  | lamTyped _ hv eq pi hu _ domain body =>
+    exact .lamTyped domain (sub.isUniverse hv) (Derivable.mono sub eq)
+      (Derivable.mono sub pi) (sub.isUniverse hu) body
+  | appElim _ _ fn arg => exact .appElim fn arg
+  | pairIntro sigma hu _ _ left right =>
+    exact .pairIntro (Derivable.mono sub sigma) (sub.isUniverse hu) left right
+  | fstElim _ p => exact .fstElim p
+  | sndElim _ p => exact .sndElim p
+  | idForm _ hu _ _ carrier left right => exact .idForm carrier (sub.isUniverse hu) left right
+  | reflIntro _ a => exact .reflIntro a
+  | conv _ eq hu a => exact .conv a (Derivable.mono sub eq) (sub.isUniverse hu)
+  | sub _ le a => exact .sub a (Derivable.mono sub le)
+
 theorem ATyped.convTypeEq {n : Nat} {Γ : Ctx Head n} {t : ATm Head n} {A B : Tm Head n}
     (typing : ATyped R Γ t A) (equal : TypeEq R Γ A B) : ATyped R Γ t B := by
   obtain ⟨u, hu, e⟩ := equal

@@ -12,7 +12,7 @@ public import Mathlib.MeasureTheory.Integral.Average
 * `exists_source_for_coins`: every agent with coins that never contradicts what it was told meets a source,
   fixed in advance, that makes it change its answers to the first `m` questions at least `H N - 1` times on
   average, where `N` is the number of ways to answer them that the first laws leave.
-* `exact_price_with_coins`: this is exact.  For `m` yes/no questions the price drops from `2 ^ m - 1` to
+* `exact_price_with_coins` (W. Maass 1991): this is exact.  For `m` yes/no questions the price drops from `2 ^ m - 1` to
   `H (2 ^ m) - 1`, less than `m`.  The agent that attains it has to know `m`; what one agent can do for all
   numbers of questions at once is the subject of `LinearPrice`.
 -/

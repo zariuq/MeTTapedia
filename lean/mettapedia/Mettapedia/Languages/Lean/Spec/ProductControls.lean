@@ -87,9 +87,9 @@ private theorem noName (typed : Judges .empty supplied U Γ x y A) (ctx : NoName
   | zeta _ _ _ value body =>
     have val := (value ctx).1
     exact ⟨(by intro _ _ impossible;cases impossible),substituted (body (letValue ctx _ val)).1 val⟩
-  | projBeta _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ lhs rhs =>
+  | projBeta _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ lhs rhs =>
     exact ⟨(lhs ctx).1,(rhs ctx).1⟩
-  | structEta _ _ _ _ _ _ _ _ _ lhs rhs => exact ⟨(lhs ctx).1,(rhs ctx).1⟩
+  | structEta _ _ _ _ _ _ _ _ lhs rhs => exact ⟨(lhs ctx).1,(rhs ctx).1⟩
 
 theorem closed : EnvClosed .empty supplied where
   type_closed h := by cases h

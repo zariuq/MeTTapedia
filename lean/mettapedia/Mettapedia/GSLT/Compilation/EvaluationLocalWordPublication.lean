@@ -215,7 +215,7 @@ theorem load_supported (mode term fuel : Atom) :
 namespace Controls
 
 def when_ : Atom := .grounded (.string "when")
-private def select := form "rule" [.symbol "words.when.y",
+private def select := form "transform" [.symbol "words.when.y",
   form "read" [form "w-choice" [.symbol "yes",when_,.var "on",.var "off"]],form "make" [.var "on"]]
 private theorem installed : select ∈ Protocol.rules := by decide
 

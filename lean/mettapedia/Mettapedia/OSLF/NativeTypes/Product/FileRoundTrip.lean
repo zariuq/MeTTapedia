@@ -24,7 +24,8 @@ answers the file with `L`'s certified forms and decider:
 - CCS with its sums and restriction laws, and with replication;
 - mobile ambients with restriction and replication, and with communication and paths;
 - the ρ-calculus;
-- CCS with recursion, whose forms and decider are certified in the environment of its definitions, given beside it.
+- CCS with recursion, whose forms and decider are certified in the environment of its definitions, given beside it;
+- full β with its contextual finite-model certificates.
 
 Rows that declare their binding are written with named binders whose reduction is the declaration, the exchange of
 restrictions as `ν x. ν y. P = ν y. ν x. P`; the others with anonymous binders, as they are.
@@ -86,6 +87,7 @@ syntax (name := languageFileRoundtrip) "#language_file_roundtrip " ident : comma
 #language_file_roundtrip Mettapedia.Languages.ProcessCalculi.CCS.ccsCalc
 #language_file_roundtrip Mettapedia.OSLF.MeTTaIL.Syntax.rhoCalc
 #language_file_roundtrip Mettapedia.Languages.ProcessCalculi.CCS.Recursive.ccsRecCalc
+#language_file_roundtrip Mettapedia.OSLF.NativeTypes.Executable.FiniteModelControls.fullLambda
 
 /-! ## One core for both readings -/
 
@@ -114,7 +116,8 @@ def oneCore (language : LanguageDef) : Bool :=
       core.isSome && coreOf language == coreOf file
 
 #guard [piFull, piParallel, ccsRepCalc, ambientNuCalc, ambientCommCalc, Mettapedia.Languages.ProcessCalculi.CCS.ccsCalc,
-  Mettapedia.OSLF.MeTTaIL.Syntax.rhoCalc, Mettapedia.Languages.ProcessCalculi.CCS.Recursive.ccsRecCalc].all oneCore
+  Mettapedia.OSLF.MeTTaIL.Syntax.rhoCalc, Mettapedia.Languages.ProcessCalculi.CCS.Recursive.ccsRecCalc,
+  Mettapedia.OSLF.NativeTypes.Executable.FiniteModelControls.fullLambda].all oneCore
 
 -- A file with declared rows is not its reading: its rows are written with named binders.
 #guard !decide (written piFull = piFull) && !decide (written ambientNuCalc = ambientNuCalc)

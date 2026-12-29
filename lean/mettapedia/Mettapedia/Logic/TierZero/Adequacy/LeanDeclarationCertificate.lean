@@ -1,7 +1,6 @@
 module
 
 public import Mettapedia.Logic.TierZero.Adequacy.LeanCheckedDeclaration
-public import Mettapedia.Languages.Lean.KernelModule.Verdict
 
 /-!
 # From a source admission to Tier-0 proofs of its declaration claims
@@ -26,7 +25,6 @@ open LeanCore (levels nilT)
 
 open Check
 open NatLitArith (NatOp)
-open KernelModule
 
 structure Packet where
   request : LeanDecl
@@ -100,20 +98,21 @@ theorem Verified.sound {p : Packet} (v : Verified ext pg policy fr E eqs eqL ops
 omit [DecidablePred eqs] in
 theorem get_prepared (fr : Frame) (closed : Spec.EnvClosed E eqs)
     (hL : ∀ df ∈ eqL, eqs df) (hA : ∀ U s, ∀ op ∈ ops, op.Family ext pg E eqs U s)
-    (ok : checkDecl ext pg policy E eqL ops f d = true) :
+    (ok : checkDecl ext pg policy E eqL ops f d = true) (written : d.parametersB = true) :
     (prepare ext pg E eqL ops f d).isSome = true := by
-  obtain ⟨p,hp,_⟩ := prepare_checked (fr := fr) closed hL hA ok
+  obtain ⟨p,hp,_⟩ := prepare_checked (fr := fr) closed hL hA ok written
   rw [hp]; rfl
 
-/-- Produce proof data for a successful executable check. Use the actual
-computed request even if other requests install the same declarations. -/
+/-- Produce proof data for a successful executable check of a declaration whose parameters are
+written in its first type (`Decl.parametersB`). Use the actual computed request even if other
+requests install the same declarations. -/
 def emit (fr : Frame) (closed : Spec.EnvClosed E eqs)
     (hL : ∀ df ∈ eqL, eqs df) (hA : ∀ U s, ∀ op ∈ ops, op.Family ext pg E eqs U s)
-    (ok : checkDecl ext pg policy E eqL ops f d = true) :
+    (ok : checkDecl ext pg policy E eqL ops f d = true) (written : d.parametersB = true) :
     {p // Verified ext pg policy fr E eqs eqL ops f d p} :=
-  let r := (prepare ext pg E eqL ops f d).get (get_prepared fr closed hL hA ok)
+  let r := (prepare ext pg E eqL ops f d).get (get_prepared fr closed hL hA ok written)
   have hr : Prepared ext pg policy fr E eqs eqL ops f d r := by
-    obtain ⟨q,hq⟩ := prepare_checked (fr := fr) closed hL hA ok
+    obtain ⟨q,hq⟩ := prepare_checked (fr := fr) closed hL hA ok written
     have e : q = r := Option.some.inj (hq.1.symm.trans (Option.some_get _).symm)
     exact e ▸ hq
   let bs := buildAll r.claims hr.2.2.2.1
@@ -121,20 +120,8 @@ def emit (fr : Frame) (closed : Spec.EnvClosed E eqs)
   Subtype.mk ⟨r, bs.val, ts.val⟩
     ⟨hr.1, hr.2.1, hr.2.2.1, (Bool.and_eq_true _ _).mpr ⟨bs.property, ts.property⟩⟩
 
-/-- A positive answer of the authored module suffices to produce the two
-Tier-0 proof lists. The derivation is a proposition. The computation uses
-the decoded request, the environment and its decidable equation table. -/
-def fromSource (fr : Frame) {facts : Facts} {h : Host} {r : Request}
-    (host : HostOK (hostRelations h) facts)
-    (rd : Request.Reads h r ext pg policy E eqL ops f d)
-    (run : Returns facts "decl.check" r.inputs (.atom "bool.t"))
-    (closed : Spec.EnvClosed E eqs)
-    (hL : ∀ df ∈ eqL, eqs df) (hA : ∀ U s, ∀ op ∈ ops, op.Family ext pg E eqs U s) :
-    {p // Verified ext pg policy fr E eqs eqL ops f d p} :=
-  emit fr closed hL hA (verdict_ok_iff.mp (Request.verdict_eq host rd (.admitted run)))
-
 #print axioms Verified.sound
-#print axioms fromSource
+#print axioms emit
 
 end Packet
 end Mettapedia.Logic.TierZero.Adequacy.LeanExt.Owner

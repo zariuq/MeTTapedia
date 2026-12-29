@@ -94,13 +94,15 @@ theorem projection :
     intro U us _
     exact .bvar (LocalTyLookup.instL us
       (show LocalTyLookup wCtx 0 (wrap (.bvar 1)) from .zeroC))
-  refine Instances.project (ΓT := [.sort universe0]) (lT := universe0)
+  refine Instances.project (ΓT := [.sort universe0]) (lT := universe0) (vT := .zero)
     (ΔC := [.sort universe0, .bvar 0]) (BC := wrap (.bvar 1))
     (ls := levels) (params := [.bvar 1]) (indices := [])
     (rTys := [.forallE (.sort universe0) body,specialized])
     (stepDoms := [.sort universe0]) (stepBodies := [body]) (finalBody := wrap (.bvar 2))
     (fieldLvl := universe0)
-    record constructor rfl rfl (by decide) rfl rfl rfl rfl (by decide)
+    record constructor (.literal (Δ := [.sort universe0]) (l := universe0) rfl)
+    (fun h => nomatch (Expr.arity?_literal (Δ := [.sort universe0]) (l := universe0) rfl).symm.trans h)
+    rfl (by decide) rfl rfl rfl rfl (by decide)
     (record_sort eqs) obj rfl rfl rfl rfl ?_ ?_ ?_ rfl (parameter eqs) (equal_levels universe0)
   · intro k
     have e : k = ⟨0, by decide⟩ := by omega

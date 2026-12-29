@@ -47,7 +47,8 @@ The report lists the checker's refusals and the deferred groups in full, and the
 their first five.
 
 The verdicts are evaluations of the checkers' code, not theorems: a declaration admitted here is
-admitted by the specification once the kernel computes the same verdict (`checkDecl_sound`), and
+admitted by the specification once the kernel computes the same verdict (`checkDecl_sound`, whose
+second hypothesis is the test that the parameters of a block are written in its type), and
 the acceptance is con-leche's compiled check at its shipped pins and numeral bound, the premise
 of `specModel_of_upstream`.
 -/
@@ -119,9 +120,9 @@ structure GState where
   arithL : List Spec.NatLitArith.NatOp := []
 
 /-- A declaration admitted at some fuel of the ladder, by the checker or, under `cache`, by the
-cached search. -/
+cached search, where the parameters of a block are written in the type of its first type former. -/
 def admits (fuels : List Nat) (ext cache : Bool) (st : GState) (d : Spec.Check.Decl) : Bool :=
-  fuels.any fun f =>
+  d.parametersB && fuels.any fun f =>
     if cache then
       Spec.Check.checkDeclC ext .semEqZero .standard (Spec.Check.envOf st.rcis st.q) st.eqL
         st.arithL f d

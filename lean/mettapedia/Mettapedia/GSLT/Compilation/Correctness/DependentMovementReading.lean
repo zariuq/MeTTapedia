@@ -106,12 +106,60 @@ def comparison (s : Scope n) (k : Judgments.Claim) (ends : Option (TypeExpr × T
       | some (a,b) => do pure (← s.sort a,← s.sort b)
     return if k = .path then .path ⟨a,x⟩ ⟨b,y⟩ else .step ⟨a,x⟩ ⟨b,y⟩
 
+/-- When both endpoints are literal collections there is no enclosing
+constructor to supply the element type. A typed rest or a member of
+either side can supply it. Formation still checks every member. -/
+def collectionHint (s : Scope n) : Pattern → Option (Term n)
+  | .collection k xs rest => do
+    if let some tail := rest then
+      if let some (_,j,a) := s.collection tail then
+        if k == j then return ConstructorNames.collTy k a
+    let x ← xs.findSome? (expression e s.names)
+    return ConstructorNames.collTy k (← guess s.context x)
+  | _ => none
+
+/-- A collection literal at a root has no enclosing field to supply
+its element type. Prefer each endpoint's own reading, then try the
+other endpoint's type as a hint. Formation still checks both terms. -/
+def operands (s : Scope n) (x y : Pattern) : Option (Term n × Term n) :=
+  match expression e s.names x, expression e s.names y with
+  | some l,some r => some (l,r)
+  | some l,none => return (l,← expressionAt e (guess s.context l) s.names y)
+  | none,some r => return (← expressionAt e (guess s.context r) s.names x,r)
+  | none,none => do
+    let ty ← collectionHint e guess s x <|> collectionHint e guess s y
+    return (← expressionAt e (some ty) s.names x, ← expressionAt e (some ty) s.names y)
+
+theorem operands_preserved (s : Scope n) {x y : Pattern} {l r : Term n}
+    (left : expression e s.names x = some l) (right : expression e s.names y = some r) :
+    operands e guess s x y = some (l,r) := by
+  rw [operands,left,right]
+
+/-- A collection literal, in particular one ending in a rest, obtains
+its element type from the corresponding side of the comparison. -/
+def comparedTerm (s : Scope n) (ty : Option TypeExpr) (p : Pattern) : Option (Term n) :=
+  expressionAt e (ty.bind s.sort) s.names p
+
+/-- Read the same pair of endpoints in a premise and in a conclusion.
+An annotated step can have a different type on each side. In the
+absence of annotations an empty collection can obtain its type from
+the other side, or from the declared type of its rest. -/
+def comparePatterns (s : Scope n) (k : Judgments.Claim) (ends : Option (TypeExpr × TypeExpr))
+    (x y : Pattern) : Option (Goal sig n) := do
+  match ends with
+  | none =>
+    let (a,b) ← operands e guess s x y
+    comparison sig guess s k none a b
+  | some (a,b) =>
+    comparison sig guess s k (some (a,b))
+      (← comparedTerm e s (some a) x) (← comparedTerm e s (some b) y)
+
 /-- Anonymous slots are written nearest first. The outermost one
 is introduced first, just as when the inner scopes have names. -/
 def below (k : Judgments.Claim) (ends : Option (TypeExpr × TypeExpr))
     (x y : Pattern) : List TypeExpr → {n : Nat} → Scope n → Option (Branch sig n)
   | [],_,s => do
-    let a ← comparison sig guess s k ends (← expression e s.names x) (← expression e s.names y)
+    let a ← comparePatterns e sig guess s k ends x y
     return Guard.ask a
   | a :: rest,_,s => do
     let domain ← s.sort a
@@ -160,10 +208,11 @@ structure Clause where
   arguments : List ContextualOperationDeclarations.Argument
   premises : List (Hypothesis TypeExpr)
   outcome : ParametricDecode.Goal
+  localSorts : JudgmentTelescopes.LocalSorts := []
 
 /-- The parameters of a clause, each with the number of tests around it. -/
 def Clause.scope (c : Clause) (p : Environment) : Scope p.size :=
-  ⟨p.context,p.names,p.sorts,fun y =>
+  ⟨p.context,p.names,localTypes p.sorts c.localSorts,fun y =>
     if c.arguments.any (·.name == y) then LocalReplies.level c.outcome c.premises y else 0⟩
 
 def outcome (m : MovementTelescopes.Movement) : ParametricDecode.Goal :=
@@ -171,7 +220,7 @@ def outcome (m : MovementTelescopes.Movement) : ParametricDecode.Goal :=
 
 /-- The type of a parameter as the context gives it. -/
 def domain (t : TypeExpr ⊕ InductiveSyntax.Term) : Option InductiveSyntax.Term :=
-  t.elim (fun a => (JudgmentTelescopes.simple a).toOption) some
+  t.elim (fun a => (JudgmentTelescopes.valueType a).toOption) some
 
 /-- A parameter with a value for each member of a test is a vector in the
 telescope of the rule. -/
@@ -180,50 +229,17 @@ def argument (m : MovementTelescopes.Movement) (x : String)
   return ⟨x,[],LocalReplies.vectors (LocalReplies.level (outcome m) m.premises x) (← domain t)⟩
 
 @[simp] def Clause.ofInference (r : JudgmentTelescopes.Rule) : Clause :=
-  ⟨r.arguments,r.premises.map JudgmentFormation.premise,.judgment r.conclusion⟩
+  ⟨r.arguments,r.premises.map JudgmentFormation.premise,.judgment r.conclusion,r.localSorts⟩
 
 def clause : Statement → Option Clause
   | .inference r => some (.ofInference r)
   | .movement m => do
-    return ⟨← m.context.mapM fun (x,t) => argument m x t,m.premises,outcome m⟩
-
-/-- When both endpoints are literal collections there is no enclosing
-constructor to supply the element type. A typed rest or a member of
-either side can supply it. Formation still checks every member. -/
-def collectionHint (s : Scope n) : Pattern → Option (Term n)
-  | .collection k xs rest => do
-    if let some tail := rest then
-      if let some (_,j,a) := s.collection tail then
-        if k == j then return ConstructorNames.collTy k a
-    let x ← xs.findSome? (expression e s.names)
-    return ConstructorNames.collTy k (← guess s.context x)
-  | _ => none
-
-/-- A collection literal at a root has no enclosing field to supply
-its element type. Prefer each endpoint's own reading, then try the
-other endpoint's type as a hint. Formation still checks both terms. -/
-def operands (s : Scope n) (x y : Pattern) : Option (Term n × Term n) :=
-  match expression e s.names x, expression e s.names y with
-  | some l,some r => some (l,r)
-  | some l,none => return (l,← expressionAt e (guess s.context l) s.names y)
-  | none,some r => return (← expressionAt e (guess s.context r) s.names x,r)
-  | none,none => do
-    let ty ← collectionHint e guess s x <|> collectionHint e guess s y
-    return (← expressionAt e (some ty) s.names x, ← expressionAt e (some ty) s.names y)
-
-theorem operands_preserved (s : Scope n) {x y : Pattern} {l r : Term n}
-    (left : expression e s.names x = some l) (right : expression e s.names y = some r) :
-    operands e guess s x y = some (l,r) := by
-  rw [operands,left,right]
+    return ⟨← m.context.mapM fun (x,t) => argument m x t,m.premises,outcome m,m.localSorts⟩
 
 def result (s : Scope n) : ParametricDecode.Goal → Option (Goal sig n)
   | .judgment c => return .judgment (← readCall e sig s.names c)
-  | .rewriting x y => do
-    let (a,b) ← operands e guess s x y
-    comparison sig guess s (.holds .step) none a b
-  | .equation x y => do
-    let (a,b) ← operands e guess s x y
-    comparison sig guess s (.holds .equation) none a b
+  | .rewriting x y => comparePatterns e sig guess s (.holds .step) none x y
+  | .equation x y => comparePatterns e sig guess s (.holds .equation) none x y
 
 def openClause (r : Site) : Option (Scheme sig) := do
   let c ← clause r.statement

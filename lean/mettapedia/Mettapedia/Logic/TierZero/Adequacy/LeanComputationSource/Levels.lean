@@ -1,6 +1,6 @@
 module
 
-public import Mettapedia.GSLT.Compilation.Correctness.CodedDerivations.Semantics
+public import Mettapedia.GSLT.Compilation.Correctness.CodedDerivations.SetsOfSequents
 public import Mettapedia.GSLT.LanguageDef.SchemeSubstitution
 import all Lean.Level
 import Mathlib.Tactic.Tauto
@@ -1102,11 +1102,11 @@ theorem holdsAt_lift (n : Nat) (ρ : Nat → Nat) (t : Tree) :
   | .node (.test ..) _ => exact Iff.rfl
 
 /-- An inference without variables in its premises is valid if it is at each list of values. -/
-theorem valid_of_values {r : InferenceCode} (plain : ∀ a ∈ r.premises, a.binders = [] ∧ a.hypotheses = [])
+theorem keeps_of_values {r : InferenceCode} (plain : ∀ a ∈ r.premises, a.binders = [] ∧ a.hypotheses = [])
     (holds : ∀ (sorts : List SortCode) (values : List Tree) (ρ : Nat → Nat),
       (∀ a ∈ r.premises, HoldsAt ρ (instanceOf sorts values 0 a.judgment)) →
-        HoldsAt ρ (instanceOf sorts values 0 r.conclusion)) (T : DefinitionCode) (c : InferenceCode) :
-    r.Closes T c Valid := fun Γ hs sorts values _ _ _ premises ρ given =>
+        HoldsAt ρ (instanceOf sorts values 0 r.conclusion)) :
+    r.Keeps Valid := fun sorts values Γ hs premises ρ given =>
   holds sorts values ρ fun a mem => by
     obtain ⟨binders, hyps, judgment⟩ := a
     obtain ⟨rfl, rfl⟩ := plain _ mem
@@ -1121,9 +1121,8 @@ macro "compared" : tactic => `(tactic| (
     value_at, value_below, Nat.reduceAdd, HoldsAt, value, values, operate, push, equalAt, imax_eq] at *))
 
 /-- The distinction of cases is valid: a value is zero or a successor. -/
-theorem cases_valid (T : DefinitionCode) (c : InferenceCode) :
-    (evaluated% (codeOf "LevelCases") : InferenceCode).Closes T c Valid := by
-  intro Γ hs sorts values _ _ _ premises ρ given
+theorem cases_keep : (evaluated% (codeOf "LevelCases") : InferenceCode).Keeps Valid := by
+  intro sorts values Γ hs premises ρ given
   have moved (σ : Nat → Nat) (n : Nat) (all : ∀ h ∈ hs, HoldsAt (fun i => σ (i + n)) h) :
       ∀ h ∈ hs.map (·.lift 0 n), HoldsAt σ h := fun h mem => by
     obtain ⟨h', there, rfl⟩ := List.mem_map.mp mem
@@ -1132,6 +1131,7 @@ theorem cases_valid (T : DefinitionCode) (c : InferenceCode) :
   have next (u : Nat) := premises _ (.tail _ (.tail _ (.head _))) (push u ρ)
     (List.forall_mem_append.mpr ⟨List.forall_mem_singleton.mpr fun _ => rfl, moved (push u ρ) 1 given⟩)
   clear premises given moved
+  simp only [PremiseCode.sequent] at zero next
   compared
   rcases Nat.eq_zero_or_pos (value ρ (values[2]?.getD (.idx 0))) with none | some
   · rw [none]
@@ -1139,15 +1139,20 @@ theorem cases_valid (T : DefinitionCode) (c : InferenceCode) :
   · have there := next (value ρ (values[2]?.getD (.idx 0)) - 1)
     rwa [Nat.sub_add_cancel some] at there
 
-/-- **The equations of levels are valid.** -/
-theorem equations_valid (T : DefinitionCode) (c : InferenceCode) : ∀ r ∈ equations, r.Closes T c Valid := by
+/-- **The equations preserve validity for arbitrary trees at their variables.**
+This stronger statement also applies under the hypotheses of a larger language. -/
+theorem equations_keep : ∀ r ∈ equations, r.Keeps Valid := by
   unfold equations
   simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, implies_true, and_true]
   and_intros <;> first
-    | exact cases_valid T c
-    | refine valid_of_values (by simp) (fun sorts values ρ premises => ?_) T c
+    | exact cases_keep
+    | refine keeps_of_values (by simp) (fun sorts values ρ premises => ?_)
   all_goals compared
   all_goals first | omega | simp [premises]
+
+/-- The sorted instances used in the level computation satisfy the same law. -/
+theorem equations_valid (T : DefinitionCode) (c : InferenceCode) : ∀ r ∈ equations, r.Closes T c Valid :=
+  fun r mem Γ hs sorts values _ _ _ => equations_keep r mem sorts values Γ hs
 
 /-- **The logic does not derive `l ≈ m` from `l ≤ m` alone.** So the fact `FactEqual` needs both comparisons: with
 `l = 0` and `m = 1` the first one holds, and `0 ≈ 1` is not derived by the equations of levels. -/

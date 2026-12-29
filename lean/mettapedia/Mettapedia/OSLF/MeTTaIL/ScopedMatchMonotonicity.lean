@@ -112,26 +112,26 @@ theorem matchAtWith_mono
         (captureWith?_mono accept rule spec ambient depth site path assignment name target)
   | bvar expected => cases target <;> simp only [matchAtWith] <;> exact .refl _
   | apply constructor patterns =>
-      cases target <;> (try simp only [matchAtWith]; try exact .refl _)
+      cases target <;> (simp only [matchAtWith]; try exact .refl _)
       rename_i actualConstructor targets
       split
       · exact matchArgsAtWith_mono accept rule spec ambient site path depth assignment
           0 patterns targets
       · exact .refl _
   | lambda binder body =>
-      cases target <;> (try simp only [matchAtWith]; try exact .refl _)
+      cases target <;> (simp only [matchAtWith]; try exact .refl _)
       rename_i actualBinder targetBody
       exact matchAtWith_mono accept rule spec ambient site (path ++ [0]) (depth + 1)
         assignment body targetBody
   | multiLambda arity binders body =>
-      cases target <;> (try simp only [matchAtWith]; try exact .refl _)
+      cases target <;> (simp only [matchAtWith]; try exact .refl _)
       rename_i actualArity actualBinders targetBody
       split
       · exact matchAtWith_mono accept rule spec ambient site (path ++ [0]) (depth + arity)
           assignment body targetBody
       · exact .refl _
   | subst body replacement =>
-      cases target <;> (try simp only [matchAtWith]; try exact .refl _)
+      cases target <;> (simp only [matchAtWith]; try exact .refl _)
       rename_i targetBody targetReplacement
       exact flatMap_mono
         (matchAtWith_mono accept rule spec ambient site (path ++ [0]) (depth + 1)
@@ -139,7 +139,7 @@ theorem matchAtWith_mono
         (fun found _ => matchAtWith_mono accept rule spec ambient site (path ++ [1]) depth
           found replacement targetReplacement)
   | collection kind patterns rest =>
-      cases target <;> (try simp only [matchAtWith]; try exact .refl _)
+      cases target <;> (try simp only [matchAtWith]; exact .refl _)
       rename_i actualKind targets actualRest
       rw [matchAtWith.eq_def, matchAtWith.eq_def]
       dsimp only

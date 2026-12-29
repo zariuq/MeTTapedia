@@ -124,13 +124,15 @@ theorem levels_wf {ls : List VLevel}
 /-- **A field has its declared type** with the parameters and the projections put in: the specification's walk to it
 exists. -/
 theorem field_mean {S : StructureDecl} {ls : List VLevel} {params indices : List Expr} {e e' : Expr} {i : ℕ}
-    {l : VLevel} (declared : S.DeclaredIn E) (wf : S.ctorType.LevelWF S.ctorLevels) (inside : i < S.fields)
+    {l v : VLevel} (declared : S.DeclaredIn E) (stands : S.Stands) (wf : S.ctorType.LevelWF S.ctorLevels)
+    (inside : i < S.fields)
     (hp : params.length = S.params) (hi : indices.length = S.indices) (hl : ls.length = S.levels)
     (hl' : ls.length = S.ctorLevels) (wf' : ∀ l ∈ ls, l.WF U)
     (type : TypedDefEq true pg E eqs U safety Γ (S.app ls (params ++ indices)) (S.app ls (params ++ indices))
       (.sort (S.sort.inst ls)))
     (element : TypedDefEq true pg E eqs U safety Γ e e' (S.app ls (params ++ indices)))
     (field : TypedDefEq true pg E eqs U safety Γ (S.fieldType ls params e i) (S.fieldType ls params e i) (.sort l))
+    (unfolded : ∀ p ∈ S.unfolded ls v, Means pg E eqs U safety Γ p)
     (allowed : projFieldAllowed pg (S.sort.inst ls) l)
     (earlier : ¬ projStructNeverProp pg (S.sort.inst ls) → ∀ k ∈ S.mentionedBefore i,
       TypedDefEq true pg E eqs U safety Γ (S.fieldType ls params e k) (S.fieldType ls params e k) (.sort .zero)) :
@@ -144,9 +146,9 @@ theorem field_mean {S : StructureDecl} {ls : List VLevel} {params indices : List
   have parts {k : ℕ} (small : k < S.params + i) := walk.parts inΔ.le inArgs small
   have last := walk.type inΔ.le inArgs _ le_rfl
   rw [typeAt_step inΔ, ← StructureDecl.fieldType_eq hp le_rfl] at last
-  refine .projDF rfl former ctor declared.signature_length declared.telescope_length inside hp hi hl hl' wf' wf type
-    element walk.types_length walk.domains_length walk.bodies_length walk.start walk.step walk.next ?_ last field
-    allowed
+  refine .projDF rfl former ctor stands (fun hidden => unfolded _ (StructureDecl.mem_unfolded.mpr ⟨hidden, rfl⟩))
+    declared.telescope_length inside hp hi hl hl' wf' wf type element walk.types_length walk.domains_length
+    walk.bodies_length walk.start walk.step walk.next ?_ last field allowed
   intro k above maybe mentioned
   have position : S.params + (k.val - S.params) = k.val := by omega
   have small : k.val - S.params < i := by omega
@@ -168,19 +170,21 @@ theorem added_mean {ps : List J} {j : J} (h : Added pg E eqs U safety ps j)
     exact .extra holds allowed wf₁ wf₂ wf₃ (levels_wf premises) length
   | natLiteral found => exact .natLitDF rfl found (premises _ (.head _))
   | strLiteral found allowed => exact .strLitDF rfl ⟨_, found, allowed⟩ (premises _ (.head _))
-  | field declared wf inside hp hi hl hl' wf' never =>
-    exact field_mean declared wf inside hp hi hl hl' wf' (premises _ (.head _)) (premises _ (.tail _ (.head _)))
-      (premises _ (.tail _ (.tail _ (.head _)))) (.inl never) fun maybe => absurd never maybe
-  | proofField declared wf inside hp hi hl hl' wf' zero =>
-    exact field_mean declared wf inside hp hi hl hl' wf' (premises _ (.head _)) (premises _ (.tail _ (.head _)))
-      (premises _ (.tail _ (.tail _ (.head _)))) (.inr zero) fun _ k member =>
-        premises _ (.tail _ (.tail _ (.tail _ (List.mem_map_of_mem member))))
+  | field declared stands wf inside hp hi hl hl' wf' never =>
+    exact field_mean declared stands wf inside hp hi hl hl' wf' (premises _ (.head _)) (premises _ (.tail _ (.head _)))
+      (premises _ (.tail _ (.tail _ (.head _)))) (fun p member => premises p (List.mem_append_right _ member))
+      (.inl never) fun maybe => absurd never maybe
+  | proofField declared stands wf inside hp hi hl hl' wf' zero =>
+    exact field_mean declared stands wf inside hp hi hl hl' wf' (premises _ (.head _)) (premises _ (.tail _ (.head _)))
+      (premises _ (.tail _ (.tail _ (.head _))))
+      (fun p member => premises p (List.mem_append_left _ (List.mem_append_right _ member))) (.inr zero)
+      fun _ k member => premises _ (List.mem_append_right _ (List.mem_map_of_mem member))
   | @constructed S ls args a A i declared inside length here hl =>
     obtain ⟨_, _, _, _, former⟩ := declared.type
     obtain ⟨_, ctor⟩ := declared.ctor
     have inΔ : S.params + S.fields ≤ S.telescope.length := declared.telescope_length.ge
     have walk := walk_exists (ls := ls) (B := S.result) inΔ length.ge
-    refine .projBeta rfl former ctor declared.signature_length declared.telescope_length hl inside length here
+    refine .projBeta rfl former ctor declared.telescope_length hl inside length here
       walk.types_length walk.domains_length walk.bodies_length walk.start walk.step walk.next (fun k => ?_)
       (premises _ (.head _)) (premises _ (.tail _ (.head _)))
     have small : k.val < args.length := by omega
@@ -194,8 +198,8 @@ theorem added_mean {ps : List J} {j : J} (h : Added pg E eqs U safety ps j)
     obtain ⟨_, _, _, _, former⟩ := declared.type
     obtain ⟨_, ctor⟩ := declared.ctor
     rw [none, same] at former
-    exact .structEta rfl former ctor (by rw [declared.signature_length, none, Nat.add_zero]) declared.telescope_length
-      hl hp (premises _ (.head _)) (premises _ (.tail _ (.head _)))
+    exact .structEta rfl former ctor declared.telescope_length hl hp (premises _ (.head _))
+      (premises _ (.tail _ (.head _)))
 
 variable (pg E eqs U safety)
 

@@ -2,6 +2,8 @@ module
 
 public import Mettapedia.GSLT.LanguageDef.ModuleSource.JudgmentOwnership
 public import Mettapedia.GSLT.LanguageDef.ModuleSource.ParametricAssembly
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ClauseScope
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.LayerSelection
 
 /-!
 # The predecessors of a selected theory
@@ -29,12 +31,23 @@ def localName : Path → List String
   | [x] => [x]
   | _ => []
 
+mutual
 def calls : Expr → List String
   | .ref _ => []
-  | .apply f args => localName f ++ args.flatMap calls
+  | .apply f args => localName f ++ argumentCalls args
   | .join l r | .letIn _ l r => calls l ++ calls r
   | .extend (some e) _ => calls e
   | .extend none _ => []
+termination_by structural e => e
+
+def argumentCalls : List Expr → List String
+  | [] => []
+  | e :: rest => calls e ++ argumentCalls rest
+termination_by structural es => es
+end
+
+theorem argumentCalls_eq (xs : List Expr) : argumentCalls xs = xs.flatMap calls := by
+  induction xs <;> simp [argumentCalls, *]
 
 def required (t : Theory) := t.params.flatMap (fun p => localName p.theory) ++ calls t.body
 
@@ -83,13 +96,15 @@ theorem covers {request : List String} {ts : List Theory}
   exact ⟨fun _ h => List.contains_iff_mem.mp (every _ ((demanded ..).mpr (.inl h))),
     fun t seen _ h => List.contains_iff_mem.mp (every _ ((demanded ..).mpr (.inr ⟨t,seen,h⟩)))⟩
 
-/-- Selection keeps the original production and source span of every
-retained theory. It changes no node inside a retained declaration. -/
+/-- Read the dependency spine before elaborating local notation. An
+unselected declaration contributes neither errors nor spellings. -/
 def retain (tree : Atom) (path : Path) (args : List Expr := []) : Decode Atom := do
   let (kind,im :: name :: items :: rest) ← node tree | throw "missing theory declarations"
   unless kind == "MFile" || kind == "MFileAttached" do throw "expected a module"
   let parts ← (← list items).mapM fun item => do
-    let (t,_) ← ParametricAssembly.theory item
+    -- Resolve the references of the header first. An unrelated body can
+    -- contain a deliberately invalid constructor or clause.
+    let (t,_) ← ParametricAssembly.theory (← DefinitionSyntax.theory item false)
     return (t,item)
   let theories := parts.map Prod.fst
   unless (theories.map Theory.name).Nodup do throw "duplicate theory"
@@ -98,7 +113,8 @@ def retain (tree : Atom) (path : Path) (args : List Expr := []) : Decode Atom :=
   let names := selected.declarations.map Theory.name
   let kept := parts.filter fun p => names.contains p.1.name
   unless kept.map (·.1.name) = names do throw "the selected theory order changed"
-  let smaller ← Judgments.Decode.setItems items (kept.map Prod.snd)
+  let visible ← ClauseScope.theories (kept.map Prod.snd)
+  let smaller ← Judgments.Decode.setItems items (← Layers.selected visible)
   Judgments.Decode.setItems tree (im :: name :: smaller :: rest)
 
 /-- Elaboration still checks every invoked declaration, including

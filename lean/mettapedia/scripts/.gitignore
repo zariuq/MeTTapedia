@@ -1,4 +1,5 @@
 !/.gitignore
+!/test_oslf_product.py
 !/benchmarks/
 /benchmarks/*
 !/benchmarks/closure_response.py

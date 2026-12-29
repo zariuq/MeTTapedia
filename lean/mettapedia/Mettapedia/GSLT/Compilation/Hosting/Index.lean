@@ -37,6 +37,7 @@ public import Mettapedia.GSLT.Compilation.Hosting.Soup.SharedUnknown
 public import Mettapedia.GSLT.Compilation.Hosting.Soup.RewritingModulo
 public import Mettapedia.GSLT.Compilation.Hosting.Soup.RhoReadBack
 public import Mettapedia.GSLT.Compilation.Hosting.Soup.PrefixCCSAdmissible
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.OwnInstances
 public import Mettapedia.GSLT.Compilation.Hosting.Soup.PrefixCCSGrammar
 public import Mettapedia.GSLT.Compilation.Hosting.Soup.RhoPotential
 public import Mettapedia.GSLT.Compilation.Hosting.Soup.RhoPairingCriterion
@@ -1441,9 +1442,10 @@ with a syntactic similarity this is rewriting at the root modulo the bag laws. E
 lower a potential, the firing of a reaction is observed, and the compiled program adds no infinite run. Five of the six
 conditions are necessary for any weak correspondence that relates a term to its initial state, by a witness that
 violates the condition alone; the sixth is necessary for the reading relation. Every presentation the recognizer
-accepts derives, over its term signature, to an admissible presentation with the soup semantics of the presentation
-as read, so the derived program hosts it; the derivation places a bare taken unknown at each former of a member,
-since a presentation that takes a bare unknown is never admissible. Prefix CCS is hosted from its language definition,
+accepts derives, over its term signature, to an admissible presentation, so the derived program hosts its soup
+semantics. The parallel composition of an accepted definition is a space (`Soup.own_of_accepted`): the classes of its
+terms and the classes of its spaces of atoms have the same steps and the same runs, up to the equations of the
+definition. Prefix CCS is hosted from its language definition,
 through a functional bisimulation from its semantics modulo its equations to the soup semantics, which is finer, and
 the classes hosted are exactly those of its sorted closed processes; the hosting of the reflective calculus is
 recovered from the compiler's theorem by read-back, with the relation, observation and potential of the calculus's own
@@ -1554,19 +1556,23 @@ structure StructuralCongruenceEntry : Type 1 where
   derived : type_of% @Soup.derive_admissible
   /-- **Over its term signature**, every presentation the recognizer accepts derives to an admissible presentation. -/
   derivedTerm : type_of% @Soup.termLexicon_admissible
-  /-- **The derived presentation has the soup semantics of the presentation as read**, over its term signature. -/
-  derivedSource : type_of% @Soup.termLexicon_soupSource
-  /-- **The derived program hosts the presentation as read**, for every accepted language over its term
+  /-- **The derived program hosts the presentation read from the definition**, for every accepted language over its term
   signature. -/
   derivedHosting : type_of% @Soup.termHosting
+  /-- **The parallel composition of every accepted definition is a space.** -/
+  space : type_of% @Soup.own_of_accepted
+  /-- **The terms of the definition and its spaces of atoms are one theory**, up to its equations, -/
+  spaceClasses : type_of% @Soup.OwnSteps.classes
+  /-- with the same runs. -/
+  spaceRuns : type_of% @Soup.OwnSteps.runs_iff
+  /-- **Positive example**: the ρ-calculus of `Rho.module`. -/
+  spaceRho : type_of% @Soup.OwnSteps.Rho.same_theory
   /-- **Negative control**: a presentation with a reaction that takes a bare unknown of the soup sort is never
   admissible; an instance at the unit takes no member. -/
   bareNotAdmissible : type_of% @Soup.Presentation.not_admissible_of_bare
-  /-- **Negative control**: as read, the rule `{p, ...rest} ~> {p, ...rest}` is not hosted; the unit has no reaction,
-  while the compiled rule fires at it for ever. -/
+  /-- **Negative control**: as read, the reaction `{p, ...rest} ~> {p, ...rest}` on soups, in which `p` is one member, is
+  not hosted; the unit has no reaction, while the compiled rule fires at it for ever. -/
   bareNotHosted : type_of% @Soup.Ccs.derivedAny_not_hosted
-  /-- **Positive control**: derived, with the unknown at each former of a member, the same rule is hosted. -/
-  bareDerivedHosted : type_of% @Soup.Ccs.anyHosting
   /-- **The classes hosted for prefix CCS are exactly those of its sorted closed processes.** -/
   ccsSorted : type_of% @Soup.Ccs.hosted_iff_admissible
   /-- **Independent reactions are two compiled firings that commute.** When a state holds the taken members of two
@@ -1996,11 +2002,13 @@ noncomputable def structuralCongruence : StructuralCongruenceEntry where
   rhoPairingControl := Soup.RhoOccurrenceAlignment.Controls.maximum_not_deterministic
   derived := Soup.derive_admissible
   derivedTerm := Soup.termLexicon_admissible
-  derivedSource := Soup.termLexicon_soupSource
   derivedHosting := Soup.termHosting
+  space := Soup.own_of_accepted
+  spaceClasses := Soup.OwnSteps.classes
+  spaceRuns := Soup.OwnSteps.runs_iff
+  spaceRho := Soup.OwnSteps.Rho.same_theory
   bareNotAdmissible := Soup.Presentation.not_admissible_of_bare
   bareNotHosted := Soup.Ccs.derivedAny_not_hosted
-  bareDerivedHosted := Soup.Ccs.anyHosting
   ccsSorted := Soup.Ccs.hosted_iff_admissible
   interchange := ScopedBagInterchange.independent_reactions
   interchangeResidual := ScopedBagInterchange.residual

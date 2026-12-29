@@ -25,22 +25,21 @@ namespace Mettapedia.GSLT.Dynamics.ObservationQualified.Applicability.Reuse
 
 open RegionObservations
 
-universe u
+universe u v w
 
-variable {I Q : Type u} {Reply : Q → Type u}
-
-variable {View : Q → Type u}
+section
+variable {I Q : Type u} {Reply : Q → Type v} {View : Q → Type w}
 
 /-- The public answer to an asked question may hide part of the stored
 reply. The policy can still distinguish those replies internally. -/
 def observeAs (project : (q : Q) → Reply q → View q) (asked : Set Q) :
-    Family.{u,u,u} ((q : Q) → Reply q) where
+    Family.{max u v,u,w} ((q : Q) → Reply q) where
   Question := asked
   Answer q := View q.val
   read q f := project q.val (f q.val)
 
-def observe (Reply : Q → Type u) (asked : Set Q) :
-    Family.{u,u,u} ((q : Q) → Reply q) :=
+def observe (Reply : Q → Type v) (asked : Set Q) :
+    Family.{max u v,u,v} ((q : Q) → Reply q) :=
   observeAs (Reply := Reply) (View := Reply) (fun _ => id) asked
 
 variable (old fresh : I → (q : Q) → Reply q)
@@ -55,6 +54,10 @@ The guard needs only the requested question and its old answer. -/
 def guarded (keep : (q : Q) → Reply q → Bool) (i : I) (q : Q) : Reply q :=
   let a := old i q
   if keep q a then a else fresh i q
+
+end
+
+variable {I Q : Type u} {Reply View : Q → Type u} (old fresh : I → (q : Q) → Reply q)
 
 /-- The maximal reuse policy, restricted by the possible changes. A question
 outside the demand places no condition on the policy. -/
@@ -163,11 +166,13 @@ theorem through (middle : I → (q : Q) → Reply q) (cases : Set I) (asked : Se
 
 section Predicates
 
-variable {X Test : Type} (earlier current : X → Test → Prop)
+-- A question may quantify over a signature in a higher universe even
+-- when the only observation is whether that question is derivable.
+variable {X Test : Type u} (earlier current : X → Test → Prop)
 
-def misses (Test : Type) : Set (Sigma fun _ : Test => Prop) := {e | ¬e.2}
+def misses (Test : Type u) : Set (Sigma fun _ : Test => Prop) := {e | ¬e.2}
 
-def hits (Test : Type) : Set (Sigma fun _ : Test => Prop) := {e | e.2}
+def hits (Test : Type u) : Set (Sigma fun _ : Test => Prop) := {e | e.2}
 
 theorem prune (x : X) (q : Test) :
     run earlier current (misses Test) x q ↔ earlier x q ∧ current x q := by

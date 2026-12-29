@@ -16,6 +16,7 @@ declarations Lean 4.38 admits, and which judgments follow from them:
 * `LeanConstants.module`: constants with universe parameters, theorems and axioms;
 * `LeanInductive.module`: inductive types, also mutual and nested ones, their recursors with the equations, structures
   with projections and eta;
+* `LeanRevisions.module`: inferred and recorded permissions;
 * `LeanQuotients.module`: quotients;
 * `LeanLiterals.module`: numbers and texts, and the arithmetic that the kernel computes.
 
@@ -75,7 +76,7 @@ theorem page_right : ParametricDeclarations.extendR ⟨[], {}⟩ Lean438.block =
 /-- **And it is what the loader reads for `Lean438()`.** -/
 theorem language_eq : Lean438.language = .ok page := ParametricDeclarations.language_of_block block_right page_right
 
-theorem number_of_inferences : signature.rules.length = 260 := by kernel_reflexivity
+theorem number_of_inferences : signature.rules.length = 305 := by kernel_reflexivity
 
 end Lean438
 

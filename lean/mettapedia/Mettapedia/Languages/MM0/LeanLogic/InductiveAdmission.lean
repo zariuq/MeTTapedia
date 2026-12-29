@@ -21,6 +21,9 @@ Design principles:
 - **Exact export comparison**: `exportMatchesVInduct b v` recomputes `Spec.Block.blockInfos (.ofV v) false`
   and checks every exported type former, constructor, recursor, rule, universe parameter list, and
   flag field-for-field against `b`.
+- **Parameters written in the type**: `checkInductStep` also asks that the type of the first type
+  former shows the parameters (`Spec.Block.parametersB`), as Lean's kernel does. The elaboration
+  computes types, so a block whose parameters stand behind a definition gets this far.
 - **Soundness through `Check.checkDecl_sound`**: `checkInductStep_sound` derives `v.WF venv`,
   `venv.addInduct v = some venv'`, `VDecl.WF venv (.induct v) venv'`, `Spec.IsErasure` on the
   extended Spec environment, and `LeanCore.EnvClosed venv'`.
@@ -260,18 +263,18 @@ the annotation prefix, sharing the remaining type and keeping the declared
 domain intact for comparison with the export. -/
 def localDomain : VExpr → VExpr
   | e@(.app (.app (.const n _) a) _) =>
-      if KernelRead.annotationArity n = 2 then localDomain a else e
+      if Spec.Expr.annotationArity n = 2 then localDomain a else e
   | e@(.app (.const n _) a) =>
-      if KernelRead.annotationArity n = 1 then localDomain a else e
+      if Spec.Expr.annotationArity n = 1 then localDomain a else e
   | e => e
 
 theorem ofV_localDomain (v : VExpr) :
-    Spec.ofV (localDomain v) = KernelRead.consume (Spec.ofV v) := by
+    Spec.ofV (localDomain v) = Spec.Expr.consumeTypeAnnotations (Spec.ofV v) := by
   induction v using localDomain.induct with
   | case1 _ _ _ _ h ih | case3 _ _ _ h ih =>
-    simp [localDomain, Spec.ofV, KernelRead.consume, h, ih]
+    simp [localDomain, Spec.ofV, Spec.Expr.consumeTypeAnnotations, h, ih]
   | case2 _ _ _ _ h | case4 _ _ _ h =>
-    simp [localDomain, Spec.ofV, KernelRead.consume, h]
+    simp [localDomain, Spec.ofV, Spec.Expr.consumeTypeAnnotations, h]
   | case5 e h₂ h₁ =>
     cases e with
     | app f a =>
@@ -308,7 +311,16 @@ def readTelescope (E : Spec.Env) (eqL : List Spec.Equation) (fuel U : Nat) :
 /-- A field that omits the family needs no head reduction. This is the
 same absence test checked in `Spec.Block.fieldClaims`. In particular,
 unfolding an unrelated predicate could expose a projection outside the
-core fragment even though the declared field itself belongs to it. -/
+core fragment even though the declared field itself belongs to it.
+
+When a written field type mentions `family` under an erasing definition
+(e.g. `discardType MaskedWrap` reducing to `Nat`), `fieldKind` returns
+`.nonrecursive` while `elabFields` intentionally preserves the unreduced
+annotation-stripped `VField.type := localDomain dom`. Keeping `VField.type`
+unreduced matches Lean's kernel recursor minor-premise binder type and
+syntactic `isRec = true` (which blocks structure-eta), while
+`Spec.Block.fieldClaims` verifies positivity via `Spec.Check.fieldOracle`
+(`deepWhnfField`) against a family-free representative. -/
 def fieldKind (ET : Spec.Env) (eqL : List Spec.Equation) (fuel U : Nat)
     (Γ : List Spec.Expr) (family : Lean.Name) (np : Nat) (ty : VExpr) :
     Except String VFieldKind := do
@@ -472,7 +484,8 @@ theorem specStateOfDecls_append_singleton (vOf : BlockMap) (ds : List ArenaDecl)
   simp [specStateOfDecls, List.foldlM_append]
 
 /-- Verified admission check for an inductive block `v` over the preceding declaration prefix
-`earlier`. Uses safe core (`ext := false`), `ProjGuardPolicy.semEqZero`, `arenaAxiomPolicy`
+`earlier`: `Spec.Check.checkDecl`, and the parameters written in the type of the first type former.
+Uses safe core (`ext := false`), `ProjGuardPolicy.semEqZero`, `arenaAxiomPolicy`
 (`allowUnsafe := false`, `allowPartial := false`, `allowedAxioms := none`), and empty arithmetic
 (`arithL := []`). -/
 def checkInductStep (vOf : BlockMap) (fuel : Nat) (earlier : List ArenaDecl)
@@ -481,7 +494,8 @@ def checkInductStep (vOf : BlockMap) (fuel : Nat) (earlier : List ArenaDecl)
   | none => false
   | some (rcis, eqL, quotInit) =>
     Spec.Check.checkDecl false .semEqZero arenaAxiomPolicy
-      (Spec.Check.envOf rcis quotInit) eqL [] fuel (.inductDecl false (.ofV v))
+      (Spec.Check.envOf rcis quotInit) eqL [] fuel (.inductDecl false (.ofV v)) &&
+        Spec.Block.parametersB (.ofV v)
 
 /-- Verified admission check for a quotient declaration over the preceding declaration prefix
 `earlier` (`!quotInit`, `eqInstalledB E`, and all four quotient constant names fresh). -/
@@ -500,8 +514,10 @@ def inductStepVerdict (vOf : BlockMap) (fuel : Nat) (earlier : List ArenaDecl)
   match specStateOfDecls vOf earlier with
   | none => .no
   | some (rcis, eqL, quotInit) =>
-    Spec.Check.verdict false .semEqZero arenaAxiomPolicy
-      (Spec.Check.envOf rcis quotInit) eqL [] fuel (.inductDecl false (.ofV v))
+    if Spec.Block.parametersB (.ofV v) then
+      Spec.Check.verdict false .semEqZero arenaAxiomPolicy
+        (Spec.Check.envOf rcis quotInit) eqL [] fuel (.inductDecl false (.ofV v))
+    else .no
 
 theorem inductStepVerdict_ok_iff (vOf : BlockMap) (fuel : Nat) (earlier : List ArenaDecl)
     (v : VInductDecl) :
@@ -512,13 +528,9 @@ theorem inductStepVerdict_ok_iff (vOf : BlockMap) (fuel : Nat) (earlier : List A
   | some st =>
     rcases st with ⟨rcis, eqL, quotInit⟩
     dsimp only
-    unfold Spec.Check.verdict
-    by_cases h : Spec.Check.checkDecl false .semEqZero arenaAxiomPolicy
-        (Spec.Check.envOf rcis quotInit) eqL [] fuel (.inductDecl false (.ofV v)) = true
-    · simp [h]
-    · simp only [Bool.eq_false_iff.mpr h, Bool.false_eq_true, ↓reduceIte, iff_false]
-      intro hok
-      split at hok <;> cases hok
+    cases Spec.Block.parametersB (.ofV v) with
+    | false => simp
+    | true => simpa only [Bool.and_true, ↓reduceIte] using Spec.Check.verdict_ok_iff
 
 /-- Explicit verifier premise for inductive and quotient admission:
 1. every `.induct b` in `ds` has a witness `v` in `vOf` matching `exportMatchesVInduct b v = true`
@@ -544,9 +556,9 @@ theorem allInductsAdmitted_prefix {vOf : BlockMap} {fuel : Nat} {ds₁ ds₂ : L
     exact h.2 earlier q (later ++ ds₂) (by rw [hsplit, List.append_assoc, List.cons_append])
 
 /-- **Verified inductive step soundness**: when the preceding Spec state `(rcis, eqL, quotInit)`
-erases exactly to `venv` (`Spec.IsErasure`) and `Spec.Check.checkDecl` accepts
+erases exactly to `venv` (`Spec.IsErasure`), `Spec.Check.checkDecl` accepts
 `.inductDecl false (.ofV v)` under safe core (`ext := false`, `arenaAxiomPolicy`, `arithL := []`),
-then:
+and the parameters are written in the type of the first type former, then:
 1. `v.WF venv` holds in `lean4lean`;
 2. `venv.addInduct v = some venv'` succeeds and yields `VDecl.WF venv (.induct v) venv'`;
 3. the extended Spec state `(blockInfos.reverse ++ rcis, eqL ++ blockEqns, quotInit)` erases
@@ -556,7 +568,8 @@ theorem checkInductStep_sound {rcis : List Spec.ConstInfo} {eqL : List Spec.Equa
     {quotInit : Bool} {venv : VEnv} {fuel : Nat} {v : VInductDecl}
     (he : Spec.IsErasure (Spec.Check.envOf rcis quotInit) (fun df => df ∈ eqL) .safe venv)
     (hok : Spec.Check.checkDecl false .semEqZero arenaAxiomPolicy
-      (Spec.Check.envOf rcis quotInit) eqL [] fuel (.inductDecl false (.ofV v)) = true) :
+      (Spec.Check.envOf rcis quotInit) eqL [] fuel (.inductDecl false (.ofV v)) = true)
+    (written : Spec.Block.parametersB (.ofV v) = true) :
     Spec.TypedDeclStep false .semEqZero arenaAxiomPolicy
       (Spec.Check.envOf rcis quotInit, fun df => df ∈ eqL)
       (Spec.Check.envOf ((Spec.Block.blockInfos (.ofV v) false).reverse ++ rcis) quotInit,
@@ -580,7 +593,7 @@ theorem checkInductStep_sound {rcis : List Spec.ConstInfo} {eqL : List Spec.Equa
     have h0 := Spec.Check.checkDecl_sound (ext := false) (pg := .semEqZero)
       (policy := arenaAxiomPolicy) (E := Spec.Check.envOf rcis quotInit)
       (eqs := fun df => df ∈ eqL) (eqL := eqL) (arithL := []) (fuel := fuel)
-      (fun _ h => h) (fun _ _ _ h => nomatch h) hok
+      (fun _ h => h) (fun _ _ _ h => nomatch h) hok written
     simpa only [Spec.Check.Decl.env, Spec.Check.Decl.eqs, Spec.Check.foldl_extend_envOf, hEqsPred]
       using h0
   simp only [Spec.Check.checkDecl, Bool.and_eq_true, List.all_eq_true, Bool.not_eq_true',
@@ -669,7 +682,7 @@ theorem checkQuotStep_sound {rcis : List Spec.ConstInfo} {eqL : List Spec.Equati
     have h0 := Spec.Check.checkDecl_sound (ext := false) (pg := .semEqZero)
       (policy := arenaAxiomPolicy) (E := Spec.Check.envOf rcis quotInit)
       (eqs := fun df => df ∈ eqL) (eqL := eqL) (arithL := []) (fuel := fuel)
-      (fun _ h => h) (fun _ _ _ h => nomatch h) hok
+      (fun _ h => h) (fun _ _ _ h => nomatch h) hok rfl
     simpa only [Spec.Check.Decl.env, Spec.Check.Decl.eqs, hEnvEq, hEqsPred] using h0
   simp only [Spec.Check.checkDecl, Bool.and_eq_true, Bool.not_eq_true', List.all_eq_true,
     Option.isNone_iff_eq_none] at hok
@@ -690,5 +703,286 @@ theorem checkQuotStep_sound {rcis : List Spec.ConstInfo} {eqL : List Spec.Equati
   exact ⟨hstep, hready, venv', hadd, .quot hready hadd, he', LeanCore.EnvClosed.of_ordered he'.1⟩
 
 #print axioms checkInductStep_sound
+#print axioms checkQuotStep_sound
+
+/-! ## Positive and negative regression controls for erased/masked family occurrences -/
+
+namespace MaskedWrapControls
+
+def type0V : VExpr := .sort (.succ .zero)
+def natV : VExpr := .const `Nat []
+def discardTypeName : Lean.Name := `discardType
+def maskedWrapName : Lean.Name := `MaskedWrap
+def maskedWrapCtorName : Lean.Name := `MaskedWrap.wrap
+def maskedWrapRecName : Lean.Name := `MaskedWrap.rec
+
+def natCtor0 : VConstructor :=
+  { name := `Nat.zero, params := [], fields := [], ret := [] }
+
+def natCtor1 : VConstructor :=
+  { name := `Nat.succ, params := [],
+    fields := [{ dom := natV, type := natV, level := .succ .zero, kind := .recursive [] 0 [] }],
+    ret := [] }
+
+def natDecl : VInductDecl :=
+  { uvars := 0
+    params := []
+    types := [{
+      name := `Nat, type := type0V, indices := [], level := .succ .zero,
+      ctors := [natCtor0, natCtor1], container := none
+    }] }
+
+def natRecTypeV : VExpr := ((Spec.InductDecl.ofV natDecl).recType 0).eraseV
+def natRule0RhsV : VExpr := ((Spec.InductDecl.ofV natDecl).iotaRule 0 0 (.ofV natCtor0)).rhs.eraseV
+def natRule1RhsV : VExpr := ((Spec.InductDecl.ofV natDecl).iotaRule 1 0 (.ofV natCtor1)).rhs.eraseV
+
+def natBlock : ArenaInductBlock :=
+  { types := [{
+      name := `Nat, levelParams := [], type := type0V, typeClosed := trivial,
+      numParams := 0, numIndices := 0, numNested := 0, all := [`Nat], ctors := [`Nat.zero, `Nat.succ],
+      isRec := true, isReflexive := false, isUnsafe := false
+    }]
+    ctors := [
+      { name := `Nat.zero, levelParams := [], type := natV, typeClosed := trivial,
+        induct := `Nat, cidx := 0, numParams := 0, numFields := 0, isUnsafe := false },
+      { name := `Nat.succ, levelParams := [], type := .forallE natV natV,
+        typeClosed := ⟨trivial, trivial⟩,
+        induct := `Nat, cidx := 1, numParams := 0, numFields := 1, isUnsafe := false }
+    ]
+    recs := [{
+      name := `Nat.rec, levelParams := [`u],
+      type := natRecTypeV, typeClosed := (closedN_iff 0 _).mp rfl,
+      all := [`Nat], numParams := 0, numIndices := 0, numMotives := 1, numMinors := 2,
+      rules := [
+        { ctor := `Nat.zero, nfields := 0, rhs := natRule0RhsV, rhsClosed := (closedN_iff 0 _).mp rfl },
+        { ctor := `Nat.succ, nfields := 1, rhs := natRule1RhsV, rhsClosed := (closedN_iff 0 _).mp rfl }
+      ],
+      k := false, isUnsafe := false
+    }]
+    typesNonEmpty := by simp }
+
+def discardDefn : ArenaDef :=
+  { name := discardTypeName
+    levelParams := []
+    type := .forallE type0V type0V
+    value := .lam type0V natV
+    typeClosed := ⟨trivial, trivial⟩
+    valueClosed := ⟨trivial, trivial⟩
+    isOpaque := false }
+
+def maskedFieldV : VExpr := .app (.const discardTypeName []) (.const maskedWrapName [])
+def maskedCtorTyV : VExpr := .forallE maskedFieldV (.const maskedWrapName [])
+
+def maskedCtor0 : VConstructor :=
+  { name := maskedWrapCtorName, params := [],
+    fields := [{ dom := maskedFieldV, type := maskedFieldV, level := .succ .zero, kind := .nonrecursive }],
+    ret := [] }
+
+def maskedExpectedV : VInductDecl :=
+  { uvars := 0
+    params := []
+    types := [{
+      name := maskedWrapName, type := type0V, indices := [], level := .succ .zero,
+      ctors := [maskedCtor0], container := none
+    }] }
+
+def maskedRecTypeV : VExpr := ((Spec.InductDecl.ofV maskedExpectedV).recType 0).eraseV
+def maskedRule0RhsV : VExpr :=
+  ((Spec.InductDecl.ofV maskedExpectedV).iotaRule 0 0 (.ofV maskedCtor0)).rhs.eraseV
+
+def maskedBlock : ArenaInductBlock :=
+  { types := [{
+      name := maskedWrapName, levelParams := [], type := type0V, typeClosed := trivial,
+      numParams := 0, numIndices := 0, numNested := 0, all := [maskedWrapName],
+      ctors := [maskedWrapCtorName], isRec := true, isReflexive := false, isUnsafe := false
+    }]
+    ctors := [{
+      name := maskedWrapCtorName, levelParams := [], type := maskedCtorTyV,
+      typeClosed := ⟨⟨trivial, trivial⟩, trivial⟩,
+      induct := maskedWrapName, cidx := 0, numParams := 0, numFields := 1, isUnsafe := false
+    }]
+    recs := [{
+      name := maskedWrapRecName, levelParams := [`u],
+      type := maskedRecTypeV, typeClosed := (closedN_iff 0 _).mp rfl,
+      all := [maskedWrapName], numParams := 0, numIndices := 0, numMotives := 1, numMinors := 1,
+      rules := [{
+        ctor := maskedWrapCtorName, nfields := 1,
+        rhs := maskedRule0RhsV, rhsClosed := (closedN_iff 0 _).mp rfl
+      }],
+      k := false, isUnsafe := false
+    }]
+    typesNonEmpty := by simp }
+
+def natBlockMap : BlockMap := fun nm => if Spec.nameEqB nm `Nat then some natDecl else none
+def maskedPrefixDecls : List ArenaDecl := [.induct natBlock, .defn discardDefn]
+
+def maskedEnv : Spec.Env :=
+  Spec.Check.envOf
+    ((Spec.ConstInfo.defnInfo discardTypeName 0 (Spec.ofV discardDefn.type) (Spec.ofV discardDefn.value) .safe) ::
+      (Spec.Block.blockInfos (.ofV natDecl) false).reverse)
+    false
+
+def maskedEqL : List Spec.Equation := Spec.Block.blockEqns (.ofV natDecl) false
+
+/-- **Positive control (`MaskedWrap`)**: `elaborateInductBlock5a` classifies `discardType MaskedWrap`
+as `.nonrecursive` while preserving the written field binder `VField.type = discardType MaskedWrap`. -/
+theorem pos_maskedWrap_elaborate :
+    elaborateInductBlock5a maskedEnv maskedEqL 32 maskedBlock.source = .ok maskedExpectedV :=
+  rfl
+
+/-- **Positive control (`MaskedWrap`)**: `checkInductStep` admits `MaskedWrap` via
+`Spec.Block.fieldClaims` (`FieldOracle.expose` / `deepWhnfField`), while preserving syntactic
+`isRec = true`, empty `etaRules`, and exact export match against Lean's recursor. -/
+theorem pos_maskedWrap_admitted_and_matches :
+    checkInductStep natBlockMap 32 maskedPrefixDecls maskedExpectedV = true ∧
+    exportMatchesVInduct maskedBlock maskedExpectedV = true ∧
+    Spec.Block.isRecB (.ofV maskedExpectedV) = true ∧
+    (Spec.InductDecl.ofV maskedExpectedV).etaRules = [] :=
+  ⟨rfl, rfl, rfl, rfl⟩
+
+/-- **Positive control (`MaskedWrapArr`)**: masked family occurrence under a binder
+`(Nat → discardType MaskedWrapArr) → MaskedWrapArr` is also elaborated and admitted. -/
+def maskedArrName : Lean.Name := `MaskedWrapArr
+def maskedArrCtorName : Lean.Name := `MaskedWrapArr.wrap
+def maskedArrFieldV : VExpr :=
+  .forallE natV (.app (.const discardTypeName []) (.const maskedArrName []))
+
+def maskedArrExpectedV : VInductDecl :=
+  { uvars := 0
+    params := []
+    types := [{
+      name := maskedArrName, type := type0V, indices := [], level := .succ .zero,
+      ctors := [{
+        name := maskedArrCtorName, params := [],
+        fields := [{ dom := maskedArrFieldV, type := maskedArrFieldV,
+                     level := .imax (.succ .zero) (.succ .zero), kind := .nonrecursive }],
+        ret := []
+      }],
+      container := none
+    }] }
+
+def maskedArrSrc : ArenaInductSource :=
+  { levelParams := [], numParams := 0, isUnsafe := false,
+    types := [(maskedArrName, type0V)],
+    ctors := [(maskedArrCtorName, maskedArrName, .forallE maskedArrFieldV (.const maskedArrName []))] }
+
+theorem pos_maskedWrapArr_admitted :
+    elaborateInductBlock5a maskedEnv maskedEqL 32 maskedArrSrc = .ok maskedArrExpectedV ∧
+    checkInductStep natBlockMap 32 maskedPrefixDecls maskedArrExpectedV = true :=
+  ⟨rfl, rfl⟩
+
+/-- **Negative control 1**: tampering `isRec := false` on `MaskedWrap` fails `exportMatchesVInduct`. -/
+def maskedBlockTamperedIsRec : ArenaInductBlock :=
+  { maskedBlock with
+    types := maskedBlock.types.map fun t => { t with isRec := false }
+    typesNonEmpty := by simp [maskedBlock] }
+
+theorem neg_maskedWrap_tampered_isRec :
+    exportMatchesVInduct maskedBlockTamperedIsRec maskedExpectedV = false :=
+  rfl
+
+/-- **Negative control 2**: replacing the recursor binder `discardType MaskedWrap` with the reduced
+type `Nat` disagrees with Lean's exported recursor (`exportMatchesVInduct = false`). -/
+def maskedReducedCtor0 : VConstructor :=
+  { name := maskedWrapCtorName, params := [],
+    fields := [{ dom := maskedFieldV, type := natV, level := .succ .zero, kind := .nonrecursive }],
+    ret := [] }
+
+def maskedReducedV : VInductDecl :=
+  { uvars := 0, params := [], types := [{
+      name := maskedWrapName, type := type0V, indices := [], level := .succ .zero,
+      ctors := [maskedReducedCtor0], container := none }] }
+
+def maskedBlockTamperedRec : ArenaInductBlock :=
+  { maskedBlock with
+    recs := [{
+      name := maskedWrapRecName, levelParams := [`u],
+      type := ((Spec.InductDecl.ofV maskedReducedV).recType 0).eraseV,
+      typeClosed := (closedN_iff 0 _).mp rfl,
+      all := [maskedWrapName], numParams := 0, numIndices := 0, numMotives := 1, numMinors := 1,
+      rules := [{
+        ctor := maskedWrapCtorName, nfields := 1,
+        rhs := ((Spec.InductDecl.ofV maskedReducedV).iotaRule 0 0 (.ofV maskedReducedCtor0)).rhs.eraseV,
+        rhsClosed := (closedN_iff 0 _).mp rfl
+      }],
+      k := false, isUnsafe := false
+    }] }
+
+theorem neg_maskedWrap_tampered_rec :
+    exportMatchesVInduct maskedBlockTamperedRec maskedExpectedV = false :=
+  rfl
+
+/-- **Negative control 3**: direct non-strictly-positive `(BadNeg → Nat) → BadNeg` is refused by
+`checkInductStep`. -/
+def badNegName : Lean.Name := `BadNeg
+def badNegFieldV : VExpr := .forallE (.const badNegName []) natV
+
+def badNegExpectedV : VInductDecl :=
+  { uvars := 0, params := [], types := [{
+      name := badNegName, type := type0V, indices := [], level := .succ .zero,
+      ctors := [{
+        name := `BadNeg.mk, params := [],
+        fields := [{ dom := badNegFieldV, type := badNegFieldV,
+                     level := .succ .zero, kind := .nonrecursive }],
+        ret := []
+      }], container := none }] }
+
+def badNegBlock : ArenaInductBlock :=
+  { types := [{
+      name := badNegName, levelParams := [], type := type0V, typeClosed := trivial,
+      numParams := 0, numIndices := 0, numNested := 0, all := [badNegName], ctors := [`BadNeg.mk],
+      isRec := true, isReflexive := false, isUnsafe := false
+    }]
+    ctors := [{
+      name := `BadNeg.mk, levelParams := [], type := .forallE badNegFieldV (.const badNegName []),
+      typeClosed := ⟨⟨trivial, trivial⟩, trivial⟩,
+      induct := badNegName, cidx := 0, numParams := 0, numFields := 1, isUnsafe := false
+    }]
+    recs := []
+    typesNonEmpty := by simp }
+
+theorem neg_badNeg_refused :
+    checkInductStep natBlockMap 32 [.induct natBlock] badNegExpectedV = false :=
+  rfl
+
+/-- **Negative control 4**: definition-masked non-strictly-positive `(idTy BadNeg → Nat) → BadNeg`
+is also refused by `checkInductStep`. -/
+def idTyDefn : ArenaDef :=
+  { name := `idTy, levelParams := [], type := .forallE type0V type0V, value := .lam type0V (.bvar 0),
+    typeClosed := ⟨trivial, trivial⟩, valueClosed := ⟨trivial, Nat.zero_lt_one⟩, isOpaque := false }
+
+def maskedBadNegFieldV : VExpr := .forallE (.app (.const `idTy []) (.const badNegName [])) natV
+
+def maskedBadNegExpectedV : VInductDecl :=
+  { uvars := 0, params := [], types := [{
+      name := badNegName, type := type0V, indices := [], level := .succ .zero,
+      ctors := [{
+        name := `BadNeg.mk, params := [],
+        fields := [{ dom := maskedBadNegFieldV, type := maskedBadNegFieldV,
+                     level := .succ .zero, kind := .nonrecursive }],
+        ret := []
+      }], container := none }] }
+
+def maskedBadNegBlock : ArenaInductBlock :=
+  { badNegBlock with
+    ctors := [{
+      name := `BadNeg.mk, levelParams := [], type := .forallE maskedBadNegFieldV (.const badNegName []),
+      typeClosed := ⟨⟨⟨trivial, trivial⟩, trivial⟩, trivial⟩,
+      induct := badNegName, cidx := 0, numParams := 0, numFields := 1, isUnsafe := false
+    }] }
+
+theorem neg_maskedBadNeg_refused :
+    checkInductStep natBlockMap 32 [.induct natBlock, .defn idTyDefn] maskedBadNegExpectedV = false :=
+  rfl
+
+#print axioms pos_maskedWrap_elaborate
+#print axioms pos_maskedWrap_admitted_and_matches
+#print axioms pos_maskedWrapArr_admitted
+#print axioms neg_maskedWrap_tampered_isRec
+#print axioms neg_maskedWrap_tampered_rec
+#print axioms neg_badNeg_refused
+#print axioms neg_maskedBadNeg_refused
+
+end MaskedWrapControls
 
 end Mettapedia.Languages.MM0.LeanLogic.InductiveAdmission

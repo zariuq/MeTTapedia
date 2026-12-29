@@ -187,7 +187,7 @@ theorem printItems_sound (g : Grammar) {N : Nat}
         simp only [↓reduceIte, Option.some.injEq] at h
         subst h
         exact (derivesItems_lits g _ [] _ []).mpr ⟨[], by simp, .nil⟩
-      · rw [if_neg hr] at h
+      · rw [ite_eq_right hr] at h
         exact absurd h (by simp)
   | cons kid kids ihk =>
       intro rhs toks hh h
@@ -202,7 +202,7 @@ theorem printItems_sound (g : Grammar) {N : Nat}
       | .tok c :: rest, .leaf c' x =>
           simp only at h
           by_cases hcond : (c == c' && g.tokenSorts.contains c && g.inSort c x) = true
-          · rw [if_pos hcond] at h
+          · rw [ite_eq_left hcond] at h
             simp only [Bool.and_eq_true, beq_iff_eq] at hcond
             obtain ⟨⟨rfl, hc⟩, hx⟩ := hcond
             cases hp : printItems g rest kids with
@@ -212,7 +212,7 @@ theorem printItems_sound (g : Grammar) {N : Nat}
                 subst h
                 exact (derivesItems_lits g _ _ _ _).mpr
                   ⟨x :: toks', rfl, .tok c x hc hx (ihk rest toks' hkids hp)⟩
-          · rw [if_neg hcond] at h
+          · rw [ite_eq_right hcond] at h
             exact absurd h (by simp)
       | .tok c :: rest, .node _ _ => simp at h
       | .nt n :: rest, .leaf _ _ => simp at h
@@ -224,7 +224,7 @@ theorem printItems_sound (g : Grammar) {N : Nat}
               obtain ⟨s, sub⟩ := pr
               simp only [hpt] at h
               by_cases hs : (s == n) = true
-              · rw [if_pos hs] at h
+              · rw [ite_eq_left hs] at h
                 simp only [beq_iff_eq] at hs
                 subst hs
                 cases hp : printItems g rest kids with
@@ -234,7 +234,7 @@ theorem printItems_sound (g : Grammar) {N : Nat}
                     subst h
                     refine (derivesItems_lits g _ _ _ _).mpr ⟨sub ++ toks', by simp, ?_⟩
                     exact .nt s (ih _ s sub hkid hpt) (ihk rest toks' hkids hp)
-              · rw [if_neg hs] at h
+              · rw [ite_eq_right hs] at h
                 exact absurd h (by simp)
       | [], _ => simp at h
       | .lit _ :: _, _ => simp at h
@@ -257,12 +257,12 @@ theorem printTree_sound (g : Grammar) :
       | leaf c x =>
           unfold printTree at h
           by_cases hcond : (g.tokenSorts.contains c && g.inSort c x) = true
-          · rw [if_pos hcond] at h
+          · rw [ite_eq_left hcond] at h
             simp only [Option.some.injEq, Prod.mk.injEq] at h
             obtain ⟨rfl, rfl⟩ := h
             simp only [Bool.and_eq_true] at hcond
             exact .leaf c x hcond.1 hcond.2
-          · rw [if_neg hcond] at h
+          · rw [ite_eq_right hcond] at h
             exact absurd h (by simp)
       | node label kids =>
           unfold printTree at h

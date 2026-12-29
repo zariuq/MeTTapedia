@@ -35,7 +35,7 @@ open Mettapedia.Languages.Lean.Spec.Expr (forallTel)
 
 /-- **A structure, as its declaration gives it**: the type `name : ∀ signature, Sort sort`, with parameters and then
 indices, and its only constructor `ctor : ∀ telescope, result`, whose arguments are the parameters and then the
-fields. -/
+fields. The type may be declared at a definition that stands for `∀ signature, Sort sort` (`declared`). -/
 structure StructureDecl where
   /-- The name of the type. -/
   name : Name
@@ -61,6 +61,8 @@ structure StructureDecl where
   telescope : List Expr
   /-- The type that the constructor builds an element of. -/
   result : Expr
+  /-- The declared type of `name`. Unless something else is said, it is written as `∀ signature, Sort sort`. -/
+  declared : Expr := forallTel signature (.sort sort)
 
 namespace StructureDecl
 
@@ -70,15 +72,25 @@ variable (S : StructureDecl)
 def ctorType : Expr := forallTel S.telescope S.result
 
 /-- The environment `E` declares the structure: its type, its only constructor, as many types as there are arguments,
-and a closed type for the constructor. The remaining entries of the two declarations are arbitrary. -/
+and closed types for both. The remaining entries of the two declarations are arbitrary. -/
 structure DeclaredIn (E : Env) : Prop where
-  type : ∃ nested all reflexive isUnsafe, E.lookup S.name = some (.inductInfo S.name S.levels
-    (forallTel S.signature (.sort S.sort)) S.params S.indices nested all [S.ctor] S.recursive reflexive isUnsafe)
+  type : ∃ nested all reflexive isUnsafe, E.lookup S.name = some (.inductInfo S.name S.levels S.declared S.params
+    S.indices nested all [S.ctor] S.recursive reflexive isUnsafe)
   ctor : ∃ isUnsafe, E.lookup S.ctor = some (.ctorInfo S.ctor S.ctorLevels S.ctorType S.name 0 S.params S.fields
     isUnsafe)
-  signature_length : S.signature.length = S.params + S.indices
   telescope_length : S.telescope.length = S.params + S.fields
+  type_closed : S.declared.ClosedN 0
   closed : S.ctorType.ClosedN 0
+
+/-- **The declared type stands for `∀ signature, Sort sort`**, with one type for each parameter and index: it is written
+like this, or it is not written as a product over a sort. In the second case the two have to be equal, which is a
+premise where the type of a field is derived. -/
+def Stands : Prop := S.declared.ArityForm S.levels (S.params + S.indices) S.signature S.sort
+
+theorem stands_of_written (written : S.declared = forallTel S.signature (.sort S.sort))
+    (length : S.signature.length = S.params + S.indices) : S.Stands := by
+  rw [Stands, written]
+  exact .literal length
 
 /-- The type applied to arguments, at the levels `ls`. -/
 def app (ls : List VLevel) (args : List Expr) : Expr := (Expr.const S.name ls).appN args

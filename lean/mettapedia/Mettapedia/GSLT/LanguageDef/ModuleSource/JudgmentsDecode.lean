@@ -16,10 +16,10 @@ labelled syntax trees, as every block does. These decoders read such trees as th
 patterns keep their authored names as every other row's do.
 
 * `declaration`: `JInputs` (`j(A, B);`), `JOutputs` (`j(A) -> (B);`), `JStep` (`j(A) ~> (B);`),
-  `JEquation` (`j(A) == (B);`).
+  `JPath` (`j(A) ~>* (B);`), `JEquation` (`j(A) == (B);`).
 * `call`: `JApply` (`j(p, …)`). The block reader expands local infix forms and the
   combined binder and assumption through `Judgments.Notation` first.
-* `premise`: `JPCall`; `JPFresh` (`fresh x:A in {…}`) and `JPWith` (`with j(…) in {…}`), whose
+* `premise`: `JPCall`, `JPAbsent` (`not j(a)`), `JPFresh` (`fresh x:A in {…}`) and `JPWith` (`with j(…) in {…}`), whose
   first word the grammar reads as an identifier, so the decoder checks its spelling; `JPEquation`
   (`[A] l == r`), `JPStep` (`[A] l ~> r`), `JPStepBetween` (`[A, B] l ~> r`), `JPPath`
   (`[A] l ~>* r`), `JPPathBetween` (`[A, B] l ~>* r`).
@@ -46,16 +46,18 @@ open LbnfDecode (Decode node list token typeExpr pattern bindings Child subterms
 
 /-- The sorts of a declaration's places. -/
 def sorts (atom : Atom) : Decode (List TypeExpr) := do
-  (← list atom).mapM typeExpr
+  (← list atom).mapM fun field => do typeExpr (← Notation.argumentType field)
 
 /-- **A judgment declaration.** -/
 def declaration (atom : Atom) : Decode Declaration := do
-  match ← node atom with
+  match ← node (← Notation.signature atom) with
   | ("JInputs", [name, inputs]) => pure ⟨← token name, ← sorts inputs, [], .ordinary⟩
   | ("JOutputs", [name, inputs, outputs]) =>
       pure ⟨← token name, ← sorts inputs, ← sorts outputs, .ordinary⟩
   | ("JStep", [name, inputs, outputs]) =>
       pure ⟨← token name, ← sorts inputs, ← sorts outputs, .step⟩
+  | ("JPath", [name, inputs, outputs]) =>
+      pure ⟨← token name, ← sorts inputs, ← sorts outputs, .path⟩
   | ("JEquation", [name, inputs, outputs]) =>
       pure ⟨← token name, ← sorts inputs, ← sorts outputs, .equation⟩
   | (label, _) => throw s!"unexpected judgment declaration {label}"
@@ -70,6 +72,8 @@ def call (atom : Atom) : Decode Call := do
 def premise (atom : Atom) : Decode Premise := do
   match ← subterms atom with
   | ("JPCall", [judgment]) => pure (.call (← call judgment))
+  | ("JPAbsent", [word, judgment]) =>
+      pure (.call (← Notation.absence word (← call judgment)))
   | ("JPFresh", [keyword, name, sort, body]) =>
       let word ← token keyword
       unless word == "fresh" do throw s!"a binder premise begins with fresh, found {word}"
@@ -174,7 +178,7 @@ evidence in source order. -/
 def annotated (tree : Atom) : Decode (Document × List (String × Blocks)) := do
   let (label, im :: name :: theories :: suffix) ← node tree | throw "expected module"
   unless label == "MFile" || label == "MFileAttached" do throw "expected module"
-  let results ← (← list theories).mapM splitTheory
+  let results ← (← list (← DefinitionSyntax.theories theories)).mapM splitTheory
   let language ← setItems theories (results.map Prod.snd)
   let plain ← setItems tree (im :: name :: language :: suffix)
   return (← LbnfDecode.decodeDocument plain, results.map Prod.fst)
@@ -272,6 +276,10 @@ def eqDeclaration : Declaration := ⟨"eq", [.base "Expr", .base "Expr", .base "
 #guard !decodes (declaration typingTree) ⟨"typing", [.base "Expr", .base "Expr"], [], .ordinary⟩
 #guard decodes (declaration (nodeOf "JStep" [ident "step", listOf [base "A"], listOf [base "B"]]))
   ⟨"step", [.base "A"], [.base "B"], .step⟩
+#guard decodes (declaration (nodeOf "JPath" [ident "visit", listOf [base "A"], listOf [base "B"]]))
+  ⟨"visit", [.base "A"], [.base "B"], .path⟩
+#guard !decodes (declaration (nodeOf "JPath" [ident "visit", listOf [base "A"], listOf [base "B"]]))
+  ⟨"visit", [.base "A"], [.base "B"], .step⟩
 #guard decodes
     (declaration (nodeOf "JEquation" [ident "conv", listOf [base "A"], listOf [base "A"]]))
   ⟨"conv", [.base "A"], [.base "A"], .equation⟩

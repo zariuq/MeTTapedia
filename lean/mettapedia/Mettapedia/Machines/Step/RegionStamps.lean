@@ -114,7 +114,7 @@ theorem stampFrom_le_iff (region : K → Prop) [DecidablePred region] (tick t : 
       · rintro ⟨first, rest⟩
         have notIn : ¬ region w.key := by
           intro inside
-          rw [if_pos inside] at first
+          rw [ite_eq_left inside] at first
           omega
         refine ⟨notIn, ?_⟩
         have below : ∀ (n : ℕ) (vs : List (Write K)), tick < n → stampFrom region n vs ≤ tick →
@@ -128,12 +128,12 @@ theorem stampFrom_le_iff (region : K → Prop) [DecidablePred region] (tick t : 
             rw [max_le_iff] at le
             rcases List.mem_cons.mp hu with rfl | hu
             · intro inside
-              rw [if_pos inside] at le
+              rw [ite_eq_left inside] at le
               omega
             · exact ihv (n + 1) (by omega) le.2 u hu
         exact below (tick + 1) ws (by omega) rest
       · rintro ⟨notIn, rest⟩
-        refine ⟨by rw [if_neg notIn]; exact Nat.zero_le _, ?_⟩
+        refine ⟨by rw [ite_eq_right notIn]; exact Nat.zero_le _, ?_⟩
         have quiet : ∀ (n : ℕ) (vs : List (Write K)), (∀ v ∈ vs, ¬ region v.key) →
             stampFrom region n vs = 0 := by
           intro n vs
@@ -142,7 +142,7 @@ theorem stampFrom_le_iff (region : K → Prop) [DecidablePred region] (tick t : 
           | cons v vs ihv =>
             intro h
             unfold stampFrom
-            rw [if_neg (h v (List.mem_cons_self ..)),
+            rw [ite_eq_right (h v (List.mem_cons_self ..)),
               ihv (n + 1) fun u hu => h u (List.mem_cons_of_mem _ hu)]
             rfl
         rw [quiet (tick + 1) ws rest]

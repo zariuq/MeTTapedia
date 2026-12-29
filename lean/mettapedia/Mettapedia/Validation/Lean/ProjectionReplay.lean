@@ -416,7 +416,7 @@ private theorem field_valid {tn : Lean.Name} {r : Check.StructRec}
   obtain ⟨ty,domains,bodies,ht,hd,hb,h0,he,hpi,hinst,_,hg⟩ :=
     LitWalk.append params.trace fields.trace
   simp only [sizes.2.1,List.length_map,List.length_range] at ht hd hb he
-  refine .projDF rfl hi hc hΓT hΔC sizes.1 sizes.2.1 sizes.2.2 sorts.1 sorts.2.1 sorts.2.2.1
+  refine .projLiteral rfl hi hc hΓT hΔC sizes.1 sizes.2.1 sizes.2.2 sorts.1 sorts.2.1 sorts.2.2.1
     sorts.2.2.2 typed eq ht hd hb h0
     (fun k => hpi ⟨k.val,by simp [sizes.2.1,k.isLt]⟩)
     (fun k => hinst ⟨k.val,by simp [sizes.2.1,k.isLt]⟩) ?_ (he.trans (congrArg some stop))
@@ -496,12 +496,12 @@ private def projectCtor (known : Known h) (p v : Entry h u Γ) (argProofs : List
           let derivs ← w.derivs
           return .projBeta (record tn r) i ls (args.take r.nP) (args.drop r.nP) v.left p.type
             (derivs.take r.nP) (derivs.drop r.nP) (← p.deriv) (← v.deriv)), by
-          obtain ⟨_,_,_,_,_,hi,hc,hΓT,hΔC⟩ := Check.structRec?_sound (known.env_eq ▸ found)
+          obtain ⟨_,_,_,_,_,hi,hc,_,hΔC⟩ := Check.structRec?_sound (known.env_eq ▸ found)
           obtain ⟨aTys,doms,bodies,hlen,hdl,hbl,h0,_,hlit,hnext,htyped⟩ := w.trace
           rw [ok.2.1] at hlen hdl hbl
           have fit (k : Fin (r.nP + r.nF)) : k.val < args.length := by
             rw [ok.2.1]; exact k.isLt
-          exact .projBeta rfl hi hc hΓT hΔC ok.2.2.2 ok.1 ok.2.1 ok.2.2.1 hlen hdl hbl h0
+          exact .projBeta rfl hi hc hΔC ok.2.2.2 ok.1 ok.2.1 ok.2.2.1 hlen hdl hbl h0
             (fun k => hlit ⟨k.val,fit k⟩) (fun k => hnext ⟨k.val,fit k⟩)
             (fun k => htyped ⟨k.val,fit k⟩) de dv⟩
     else none
@@ -518,10 +518,9 @@ private def expandStruct (known : Known h) (e a : Entry h u Γ) : Option (Entry 
     if ok : r.nI = 0 ∧ r.isRec = false ∧ ps.length = r.nP ∧ ls.length = r.indU then
       return ⟨e.left,rhs,T,
         do return .structEta (record tn r) ls ps e.left (← e.deriv) (← a.deriv), by
-        obtain ⟨_,_,_,_,_,hi,hc,hΓT,hΔC⟩ := Check.structRec?_sound (known.env_eq ▸ found)
+        obtain ⟨_,_,_,_,_,hi,hc,_,hΔC⟩ := Check.structRec?_sound (known.env_eq ▸ found)
         rw [ok.1,ok.2.1] at hi
-        rw [ok.1,Nat.add_zero] at hΓT
-        exact .structEta rfl hi hc hΓT hΔC ok.2.2.2 ok.2.2.1 de da⟩
+        exact .structEta rfl hi hc hΔC ok.2.2.2 ok.2.2.1 de da⟩
     else none
 
 /-! ## Literals and the kernel's arithmetic on them -/
@@ -923,7 +922,7 @@ private def admitBlock {mode : LitMode} (probes : Nat) (known : Known h) (blocks
           known.equationList [] checkerFuel .quotDecl = true then
         .ok ⟨fun _ => none, matching, known.env_eq ▸
           Check.checkDecl_sound known.equationList_allowed
-            (fun _ _ _ ho => (List.not_mem_nil ho).elim) ok⟩
+            (fun _ _ _ ho => (List.not_mem_nil ho).elim) ok rfl⟩
       else .error (.declined "quotient admission checker refused declaration")
     else .error (.rejected "exported quotient declaration disagrees with canonical Spec.quotInfos")
 where

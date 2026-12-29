@@ -121,6 +121,9 @@ theorem hasLooseBVar_rename (e : Expr) (k : Nat) :
 theorem levelWF_rename (e : Expr) (U : Nat) : (e.rename f).LevelWF U ↔ e.LevelWF U := by
   induction e <;> simp_all only [rename, LevelWF]
 
+theorem closedN_rename (e : Expr) (k : Nat) : (e.rename f).ClosedN k ↔ e.ClosedN k := by
+  induction e generalizing k <;> simp_all only [rename, ClosedN]
+
 end Expr
 
 /-! ## 2. Records, equations and contexts -/
@@ -300,6 +303,35 @@ private theorem fixed_strLit (h : ∀ c ∈ strLitNames, f c = c) (s : String) :
   have ofList := h stringOfListName (by simp [strLitNames])
   simp only [strLitToConstructor, Expr.rename, ofList, chars]
 
+theorem Expr.arity?_rename (f : Name → Name) (n : Nat) (T : Expr) :
+    (T.rename f).arity? n = (T.arity? n).map fun p => (p.1.map (Expr.rename f), p.2) := by
+  have peel : ∀ (n : Nat) (T : Expr), (T.rename f).peelForall n =
+      (T.peelForall n).map fun p => (p.1.map (Expr.rename f), p.2.rename f) := by
+    intro n
+    induction n with
+    | zero => intro T; rfl
+    | succ n ih =>
+      intro T
+      cases T <;> simp only [Expr.rename, Expr.peelForall, Option.map_none]
+      rw [ih, Option.map_map, Option.map_map]
+      rfl
+  rw [Expr.arity?, Expr.arity?, peel]
+  rcases T.peelForall n with - | ⟨Δ, B⟩
+  · rfl
+  · cases B <;> rfl
+
+theorem Expr.ArityForm.rename {T : Expr} {uvars n : Nat} {Δ : List Expr} {l : VLevel}
+    (h : T.ArityForm uvars n Δ l) (f : Name → Name) :
+    (T.rename f).ArityForm uvars n (Δ.map (Expr.rename f)) l := by
+  have image : (Expr.forallTel Δ (.sort l)).rename f =
+      Expr.forallTel (Δ.map (Expr.rename f)) (.sort l) := Expr.rename_forallTel ..
+  refine ⟨by simpa using h.length, ?_⟩
+  rcases h.form with rfl | ⟨hidden, closed, levels⟩
+  · exact .inl image
+  · refine .inr ⟨by rw [Expr.arity?_rename, hidden]; rfl, ?_, ?_⟩ <;> rw [← image]
+    · exact (Expr.closedN_rename _ _).mpr closed
+    · exact (Expr.levelWF_rename _ _).mpr levels
+
 /-- **Renaming carries judgments**: what the source derives, the target derives of the renamed
 terms, in the renamed context. -/
 theorem TypedDefEq.rename (h : Env.Renames f E eqs E' eqs')
@@ -363,21 +395,24 @@ theorem TypedDefEq.rename (h : Env.Renames f E eqs E' eqs')
     obtain ⟨ci, hc, ok, -⟩ := h.allowed h1 h2
     simp only [fixed_strLit same, Expr.rename, name] at ih hc ⊢
     exact .strLitDF hx ⟨ci, hc, ok⟩ ih
-  | @projDF Γ tn _ _ _ _ _ _ _ _ _ _ _ _ i ls params indices s₁ _ _ fieldTy ΓT ΔC lT BC rTys
-      stepDoms stepBodies finalBody hext hl hlc hΓT hΔC hi hparams hindices hls1 hls2 hlsScope
+  | @projDF Γ tn _ T _ _ _ _ _ _ _ _ _ _ _ i ls params indices s₁ _ _ fieldTy ΓT ΔC lT vT BC rTys
+      stepDoms stepBodies finalBody hext hl hlc hΓT _ hΔC hi hparams hindices hls1 hls2 hlsScope
       hctorScope _ _ hrTys hstepDoms hstepBodies hr0 hsteps hrnext _ hfinal _ hallowed
-      ihsort ihs ihdep ihfield =>
+      ihT ihsort ihs ihdep ihfield =>
     have type := h.full hl nofun
     have ctor := h.full hlc nofun
-    simp only [ConstInfo.rename, Expr.rename_forallTel, Expr.rename, List.map_cons, List.map_nil]
-      at type ctor
+    simp only [ConstInfo.rename, Expr.rename_forallTel, List.map_cons, List.map_nil] at type ctor
     simp only [Expr.rename_appN, List.map_append, Expr.rename] at ihsort ihs
-    refine .projDF (rTys := rTys.map (Expr.rename f)) (stepDoms := stepDoms.map (Expr.rename f))
+    refine .projDF (vT := vT) (rTys := rTys.map (Expr.rename f)) (stepDoms := stepDoms.map (Expr.rename f))
       (stepBodies := stepBodies.map (Expr.rename f)) (finalBody := finalBody.rename f)
-      hext type ctor (by simpa using hΓT) (by simpa using hΔC) hi (by simpa using hparams)
+      hext type ctor (hΓT.rename f) (fun hidden => ?_) (by simpa using hΔC) hi
+      (by simpa using hparams)
       (by simpa using hindices) hls1 hls2 hlsScope
       (by rwa [← Expr.rename_forallTel, Expr.levelWF_rename]) ihsort ihs (by simpa using hrTys)
       (by simpa using hstepDoms) (by simpa using hstepBodies) ?_ ?_ ?_ ?_ ?_ ihfield hallowed
+    · rw [Expr.arity?_rename, Option.map_eq_none_iff] at hidden
+      have step := ihT hidden
+      rwa [Expr.rename_instL, Expr.rename_instL, Expr.rename_forallTel] at step
     · rw [List.getElem?_map, hr0, Option.map_some, Expr.rename_instL, Expr.rename_forallTel]
     · intro k
       rw [List.getElem?_map, hsteps k, mapped, mapped]; rfl
@@ -389,16 +424,15 @@ theorem TypedDefEq.rename (h : Env.Renames f E eqs E' eqs')
       rw [mapped]
       exact ihdep k hk hn dep
     · rw [List.getElem?_map, hfinal]; rfl
-  | @projBeta Γ tn _ _ _ _ _ _ _ _ _ _ _ _ i ls args fieldTy val ΓT ΔC lT BC aTys aDoms aBodies
-      hext hl hlc hΓT hΔC hls hi hargs hval haTys haDoms haBodies ha0 hasteps hanext _ _ _
+  | @projBeta Γ tn _ _ _ _ _ _ _ _ _ _ _ _ _ i ls args fieldTy val ΔC BC aTys aDoms aBodies
+      hext hl hlc hΔC hls hi hargs hval haTys haDoms haBodies ha0 hasteps hanext _ _ _
       ihargs ih1 ih2 =>
     have type := h.full hl nofun
     have ctor := h.full hlc nofun
-    simp only [ConstInfo.rename, Expr.rename_forallTel, Expr.rename, List.map_cons, List.map_nil]
-      at type ctor
+    simp only [ConstInfo.rename, Expr.rename_forallTel, List.map_cons, List.map_nil] at type ctor
     simp only [Expr.rename_appN, Expr.rename] at ih1 ⊢
     refine .projBeta (aTys := aTys.map (Expr.rename f)) (aDoms := aDoms.map (Expr.rename f))
-      (aBodies := aBodies.map (Expr.rename f)) hext type ctor (by simpa using hΓT)
+      (aBodies := aBodies.map (Expr.rename f)) hext type ctor
       (by simpa using hΔC) hls hi (by simpa using hargs) (by rw [List.getElem?_map, hval]; rfl)
       (by simpa using haTys) (by simpa using haDoms) (by simpa using haBodies) ?_ ?_ ?_ ?_ ih1 ih2
     · rw [List.getElem?_map, ha0, Option.map_some, Expr.rename_instL, Expr.rename_forallTel]
@@ -409,13 +443,12 @@ theorem TypedDefEq.rename (h : Env.Renames f E eqs E' eqs')
     · intro k
       rw [mapped, mapped]
       exact ihargs k
-  | structEta hext hl hlc hΓT hΔC hls hparams _ _ ihe ihs =>
+  | structEta hext hl hlc hΔC hls hparams _ _ ihe ihs =>
     have type := h.full hl nofun
     have ctor := h.full hlc nofun
-    simp only [ConstInfo.rename, Expr.rename_forallTel, Expr.rename, List.map_cons, List.map_nil]
-      at type ctor
+    simp only [ConstInfo.rename, Expr.rename_forallTel, List.map_cons, List.map_nil] at type ctor
     simp only [Expr.rename_appN, fields, Expr.rename] at ihe ihs ⊢
-    exact .structEta hext type ctor (by simpa using hΓT) (by simpa using hΔC) hls
+    exact .structEta hext type ctor (by simpa using hΔC) hls
       (by simpa using hparams) ihe ihs
 
 /-- `False := ∀ p : Prop, p` mentions no constant, so an environment that can be renamed into a

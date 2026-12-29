@@ -18,7 +18,9 @@ extended by the whole block. The owner checks the rest itself, by syntax and loo
 (`LeanDecl.Checks`): fresh and distinct names, the policy (under an axiom whitelist, the standard
 axioms' canonical statements), universe parameters in scope, a mutual block's values closed, a
 theorem's type a proposition, the quotient declared once and after `Eq`, and an inductive block's
-check over the judgments it lists. When every claim is accepted by the tier-0 kernel and the
+check over the judgments it lists and how the block is laid out (`Block.LaidOut`: the parameters
+written in the first type, the added types in whole groups). When every claim is accepted by the
+tier-0 kernel and the
 checks hold, the owner admits the declaration's rule generators (`LeanDecl.install`).
 
 * `OwnerStep.iff_typedDeclStep`: from a closed environment, the owner's step is the
@@ -113,7 +115,8 @@ def LeanDecl.Checks (policy : AxiomPolicy) (E : Spec.Env) (eqs : Equation → Pr
       (∀ ci ∈ blockInfos decl isUnsafe, E.lookup ci.name = none) ∧
       ((blockInfos decl isUnsafe).map ConstInfo.name).Nodup ∧
       Block.WF (Block.Judgment.ofList csE) (Block.InEnvOf E eqs (safetyOf isUnsafe))
-        (Block.Judgment.ofList csT) decl
+        (Block.Judgment.ofList csT) decl ∧
+      Block.LaidOut (Block.InEnvOf E eqs (safetyOf isUnsafe)) decl
   | .mutualD U s defs => defs ≠ [] ∧ s ≠ .safe ∧
       ((s = .unsafe → policy.allowUnsafe = true) ∧ (s = .partial → policy.allowPartial = true)) ∧
       (∀ ci ∈ mutualInfos U s defs, isQuotFamily ci.name = false) ∧
@@ -246,14 +249,14 @@ theorem OwnerStep.iff_typedDeclStep {E : Spec.Env} {eqs : Equation → Prop}
         (acc' ⟨U, .safe, [], val, val, ty⟩ (by simp [LeanDecl.claims]))
     | quotD => exact .addQuot checks.1 checks.2.1 checks.2.2
     | inductD isUnsafe decl csE csT =>
-      obtain ⟨h1, h2, h3, h4, h5⟩ := checks
+      obtain ⟨h1, h2, h3, h4, h5, h6⟩ := checks
       have hE := (accepted_block_iff closed (safetyOf isUnsafe) csE).mp acc
       have hW : Block.WF (typedJ ext pg E eqs (safetyOf isUnsafe))
           (Block.InEnvOf E eqs (safetyOf isUnsafe)) (Block.Judgment.ofList csT) decl :=
         h5.mono (Block.of_ofList hE) (fun _ h => h) (fun _ _ _ _ _ h => h)
       have hT := (accepted_block_iff (typesEnv_closed (isUnsafe := isUnsafe) closed hW)
         (safetyOf isUnsafe) csT).mp accT
-      exact .addInductive isUnsafe decl h1 h2 h3 h4 (Block.WF.of_claims hE hT h5)
+      exact .addInductive isUnsafe decl h1 h2 h3 h4 (Block.WF.of_claims hE hT h5) h6
     | mutualD U s defs =>
       obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9⟩ := checks
       have hty : ∀ d ∈ defs, TypedDefEq ext pg E eqs U s [] d.type d.type (.sort d.level) :=
@@ -292,9 +295,9 @@ theorem OwnerStep.iff_typedDeclStep {E : Spec.Env} {eqs : Equation → Prop}
         (fun _ h => nomatch h)
     | addQuot hinit heq hfresh =>
       exact .admit .quotD ⟨hinit, heq, hfresh⟩ (fun _ h => nomatch h) (fun _ h => nomatch h)
-    | addInductive isUnsafe decl hpol hnotq hfresh hnodup hwf =>
+    | addInductive isUnsafe decl hpol hnotq hfresh hnodup hwf hlaid =>
       obtain ⟨cs, csT, hcs, hcsT, hW⟩ := hwf.finite
-      exact .admit (.inductD isUnsafe decl cs csT) ⟨hpol, hnotq, hfresh, hnodup, hW⟩
+      exact .admit (.inductD isUnsafe decl cs csT) ⟨hpol, hnotq, hfresh, hnodup, hW, hlaid⟩
         ((accepted_block_iff closed (safetyOf isUnsafe) cs).mpr hcs)
         ((accepted_block_iff (typesEnv_closed (isUnsafe := isUnsafe) closed hwf)
           (safetyOf isUnsafe) csT).mpr hcsT)

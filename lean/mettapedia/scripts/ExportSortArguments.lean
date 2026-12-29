@@ -1,6 +1,5 @@
 import Mettapedia.GSLT.Compilation.Correctness.SortEvidence
 import Mettapedia.GSLT.LanguageDef.ModuleSource.ParametricCommands
-import Mettapedia.Validation.GSLT.KernelSorts
 import Lean.Data.Json
 
 /-!
@@ -20,7 +19,7 @@ open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
 #module_file "../../../metta/gslt/examples/SortParameters.module"
 #module_file "../../../metta/gslt/examples/SortParameterContexts.module"
 #module_file "../../../metta/gslt/examples/ImportedSortParameters.module"
-#module_file "../../../metta/gslt/module/LeanKernel.module"
+#module_file "../../../metta/gslt/module/ApplicationSpines.module"
 end
 
 open Mettapedia.GSLT.Compilation.Correctness.SortEvidence
@@ -59,9 +58,8 @@ def exportAll : IO Json := do
   let base ← emit "SortParameters" SortParameters.language
   let scopedRules ← emit "SortParameterContexts" SortParameterContexts.language
   let linked ← emit "ImportedSortParameters" ImportedSortParameters.language
-  let checker ← emit "LeanKernel" (LeanKernel.language.bind
-    Mettapedia.Validation.GSLT.KernelSorts.usingEnvironment)
-  return .arr (base ++ scopedRules ++ linked ++ checker)
+  let spines ← emit "ApplicationSpines" ApplicationSpines.language
+  return .arr (base ++ scopedRules ++ linked ++ spines)
 
 end ExportSortArguments
 

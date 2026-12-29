@@ -4220,6 +4220,18 @@ theorem call_size {f : Frame} {bs : Bindings} {B : ℕ} (small : Small B bs) {d 
   obtain ⟨value, found, act⟩ := Option.bind_eq_some_iff.mp h
   exact (supply_act_size positive each _ act).trans (Nat.mul_le_mul_right _ (small.lookup found))
 
+theorem closedElements_size {kind : CollType} {p : Pattern} {xs : List Pattern}
+    (h : closedElements kind p = some xs) : nodeCountList xs ≤ nodeCount p := by
+  cases p <;> try cases h
+  rename_i actual values rest
+  cases rest with
+  | some _ => cases h
+  | none =>
+    rw [closedElements] at h
+    split at h
+    · cases h; simp [nodeCount]
+    · cases h
+
 mutual
 /-- **An operand, evaluated**, from bindings of values of at most `B` nodes, has fewer than `(B + 2) ^ n` nodes for an
 operand of `n` nodes. -/
@@ -4292,18 +4304,7 @@ theorem expression_size {f : Frame} {bs : Bindings} {B : ℕ} (small : Small B b
       · cases hsuffix; simp [nodeCountList]
       · obtain ⟨called, hcalled, chosen⟩ := Option.bind_eq_some_iff.mp hsuffix
         have bound := call_size small hcalled le_rfl (fun _ inside => by cases inside)
-        cases called with
-        | collection kind values rest =>
-          cases rest with
-          | none =>
-            simp only at chosen
-            split at chosen
-            · cases chosen
-              simp only [nodeCount] at bound
-              omega
-            · cases chosen
-          | some _ => simp at chosen
-        | _ => simp at chosen
+        exact (closedElements_size chosen).trans (by simpa using bound)
     simp only [nodeCount, pow_succ, nodeCountList_append]
     have := Nat.one_le_pow (nodeCountList xs) (B + 2) (by omega)
     nlinarith
@@ -4443,6 +4444,34 @@ theorem nodeCountList_mapM_le {act : Pattern → Option Pattern} {K : ℕ}
     simp only [nodeCountList, Nat.add_mul]
     exact Nat.add_le_add (scales hfirst) (nodeCountList_mapM_le scales hrest)
 
+theorem contribution_le {act : Pattern → Option Pattern} {K : ℕ}
+    (scales : ∀ {value result : Pattern}, act value = some result → nodeCount result ≤ nodeCount value * K)
+    {k : CollType} {name : String} {v : Pattern} {more : List Pattern × Option String}
+    (h : restContribution k name act v = some more) :
+    nodeCountList more.1 ≤ nodeCount v * K := by
+  cases v with
+  | bvar i =>
+    rw [restContribution, Option.some.injEq] at h
+    subst more
+    cases got : act (.bvar i) with
+    | none => exact Nat.zero_le _
+    | some p =>
+      rw [Option.bind_some]
+      cases members : closedElements k p with
+      | none => exact Nat.zero_le _
+      | some xs => exact (closedElements_size members).trans (scales got)
+  | collection actual xs tail =>
+    cases tail with
+    | some => cases h; exact Nat.zero_le _
+    | none =>
+      rw [restContribution] at h
+      split at h
+      · obtain ⟨ys, moved, rfl⟩ := Option.map_eq_some_iff.mp h
+        exact (nodeCountList_mapM_le scales moved).trans
+          (Nat.mul_le_mul_right _ (by simp [nodeCount]))
+      · cases h; exact Nat.zero_le _
+  | _ => cases h; exact Nat.zero_le _
+
 /-! ### Frames move values within their declaration's arguments -/
 
 section Frames
@@ -4515,14 +4544,8 @@ theorem rest_le {port : ℕ} {bs : Bindings} {B : ℕ} (small : Small B bs) {kin
   · cases h; simp [nodeCountList]
   · split at h
     · rename_i found
-      have bound := small.find found
-      simp only [nodeCount] at bound
-      split at h
-      · simp only [Option.map_eq_some_iff] at h
-        obtain ⟨moved, hmoved, rfl⟩ := h
-        exact (nodeCountList_mapM_le (sending_act_le narrow small port _ path depth) hmoved).trans
-          (Nat.mul_le_mul_right _ (by omega))
-      · cases h; simp [nodeCountList]
+      exact (contribution_le (sending_act_le narrow small port _ path depth) h).trans
+        (Nat.mul_le_mul_right _ (small.find found))
     · cases h; simp [nodeCountList]
 
 omit narrow in
@@ -4720,18 +4743,7 @@ theorem finishRest_size {bs : Bindings} {B : ℕ} (small : Small B bs) {path : L
   · cases h; simp [nodeCountList]
   · obtain ⟨called, hcalled, chosen⟩ := Option.bind_eq_some_iff.mp h
     have bound := conclusion_size narrow small hcalled
-    cases called with
-    | collection kind' values' rest' =>
-      cases rest' with
-      | none =>
-        simp only at chosen
-        split at chosen
-        · cases chosen
-          simp only [nodeCount] at bound
-          omega
-        · cases chosen
-      | some _ => simp at chosen
-    | _ => simp at chosen
+    exact (closedElements_size chosen).trans bound
 
 omit narrow in
 mutual

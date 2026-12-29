@@ -48,19 +48,19 @@ Module DeduktiRewriteRules {
         |- keeps((Arrow o (App (App arr p) q)), (Nothing), (Nothing), (Arrow o (App (App arr p) q)));
 
       -- lam : a : ty -> b : ty -> (tm a -> tm b) -> tm (arr a b).
-      Abstraction . ty:Expr, tm:Expr, arr:Expr |
+      CheckAbstraction . ty:Expr, tm:Expr, arr:Expr |
         declared(ty, (Sort (Type))), declared(tm, (Pi ty ^x.(Sort (Type)))), declared(arr, (Pi ty ^x.(Pi ty ^y.ty)))
         |- sorted((Pi ty ^a.(Pi ty ^b.(Pi (Pi (App tm a) ^x.(App tm b)) ^f.(App tm (App (App arr a) b))))),
           (Pi ty ^a.(Pi ty ^b.(Pi (Pi (App tm a) ^x.(App tm b)) ^f.(App tm (App (App arr a) b))))), (Type));
 
       -- def app : a : ty -> b : ty -> tm (arr a b) -> tm a -> tm b.
-      Application . ty:Expr, tm:Expr, arr:Expr |
+      CheckApplication . ty:Expr, tm:Expr, arr:Expr |
         declared(ty, (Sort (Type))), declared(tm, (Pi ty ^x.(Sort (Type)))), declared(arr, (Pi ty ^x.(Pi ty ^y.ty)))
         |- sorted((Pi ty ^a.(Pi ty ^b.(Pi (App tm (App (App arr a) b)) ^f.(Pi (App tm a) ^x.(App tm b))))),
           (Pi ty ^a.(Pi ty ^b.(Pi (App tm (App (App arr a) b)) ^f.(Pi (App tm a) ^x.(App tm b))))), (Type));
 
       -- [a, b, c, d, f, x] app a b (lam c d f) x --> f x.
-      Beta . ty:Expr, tm:Expr, arr:Expr, lam:Expr, app:Expr |
+      CheckBeta . ty:Expr, tm:Expr, arr:Expr, lam:Expr, app:Expr |
         definable(app),
         declared(app, (Pi ty ^a.(Pi ty ^b.(Pi (App tm (App (App arr a) b)) ^f.(Pi (App tm a) ^x.(App tm b)))))),
         declared(lam, (Pi ty ^a.(Pi ty ^b.(Pi (Pi (App tm a) ^x.(App tm b)) ^f.(App tm (App (App arr a) b)))))),

@@ -2,13 +2,14 @@ module
 
 public import Mettapedia.OSLF.Framework.WeightedOccurrence
 public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.MeTTaIL.ScopedReduction
 
 /-!
 # Occurrences of premise-aware contextual rewriting
 
 The top-level `rewriteOccurrences` adapter deliberately uses `rewriteStep`,
 which skips authored rules with premises. This adapter instead follows the
-fuel-indexed `rewriteAt` engine. Its rule and alternative indices describe
+fuel-indexed `ScopedReduction.rewriteAt` engine. Its rule and alternative indices describe
 each executable result at one fixed fuel; they are not stable semantic names
 and do not expose the recursive premise derivation itself.
 -/
@@ -22,7 +23,8 @@ namespace Mettapedia.OSLF.Framework.PremiseAwareOccurrence
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Engine
-open Mettapedia.OSLF.MeTTaIL.ContextualStep
+open Mettapedia.OSLF.MeTTaIL.ContextualStep (BasePremiseEvaluator engineBasePremises)
+open Mettapedia.OSLF.MeTTaIL.ScopedReduction (applyRuleUsing rewriteAt)
 open Mettapedia.OSLF.Framework.WeightedOccurrence
 open Mettapedia.OSLF.Framework.TypeSynthesis
 
@@ -231,36 +233,54 @@ theorem rewriteAtOccurrences_named_of_rule_result (base : BasePremiseEvaluator)
     rewriteOccurrencesFromAt_named_of_mem base lang recursiveFuel 0
       lang.rewrites rule source target ruleMember result
 
-/-- A named executable occurrence has exactly the support of one bounded
-premise-aware contextual step. -/
-theorem occurrence_support_iff_stepAt (base : BasePremiseEvaluator)
+/-- A scoped rule can use previously proved raw results if every called rule is aligned. -/
+theorem rule_result_of_aligned {lang : LanguageDef} (aligned : MeTTaIL.ReferenceStep.ReferenceProfile lang)
+    {rule : RewriteRule} (member : rule ∈ lang.rewrites) {base : BasePremiseEvaluator}
+    {fuel : ℕ} {source target : Pattern}
+    (raw : target ∈ MeTTaIL.ContextualStep.applyRuleUsing base lang
+      (MeTTaIL.ContextualStep.rewriteAt base lang fuel) rule source) :
+    target ∈ applyRuleUsing base lang (rewriteAt base lang fuel) rule source := by
+  rwa [funext (MeTTaIL.ScopedReduction.rewriteAt_eq_of_aligned base lang aligned fuel),
+    MeTTaIL.ScopedReduction.applyRule_eq_of_aligned base lang _ (aligned rule member)]
+
+/-- A named executable occurrence is supported by a scoped witness of bounded depth. -/
+theorem occurrence_support_iff_stepAt (env : RelationEnv)
     (lang : LanguageDef) (fuel : Nat) (source target : Pattern) :
-    (∃ occurrence ∈ rewriteAtOccurrences base lang fuel source,
-      occurrence.target = target) ↔ StepAt base lang fuel source target := by
-  rw [← mem_rewriteAt_iff_stepAt]
-  rw [← rewriteAtOccurrences_targets]
+    (∃ occurrence ∈ rewriteAtOccurrences (engineBasePremises env) lang fuel source,
+      occurrence.target = target) ↔ MeTTaIL.ScopedReduction.StepAt env lang fuel source target := by
+  rw [← MeTTaIL.ScopedReduction.mem_reducts_iff_stepAt, MeTTaIL.ScopedReduction.reductsUsing,
+    ← rewriteAtOccurrences_targets]
   simp
 
-/-- Some finite-fuel executable occurrence exists exactly when the least
-authored premise-aware relation takes a step. -/
-theorem occurrence_support_iff_step (base : BasePremiseEvaluator)
-    (lang : LanguageDef) (source target : Pattern) :
-    (∃ fuel, ∃ occurrence ∈ rewriteAtOccurrences base lang fuel source,
-      occurrence.target = target) ↔ Step base lang source target := by
-  rw [← exists_mem_rewriteAt_iff_step]
+/-- Some finite-fuel executable occurrence exists exactly when the fixed-input reference steps. -/
+theorem occurrence_support_iff_step (env : RelationEnv) (lang : LanguageDef) (source target : Pattern) :
+    (∃ fuel, ∃ occurrence ∈ rewriteAtOccurrences (engineBasePremises env) lang fuel source,
+      occurrence.target = target) ↔ MeTTaIL.ReferenceStep.Fixed.Step env lang source target := by
+  rw [MeTTaIL.ScopedReduction.step_iff]
   apply exists_congr
   intro fuel
-  rw [← rewriteAtOccurrences_targets]
+  rw [MeTTaIL.ScopedReduction.reductsUsing, ← rewriteAtOccurrences_targets]
   simp
 
-/-- The same exact-support statement through the public empty-environment
-OSLF reduction interface. -/
+/-- For any base evaluator, the old bounded judgment still describes all
+occurrences when the language is aligned. -/
+theorem occurrence_support_iff_contextual_of_aligned (base : BasePremiseEvaluator)
+    (lang : LanguageDef) (aligned : MeTTaIL.ReferenceStep.ReferenceProfile lang)
+    (fuel : Nat) (source target : Pattern) :
+    (∃ occurrence ∈ rewriteAtOccurrences base lang fuel source, occurrence.target = target) ↔
+      MeTTaIL.ContextualStep.StepAt base lang fuel source target := by
+  rw [← MeTTaIL.ContextualStep.mem_rewriteAt_iff_stepAt,
+    ← MeTTaIL.ScopedReduction.rewriteAt_eq_of_aligned base lang aligned,
+    ← rewriteAtOccurrences_targets]
+  simp
+
+/-- The empty-environment contextual support theorem on aligned rules. -/
 theorem occurrence_support_iff_langReduces (lang : LanguageDef)
-    (source target : Pattern) :
+    (aligned : MeTTaIL.ReferenceStep.ReferenceProfile lang) (source target : Pattern) :
     (∃ fuel, ∃ occurrence ∈
       rewriteAtOccurrences (engineBasePremises RelationEnv.empty) lang fuel source,
-      occurrence.target = target) ↔ langReduces lang source target := by
-  exact occurrence_support_iff_step
-    (engineBasePremises RelationEnv.empty) lang source target
+      occurrence.target = target) ↔ langReduces lang source target :=
+  (occurrence_support_iff_step RelationEnv.empty lang source target).trans
+    (MeTTaIL.ReferenceStep.contextualStep_iff_step RelationEnv.empty lang aligned).symm
 
 end Mettapedia.OSLF.Framework.PremiseAwareOccurrence

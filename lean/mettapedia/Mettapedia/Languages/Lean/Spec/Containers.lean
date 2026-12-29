@@ -17,6 +17,10 @@ records and equations, not blocks, so the block is supplied, as the reader reads
 * **A container** (`Block.containerInB`): one of the supplied blocks is present, and the container
   is one of its declared type formers, at its numbers of universe parameters and of parameters,
   with the given constructor names (`Block.containerIn_of_B`).
+* **Whole groups** (`Block.groupsB`): the containers of a block split into groups, each with all
+  declared type formers of a supplied block that is present, in their order. With the parameters
+  written in the first type, no container twice and a declared type in the arguments of each, the
+  block is laid out as the kernel's (`Block.laidOutB`, `Block.laidOut_of_B`).
 
 The comparisons are `nameEqB` and `Expr.eqB`, so the kernel decides a concrete block
 (`ContainersControls`).
@@ -31,6 +35,16 @@ set_option autoImplicit false
 namespace Mettapedia.Languages.Lean.Spec
 
 open Lean4Lean
+
+/-- Sharing is structural equality of the installed name, levels and the
+whole lowered parameter vector. -/
+def Nested.sameKey (C D : Container) : Bool :=
+  nameEqB C.name D.name && decide (C.levels = D.levels) && decide (C.args = D.args)
+
+theorem Nested.sameKey_iff {C D : Container} : sameKey C D = true ↔ C = D := by
+  cases C
+  cases D
+  simp [sameKey, nameEqB_iff, and_assoc]
 
 namespace Block
 
@@ -123,6 +137,89 @@ theorem containerIn_of_B {inEnvB : InductDecl → Bool} {inEnv : InductDecl → 
   refine ⟨cdecl, k, tk, hI _ hin, by omega, ?_, nameEqB_iff.mp hn, hU, hP,
     (names_eq_of_zip (by simpa using hl) hz).symm⟩
   rw [List.getElem?_eq_getElem (by omega), hget]
+
+/-! ## 3. How a block is laid out -/
+
+/-- Two lists of containers agree one by one, and no container is missing. -/
+def sameContainersB : List (Option Container) → List (Option Container) → Bool
+  | [], [] => true
+  | some C :: cs, some D :: ds => Nested.sameKey C D && sameContainersB cs ds
+  | _, _ => false
+
+theorem eq_of_sameContainersB : ∀ {cs ds : List (Option Container)},
+    sameContainersB cs ds = true → cs = ds
+  | [], [], _ => rfl
+  | some C :: cs, some D :: ds, h => by
+    simp only [sameContainersB, Bool.and_eq_true] at h
+    rw [Nested.sameKey_iff.mp h.1, eq_of_sameContainersB h.2]
+  | [], _ :: _, h => by simp [sameContainersB] at h
+  | none :: _, [], h => by simp [sameContainersB] at h
+  | none :: _, _ :: _, h => by simp [sameContainersB] at h
+  | some _ :: _, [], h => by simp [sameContainersB] at h
+  | some _ :: _, none :: _, h => by simp [sameContainersB] at h
+
+/-- **The containers `cs` come in whole groups** (`groupContainers`) of supplied blocks, each present
+when `inEnvB` says so. The number bounds the groups that are tried. -/
+def groupsB (inEnvB : InductDecl → Bool) (cdecls : List InductDecl) :
+    Nat → List (Option Container) → Bool
+  | _, [] => true
+  | n + 1, some C :: cs =>
+    cdecls.any fun c =>
+      C.levels.length == c.uvars && C.args.length == c.nparams &&
+        sameContainersB ((some C :: cs).take c.norig) (groupContainers (c, C.levels, C.args)) &&
+        inEnvB c && groupsB inEnvB cdecls n ((some C :: cs).drop c.norig)
+  | _, _ => false
+
+theorem groups_of_B {inEnvB : InductDecl → Bool} {inEnv : InductDecl → Prop}
+    {cdecls : List InductDecl} (hI : ∀ c, inEnvB c = true → inEnv c) :
+    ∀ {n : Nat} {cs : List (Option Container)}, groupsB inEnvB cdecls n cs = true →
+      ∃ gs : List (InductDecl × List VLevel × List Expr),
+        (∀ g ∈ gs, inEnv g.1 ∧ g.2.1.length = g.1.uvars ∧ g.2.2.length = g.1.nparams) ∧
+          cs = gs.flatMap groupContainers
+  | _, [], _ => ⟨[], fun _ h => (nomatch h), rfl⟩
+  | 0, _ :: _, h => by simp [groupsB] at h
+  | _ + 1, none :: _, h => by simp [groupsB] at h
+  | n + 1, some C :: cs, h => by
+    simp only [groupsB, List.any_eq_true, Bool.and_eq_true, beq_iff_eq] at h
+    obtain ⟨c, _, ⟨⟨⟨hU, hP⟩, same⟩, present⟩, rest⟩ := h
+    obtain ⟨gs, known, eq⟩ := groups_of_B hI rest
+    refine ⟨(c, C.levels, C.args) :: gs, fun g hg => ?_, ?_⟩
+    · rcases List.mem_cons.mp hg with rfl | hg
+      · exact ⟨hI _ present, hU, hP⟩
+      · exact known g hg
+    · rw [List.flatMap_cons, ← eq, ← eq_of_sameContainersB same, List.take_append_drop]
+
+/-- No container twice. -/
+def distinctB : List (Option Container) → Bool
+  | [] => true
+  | some C :: cs =>
+    !(cs.any fun D => D.any (Nested.sameKey C)) && distinctB cs
+  | none :: _ => false
+
+theorem nodup_of_distinctB : ∀ {cs : List (Option Container)}, distinctB cs = true → cs.Nodup
+  | [], _ => List.nodup_nil
+  | none :: _, h => by simp [distinctB] at h
+  | some C :: cs, h => by
+    simp only [distinctB, Bool.and_eq_true, Bool.not_eq_true', List.any_eq_false] at h
+    refine List.nodup_cons.mpr ⟨fun again => h.1 _ again ?_, nodup_of_distinctB h.2⟩
+    exact Nested.sameKey_iff.mpr rfl
+
+/-- **How a block is laid out** (`LaidOut`), decided against the supplied blocks. -/
+def laidOutB (inEnvB : InductDecl → Bool) (cdecls : List InductDecl) (decl : InductDecl) : Bool :=
+  let copies := (decl.types.drop decl.norig).map (·.container)
+  parametersB decl && groupsB inEnvB cdecls copies.length copies && distinctB copies &&
+    copies.all fun D => D.all fun C => C.args.any (·.mentions decl.typeNames)
+
+theorem laidOut_of_B {inEnvB : InductDecl → Bool} {inEnv : InductDecl → Prop}
+    {cdecls : List InductDecl} (hI : ∀ c, inEnvB c = true → inEnv c) {decl : InductDecl}
+    (h : laidOutB inEnvB cdecls decl = true) : LaidOut inEnv decl := by
+  simp only [laidOutB, Bool.and_eq_true, List.all_eq_true] at h
+  obtain ⟨⟨⟨written, whole⟩, once⟩, nested⟩ := h
+  refine ⟨parametersB_iff.mp written, groups_of_B hI whole, nodup_of_distinctB once, ?_⟩
+  intro t ht C hC
+  have found := nested _ (List.mem_map_of_mem ht)
+  rw [Option.mem_def.mp hC] at found
+  exact found
 
 end Block
 

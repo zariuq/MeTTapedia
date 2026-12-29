@@ -122,7 +122,8 @@ theorem certifiedLanguages_eq : certifiedLanguages =
       Mettapedia.Languages.ProcessCalculi.CCS.ccsCalc, Mettapedia.Languages.ProcessCalculi.CCS.Replicated.ccsRepCalc,
       rhoCalc, Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalRegionControls.aliased,
       Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalUnwrapControls.wrapped,
-      Mettapedia.Languages.ProcessCalculi.CCS.Recursive.ccsRecCalc] := rfl
+      Mettapedia.Languages.ProcessCalculi.CCS.Recursive.ccsRecCalc,
+      Mettapedia.OSLF.NativeTypes.Executable.FiniteModelControls.fullLambda] := rfl
 
 set_option maxHeartbeats 1000000 in
 /-- **Every certified language has the core of its sorted rows**: sorting the variables of its rows, as elaboration
@@ -133,7 +134,7 @@ theorem certified_core : ∀ language ∈ certifiedLanguages, ∀ total,
     intro language member
     rw [certifiedLanguages_eq] at member
     simp only [List.mem_cons, List.not_mem_nil, or_false] at member
-    rcases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide_cbv
+    rcases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide_cbv
   intro language member total sorted
   have held := kept language member
   simp only [sortingKeepsCore, sorted] at held
@@ -145,7 +146,7 @@ theorem readingOf_core {language reading : LanguageDef} (read : readingOf (.ok l
     reduce reading = reduce language := by
   simp only [readingOf] at read
   have ofCore : (match language.toCore with
-      | .ok core => (.ok core.language : Except String LanguageDef)
+      | .ok core => (.ok core.presentation : Except String LanguageDef)
       | .error problem => .error s!"the language has no core: {repr problem}") = .ok reading →
       reduce reading = reduce language := by
     intro cored

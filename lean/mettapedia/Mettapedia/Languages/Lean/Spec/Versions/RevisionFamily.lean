@@ -86,7 +86,8 @@ theorem Available.grow {s : DefinitionSafety} {d : InductDecl} {u : Theory}
   rw [Request.published,same]
   exact fun df m => ⟨more.laws (laws df m).1,(laws df m).2⟩
 
-/-- All auxiliary flag choices are justified by the earlier index. -/
+/-- All auxiliary flag choices are justified by the earlier index. The auxiliary
+type formers come in whole groups of families that are available. -/
 structure Family (policy : AxiomPolicy) (t : Theory) (r : Request) : Prop where
   shape : Request.Matches .v438 r
   inherited : r.Inherited t.index
@@ -98,6 +99,7 @@ structure Family (policy : AxiomPolicy) (t : Theory) (r : Request) : Prop where
   formed : Formation .v438 (familyJ t r.safety)
     (Available t r.safety)
     (familyJ (t.append (typeInfos r.d r.isUnsafe)) r.safety) r.d
+  laid : LaidOut (Available t r.safety) r.d
   recursors : ∀ ci ∈ r.recs, ci.type.LevelWF ci.uvars ∧
     ∃ level, Derives (t.append r.base) ci.uvars r.safety [] ci.type ci.type (.sort level)
 
@@ -139,7 +141,7 @@ theorem verified (h : Family policy t r) (ok : Valid t) :
     · exact headVisible _ a
     · obtain ⟨_,_,rfl⟩ := List.mem_map.mp b
       rfl
-  refine ⟨h.shape,h.permitted,h.fresh,h.distinct,h.reserved,?_,?_⟩
+  refine ⟨h.shape,h.permitted,h.fresh,h.distinct,h.reserved,?_,?_,?_⟩
   · have wf := h.formed.mono
       (J' := typedJ true t.guard t.visible t.equations r.safety)
       (newer := Resident t.index .v438 t.visible t.equations r.safety)
@@ -147,6 +149,9 @@ theorem verified (h : Family policy t r) (ok : Valid t) :
       (toTyped ok headGrowth headOK headVisible)
     rw [Theory.visible,ok.revision] at wf
     exact wf
+  · have laid := h.laid.mono fun _ present => present.resident
+    rw [Theory.visible,ok.revision] at laid
+    exact laid
   · intro ci m
     obtain ⟨scope,level,deriv⟩ := h.recursors ci m
     have result := toTyped (s := r.safety) ok baseGrowth baseOK baseVisible

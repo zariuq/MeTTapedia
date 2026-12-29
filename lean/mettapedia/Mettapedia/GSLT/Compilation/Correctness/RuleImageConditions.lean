@@ -39,7 +39,7 @@ private theorem result_kind {e : Entry} {guess : Suggestions} {s : Scope n}
     {out : ParametricDecode.Goal} {g : Goal ds n} (read : result e ds guess s out = some g) :
     structural g = false := by
   cases out <;>
-    simp only [result,comparison,bind,pure,Option.bind_eq_some_iff,Option.some.injEq] at read
+    simp only [result,comparePatterns,comparison,bind,pure,Option.bind_eq_some_iff,Option.some.injEq] at read
   · obtain ⟨_,_,rfl⟩ := read
     rfl
   · obtain ⟨_,_,_,_,_,_,_,_,_,_,rfl⟩ := read
@@ -111,7 +111,7 @@ def header : Header := ⟨"rel",parameters,[],.ordinary,some 2,false⟩
 def test : Judgments.Premise := .proving .apart point point (.fvar "x") (.fvar "y")
 def rule (guarded : Bool) : Rule :=
   ⟨if guarded then "OnlyDiff" else "Always",parameters,if guarded then [test] else [],
-    ⟨"rel",[.fvar "x",.fvar "y"]⟩,none⟩
+    ⟨"rel",[.fvar "x",.fvar "y"]⟩,none,[]⟩
 
 def symbol (name token : String) : GrammarRule :=
   { label := name, category := "Point", params := [], syntaxPattern := [.terminal token] }
@@ -151,7 +151,7 @@ theorem read (b : Bool) :
   | true =>
     have data : clause (site true).statement =
         some ⟨parameters,[.proving .apart [] (some (point,point)) (.fvar "x") (.fvar "y")],
-          .judgment (rule true).conclusion⟩ := by
+          .judgment (rule true).conclusion,[]⟩ := by
       simp [site,clause,rule,test,JudgmentFormation.premise]
     change openClause obj sig _ (site true) = _
     rw [openClause,data]

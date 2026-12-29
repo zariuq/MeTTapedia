@@ -70,7 +70,7 @@
 ;      around closed whnf / conv-b so epoch memos stay warm.
 ; =============================================================================
 
-(store set)
+(space set)
 (native-binder lam)
 (prefix "dkp_")
 

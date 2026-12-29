@@ -76,13 +76,14 @@ theorem sites :
     (t := A.result) ((compiled_iff ..).mpr
       ⟨A.valid,((declarations_iff ..).mp (here n le_rfl)).2,rfl⟩)
 
-/-- A stage whose installation agrees with the resolved entry uses
-the ordinary compiler's program, with the same parse. -/
+/-- Issuing the selected stage after formation checks gives the same
+program as compiling the resolved presentation at that parse. -/
 theorem unchanged (a : ModuleGrammar.Resolution) (origin : a.source = A.entry.source)
     (same : A.definition = a.language) :
     let plain := AuthoredCompilation.emit A.provider (A.parse,a)
     AuthoredCompilation.Issued A.provider A.grammar A.files A.pick plain ∧
-      (⟨A.definition,A.result.program⟩ : Σ l : LanguageDef, PathsModulo.Library l.rewrites.length) =
+      (⟨A.definition,ResidualQueries.Scoped.issue (OrderedQueries.width A.definition)
+        A.result.program⟩ : Σ l : LanguageDef, PathsModulo.Library l.rewrites.length) =
         ⟨plain.entry.language,plain.program⟩ := by
   obtain ⟨n,here⟩ := AuthoredCompilation.offered A.choices A.entry A.chosen
   exact AuthoredCompilation.direct A.provider A.grammar A.files A.pick (proposalsAt A.choices n)

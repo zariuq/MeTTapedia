@@ -25,7 +25,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Match (Bindings captureDepth mergeBindings matchPatternReading OccurrenceReading)
 open Mettapedia.OSLF.MeTTaIL.PatternCode
 open Mettapedia.OSLF.MeTTaIL.PatternCode.CodeComputable'
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Passage Frame extraScope)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Passage Frame extraScope closedElements asRemainder)
 open Mettapedia.OSLF.MeTTaIL.EngineCoded (stringBEq patternBEq lookup_computable mergeBindings_computable
   instantiateBVar_computable allSome allSome_computable allSome_cons mapM_eq_allSome parts_computable
   partBinders_computable getD_map_const getD_eq_getElem_of_lt optionString_casesOn)
@@ -131,16 +131,7 @@ theorem splice_computable' :
       (x.1.call x.2.1 x.2.2.1 name []).bind (closedElements x.2.2.2.1))
     (snd.comp (snd.comp (snd.comp snd))) (const (some [])) called).of_eq fun x => ?_
   rcases x with ⟨f, bs, depth, kind, rest⟩
-  cases rest with
-  | none => rfl
-  | some name =>
-      simp only [Frame.splice]
-      cases f.call bs depth name [] with
-      | none => rfl
-      | some value =>
-          cases value with
-          | collection actual values rest => cases rest <;> rfl
-          | _ => rfl
+  cases rest <;> rfl
 
 /-! ## Operands -/
 
@@ -373,16 +364,7 @@ theorem finishRest_computable' :
       (x.1.conclusion x.2.1 name x.2.2.1 x.2.2.2.1).bind (closedElements x.2.2.2.2.1))
     (snd.comp (snd.comp (snd.comp (snd.comp snd)))) (const (some [])) concluded).of_eq fun x => ?_
   rcases x with ⟨f, bs, path, depth, kind, rest⟩
-  cases rest with
-  | none => rfl
-  | some name =>
-      simp only [Frame.finishRest]
-      cases f.conclusion bs name path depth with
-      | none => rfl
-      | some value =>
-          cases value with
-          | collection actual values rest => cases rest <;> rfl
-          | _ => rfl
+  cases rest <;> rfl
 
 theorem finished_eq (f : Frame) (bs : Bindings) (path : List ℕ) (depth : ℕ) (i : ℕ) (patterns : List Pattern) :
     f.finished bs path depth i patterns = allSome ((List.range patterns.length).map fun j =>
@@ -503,6 +485,27 @@ theorem sending_computable :
 the kind. -/
 abbrev RestInput := Frame × ℕ × Bindings × String × List ℕ × ℕ × CollType
 
+theorem restIndex_computable :
+    CodeComputable fun x : RestInput × Pattern => some (asRemainder x.1.2.2.2.1
+        (((x.1.1.sending x.1.2.2.1 x.1.2.1 x.1.2.2.2.1 x.1.2.2.2.2.1 x.1.2.2.2.2.2.1).act x.2).bind (closedElements x.1.2.2.2.2.2.2))) := by
+  have sent : CodeComputable fun x : RestInput × Pattern =>
+      (x.1.1.sending x.1.2.2.1 x.1.2.1 x.1.2.2.2.1 x.1.2.2.2.2.1 x.1.2.2.2.2.2.1).act x.2 :=
+    act_computable'.comp (pair (sending_computable.comp (pair (fst.comp fst) (pair (fst.comp (snd.comp (snd.comp fst))) (pair (fst.comp (snd.comp fst)) (pair (fst.comp (snd.comp (snd.comp (snd.comp fst)))) (pair (fst.comp (snd.comp (snd.comp (snd.comp (snd.comp fst))))) (fst.comp (snd.comp (snd.comp (snd.comp (snd.comp (snd.comp fst)))))))))))) snd)
+  have read : CodeComputable fun x : RestInput × Pattern =>
+      ((x.1.1.sending x.1.2.2.1 x.1.2.1 x.1.2.2.2.1 x.1.2.2.2.2.1 x.1.2.2.2.2.2.1).act x.2).bind (closedElements x.1.2.2.2.2.2.2) :=
+    bindOf (fun (x : RestInput × Pattern) v => closedElements x.1.2.2.2.2.2.2 v)
+      sent (closedElements_computable'.comp (pair (snd.comp (snd.comp (snd.comp (snd.comp (snd.comp (snd.comp (fst.comp fst))))))) snd))
+  have pending : CodeComputable fun x : RestInput × Pattern => (([] : List Pattern), some x.1.2.2.2.1) :=
+    pair (const []) (someString_computable.comp (fst.comp (snd.comp (snd.comp (snd.comp fst)))))
+  have present : CodeComputable fun x : (RestInput × Pattern) × List Pattern => (x.2, (none : Option String)) :=
+    pair snd (const none)
+  refine (option_some (option_casesOn (onNone := fun x : RestInput × Pattern =>
+    (([] : List Pattern), some x.1.2.2.2.1)) (onSome := fun _ xs => (xs, (none : Option String)))
+    read pending present)).of_eq ?_
+  intro x
+  cases ((x.1.1.sending x.1.2.2.1 x.1.2.1 x.1.2.2.2.1 x.1.2.2.2.2.1 x.1.2.2.2.2.2.1).act x.2).bind
+    (closedElements x.1.2.2.2.2.2.2) <;> rfl
+
 theorem restValues_computable' :
     CodeComputable fun x : RestInput × Pattern =>
       restValues x.1.1 x.1.2.1 x.1.2.2.1 x.1.2.2.2.1 x.1.2.2.2.2.1 x.1.2.2.2.2.2.1 x.1.2.2.2.2.2.2 x.2 := by
@@ -527,7 +530,9 @@ theorem restValues_computable' :
       (some ([], some x.1.2.2.2.1) : Option (List Pattern × Option String)) :=
     option_some (pair (const []) (someString_computable.comp (fst.comp (snd.comp (snd.comp (snd.comp fst))))))
   refine (casesOn (pattern := fun x : RestInput × Pattern => x.2)
-    (onBVar := fun x _ => some ([], some x.1.2.2.2.1)) (onFVar := fun x _ => some ([], some x.1.2.2.2.1))
+    (onBVar := fun x _ => some (asRemainder x.1.2.2.2.1
+        (((x.1.1.sending x.1.2.2.1 x.1.2.1 x.1.2.2.2.1 x.1.2.2.2.2.1 x.1.2.2.2.2.2.1).act x.2).bind (closedElements x.1.2.2.2.2.2.2))))
+    (onFVar := fun x _ => some ([], some x.1.2.2.2.1))
     (onApply := fun x _ _ => some ([], some x.1.2.2.2.1)) (onLambda := fun x _ _ => some ([], some x.1.2.2.2.1))
     (onMultiLambda := fun x _ _ _ => some ([], some x.1.2.2.2.1))
     (onSubst := fun x _ _ => some ([], some x.1.2.2.2.1))
@@ -538,7 +543,7 @@ theorem restValues_computable' :
             fun ys => (ys, none)
         else some ([], some x.1.2.2.2.1))
       else some ([], some x.1.2.2.2.1))
-    snd (stuck.comp fst) (stuck.comp fst) (stuck.comp fst) (stuck.comp fst) (stuck.comp fst) (stuck.comp fst)
+    snd (restIndex_computable.comp fst) (stuck.comp fst) (stuck.comp fst) (stuck.comp fst) (stuck.comp fst) (stuck.comp fst)
     (CodeComputable.ite (optionStringIsNone.comp (snd.comp (snd.comp snd)))
       (CodeComputable.ite (collTypeBEq.comp (pair (fst.comp snd) (snd.comp (snd.comp (snd.comp (snd.comp (snd.comp
           (snd.comp (fst.comp fst)))))))))
@@ -573,14 +578,8 @@ theorem rest_computable' :
   cases rest with
   | none => rfl
   | some name =>
-      simp only [Frame.rest]
-      cases bs.find? (·.1 == name) with
-      | none => rfl
-      | some entry =>
-          obtain ⟨_, value⟩ := entry
-          cases value with
-          | collection actual values rest => cases rest <;> rfl
-          | _ => rfl
+    simp only [Frame.rest]
+    cases bs.find? (·.1 == name) <;> rfl
 
 /-- The parameter of a scoped instantiation: the frame, the port and the bindings, with the address and depth. -/
 abbrev InstantiateParameter := (Frame × ℕ × Bindings) × List ℕ × ℕ

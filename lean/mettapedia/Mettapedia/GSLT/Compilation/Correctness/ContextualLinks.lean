@@ -114,7 +114,7 @@ def owned (library : JudgmentTelescopes.Library) (root : Atom) (pick : Option St
         declared := header :: declared
       for (r,i) in claims.inferences.zipIdx do
         let fields ← r.context.mapM fun (x,t) => JudgmentTelescopes.ordinary x t
-        let rule : JudgmentTelescopes.Rule := ⟨r.name,fields,r.premises,r.conclusion,none⟩
+        let rule : JudgmentTelescopes.Rule := ⟨r.name,fields,r.premises,r.conclusion,none,[]⟩
         sites := sites.push ⟨{origin with position := i},.inference rule,after⟩
   let plan ← MovementTelescopes.selected root pick
   let selected ← MovementTelescopes.qualifiedSites library plan sites.toList

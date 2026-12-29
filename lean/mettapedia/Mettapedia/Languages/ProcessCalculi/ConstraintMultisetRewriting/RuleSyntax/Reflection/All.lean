@@ -15,9 +15,25 @@ public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Ru
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Reflection.Decoding
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Reflection.Renaming
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Reflection.Canonical
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Reflection.HigherOrder
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Reflection.Strategies
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Reflection.Waiting
 
 /-!
-# Reflection: one fixed program that interprets the rules held in the store
+# Reflection in higher-order Transform
+
+`HigherOrder` gives scoped acting atoms. `ActingAtoms` treats an `await`
+as a take of its own occurrence and a `whenever` as a read.
+`ActingBisimulation` compares a space with its transforms held separately.
+`FirstAppearance` and `Growing` relate installation during a run to
+finite stages and their operational colimit. `Quotation` proves both
+cancellations and the inverse matching law.
+`Waiting.strict_iff` identifies strict rho communication with a firing
+of the transform at the chosen receiver, including the other atoms.
+`Strategies` gives the positive framing obstruction and an ordered
+release protocol for suspended transforms.
+
+## The code interpreter for the first-order fragment
 
 The step of a program (`RuleSyntax.step`) takes its program as a parameter. Here the program is in the
 store: a rule is a row holding its code, and one fixed program, the interpreter `U`, reads codes as

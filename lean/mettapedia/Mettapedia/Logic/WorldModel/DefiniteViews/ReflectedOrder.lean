@@ -480,8 +480,8 @@ def ProductOver (Sat : World → Law → Prop) (ask : World → ∀ q, A q) (L :
 
 open Classical in
 /-- **Independence makes coherence cheap.**  If the views that are coherent so far form a product over
-the groups, separate agents for the groups, which never exchange anything, settle on a jointly
-coherent view, and each pays only for the questions of its own group.  Before that their joint view may
+the groups, separate agents for the groups, which never exchange anything, settle together on a view that
+is coherent so far, and each pays only for the questions of its own group.  Before that their joint view may
 contradict laws that were already told. -/
 theorem groupwise_coherentSoFar (N : Numbering A) (soFar : SatisfiableSoFar Sat L)
     (product : ProductOver Sat ask L group) :

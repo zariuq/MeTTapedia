@@ -73,18 +73,19 @@ BareExposed: (DefBare (Trans 1= (app 2 1) (App 4= 5 5= (6 x0) (first (agree 4 (p
  (#6 (Symm (first #3 (cases 8 #9)))))))))
 BareBehind: (DefBare (App 4= 4 5= (5 x0) (first (agree 3 (pi 4 (5 x0))) (first #1 (cases 2 #4)) (cases 2 (#3 (first #1
  (cases 5 #6))))) (first #1 (cases 2 #5))))
-BarePart: (DefBare (Trans 1= 12 (first #8 (cases 11 (#12 (Trans (Symm (FieldOf (Conv 0= 7 2= 16 (first #4 (cases 14
- #15)) (first #3 (cases 14 (#15 (Symm (first #0 (cases 17 #18))))))) #5 #7)) (FieldComputation (Conv 0= 7 2= 16 (first
- #4 (cases 14 #15)) (first #3 (cases 14 (#15 (Trans 1= 3 (Symm (first #0 (cases 17 #18))) (Symm (Symm (first #0 (cases
- 17 #18))))))))) #5 #6 #7))))) (Symm (first #10 (cases 11 (#12 (Symm (first #9 (cases 14 #15)))))))))
-BareFieldOver: (DefBare (FieldOf (Conv 0= 5 2= 7 (first #1 (cases 4 #5)) (first #0 (cases 4 #5))) #2 #3))
+BarePart: (DefBare (Trans 1= 10 (first #7 (cases 10 (#11 (Trans (Symm (FieldOf (Conv 0= 7 2= 14 (first #4 (cases 13
+ #14)) (first #3 (cases 13 (#14 (Symm (first #0 (cases 16 #17))))))) #5)) (FieldComputation (Conv 0= 7 2= 14 (first
+ #4 (cases 13 #14)) (first #3 (cases 13 (#14 (Trans 1= 3 (Symm (first #0 (cases 16 #17))) (Symm (Symm (first #0
+ (cases 16 #17))))))))) #5 #6))))) (Symm (first #9 (cases 10 (#11 (Symm (first #8 (cases 13 #14)))))))))
+BareFieldOver: (DefBare (FieldOf (Conv 0= 5 2= 7 (first #1 (cases 3 #4)) (first #0 (cases 3 #4))) #2))
 BareField: (DefBare (first #0 (cases 1 #2)))
 ExhibitsBare: (DefExhibits (first #0 (cases 2 #3)))
 ExhibitsOpened: (DefExhibits (first #1 (cases 3 #4)))
 SeenByK: (DefSeen (ProofIrrel (Conv 0= (sort 4) 2= (succ 4) (SortEq (first #4 (cases 8 #9))) (Trans 1= 2 (Symm (first
  #1 (cases 8 #9))) (Symm (Symm (first #1 (cases 8 #9)))))) (Conv 0= 2 2= 4 (first #1 (cases 8 #9)) (first #0 (cases 8
  #9))) (first #6 (cases 8 (#9 (first #5 (cases 11 #12)))))) (first #7 (cases 8 #9)))
-SeenByHead: (DefSeen (first #0 (cases 3 #4)) (first #2 (cases 3 #4)))
+SeenByProof: (DefSeen (first #0 (cases 2 #3)) (first #1 (cases 2 #3)))
+SeenByHead: (DefSeen (first #1 (cases 4 #5)) (first #3 (cases 4 #5)))
 SeenByEta: (DefSeen (Symm (Extensionality (Conv 0= 2 2= 4 (first #1 (cases 5 #6)) (first #0 (cases 5 #6))) #2 #3))
  (first #4 (cases 5 #6)))
 FramedRecursor: DefFramed
@@ -345,6 +346,22 @@ CodeFunction: (DefCode (Lam 2= 5 (first #0 (cases 3 #4)) (first (#2 (DefProper (
 CodeValue: (DefCode (first #3 (cases 5 (#6 (Trans 1= 2 (first #0 (cases 8 #9)) (Symm (first #0 (cases 8 #9)))))))
  (DoesIs (WorthCalled (FactAtCalled 1= First 2= 3 (first #0 (cases 5 #7)) FewerNone SuitableNone)) (first #3 (cases 5
  (#6 (first #0 (cases 8 #9)))))) (cases 5 (cases 6 SuitableNone)))
+CastHere: (DefCast (first (eq 1 (15 (ConstructorOf (Member 13 14) First)) 10) (ProofIrrel (Conv 0= (sort 12) 2= (succ
+ 12) (SortEq (first #7 (cases 15 #16))) (Trans 1= 11 (first #4 (cases 15 #16)) (Symm (first #4 (cases 15 #16)))))
+ (first #3 (cases 15 (#17 (first #1 (cases 18 #21))))) (Conv 0= 11 2= 12 (Symm (first #4 (cases 15 #16))) (first #14
+ (cases 15 (#16 (first #8 (cases 18 #19))))))) (Trans 1= (app 0 (15 (ConstructorOf (Member 13 14) First))) (App 4= 8
+ 5= (9 x0) (first (agree 7 (pi 8 (9 x0))) (first #1 (cases 16 #18)) (cases 16 (#17 (first #1 (cases 19 #20))))) (first
+ #3 (cases 16 (#17 #15)))) (Trans 1= 21 (Conv 0= 26 2= 27 (Symm (first #11 (cases 16 #17))) (first #12 (cases 16 (#17
+ (Symm #13))))) (Conv 0= 26 2= 27 (Symm (first #11 (cases 16 #17))) (first #12 (cases 16 (#17 (Conv 0= 23 2= 25 (first
+ #10 (cases 19 #20)) (first #9 (cases 19 #20)))))))))))
+CastOver: (DefCast (App 4= 3 5= (4 x0) (first (agree 2 (pi 3 (4 x0))) (first #1 (cases 6 #8)) (cases 6 (#7 (first #2
+ (cases 9 (#10 (first #0 (cases 12 (#13 #3 #4 #5))))))))) (first #1 (cases 6 #9))))
+CodeCast: (DefCode (first #6 (cases 7 (#8 (Trans 1= 2 (first #0 (cases 10 #11)) (Symm (first #0 (cases 10 #11)))))))
+ (DoesCast (FactAtCalled 1= First 2= 13 (first #3 (cases 7 #9)) FewerNone SuitableNone) (first #4 (cases 7 (#8 (Trans
+ 1= 10 (Symm (first #3 (cases 10 #11))) (Symm (Symm (first #3 (cases 10 #11)))))))) (Trans 1= 10 (Trans 1= 2 (first #6
+ (cases 11 (#12 (first #0 (cases 14 #15))))) (first #6 (cases 11 (#12 (first #2 (cases 14 (#15 (first #1 (cases 17
+ (#18 #8 #9 #10)))))))))) (Symm (first #7 (cases 11 (#12 (first #4 (cases 14 (#15 (Symm (first #3 (cases 17
+ #18)))))))))))) (cases 7 (cases 8 SuitableNone)))
 CodeOther: (first (hit 6 2 7 8 NoArgument) (first #5 (cases 6 (#7 1= 5 (WorthCalled (FactAtCalled 1= First 2= 3 (first
  #0 (cases 8 #10)) FewerNone SuitableNone)) ExactlyNone (first #4 (cases 8 #9))))) (cases 6 (cases 11 (cases 12
  (DefCode (first #3 (cases 15 (#16 (Trans 1= 2 (first #0 (cases 18 #19)) (Symm (first #0 (cases 18 #19))))))) (DoesIs
@@ -401,10 +418,10 @@ LengthenedEnd: (DefLengthened (Symm (Beta 2= 1 (Var #2) (first #1 (cases 2 (#3 (
 /-- Whether the entries of one portion prove the inferences that they name. -/
 noncomputable def programPortion (k : Nat) : Bool := showsPortion programProofs 4 k
 
-kernel_checks programPortions : programPortion below 42
+kernel_checks programPortions : programPortion below 43
 
 /-- **Every entry proves the inference that it names.** -/
 theorem programProofs_right : ∀ e ∈ programProofs, reasoning.shows rules limitAt e = true :=
-  Reasoning.shown_of_portions 4 42 (by decide +kernel) programPortions
+  Reasoning.shown_of_portions 4 43 (by decide +kernel) programPortions
 
 end Mettapedia.Logic.TierZero.Adequacy.LeanComputationSource

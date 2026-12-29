@@ -82,7 +82,8 @@ def family (p : AxiomPolicy) (t : Theory) (r : Request) : String → Prop
   | "inherited" => r.Inherited t.index
   | "indexed" => r.known (r.extend t.index)
   | "formation" => Formation .v438 (familyJ t r.safety) (Available t r.safety)
-      (familyJ (t.append (Block.typeInfos r.d r.isUnsafe)) r.safety) r.d
+      (familyJ (t.append (Block.typeInfos r.d r.isUnsafe)) r.safety) r.d ∧
+      Block.LaidOut (Available t r.safety) r.d
   | "recursorsBeforeUse" => ∀ ci ∈ r.recs, ci.type.LevelWF ci.uvars ∧
       Classified (t.append r.base) ci.uvars r.safety ci.type
   | "lawsBeforeUse" => ∀ df ∈ r.computations, RuleTyped (signature t r) df
@@ -119,10 +120,10 @@ theorem family_iff :
       ∀ df ∈ r.computations, RuleTyped (signature t r) df := by
   simp [Admits,answers_iff,alternatives,premise,family]
   constructor
-  · rintro ⟨risk,free,names,nd,layout,inheritance,known,formation,recs,laws⟩
-    exact ⟨⟨layout,inheritance,known,risk,free,nd,names,formation,recs⟩,laws⟩
-  · rintro ⟨⟨layout,inheritance,known,risk,free,nd,names,formation,recs⟩,laws⟩
-    exact ⟨risk,free,names,nd,layout,inheritance,known,formation,recs,laws⟩
+  · rintro ⟨risk,free,names,nd,layout,inheritance,known,⟨formation,laid⟩,recs,laws⟩
+    exact ⟨⟨layout,inheritance,known,risk,free,nd,names,formation,laid,recs⟩,laws⟩
+  · rintro ⟨⟨layout,inheritance,known,risk,free,nd,names,formation,laid,recs⟩,laws⟩
+    exact ⟨risk,free,names,nd,layout,inheritance,known,⟨formation,laid⟩,recs,laws⟩
 
 theorem quotient_iff :
     Admits p t .quotient ↔ t.revision.Ready t.env ∧

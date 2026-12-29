@@ -83,12 +83,33 @@ theorem writtenLambda {n : Nat} {context : Ctx Head n} {written : ATm Head n}
   obtain ⟨s, hs, functionTyped⟩ := functionFormed
   exact .lamTyped (.cumul writtenTyped aboveWritten) hw agreement functionTyped hs bodyTyped
 
+/-- A supplied operand can fill a missing domain only along the written
+application and lambda spine. Computing a neutral head cannot create
+a new synthesis rule. -/
+def asks : {n : Nat} → ATm Head n → Nat → Bool
+  | _, .app f _, k => asks f (k+1)
+  | _, .lamBare _, 0 => true
+  | _, .lamTyped _ t, k+1 | _, .lamBare t, k+1 => asks t k
+  | _, _, _ => false
+
+/-- Only domain formation travels under binders. The argument itself
+is checked at the application site, in the caller's context. A gap
+belongs to a written domain or a non-lambda operator. -/
+abbrev Domains {n : Nat} (Γ : Ctx Head n) :=
+  List (Option {A : Tm Head n // IsType S.R Γ A})
+
+def under {n : Nat} {Γ : Ctx Head n} (A : Tm Head n) (ds : Domains S Γ) :
+    Domains S (.snoc Γ A) :=
+  ds.tail.map (Option.map fun d => ⟨rename wk d.val, by
+    obtain ⟨u,hu,typed⟩ := d.property
+    exact ⟨u,hu,typed.weaken⟩⟩)
+
 mutual
 
-def synth : Nat → {n : Nat} → (context : Ctx Head n) → CtxFormed S.R context →
-    (term : ATm Head n) → Option (SynthResult S context term)
-  | 0, _, _, _, _ => none
-  | fuel+1, _, context, formed, term => match term with
+def spine : Nat → {n : Nat} → (context : Ctx Head n) → CtxFormed S.R context →
+    (term : ATm Head n) → Domains S context → Option (SynthResult S context term)
+  | 0, _, _, _, _, _ => none
+  | fuel+1, _, context, formed, term, domains => match term with
       | .var index => some ⟨Ctx.lookup context index, ⟨.var index⟩⟩
       | .const name => match known : S.R.constantType name with
           | some type => some ⟨liftClosed type, ⟨by
@@ -99,31 +120,31 @@ def synth : Nat → {n : Nat} → (context : Ctx Head n) → CtxFormed S.R conte
           let chosen ← choices.typing head
           return ⟨.head chosen.val, ⟨.headType chosen.property⟩⟩
       | .pi domain body => do
-          let domainType ← synth fuel context formed domain
+          let domainType ← spine fuel context formed domain []
           let domainLevel ← asType S facts roots headSteps evaluator (fuel+1)
             context formed domain domainType
           let extended := CtxFormed.snoc formed
             ⟨domainLevel.1, domainLevel.2.down.1, domainLevel.2.down.2.erase⟩
-          let bodyType ← synth fuel (.snoc context domain.erase) extended body
+          let bodyType ← spine fuel (.snoc context domain.erase) extended body []
           let bodyLevel ← asType S facts roots headSteps evaluator (fuel+1)
             (.snoc context domain.erase) extended body bodyType
           let joined ← choices.join domainLevel.1 bodyLevel.1
           return ⟨.head joined.val, ⟨.piForm domainLevel.2.down.2 domainLevel.2.down.1
             bodyLevel.2.down.2 bodyLevel.2.down.1 joined.property⟩⟩
       | .sigma domain body => do
-          let domainType ← synth fuel context formed domain
+          let domainType ← spine fuel context formed domain []
           let domainLevel ← asType S facts roots headSteps evaluator (fuel+1)
             context formed domain domainType
           let extended := CtxFormed.snoc formed
             ⟨domainLevel.1, domainLevel.2.down.1, domainLevel.2.down.2.erase⟩
-          let bodyType ← synth fuel (.snoc context domain.erase) extended body
+          let bodyType ← spine fuel (.snoc context domain.erase) extended body []
           let bodyLevel ← asType S facts roots headSteps evaluator (fuel+1)
             (.snoc context domain.erase) extended body bodyType
           let joined ← choices.join domainLevel.1 bodyLevel.1
           return ⟨.head joined.val, ⟨.sigmaForm domainLevel.2.down.2 domainLevel.2.down.1
             bodyLevel.2.down.2 bodyLevel.2.down.1 joined.property⟩⟩
       | .id carrier first second => do
-          let carrierType ← synth fuel context formed carrier
+          let carrierType ← spine fuel context formed carrier []
           let carrierLevel ← asType S facts roots headSteps evaluator (fuel+1)
             context formed carrier carrierType
           let carrierFormed : IsType S.R context carrier.erase :=
@@ -133,42 +154,52 @@ def synth : Nat → {n : Nat} → (context : Ctx Head n) → CtxFormed S.R conte
           return ⟨.head carrierLevel.1, ⟨.idForm carrierLevel.2.down.2 carrierLevel.2.down.1
             firstChecked.down secondChecked.down⟩⟩
       | .lamTyped written body => do
-          let writtenType ← synth fuel context formed written
+          let writtenType ← spine fuel context formed written []
           let writtenLevel ← asType S facts roots headSteps evaluator (fuel+1)
             context formed written writtenType
           let domainFormed : IsType S.R context written.erase :=
             ⟨writtenLevel.1, writtenLevel.2.down.1, writtenLevel.2.down.2.erase⟩
           let extended := CtxFormed.snoc formed domainFormed
-          let bodyType ← synth fuel (.snoc context written.erase) extended body
+          let bodyType ← spine fuel (.snoc context written.erase) extended body (under S written.erase domains)
           return ⟨.pi written.erase bodyType.1, ⟨by
             obtain ⟨u, hu, functionTyped⟩ := piFormation S domainFormed
               (Typed.isType bodyType.2.down.erase extended)
             exact .lamTyped writtenLevel.2.down.2 writtenLevel.2.down.1
               (.refl writtenLevel.2.down.2.erase) functionTyped hu bodyType.2.down⟩⟩
-      | .lamBare _ => none
-      | .app (.lamBare body) argument => do
-          let argumentType ← synth fuel context formed argument
-          let domainFormed := Typed.isType argumentType.2.down.erase formed
-          let extended := CtxFormed.snoc formed domainFormed
-          let bodyType ← synth fuel (.snoc context argumentType.1) extended body
-          return ⟨inst0 argument.erase bodyType.1, ⟨by
-            obtain ⟨u, hu, functionTyped⟩ := piFormation S domainFormed
+      | .lamBare body => do
+          let some arg :: _ := domains | none
+          let extended := CtxFormed.snoc formed arg.property
+          let bodyType ← spine fuel (.snoc context arg.val) extended body (under S arg.val domains)
+          return ⟨.pi arg.val bodyType.1, ⟨by
+            obtain ⟨u, hu, functionTyped⟩ := piFormation S arg.property
               (Typed.isType bodyType.2.down.erase extended)
-            exact .appElim (.lamBare functionTyped hu bodyType.2.down) argumentType.2.down⟩⟩
+            exact .lamBare functionTyped hu bodyType.2.down⟩⟩
       | .app function argument => do
-          let functionType ← synth fuel context formed function
+          let supplied ← if asks function 0 then do
+              let a ← spine fuel context formed argument []
+              pure (some a)
+            else pure none
+          let hint := supplied.map fun a =>
+            (⟨a.1, Typed.isType a.2.down.erase formed⟩ : {A // IsType S.R context A})
+          let functionType ← spine fuel context formed function (hint :: domains)
           let normal ← evaluator (fuel+1) functionType.1
           match shape : normal.val with
           | .pi domain body =>
               let change := Reduces.typeEq facts roots headSteps formed (shape ▸ normal.property)
                 (Typed.isType functionType.2.down.erase formed)
-              let argumentChecked ← check fuel context formed argument domain
-                (TypeEq.isType change formed).2.pi_parts.1
+              have valid := (TypeEq.isType change formed).2.pi_parts.1
+              let argumentChecked ← match supplied with
+                | none => check fuel context formed argument domain valid
+                | some a => do
+                    let below ← ExecutableChecking.below S.R evaluator fuel context a.1 domain
+                    pure (⟨ATyped.sub a.2.down (BelowAlgorithm.sound facts roots headSteps algebra
+                      below.down formed (Typed.isType a.2.down.erase formed) valid)⟩ :
+                      CheckResult S context argument domain)
               return ⟨inst0 argument.erase body,
                 ⟨.appElim (ATyped.convTypeEq functionType.2.down change) argumentChecked.down⟩⟩
           | _ => none
       | .fst pair => do
-          let pairType ← synth fuel context formed pair
+          let pairType ← spine fuel context formed pair []
           let normal ← evaluator (fuel+1) pairType.1
           match shape : normal.val with
           | .sigma domain _ =>
@@ -177,7 +208,7 @@ def synth : Nat → {n : Nat} → (context : Ctx Head n) → CtxFormed S.R conte
               return ⟨domain, ⟨.fstElim (ATyped.convTypeEq pairType.2.down change)⟩⟩
           | _ => none
       | .snd pair => do
-          let pairType ← synth fuel context formed pair
+          let pairType ← spine fuel context formed pair []
           let normal ← evaluator (fuel+1) pairType.1
           match shape : normal.val with
           | .sigma _ body =>
@@ -187,9 +218,21 @@ def synth : Nat → {n : Nat} → (context : Ctx Head n) → CtxFormed S.R conte
                 ⟨.sndElim (ATyped.convTypeEq pairType.2.down change)⟩⟩
           | _ => none
       | .refl subject => do
-          let inferred ← synth fuel context formed subject
+          let inferred ← spine fuel context formed subject []
           return ⟨.id inferred.1 subject.erase subject.erase, ⟨.reflIntro inferred.2.down⟩⟩
-      | .pair _ _ => none
+      | .pair first second => do
+          -- With no expected fibre both fields must synthesize. The
+          -- second type is constant in the new slot, not in the ambient
+          -- context. Checking at a supplied Sigma still uses its fibre.
+          let a ← spine fuel context formed first []
+          let b ← spine fuel context formed second []
+          return ⟨.sigma a.1 (rename wk b.1), ⟨by
+            obtain ⟨u, hu, left⟩ := Typed.isType (S := S) a.2.down.erase formed
+            obtain ⟨v, hv, right⟩ := Typed.isType (S := S) b.2.down.erase formed
+            obtain ⟨_, join⟩ := S.levels.join_exists hu hv
+            exact .pairIntro (.sigmaForm left hu right.weaken hv join)
+              (S.levels.join_level join).1 a.2.down
+              (by rw [inst0_rename_wk]; exact b.2.down)⟩⟩
 
 def check : Nat → {n : Nat} → (context : Ctx Head n) → CtxFormed S.R context →
     (term : ATm Head n) → (type : Tm Head n) → IsType S.R context type →
@@ -209,7 +252,7 @@ def check : Nat → {n : Nat} → (context : Ctx Head n) → CtxFormed S.R conte
                 exact ATyped.convTypeEq (.lamBare functionTyped hu checked.down) change.symm⟩
           | _ => none
       | .lamTyped written body => do
-          let writtenType ← synth fuel context formed written
+          let writtenType ← spine fuel context formed written []
           let writtenLevel ← asType S facts roots headSteps evaluator (fuel+1)
             context formed written writtenType
           let normal ← evaluator (fuel+1) type
@@ -264,12 +307,16 @@ def check : Nat → {n : Nat} → (context : Ctx Head n) → CtxFormed S.R conte
                   change.symm⟩
           | _ => none
       | other => do
-          let inferred ← synth fuel context formed other
+          let inferred ← spine fuel context formed other []
           let below ← ExecutableChecking.below S.R evaluator fuel context inferred.1 type
           return ⟨.sub inferred.2.down (BelowAlgorithm.sound facts roots headSteps algebra
             below.down formed (Typed.isType inferred.2.down.erase formed) typeFormed)⟩
 
 end
+
+def synth {n : Nat} (fuel : Nat) (context : Ctx Head n) (formed : CtxFormed S.R context)
+    (term : ATm Head n) : Option (SynthResult S context term) :=
+  spine S facts roots headSteps algebra declared choices evaluator fuel context formed term []
 
 /-- The authored local context retains annotations in each entry. Its erasure
 is the context of the interpretation, after those annotations are checked. -/

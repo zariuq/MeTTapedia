@@ -1,5 +1,6 @@
 module
 
+public import Mettapedia.Logic.TierZero.Adequacy.LeanComputationSource.Page
 public import Mettapedia.Logic.TierZero.Adequacy.LeanComputationSource.Arithmetic
 public meta import Mettapedia.Logic.TierZero.Adequacy.LeanComputationSource.Arithmetic
 public import Mettapedia.Logic.TierZero.Adequacy.LeanComputationSource.Differences
@@ -16,7 +17,7 @@ They conclude twenty judgments: the eleven of the logic, and nine that find diff
 * `has_of_numbers`: **what these 80 inferences compute for numbers is derived**, on every page that has them, whatever
   is assumed.
 
-The questions are written in numbers here, as the text is (`tree`): `said 49 [a, b, c]` is the judgment `sum(a, b, c)`.
+The questions are written in numbers here, as the text is (`tree`): `said Label.sum [a, b, c]` is the judgment `sum(a, b, c)`.
 -/
 
 @[expose] public section
@@ -43,6 +44,28 @@ open FamilyFormation.WrittenOut (T noSorts)
 open ParametricSource (objects)
 open scoped Mettapedia.GSLT.Compilation.Correctness.CodedDerivations.Values
 
+/-- **What no inference of a page assumes, is not assumed on the way**, if the question does not assume it. -/
+theorem asked_without {places : List Nat} (inside : ∀ i ∈ places, i < text.rules.length) {p : Nat → Bool}
+    (none : ∀ c ∈ part codes places, c.assumesNo p = true) {V : Type} {B : Frame (ParametricSource.objects text V)}
+    {q q' : Query (JudgmentsWithProofs.table (declared text.judgments) (claims K)) B}
+    (asks : (pageOf (partOf places)).AsksFor q q')
+    (given : ∀ h ∈ q.hypotheses,
+      p ((provedNumbers formers text.constructors text.judgments).judgment h.head.index) = false) :
+    ∀ h ∈ q'.hypotheses,
+      p ((provedNumbers formers text.constructors text.judgments).judgment h.head.index) = false :=
+  hypotheses_asked (F := formers) (readings_found (accepted_part text_coded.1 inside))
+    (fun c mem => none c ((congrArg (c ∈ ·) (codes_part text_coded.1 inside formers text_coded.2)).mp mem)) asks given
+
+/-- **So nothing that the page asks for a question has a hypothesis about numbers**, if the question has none. -/
+theorem asked_without_numbers {V : Type} {B : Frame (ParametricSource.objects text V)}
+    {q q' : Query (JudgmentsWithProofs.table (declared text.judgments) (claims K)) B}
+    (asks : (pageOf (partOf kernelPlaces)).AsksFor q q')
+    (given : ∀ h ∈ q.hypotheses,
+      isNumeric ((provedNumbers formers text.constructors text.judgments).judgment h.head.index) = false) :
+    ∀ h ∈ q'.hypotheses,
+      isNumeric ((provedNumbers formers text.constructors text.judgments).judgment h.head.index) = false :=
+  asked_without kernel_inside numbers_not_assumed asks given
+
 namespace Kernel
 
 /-! ## Questions as trees -/
@@ -55,67 +78,67 @@ where fields : List Tree → Fields HeadCode
 
 /-- A binary digit. -/
 def bitTree : Bool → Tree
-  | false => .node (.operation 81 []) .nil
-  | true => .node (.operation 82 []) .nil
+  | false => .node (.operation 84 []) .nil
+  | true => .node (.operation 85 []) .nil
 
 /-- An operation of Lean's library, with the trees `bits` of the binary digits. -/
 def operationTree (bits : Bool → Tree) : Operation → Tree
-  | .add => .node (.operation 70 []) .nil
-  | .sub => .node (.operation 71 []) .nil
-  | .mul => .node (.operation 72 []) .nil
-  | .pow => .node (.operation 73 []) .nil
-  | .div => .node (.operation 74 []) .nil
-  | .mod => .node (.operation 75 []) .nil
-  | .shiftLeft => .node (.operation 76 []) .nil
-  | .shiftRight => .node (.operation 77 []) .nil
-  | .gcd => .node (.operation 78 []) .nil
+  | .add => .node (.operation 73 []) .nil
+  | .sub => .node (.operation 74 []) .nil
+  | .mul => .node (.operation 75 []) .nil
+  | .pow => .node (.operation 76 []) .nil
+  | .div => .node (.operation 77 []) .nil
+  | .mod => .node (.operation 78 []) .nil
+  | .shiftLeft => .node (.operation 79 []) .nil
+  | .shiftRight => .node (.operation 80 []) .nil
+  | .gcd => .node (.operation 81 []) .nil
   | .digitwise i j k =>
-      .node (.operation 80 []) (.cons 0 (bits i) (.cons 0 (bits j) (.cons 0 (bits k) .nil)))
+      .node (.operation 83 []) (.cons 0 (bits i) (.cons 0 (bits j) (.cons 0 (bits k) .nil)))
 
 /-- **A question about numbers as a judgment of the kernel's page**, in numbers. -/
 def tree (bits : Bool → Tree) : Question Tree → Tree
-  | .logic (.next a b) => said 48 [a, b]
-  | .logic (.sum a b c) => said 49 [a, b, c]
-  | .logic (.less a b) => said 50 [a, b]
-  | .logic (.product a b c) => said 51 [a, b, c]
-  | .logic (.power a b c) => said 52 [a, b, c]
-  | .logic (.quotient a b q r) => said 53 [a, b, q, r]
-  | .logic (.behind a b c) => said 54 [a, b, c]
-  | .logic (.residue a b m r) => said 55 [a, b, m, r]
-  | .logic (.logarithm a b) => said 56 [a, b]
-  | .logic (.follows i a b) => said 57 [bits i, a, b]
-  | .logic (.gives o a b c) => said 58 [operationTree bits o, a, b, c]
-  | .following a b => said 65 [a, b]
-  | .previous a b => said 66 [a, b]
-  | .doubled a b => said 67 [a, b]
-  | .positive a => said 68 [a]
-  | .difference a b c => said 69 [a, b, c]
-  | .smaller a b => said 70 [a, b]
-  | .dividing a b q r => said 71 [a, b, q, r]
-  | .divided a b q r => said 72 [a, b, q, r]
-  | .reduced a b i c => said 73 [a, b, bits i, c]
+  | .logic (.next a b) => said Label.next [a, b]
+  | .logic (.sum a b c) => said Label.sum [a, b, c]
+  | .logic (.less a b) => said Label.less [a, b]
+  | .logic (.product a b c) => said Label.product [a, b, c]
+  | .logic (.power a b c) => said Label.power [a, b, c]
+  | .logic (.quotient a b q r) => said Label.quotient [a, b, q, r]
+  | .logic (.behind a b c) => said Label.behind [a, b, c]
+  | .logic (.residue a b m r) => said Label.residue [a, b, m, r]
+  | .logic (.logarithm a b) => said Label.logarithm [a, b]
+  | .logic (.follows i a b) => said Label.follows [bits i, a, b]
+  | .logic (.gives o a b c) => said Label.gives [operationTree bits o, a, b, c]
+  | .following a b => said Label.following [a, b]
+  | .previous a b => said Label.previous [a, b]
+  | .doubled a b => said Label.doubled [a, b]
+  | .positive a => said Label.positive [a]
+  | .difference a b c => said Label.difference [a, b, c]
+  | .smaller a b => said Label.smaller [a, b]
+  | .dividing a b q r => said Label.dividing [a, b, q, r]
+  | .divided a b q r => said Label.divided [a, b, q, r]
+  | .reduced a b i c => said Label.reduced [a, b, bits i, c]
 
-theorem question_names : (judgmentNames.drop 65).take 9 = ["following", "previous", "doubled", "positive",
+theorem question_names : (judgmentNames.drop Label.following).take 9 = ["following", "previous", "doubled", "positive",
     "difference", "smaller", "dividing", "divided", "reduced"] := by decide +kernel
 
 /-- Whether the number `i` belongs to one of the twenty judgments about numbers. -/
-def isArithmetic (i : Nat) : Bool := isNumeric i || (Nat.ble 65 i && Nat.ble i 73)
+def isArithmetic (i : Nat) : Bool := isNumeric i || (Nat.ble Label.following i && Nat.ble i Label.reduced)
 
 /-- The digits that a tree shows, up to a tree that begins with no digit. -/
 def digitsOf : Tree → Digits Tree
-  | .node (.operation 61 []) .nil => .zero
-  | .node (.operation 62 []) (.cons 0 n .nil) => .even (digitsOf n)
-  | .node (.operation 63 []) (.cons 0 n .nil) => .odd (digitsOf n)
+  | .node (.operation 64 []) .nil => .zero
+  | .node (.operation 65 []) (.cons 0 n .nil) => .even (digitsOf n)
+  | .node (.operation 66 []) (.cons 0 n .nil) => .odd (digitsOf n)
   | t => .other t
 
 /-- The question that a tree shows. -/
 def questionOf : Tree → Option (Question Tree)
-  | .node (.judgment 65 []) (.cons 0 a (.cons 0 b .nil)) => some (.following a b)
-  | .node (.judgment 66 []) (.cons 0 a (.cons 0 b .nil)) => some (.previous a b)
-  | .node (.judgment 67 []) (.cons 0 a (.cons 0 b .nil)) => some (.doubled a b)
-  | .node (.judgment 69 []) (.cons 0 a (.cons 0 b (.cons 0 c .nil))) => some (.difference a b c)
-  | .node (.judgment 70 []) (.cons 0 a (.cons 0 b .nil)) => some (.smaller a b)
-  | .node (.judgment 72 []) (.cons 0 a (.cons 0 b (.cons 0 q (.cons 0 r .nil)))) => some (.divided a b q r)
+  | .node (.judgment Label.following []) (.cons 0 a (.cons 0 b .nil)) => some (.following a b)
+  | .node (.judgment Label.previous []) (.cons 0 a (.cons 0 b .nil)) => some (.previous a b)
+  | .node (.judgment Label.doubled []) (.cons 0 a (.cons 0 b .nil)) => some (.doubled a b)
+  | .node (.judgment Label.difference []) (.cons 0 a (.cons 0 b (.cons 0 c .nil))) => some (.difference a b c)
+  | .node (.judgment Label.smaller []) (.cons 0 a (.cons 0 b .nil)) => some (.smaller a b)
+  | .node (.judgment Label.divided []) (.cons 0 a (.cons 0 b (.cons 0 q (.cons 0 r .nil)))) => some (.divided a b q r)
   | t => (statementOf t).map .logic
 
 /-- **What a tree says about numbers holds.** A tree that says nothing about them is fine, too. -/
@@ -209,19 +232,19 @@ theorem meaning_passes : ∀ c ∈ meaningCodes, Passes c := by
     fun _ => trivial, fun _ => trivial⟩
 
 /-- `follows(i, a, b)` says something only if `i` is a digit. -/
-theorem fine_follows {i a b : Tree} : Fine (said 57 [i, a, b]) ↔
+theorem fine_follows {i a b : Tree} : Fine (said Label.follows [i, a, b]) ↔
     ∀ i', bitOf i = some i' → Derived (.follows i' (digitsOf a) (digitsOf b)) := by
-  change Fine (.node (.judgment 57 []) (.cons 0 i (.cons 0 a (.cons 0 b .nil)))) ↔ _
+  change Fine (.node (.judgment Label.follows []) (.cons 0 i (.cons 0 a (.cons 0 b .nil)))) ↔ _
   cases shown : bitOf i with
   | none => simp [Fine, questionOf, statementOf, shown]
   | some i' => simp [Fine, questionOf, statementOf, shown, Question.map, Statement.map, Question.Means]
 
 /-- `gives(Digitwise i j k, a, b, c)` says something only if `i`, `j` and `k` are digits. -/
 theorem fine_digitwise {i j k a b c : Tree} :
-    Fine (said 58 [.node (.operation 80 []) (.cons 0 i (.cons 0 j (.cons 0 k .nil))), a, b, c]) ↔
+    Fine (said Label.gives [.node (.operation 83 []) (.cons 0 i (.cons 0 j (.cons 0 k .nil))), a, b, c]) ↔
       ∀ i' j' k', bitOf i = some i' → bitOf j = some j' → bitOf k = some k' →
         Derived (.gives (.digitwise i' j' k') (digitsOf a) (digitsOf b) (digitsOf c)) := by
-  change Fine (.node (.judgment 58 []) (.cons 0 (.node (.operation 80 []) (.cons 0 i (.cons 0 j (.cons 0 k .nil))))
+  change Fine (.node (.judgment Label.gives []) (.cons 0 (.node (.operation 83 []) (.cons 0 i (.cons 0 j (.cons 0 k .nil))))
     (.cons 0 a (.cons 0 b (.cons 0 c .nil))))) ↔ _
   cases first : bitOf i <;> cases second : bitOf j <;> cases third : bitOf k <;>
     simp [Fine, questionOf, statementOf, operationOf, first, second, third, Question.map, Statement.map,
@@ -229,13 +252,13 @@ theorem fine_digitwise {i j k a b c : Tree} :
 
 /-- One step of an operation that goes digit by digit, where `n` is one of `i`, `j` and `k`, or 0. -/
 theorem fine_step {i j k n a b c d a' b' : Tree}
-    (premises : Fine (said 58 [.node (.operation 80 []) (.cons 0 i (.cons 0 j (.cons 0 k .nil))), a, b, c]) ∧
-      Fine (said 57 [n, c, d]))
+    (premises : Fine (said Label.gives [.node (.operation 83 []) (.cons 0 i (.cons 0 j (.cons 0 k .nil))), a, b, c]) ∧
+      Fine (said Label.follows [n, c, d]))
     (step : ∀ i' j' k', bitOf i = some i' → bitOf j = some j' → bitOf k = some k' →
       Derived (.gives (.digitwise i' j' k') (digitsOf a) (digitsOf b) (digitsOf c)) →
       (∀ n', bitOf n = some n' → Derived (.follows n' (digitsOf c) (digitsOf d))) →
         Derived (.gives (.digitwise i' j' k') (digitsOf a') (digitsOf b') (digitsOf d))) :
-    Fine (said 58 [.node (.operation 80 []) (.cons 0 i (.cons 0 j (.cons 0 k .nil))), a', b', d]) :=
+    Fine (said Label.gives [.node (.operation 83 []) (.cons 0 i (.cons 0 j (.cons 0 k .nil))), a', b', d]) :=
   fine_digitwise.mpr fun i' j' k' first second third => step i' j' k' first second third
     (fine_digitwise.mp premises.1 i' j' k' first second third) (fine_follows.mp premises.2)
 
@@ -253,7 +276,7 @@ theorem logic_passes : ∀ c ∈ arithmeticCodes, Passes c := by
     fun _ => behindNone, fun _ => behindAll, fun _ p => behindEven p.1 p.2, fun _ p => behindOdd p.1 p.2,
     fun _ => residueZero, fun _ p => residueEven p.1 p.2.1 p.2.2, fun _ p => residueOdd p.1 p.2.1 p.2.2.1 p.2.2.2,
     fun _ => givesSum, fun _ => givesDifference, fun _ => givesNothing, fun _ => givesProduct, fun _ => givesPower,
-    fun _ => givesQuotient, fun _ => givesRemainder, fun _ => givesShiftedZero, fun _ p => givesShifted p.1 p.2,
+    fun _ => givesQuotient, fun _ => givesRemainder, fun _ => givesShiftedZero, fun _ p => givesShifted p.1 p.2.1 p.2.2,
     fun _ => givesBehind, fun _ => givesDivisor, fun _ p => givesSmaller p.1 p.2.1 p.2.2,
     fun _ => logarithmZero, fun _ => logarithmOne, fun _ p => logarithmEven p.1 p.2.1 p.2.2,
     fun _ p => logarithmOdd p.1 p.2.1 p.2.2,
@@ -401,16 +424,16 @@ abbrev bit : Ty K U := .con "Bit" [] bit_arity
 
 abbrev constructorCount : Nat := evaluated% text.constructors.length
 
-def zeroTerm : T F Γ digits := .op (.inl ⟨.declared ⟨.inl (61 : Fin constructorCount), noSorts⟩, rfl⟩) .nil
+def zeroTerm : T F Γ digits := .op (.inl ⟨.declared ⟨.inl (64 : Fin constructorCount), noSorts⟩, rfl⟩) .nil
 def evenTerm (n : T F Γ digits) : T F Γ digits :=
-  .op (.inl ⟨.declared ⟨.inl (62 : Fin constructorCount), noSorts⟩, rfl⟩) (.cons n .nil)
+  .op (.inl ⟨.declared ⟨.inl (65 : Fin constructorCount), noSorts⟩, rfl⟩) (.cons n .nil)
 def oddTerm (n : T F Γ digits) : T F Γ digits :=
-  .op (.inl ⟨.declared ⟨.inl (63 : Fin constructorCount), noSorts⟩, rfl⟩) (.cons n .nil)
+  .op (.inl ⟨.declared ⟨.inl (66 : Fin constructorCount), noSorts⟩, rfl⟩) (.cons n .nil)
 
 /-- A binary digit as a term. -/
 def bitTerm : Bool → T F Γ bit
-  | false => .op (.inl ⟨.declared ⟨.inl (81 : Fin constructorCount), noSorts⟩, rfl⟩) .nil
-  | true => .op (.inl ⟨.declared ⟨.inl (82 : Fin constructorCount), noSorts⟩, rfl⟩) .nil
+  | false => .op (.inl ⟨.declared ⟨.inl (84 : Fin constructorCount), noSorts⟩, rfl⟩) .nil
+  | true => .op (.inl ⟨.declared ⟨.inl (85 : Fin constructorCount), noSorts⟩, rfl⟩) .nil
 
 /-- Digits as a term, with the term `f l` in the place of `l`. -/
 def spell {L : Type} (f : L → T F Γ digits) : Digits L → T F Γ digits
@@ -421,12 +444,12 @@ def spell {L : Type} (f : L → T F Γ digits) : Digits L → T F Γ digits
 end Terms
 
 /-- The places of the 54 inferences of the logic and of the 26 of the kernel. -/
-def arithmeticPlaces : List Nat := evaluated% (List.range' 166 54 ++ List.range' firstOwn 26)
+def arithmeticPlaces : List Nat := evaluated% (List.range' firstNumber 54 ++ List.range' firstOwn 26)
 
 theorem arithmetic_placed : part codes arithmeticPlaces = arithmeticCodes ++ kernelCodes := by kernel_reflexivity
 
 /-- Six of these places, in portions. -/
-def firstOfPortion (k : Nat) : Nat := if k < 9 then 166 + k * 6 else firstOwn + (k - 9) * 6
+def firstOfPortion (k : Nat) : Nat := if k < 9 then firstNumber + k * 6 else firstOwn + (k - 9) * 6
 
 /-- Whether six of these inferences ask only for judgments and equations. -/
 def fittingPortion (k : Nat) : Bool := testedFrom text fitting (firstOfPortion k) 6
@@ -521,12 +544,12 @@ variable {V L : Type} {B : Frame (objects text V)} {Γ : List (Ty K V)} {X : Pla
   {D : Query (JudgmentsWithProofs.table (declared text.judgments) (claims K)) B → Prop}
 
 theorem forValues_digits {P : List Tree → Prop} {fields : List Arity} :
-    ForValues numbers X M Γ P (([], .former 18 []) :: fields) ↔
+    ForValues numbers X M Γ P (([], .former (evaluated% (logicFamilies.findIdx fun f => f.head.name == "Digits")) []) :: fields) ↔
       ∀ a : T B Γ digits, ForValues numbers X M Γ (fun us => P ((coding numbers X M).tree a :: us)) fields :=
   forValues_cons ([], digits)
 
 theorem forValues_bit {P : List Tree → Prop} {fields : List Arity} :
-    ForValues numbers X M Γ P (([], .former 21 []) :: fields) ↔
+    ForValues numbers X M Γ P (([], .former (evaluated% (logicFamilies.findIdx fun f => f.head.name == "Bit")) []) :: fields) ↔
       ∀ i : T B Γ bit, ForValues numbers X M Γ (fun us => P ((coding numbers X M).tree i :: us)) fields :=
   forValues_cons ([], bit)
 
@@ -591,7 +614,7 @@ theorem has_of_derived (closed : (pageOf arithmetic).Closed B D)
   | givesQuotient _ a => exact givesQuotient _ _ _ _ a
   | givesRemainder _ a => exact givesRemainder _ _ _ _ a
   | givesShiftedZero => exact givesShiftedZero _
-  | givesShifted _ _ a b => exact givesShifted _ _ _ _ ⟨a, b⟩
+  | givesShifted _ _ _ a b c => exact givesShifted _ _ _ _ ⟨a, b, c⟩
   | givesBehind _ a => exact givesBehind _ _ _ a
   | givesDivisor => exact givesDivisor _
   | givesSmaller _ _ _ a b c => exact givesSmaller _ _ _ _ _ ⟨a, b, c⟩
@@ -657,9 +680,9 @@ theorem has_of_computed (closed : (pageOf arithmetic).Closed B D)
 /-- Digits as a tree. -/
 def written : Digits Tree → Tree
   | .other t => t
-  | .zero => .node (.operation 61 []) .nil
-  | .even n => .node (.operation 62 []) (.cons 0 (written n) .nil)
-  | .odd n => .node (.operation 63 []) (.cons 0 (written n) .nil)
+  | .zero => .node (.operation 64 []) .nil
+  | .even n => .node (.operation 65 []) (.cons 0 (written n) .nil)
+  | .odd n => .node (.operation 66 []) (.cons 0 (written n) .nil)
 
 theorem written_digitsOf (t : Tree) : written (digitsOf t) = t := by
   induction t using digitsOf.induct with

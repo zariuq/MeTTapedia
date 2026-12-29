@@ -8,16 +8,12 @@ public import Mettapedia.Logic.TierZero.Certification.Systems.Lean
 public import Mettapedia.Logic.TierZero.Adequacy.LeanPresKernel
 
 /-!
-# From the executable kernel module to the hypothetical logic module
+# Certificate replay, typed comparison and hypothetical logic
 
-The shared fragment consists of lean4lean terms checked with extensions
-disabled in an environment with an exact ordered erasure. In this fragment,
-a successful comparison by the source rules entails a derivation by the
-authored hypothetical rules. There is no completeness claim about bounded
-search. The two declarative presentations agree in both directions.
-
-`after_admission` obtains a single erasure for all subsequent core queries
-after an admission from the source under a policy excluding unsafe records.
+For the common core, erase an ordered environment and compare the
+specification checker with hypothetical derivability. Successful checks
+give derivations. Finite search failure leaves the question open.
+After safe admission one erasure suffices for every subsequent core query.
 -/
 
 @[expose] public section
@@ -28,7 +24,6 @@ namespace Mettapedia.Logic.TierZero.Adequacy.LeanSourceAgreement
 open Mettapedia.Logic.TierZero.LogicalFramework (Frame)
 open Mettapedia.Languages.Lean
 open Mettapedia.Languages.Lean.Spec
-open Mettapedia.Languages.Lean.KernelModule
 open Lean4Lean
 open LeanHypothetical (hyps eqJ)
 open LeanExt.Owner
@@ -37,39 +32,18 @@ open _root_.Lean (DefinitionSafety)
 
 variable {E : Env} {eqs : Equation → Prop} {pg : ProjGuardPolicy} {policy : AxiomPolicy}
   {v : VEnv} {U : ℕ} {s : DefinitionSafety} {Γ : List VExpr} {a b T : VExpr}
-  {facts : Facts} {h : Host} {eqL : List Equation} {ops : List NatOp} {fuel : ℕ}
+  {eqL : List Equation} {ops : List NatOp} {fuel : ℕ}
 
-/-- An encoded positive comparison reflects the specified typed judgment. -/
-theorem comparison {k f g x y t : KVal} {K : Setting}
-    {ctx : List LocalDecl} {l r ty : Expr}
-    (host : HostOK (hostRelations h) facts)
-    (setting : Read.kx h k = some K) (budget : Read.num f = some fuel)
-    (context : Read.ctx h g = some ctx) (left : Read.expr h x = some l)
-    (right : Read.expr h y = some r) (type : Read.expr h t = some ty)
-    (answer : Returns facts "chk.check" [k,f,g,x,y,t] (.atom "bool.t"))
-    (equations : ∀ df ∈ K.eqL, eqs df)
-    (arithmetic : ∀ op ∈ K.arithL, op.Family K.ext K.pg K.E eqs K.U K.safety) :
-    TypedDefEq K.ext K.pg K.E eqs K.U K.safety ctx l r ty := by
-  have ok := answer.sound host
-  rw [Step.Heads.chkCheck (S := specs h) (h := h) (F := formers h)] at ok
-  have got := ok K fuel ctx l r ty setting budget context left right type
-  exact Check.check_sound equations arithmetic (Option.some.inj got).symm
-
-/-- Two source files, with no premise equating the results of their judgments. -/
-theorem checker_to_logic {k f g x y t : KVal}
-    (host : HostOK (hostRelations h) facts)
-    (setting : Read.kx h k = some ⟨false, pg, E, eqL, ops, U, s⟩)
-    (budget : Read.num f = some fuel)
-    (context : Read.ctx h g = some (ctxOfV Γ)) (left : Read.expr h x = some (ofV a))
-    (right : Read.expr h y = some (ofV b)) (type : Read.expr h t = some (ofV T))
-    (answer : Returns facts "chk.check" [k,f,g,x,y,t] (.atom "bool.t"))
+/-- Reflect the reference comparison in the core logic. -/
+theorem checker_to_logic
+    (answer : Check.check false pg E eqL ops U s fuel (ctxOfV Γ) (ofV a) (ofV b) (ofV T) = true)
     (equations : ∀ df ∈ eqL, eqs df)
     (arithmetic : ∀ op ∈ ops, op.Family false pg E eqs U s)
     (erasure : IsErasure E eqs s v) :
     LeanLogicSource.answers v U LeanLogicSource.source ⟨Γ.length,hyps Γ,eqJ a b T⟩ := by
   apply (LeanLogicSource.transform_iff v U (.of_ordered erasure.1) Γ a b T).mpr
   apply (typedDefEq_core_iff (pg := pg) erasure.1 erasure.2.1 erasure.2.2).mp
-  exact comparison host setting budget context left right type answer equations arithmetic
+  exact Check.check_sound equations arithmetic answer
 
 def coreClaim (s : DefinitionSafety) (U : ℕ) (Γ : List VExpr) (a b T : VExpr) : DeclClaim :=
   ⟨U, s, ctxOfV Γ, ofV a, ofV b, ofV T⟩
@@ -82,15 +56,12 @@ theorem certificate_iff_logic [DecidablePred eqs] (closed : EnvClosed E eqs)
     LeanLogicSource.transform_iff v U (.of_ordered erasure.1)]
   exact typedDefEq_core_iff erasure.1 erasure.2.1 erasure.2.2
 
-/-- The order and closure assumptions for the new environment follow from
-the history and the successful source call. The same erasure works for all
-universe counts, contexts and terms. -/
-theorem after_admission {d : Check.Decl} {r : Request}
+/-- Transport replay across one safe admission with explicit block parameters. -/
+theorem after_admission {d : Check.Decl}
     (safe : policy.allowUnsafe = false)
     (history : TypedEnvExt false pg policy (Env.empty, fun _ => False) (E, eqs))
-    (host : HostOK (hostRelations h) facts)
-    (rd : Request.Reads h r false pg policy E eqL ops fuel d)
-    (run : Returns facts "decl.check" r.inputs (.atom "bool.t"))
+    (run : Check.checkDecl false pg policy E eqL ops fuel d = true)
+    (written : d.parametersB = true)
     (equations : ∀ df ∈ eqL, eqs df)
     (arithmetic : ∀ U s, ∀ op ∈ ops, op.Family false pg E eqs U s)
     [DecidablePred (d.eqs eqs)] :
@@ -99,20 +70,14 @@ theorem after_admission {d : Check.Decl} {r : Request}
         (∃ cert, Certificate.replay false pg (d.env E) (d.eqs eqs) fr
           (coreClaim .safe U Γ a b T) cert = true) ↔
         LeanLogicSource.answers v U LeanLogicSource.source ⟨Γ.length,hyps Γ,eqJ a b T⟩ := by
-  have next := history.step (Request.admission_sound host rd run equations arithmetic)
+  have next := history.step (Check.checkDecl_sound equations arithmetic run written)
   obtain ⟨v, erasure⟩ := TypedEnvExt.erasure_safe_of_empty safe next
   exact ⟨v, erasure, fun fr _ _ _ _ _ => certificate_iff_logic next.envClosed_of_empty erasure fr⟩
 
-/-- A successful core comparison from the checking rules is eventually
-found by the independent search of the authored logic. The two budgets
-are unrelated. -/
-theorem checker_to_search {k f g x y t : KVal} [DecidablePred v.defeqs]
-    (host : HostOK (hostRelations h) facts)
-    (setting : Read.kx h k = some ⟨false, pg, E, eqL, ops, U, s⟩)
-    (budget : Read.num f = some fuel)
-    (context : Read.ctx h g = some (ctxOfV Γ)) (left : Read.expr h x = some (ofV a))
-    (right : Read.expr h y = some (ofV b)) (type : Read.expr h t = some (ofV T))
-    (answer : Returns facts "chk.check" [k,f,g,x,y,t] (.atom "bool.t"))
+/-- Every successful reference comparison in the core is eventually found
+by independent search with its own budget. -/
+theorem checker_to_search [DecidablePred v.defeqs]
+    (answer : Check.check false pg E eqL ops U s fuel (ctxOfV Γ) (ofV a) (ofV b) (ofV T) = true)
     (equations : ∀ df ∈ eqL, eqs df)
     (arithmetic : ∀ op ∈ ops, op.Family false pg E eqs U s)
     (erasure : IsErasure E eqs s v) (hints : LeanLogicSearch.Hints) :
@@ -120,7 +85,7 @@ theorem checker_to_search {k f g x y t : KVal} [DecidablePred v.defeqs]
       (LeanLogicSearch.compare (.of_ordered erasure.1) U hints Γ a b T).run b' = true :=
   (LeanLogicSearch.eventually_iff _ _ _ _ _ _ _).mpr
     ((LeanLogicSource.transform_iff v U (.of_ordered erasure.1) Γ a b T).mp
-      (checker_to_logic host setting budget context left right type answer equations arithmetic erasure))
+      (checker_to_logic answer equations arithmetic erasure))
 
 /-- The finite hits of the search and replayable certificates characterize
 the same judgments in the shared fragment. -/

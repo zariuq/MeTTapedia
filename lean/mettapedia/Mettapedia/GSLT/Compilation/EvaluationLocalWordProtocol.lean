@@ -21,7 +21,7 @@ def str (s : String) : Atom := .grounded (.string s)
 def form (tag : String) (xs : List Atom) := Atom.expression (.symbol tag :: xs)
 def rule (key : String) (reads : List Atom) (make : Atom) (apart : Option (Atom × Atom) := none) :=
   let check := apart.toList.map (fun (x,y) => form "check" [form "/=" [x,y]])
-  form "rule" ([sym ("words." ++ key),form "read" reads] ++ check ++ [form "make" [make]])
+  form "transform" ([sym ("words." ++ key),form "read" reads] ++ check ++ [form "make" [make]])
 
 def betaFact (n : Beta.Names) := form "w-beta" [str n.application,str n.abstraction]
 def tryRule (n : Beta.Names) := Inventory.rootRule n ⟨"mode","first","second","rest","stack","fuel","history"⟩

@@ -53,7 +53,7 @@ theorem Local.parameter {s : Scope} (keys : Local s) (x y : Param)
 
 theorem Local.add {s s' : Scope} (keys : Local s) {earlier : List Theory}
     (agrees : calls s = environment [] earlier)
-    {t : Theory} (next : bindTheory none s t = .ok s') :
+    {t : Theory} (next : bindTheory ParametricAssembly.invoke none s t = .ok s') :
     Local s' ∧ calls s' = environment [] (t :: earlier) := by
   unfold bindTheory at next
   obtain ⟨ps,formed,ok⟩ := bind_ok next
@@ -77,7 +77,7 @@ theorem Local.add {s s' : Scope} (keys : Local s) {earlier : List Theory}
 
 private theorem accumulated (ts : List Theory) {s s' : Scope} (keys : Local s)
     {prior : List Theory} (compiled : calls s = environment [] prior)
-    (seen : ts.foldlM (bindTheory none) s = .ok s') :
+    (seen : ts.foldlM (bindTheory ParametricAssembly.invoke none) s = .ok s') :
     Local s' ∧ calls s' = environment [] (ts.reverse ++ prior) := by
   induction ts generalizing s prior with
   | nil =>
@@ -94,9 +94,9 @@ the local application interpreter, on every argument and counter. -/
 theorem local_environment {m : ModuleData} (localFile : m.imports = []) {s : Scope}
     (ok : bindings [] 1 none m = .ok s) :
     (m.theories.map Theory.name).Nodup ∧ calls s = environment [] m.theories.reverse := by
-  rw [bindings,localFile] at ok
+  rw [bindings,bindingsWith,localFile] at ok
   by_cases unique : (m.theories.map Theory.name).Nodup
-  · have folded : m.theories.foldlM (bindTheory none) [] = .ok s := by
+  · have folded : m.theories.foldlM (bindTheory ParametricAssembly.invoke none) [] = .ok s := by
       simpa [unique] using ok
     have result := accumulated m.theories (s := []) (prior := [])
       (by intro p b impossible; cases impossible) (by funext p args; rfl) folded
@@ -196,8 +196,22 @@ theorem local_agreement {s : Selected} (source : ParametricAssembly.decompose tr
     ∃ c, closed [] tree pick = .ok c ∧ s.blocks = c.blocks ∧
       ∀ read x, s.read read = .ok x → c.read read = .ok x := by
   unfold select at ok
-  simp only [List.map_nil,List.nodup_nil,↓reduceIte,List.mapM_nil,source,
+  simp only [List.map_nil,List.nodup_nil,↓reduceIte,List.mapM_nil,
     bind,pure,Except.bind,Except.pure] at ok
+  cases chosen : MovementTelescopes.scopedSource tree pick
+  · simp [chosen] at ok
+  rename_i visible
+  have localFile : visible.spine.imports = [] := by
+    unfold MovementTelescopes.scopedSource at chosen
+    rw [ParametricAssembly.headers_of_decompose source] at chosen
+    simp only [bind,pure,Except.bind,Except.pure] at chosen
+    split at chosen <;> try contradiction
+    split at chosen <;> try contradiction
+    split at chosen <;> try contradiction
+    cases chosen
+    exact own
+  rw [chosen] at ok
+  dsimp only at ok
   split at ok <;> try contradiction
   rename_i target args entry
   obtain ⟨scope,bound,ok⟩ := bind_ok ok
@@ -205,15 +219,15 @@ theorem local_agreement {s : Selected} (source : ParametricAssembly.decompose tr
   obtain ⟨layers,computed,ok⟩ := bind_ok ok
   obtain ⟨bs,read,ok⟩ := bind_ok ok
   cases Except.ok.inj ok
-  obtain ⟨origins,same⟩ := nodes src pick computed
-  have used := application own entry bound ran
+  obtain ⟨origins,same⟩ := nodes visible pick computed
+  have used := application localFile entry bound ran
   let plan := ParametricAssembly.Entry.mk target layers p.checks
   have chosen : selected tree pick = .ok plan := by
     unfold selected
-    rw [source]
-    change ParametricAssembly.plan (numbered src pick) = _
+    rw [chosen]
+    change ParametricAssembly.plan (numbered visible pick) = _
     unfold ParametricAssembly.plan
-    rw [show (numbered src pick).spine = choosing src.spine pick from rfl,used]
+    rw [show (numbered visible pick).spine = choosing visible.spine pick from rfl,used]
     simp only [bind,Except.bind,same]
     rfl
   refine ⟨⟨bs,fun reader => MovementTelescopes.selectUsing reader [] tree pick⟩,

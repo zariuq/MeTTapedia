@@ -32,7 +32,8 @@ namespace Mettapedia.GSLT.LanguageDef.GSLTIL.SemanticContracts
 
 open Mettapedia.GSLT
 open Mettapedia.OSLF.MeTTaIL.Syntax
-open Mettapedia.OSLF.MeTTaIL.Engine
+open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
+open Mettapedia.OSLF.MeTTaIL.ScopedReduction (rewriteStepWithPremisesUsing)
 open Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 open Mettapedia.OSLF.Framework.DerivedModalities
 open Mettapedia.OSLF.Framework.SuccessorFrontier
@@ -47,7 +48,10 @@ step is reported. -/
 theorem executor_qualified (relations : RelationEnv) (state next : Pattern) :
     next ∈ executorFrontier relations state ↔
       (executionTheory relations).Step state next :=
-  (executionTheory_step_iff_mem_executor relations state next).symm
+  by
+    rw [executorFrontier, rewriteStepWithPremisesUsing,
+      Mettapedia.OSLF.MeTTaIL.ScopedReduction.root_eq_of_aligned _ _ FibreExecution.command_alignment]
+    exact (executionTheory_step_iff_mem_executor relations state next).symm
 
 /-- Existential frontier observation is exactly the generated GSLT diamond. -/
 theorem executor_any_iff_diamond (relations : RelationEnv)
@@ -117,7 +121,7 @@ theorem guest_query_all_iff_forwardBox (source : GSLT)
 /-! ## Observations of LangDef fibres -/
 
 open Mettapedia.OSLF.MeTTaIL.ContextualStep
-open Mettapedia.OSLF.Framework.TypeSynthesis
+open Mettapedia.OSLF.Framework.ScopedTypeSynthesis
 
 /-- The root query realizes the canonical language diamond once the
 authored structure makes that query complete. -/
@@ -127,10 +131,10 @@ theorem language_frontier_any_iff_diamond
     (nonrecursive : ∀ rule ∈ lang.rewrites, NoncontextualPremises rule.premises)
     (test : Pattern → Bool) (state : Pattern) :
     (rewriteStepWithPremisesUsing relations lang state).any test = true ↔
-      gsltDiamond (langGSLTUsing relations lang) (fun next => test next = true) state :=
-  any_iff_diamond (langGSLTUsing relations lang)
+      gsltDiamond (scopedGSLTUsing relations lang) (fun next => test next = true) state :=
+  any_iff_diamond (scopedGSLTUsing relations lang)
     (rewriteStepWithPremisesUsing relations lang)
-    (mem_rootFrontier_iff_langGSLTUsing_step relations lang equationFree nonrecursive)
+    (mem_scoped_root_iff_step relations lang equationFree nonrecursive)
     test state
 
 theorem language_frontier_all_iff_forwardBox
@@ -139,11 +143,11 @@ theorem language_frontier_all_iff_forwardBox
     (nonrecursive : ∀ rule ∈ lang.rewrites, NoncontextualPremises rule.premises)
     (test : Pattern → Bool) (state : Pattern) :
     (rewriteStepWithPremisesUsing relations lang state).all test = true ↔
-      derivedForwardBox (gsltSpan (langGSLTUsing relations lang))
+      derivedForwardBox (gsltSpan (scopedGSLTUsing relations lang))
         (fun next => test next = true) state :=
-  all_iff_forwardBox (langGSLTUsing relations lang)
+  all_iff_forwardBox (scopedGSLTUsing relations lang)
     (rewriteStepWithPremisesUsing relations lang)
-    (mem_rootFrontier_iff_langGSLTUsing_step relations lang equationFree nonrecursive)
+    (mem_scoped_root_iff_step relations lang equationFree nonrecursive)
     test state
 
 theorem language_frontier_nil_iff_normal
@@ -152,10 +156,10 @@ theorem language_frontier_nil_iff_normal
     (nonrecursive : ∀ rule ∈ lang.rewrites, NoncontextualPremises rule.premises)
     (state : Pattern) :
     rewriteStepWithPremisesUsing relations lang state = [] ↔
-      (langGSLTUsing relations lang).IsNormalForm state :=
-  nil_iff_normal (langGSLTUsing relations lang)
+      (scopedGSLTUsing relations lang).IsNormalForm state :=
+  nil_iff_normal (scopedGSLTUsing relations lang)
     (rewriteStepWithPremisesUsing relations lang)
-    (mem_rootFrontier_iff_langGSLTUsing_step relations lang equationFree nonrecursive) state
+    (mem_scoped_root_iff_step relations lang equationFree nonrecursive) state
 
 namespace Controls
 
@@ -267,17 +271,13 @@ theorem generated_collection_laws_not_equation_free :
 /-- Query qualification must exclude invented answers as well as omissions. -/
 theorem spurious_query_adds_guest_step :
     (theory stage (fun _ => [done])).Step (atPattern stage ready) (atPattern stage done) ∧
-      ¬ (langGSLTUsing RelationEnv.empty guest).Step ready done := by
+      ¬ (scopedGSLTUsing RelationEnv.empty guest).Step ready done := by
   constructor
   · exact (step_at_iff stage (fun _ => [done]) ready _).mpr
       ⟨done, List.Mem.head _, rfl⟩
   · intro firing
-    have primitive :=
-      (langSemanticReducesUsing_iff_langReducesUsing_of_equation_free
-        RelationEnv.empty guest_equation_free ready done).mp firing
-    have root := (step_iff_rootStep_of_noncontextualRules guest_nonrecursive).mp primitive
-    have member : done ∈ rewriteStepWithPremisesUsing RelationEnv.empty guest ready := by
-      simpa [RootStep, rewriteStepWithPremisesUsing, applyRuleWithPremisesUsing] using root
+    have member := (mem_scoped_root_iff_step RelationEnv.empty guest
+      guest_equation_free guest_nonrecursive ready done).mpr firing
     have empty : rewriteStepWithPremisesUsing RelationEnv.empty guest ready = [] := by
       decide +kernel
     rw [empty] at member
@@ -304,17 +304,12 @@ private theorem alias_equivalent :
   · simp [Mettapedia.OSLF.MeTTaIL.Match.applyBindings, stateAlias, ready, atom]
 
 theorem equation_exposes_step_omitted_by_root :
-    (langGSLTUsing premises equationalGuest).Step (atom "Alias") done ∧
+    (scopedGSLTUsing premises equationalGuest).Step (atom "Alias") done ∧
       rewriteStepWithPremisesUsing premises equationalGuest (atom "Alias") = [] := by
   constructor
   · refine ⟨ready, done, alias_equivalent, ?_, Relation.EqvGen.refl _⟩
-    apply step_of_rule (rule := advance) (initialBindings := [])
-      (finalBindings := [("next", done)])
-    · simp [equationalGuest, guest]
-    · decide +kernel
-    · exact .relationQuery .nil
-    · decide +kernel
-    · decide +kernel
+    exact Mettapedia.OSLF.MeTTaIL.ScopedReduction.sound equationalGuest premises
+      (source := ready) (target := done) (fuel := 1) (by decide +kernel)
   · exact alias_root_empty
 
 end AuthoredLanguage
@@ -322,7 +317,7 @@ end AuthoredLanguage
 namespace RecursivePremise
 
 open Mettapedia.OSLF.MeTTaIL.ContextualStep
-open Mettapedia.OSLF.Framework.TypeSynthesis
+open Mettapedia.OSLF.Framework.ScopedTypeSynthesis
 open Mettapedia.GSLT.LanguageDef.EquationSemantics
 
 def ready : Pattern := .apply "Ready" []
@@ -356,16 +351,15 @@ theorem root_box_empty :
     rewriteStepWithPremisesUsing RelationEnv.empty guest (box ready) = [] := by decide +kernel
 
 theorem contextual_box_frontier :
-    reductsUsing RelationEnv.empty guest 2 (box ready) = [box done] := by decide +kernel
+    Mettapedia.OSLF.MeTTaIL.ScopedReduction.reductsUsing RelationEnv.empty guest 2 (box ready) = [box done] := by decide +kernel
 
 /-- The root query misses a real step earned through a recursive premise. -/
 theorem recursive_premise_exposes_step :
-    (langGSLT guest).Step (box ready) (box done) ∧
+    (scopedGSLTUsing RelationEnv.empty guest).Step (box ready) (box done) ∧
       rewriteStepWithPremisesUsing RelationEnv.empty guest (box ready) = [] := by
   refine ⟨?_, root_box_empty⟩
-  apply step_to_stepModuloEquations
-  refine ⟨2, (mem_rewriteAt_iff_stepAt).mp ?_⟩
-  exact (by decide +kernel)
+  exact scoped_member (relations := RelationEnv.empty) (lang := guest) (fuel := 2)
+    (s := box ready) (t := box done) (by decide +kernel)
 
 end RecursivePremise
 

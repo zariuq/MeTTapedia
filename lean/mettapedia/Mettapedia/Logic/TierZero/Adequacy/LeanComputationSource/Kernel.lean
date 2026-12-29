@@ -12,10 +12,10 @@ public import Mettapedia.Logic.TierZero.Adequacy.LeanComputationSource.Proofs.Ty
 import all Init.Data.Repr
 
 /-!
-# Every inference of Lean's kernel page is right
+# Every inference of the witnessed kernel page is right
 
-The text of `LeanComputationSource.Text` extends Lean's logic by a kernel. This file says why every inference of the
-text can be trusted.
+The text of `LeanComputationSource.Text` extends Lean's logic by a kernel. Its two lower-bound rules carry the
+arithmetic witnesses specified by `BoundEvidence.supply`. The argument below concerns that text.
 
 * `everyPlace`, `counted`: each inference of the text stands in one of six lists, and in no two of them. The lists have
   the inferences of the logic, those about the values of universe levels, two facts about names, the inferences that say
@@ -94,11 +94,11 @@ theorem everyPlace : (List.range firstOwn ++
   refine .append_left _ ((merged_perm _ _ _).trans (.append_left _ ?_)).symm
   exact (merged_perm _ _ _).trans (.append_left _ ((merged_perm _ _ _).trans (.append_left _ (merged_perm _ _ _))))
 
-/-- **How many they are.** The text has 1159 inferences: 265 of the logic, 26 about the values of levels, 2 facts about
-names, 267 that say what the further judgments mean, 75 facts about these, and 524 of the kernel. -/
-theorem counted : text.rules.length = 265 + (26 + (2 + (267 + (75 + 524)))) ∧
+/-- The 1468 inferences include 310 of the logic, 26 about the values of levels, 2 facts about names,
+371 that say what the further judgments mean, 75 facts about these, and 684 of the kernel. -/
+theorem counted : text.rules.length = 310 + (26 + (2 + (371 + (75 + 684)))) ∧
     [firstOwn, levelPlaces.length, namePlaces.length, meaningPlaces.length, factPlaces.length, clausePlaces.length] =
-      [265, 26, 2, 267, 75, 524] := by
+      [310, 26, 2, 371, 75, 684] := by
   constructor <;> kernel_reflexivity
 
 /-- Whether a scheme is an unknown whose arguments are the variables from `n` to `k - 1`. -/
@@ -128,9 +128,9 @@ def unclaimed : List Nat := evaluated% ((meanings.filter holdsOfAll).filterMap f
 theorem unclaimed_eq : (meanings.filter holdsOfAll).filterMap (fun c => judgmentOf c.conclusion) = unclaimed := by
   kernel_reflexivity
 
-/-- Of 57 judgments nothing is claimed. Of the 524 inferences with a stored proof 135 conclude one of these. -/
-theorem unclaimed_counted : unclaimed.length = 57 ∧ ((part codes clausePlaces).filter fun c =>
-    (judgmentOf c.conclusion).any unclaimed.contains).length = 135 := by
+/-- Of 76 judgments nothing is claimed. Of the 684 kernel inferences 185 conclude one of these. -/
+theorem unclaimed_counted : unclaimed.length = 76 ∧ ((part codes clausePlaces).filter fun c =>
+    (judgmentOf c.conclusion).any unclaimed.contains).length = 185 := by
   constructor <;> kernel_reflexivity
 
 /-- The place of the first of `rules` that is not of the logic. -/
@@ -144,13 +144,16 @@ def furtherAt (i : Nat) : Bool := match furtherPlaces[i]? with
 /-- The same for 60 of them. -/
 def furtherPortion (k : Nat) : Bool := (List.range 60).all fun i => furtherAt (k * 60 + i)
 
-kernel_checks furtherPortions : furtherPortion below 15
+kernel_checks furtherPortions : furtherPortion below 20
 
 /-- **Every inference that is not of the logic is one of the further `rules`**, without its claims. -/
 theorem further_rules {p : Nat} (place : p ∈ furtherPlaces) {c : InferenceCode} (there : codes[p]? = some c) :
     withoutClaims c ∈ rules.drop firstFurther := by
   obtain ⟨i, inside, rfl⟩ := List.getElem_of_mem place
-  have count : furtherPlaces.length = 894 := by kernel_reflexivity
+  have count := everyPlace.length_eq
+  rw [← furtherPlaces_eq, List.length_append, List.length_range, List.length_range] at count
+  have total := counted.1
+  have initial := (List.cons.inj counted.2).1
   have here := List.all_eq_true.mp (furtherPortions (i / 60) (by omega)) (i % 60)
     (List.mem_range.mpr (Nat.mod_lt i (by decide)))
   rw [Nat.div_add_mod', furtherAt, List.getElem?_eq_getElem inside] at here

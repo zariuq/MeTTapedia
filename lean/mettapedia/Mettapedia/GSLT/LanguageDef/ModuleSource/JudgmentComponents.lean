@@ -85,6 +85,7 @@ def declaration (h : Header) : Decode Judgments.Declaration := do
   return ⟨h.name,inputs,outputs,h.observation⟩
 
 def clause (r : Rule) : Decode Judgments.Inference := do
+  unless r.localSorts.isEmpty do throw "a dependent sort requires its declaration telescope"
   let types ← slots [] r.arguments
   return ⟨r.name,(r.arguments.map Argument.name).zip types,r.premises,r.conclusion⟩
 
@@ -93,6 +94,7 @@ theorem clause_scope {r i} (seen : clause r = .ok i) :
       (i.context.map Prod.snd).mapM JudgmentTelescopes.simple = .ok (r.arguments.map Argument.result) ∧
       i.premises = r.premises ∧ i.conclusion = r.conclusion := by
   unfold clause at seen
+  split at seen <;> try contradiction
   obtain ⟨ts,hs,eq⟩ := SortReadback.bind_ok seen
   obtain rfl := Except.ok.inj eq
   obtain ⟨back,len,_⟩ := slots_restore hs

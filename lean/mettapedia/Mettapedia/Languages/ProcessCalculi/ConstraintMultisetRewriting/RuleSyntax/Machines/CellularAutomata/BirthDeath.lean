@@ -9,8 +9,8 @@ public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Ru
 
 The program `r110_two_rules.tcalc` runs Rule 110 in place, a live cell being the row `(on j)`:
 
-    (rule die (take (on $j)) (read (right $i $j) (right $j $k)) (count 1 (on $i)) (count 1 (on $k)))
-    (rule born (read (right $j $k)) (absent (on $j)) (count 1 (on $k)) (make (on $j)))
+    (transform die (take (on $j)) (read (right $i $j) (right $j $k)) (count 1 (on $i)) (count 1 (on $k)))
+    (transform born (read (right $j $k)) (absent (on $j)) (count 1 (on $k)) (make (on $j)))
 
 ## Birth and death over cubes
 

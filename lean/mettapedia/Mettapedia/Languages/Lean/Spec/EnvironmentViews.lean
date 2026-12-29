@@ -122,18 +122,18 @@ theorem TypedDefEq.ofView (h : V.View E) (heqs : ∀ df, eqs df → eqs' df)
     cases s with
     | all => exact .strLitDF hx ⟨_, hc, h2⟩ ih
     | statement _ _ allowed => exact .strLitDF hx ⟨_, hc, allowed _ h2⟩ ih
-  | projDF hext hl hlc hΓT hΔC hi hparams hindices hls1 hls2 hlsScope hctorScope _ _
+  | projDF hext hl hlc hΓT _ hΔC hi hparams hindices hls1 hls2 hlsScope hctorScope _ _
       hrTys hstepDoms hstepBodies hr0 hsteps hrnext _ hfinal _ hallowed
-      ihsort ihs ihdep ihfield =>
-    exact .projDF hext (h.lookup_full hl nofun) (h.lookup_full hlc nofun) hΓT hΔC hi hparams
+      ihT ihsort ihs ihdep ihfield =>
+    exact .projDF hext (h.lookup_full hl nofun) (h.lookup_full hlc nofun) hΓT ihT hΔC hi hparams
       hindices hls1 hls2 hlsScope hctorScope ihsort ihs hrTys hstepDoms hstepBodies hr0 hsteps
       hrnext ihdep hfinal ihfield hallowed
-  | projBeta hext hl hlc hΓT hΔC hls hi hargs hval haTys haDoms haBodies ha0 hasteps hanext
+  | projBeta hext hl hlc hΔC hls hi hargs hval haTys haDoms haBodies ha0 hasteps hanext
       _ _ _ ihargs ih1 ih2 =>
-    exact .projBeta hext (h.lookup_full hl nofun) (h.lookup_full hlc nofun) hΓT hΔC hls hi hargs
+    exact .projBeta hext (h.lookup_full hl nofun) (h.lookup_full hlc nofun) hΔC hls hi hargs
       hval haTys haDoms haBodies ha0 hasteps hanext ihargs ih1 ih2
-  | structEta hext hl hlc hΓT hΔC hls hparams _ _ ihe ihs =>
-    exact .structEta hext (h.lookup_full hl nofun) (h.lookup_full hlc nofun) hΓT hΔC hls hparams
+  | structEta hext hl hlc hΔC hls hparams _ _ ihe ihs =>
+    exact .structEta hext (h.lookup_full hl nofun) (h.lookup_full hlc nofun) hΔC hls hparams
       ihe ihs
 
 /-! ## 2. Hiding the proofs of theorems -/
@@ -240,18 +240,18 @@ theorem TypedDefEq.hideProofs (closed : EnvClosed E eqs)
     obtain ⟨ci, h1, h2⟩ := hs
     have found := Env.lookup_hideProofs h1
     cases ci <;> exact .strLitDF hx ⟨_, found, h2⟩ ih
-  | projDF hext hl hlc hΓT hΔC hi hparams hindices hls1 hls2 hlsScope hctorScope _ _
+  | projDF hext hl hlc hΓT _ hΔC hi hparams hindices hls1 hls2 hlsScope hctorScope _ _
       hrTys hstepDoms hstepBodies hr0 hsteps hrnext _ hfinal _ hallowed
-      ihsort ihs ihdep ihfield =>
-    exact .projDF hext (Env.lookup_hideProofs hl) (Env.lookup_hideProofs hlc) hΓT hΔC hi hparams
+      ihT ihsort ihs ihdep ihfield =>
+    exact .projDF hext (Env.lookup_hideProofs hl) (Env.lookup_hideProofs hlc) hΓT ihT hΔC hi hparams
       hindices hls1 hls2 hlsScope hctorScope ihsort ihs hrTys hstepDoms hstepBodies hr0 hsteps
       hrnext ihdep hfinal ihfield hallowed
-  | projBeta hext hl hlc hΓT hΔC hls hi hargs hval haTys haDoms haBodies ha0 hasteps hanext
+  | projBeta hext hl hlc hΔC hls hi hargs hval haTys haDoms haBodies ha0 hasteps hanext
       _ _ _ ihargs ih1 ih2 =>
-    exact .projBeta hext (Env.lookup_hideProofs hl) (Env.lookup_hideProofs hlc) hΓT hΔC hls hi
+    exact .projBeta hext (Env.lookup_hideProofs hl) (Env.lookup_hideProofs hlc) hΔC hls hi
       hargs hval haTys haDoms haBodies ha0 hasteps hanext ihargs ih1 ih2
-  | structEta hext hl hlc hΓT hΔC hls hparams _ _ ihe ihs =>
-    exact .structEta hext (Env.lookup_hideProofs hl) (Env.lookup_hideProofs hlc) hΓT hΔC hls
+  | structEta hext hl hlc hΔC hls hparams _ _ ihe ihs =>
+    exact .structEta hext (Env.lookup_hideProofs hl) (Env.lookup_hideProofs hlc) hΔC hls
       hparams ihe ihs
 
 /-- A theorem found after a declaration was there before, or is the declaration. -/

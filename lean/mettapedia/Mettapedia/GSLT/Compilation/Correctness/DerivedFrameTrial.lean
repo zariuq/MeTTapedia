@@ -1,6 +1,14 @@
 module
 
 public import Mettapedia.GSLT.Compilation.Correctness.DerivedFramePanel
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.LbnfDecode
+import all Init.Data.String.Basic
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.List.Basic
+import all Init.Data.Repr
 
 /-!
 # All admissible schedules of the two received policies

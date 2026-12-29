@@ -1,9 +1,10 @@
 module
 
-public import Mettapedia.GSLT.Compilation.Correctness.ReplacementBlocks
+public import Mettapedia.GSLT.Compilation.Correctness.PositionalReplacementControls
+public import Mettapedia.GSLT.Compilation.Correctness.PositionalReplacementSource
 public import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
 public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
-meta import Mettapedia.GSLT.Compilation.Correctness.ReplacementBlocks
+meta import Mettapedia.GSLT.Compilation.Correctness.PositionalReplacementSource
 meta import Mettapedia.GSLT.LanguageDef.WellSortedChecker
 
 /-!
@@ -113,5 +114,37 @@ def extraLaw : Bool := packed.any fun p =>
   | _ => false
 
 #guard extraLaw
+
+/-- Use the module grammar at the block category. The second row
+names fields introduced in the first. The constructor in the original
+rewrite has to travel with the open argument under the lambda. -/
+def mixedText (last : String) : String :=
+  "Replacements { [1,0] K . A => Swapped . rv:B, lv:A |- rv lv : A; " ++
+  last ++ " }"
+
+def readMixed (src : String) : Option (List (List Pattern)) := do
+  let sample ← named
+  let grammar ← Mixed.reader
+  let results ← Mixed.alternatives grammar {grammar := sample.before} src 1024
+  return results.map fun (_,scope,ops) =>
+    let moved := transfer ops input
+    moved :: ((flattenRaw "after" scope.grammar).rewrites.map (·.left))
+
+def returns := mixedText "Swapped => Done . lv:A, rv:B |- lv rv : A;"
+def wrong := mixedText "Swapped => Done . x:A, y:B |- x y : A;"
+
+#guard (readMixed returns).any fun results =>
+  !results.isEmpty && results.all fun xs =>
+    xs.head? == some (.lambda (some "z") (.apply "Done" [.bvar 0,.apply "B0" []])) &&
+    xs[1]? == some (.apply "Done" [.fvar "x",.fvar "y"])
+def refused (src : String) : Bool := Id.run do
+  let some grammar := Mixed.reader | return false
+  let some readings := grammar.packed ⟨[],src⟩ 1024 some | return false
+  return !readings.isEmpty && readMixed src == some []
+
+#guard refused wrong
+#guard refused "Replacements { [1,0] K . A => Swapped . A ::= rv:B lv:A ![context 1]; }"
+#guard (readMixed "Replacements { [1,0] K . A => Swapped . A ::= rv:B lv:A; }").any
+  (fun results => !results.isEmpty)
 
 end Mettapedia.Validation.GSLT.ReplacementMaps

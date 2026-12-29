@@ -550,8 +550,8 @@ theorem gfCheckedExpr_checkSat_sound
     {fuel : Nat} {node : CheckedExpr} {φ : OSLFFormula}
     (h : checkLangUsing .empty lang I_check fuel
            (gfCheckedExprToPattern node) φ = .sat) :
-    langFormulaSem lang I_sem φ (gfCheckedExprToPattern node) :=
-  checkLangUsing_sat_sound h_atoms h
+    scopedLangFormulaSemUsing .empty lang I_sem φ (gfCheckedExprToPattern node) :=
+  checkLangUsing_scoped_sound h_atoms h
 
 /-- If a GF parse tree reduces under a language, the ◇ modality witnesses it. -/
 theorem gfCheckedExpr_diamond_of_reduces

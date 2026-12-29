@@ -5,14 +5,22 @@ public import Mettapedia.Logic.WorldModel.DefiniteViews.ReflectedOrder
 /-!
 # Laws that are taken back
 
-A source may correct itself: a law that was told can be taken back later.  A law is identified by the
-step at which it was told, so the same sentence can come from several steps.  The laws that *stand* at a
-stage are those told before it and not taken back.
+A source may correct itself: a law that was told can be taken back later.  What is taken back is named by the
+step at which it was told, so the same sentence can come from several steps and each of them is taken back by
+itself.  The laws that *stand* at a stage are those told before it and not taken back since.
 
+* `standingAt_tell`, `standingAt_takeBack`, `standingAt_nothing`: what stands is computed step by step from the
+  past.  So a step that names no earlier law has no effect, and nobody can forbid a law before it is told.  If every
+  withdrawal names an earlier step, this is the same as "told, and taken back nowhere" (`standing_eq_of_forward`).
+* `standingOfSources`: withdrawal by source is something else.  It ends everything that the source has said so far
+  (`Control.occurrence_and_source_differ`), and agrees with the other one if every step is its own source
+  (`standingOfSources_named`).
 * `exists_agent_of_few_withdrawals`: one agent settles on every source that takes back at most `k` laws,
-  and its final view fits every finite part of the laws that stand in the end.  With at most `k`
-  withdrawals the answer to a yes/no question `q` changes at most `(k + 1) * 2 ^ q + k` times.
-* `no_agent_for_all_withdrawals`: without a bound on the number of withdrawals no agent succeeds, even
+  if the laws that stand can be satisfied at every stage, and its final view fits every finite part of the laws that
+  stand in the end.  With at most `k` withdrawals the answer to a yes/no question `q` changes at most
+  `(k + 1) * 2 ^ q + k` times.  A source that first says the opposite and only then takes back what it said before is not
+  covered: in between nothing satisfies it.
+* `no_agent_for_all_withdrawals`: if infinitely many laws may be taken back no agent succeeds, even
   if every law speaks about one question only, is taken back at most once, and the laws that stand in
   the end can be satisfied.
 -/
@@ -36,27 +44,155 @@ inductive Step (Law : Type uL) : Type uL
   | takeBack (told : ℕ)
   | nothing
 
-/-- The laws that stand after a finite history: told, and not taken back. -/
-def standing (steps : List (Step Law)) : Set Law :=
-  {law | ∃ i, steps[i]? = some (.tell law) ∧ .takeBack i ∉ steps}
+/-- The laws that stand after a finite history, each with the step at which it was told: not taken back by a later
+step. -/
+def standingAt (steps : List (Step Law)) : Set (ℕ × Law) :=
+  {told | steps[told.1]? = some (Step.tell told.2) ∧ ∀ j, told.1 < j → steps[j]? ≠ some (Step.takeBack told.1)}
 
-/-- The laws that are told at some step and never taken back. -/
+/-- The laws that stand after a finite history. -/
+def standing (steps : List (Step Law)) : Set Law := Prod.snd '' standingAt steps
+
+/-- The laws that are told at some step and never taken back afterwards. -/
 def standingInTheEnd (e : ℕ → Step Law) : Set Law :=
-  {law | ∃ i, e i = .tell law ∧ ∀ j, e j ≠ .takeBack i}
+  {law | ∃ i, e i = .tell law ∧ ∀ j, i < j → e j ≠ .takeBack i}
+
+theorem mem_standing {steps : List (Step Law)} {law : Law} : law ∈ standing steps ↔
+    ∃ i, steps[i]? = some (Step.tell law) ∧ ∀ j, i < j → steps[j]? ≠ some (Step.takeBack i) :=
+  ⟨fun ⟨⟨i, _⟩, told, same⟩ => ⟨i, same ▸ told⟩, fun ⟨i, told⟩ => ⟨(i, law), told, rfl⟩⟩
+
+@[simp] theorem standingAt_nil : standingAt ([] : List (Step Law)) = ∅ := by
+  ext; simp [standingAt]
+
+/-- What a new last step does to what stands. -/
+private theorem mem_standingAt_append {steps : List (Step Law)} {step : Step Law} {i : ℕ} {law : Law} :
+    (i, law) ∈ standingAt (steps ++ [step]) ↔
+      ((i, law) ∈ standingAt steps ∧ step ≠ Step.takeBack i) ∨ (i = steps.length ∧ step = Step.tell law) := by
+  simp only [standingAt, mem_ofPred_eq]
+  rcases lt_trichotomy i steps.length with less | rfl | more
+  · rw [List.getElem?_append_left less]
+    refine ⟨fun ⟨told, kept⟩ => Or.inl ⟨⟨told, fun j late => ?_⟩, fun taken => ?_⟩, ?_⟩
+    · by_cases inside : j < steps.length
+      · have := kept j late
+        rwa [List.getElem?_append_left inside] at this
+      · rw [List.getElem?_eq_none (not_lt.mp inside)]
+        simp
+    · exact kept steps.length less (by rw [List.getElem?_append_right le_rfl]; simp [taken])
+    · rintro (⟨⟨told, kept⟩, other⟩ | ⟨same, _⟩)
+      · refine ⟨told, fun j late => ?_⟩
+        rcases lt_trichotomy j steps.length with inside | rfl | outside
+        · rw [List.getElem?_append_left inside]
+          exact kept j late
+        · rw [List.getElem?_append_right le_rfl]
+          simpa using other
+        · rw [List.getElem?_eq_none (by simpa using outside)]
+          simp
+      · exact absurd same less.ne
+  · rw [List.getElem?_append_right le_rfl, List.getElem?_eq_none le_rfl]
+    refine ⟨fun ⟨told, _⟩ => Or.inr ⟨rfl, by simpa using told⟩, ?_⟩
+    rintro (⟨⟨told, _⟩, _⟩ | ⟨_, rfl⟩)
+    · exact absurd told (by simp)
+    · refine ⟨by simp, fun j late => ?_⟩
+      rw [List.getElem?_eq_none (by simpa using late)]
+      simp
+  · rw [List.getElem?_eq_none (by simpa using more), List.getElem?_eq_none more.le]
+    refine ⟨fun ⟨told, _⟩ => absurd told (by simp), ?_⟩
+    rintro (⟨⟨told, _⟩, _⟩ | ⟨same, _⟩)
+    · exact absurd told (by simp)
+    · exact absurd same more.ne'
+
+/-- A law that is told stands from then on, under the number of its step. -/
+theorem standingAt_tell (steps : List (Step Law)) (law : Law) :
+    standingAt (steps ++ [.tell law]) = insert (steps.length, law) (standingAt steps) := by
+  ext ⟨i, other⟩
+  rw [mem_standingAt_append, mem_insert_iff, Prod.mk.injEq, Step.tell.injEq]
+  constructor
+  · rintro (⟨old, _⟩ | ⟨rfl, rfl⟩)
+    · exact Or.inr old
+    · exact Or.inl ⟨rfl, rfl⟩
+  · rintro (⟨rfl, rfl⟩ | old)
+    · exact Or.inr ⟨rfl, rfl⟩
+    · exact Or.inl ⟨old, by simp⟩
+
+/-- A withdrawal ends what was told at just that step, and nothing if no law of that step stands. -/
+theorem standingAt_takeBack (steps : List (Step Law)) (i : ℕ) :
+    standingAt (steps ++ [.takeBack i]) = {told ∈ standingAt steps | told.1 ≠ i} := by
+  ext ⟨k, law⟩
+  rw [mem_standingAt_append]
+  simp [eq_comm]
+
+@[simp] theorem standingAt_nothing (steps : List (Step Law)) :
+    standingAt (steps ++ [.nothing]) = standingAt steps := by
+  ext ⟨k, law⟩
+  rw [mem_standingAt_append]
+  simp
+
+/-- Every withdrawal names an earlier step. -/
+def Forward (steps : List (Step Law)) : Prop := ∀ j i, steps[j]? = some (Step.takeBack i) → i < j
+
+/-- If every withdrawal names an earlier step, a law stands when it was told and is taken back nowhere. -/
+theorem standing_eq_of_forward {steps : List (Step Law)} (forward : Forward steps) :
+    standing steps = {law | ∃ i, steps[i]? = some (Step.tell law) ∧ Step.takeBack i ∉ steps} := by
+  ext law
+  rw [mem_standing]
+  refine exists_congr fun i => and_congr_right fun _ => ⟨fun kept taken => ?_, fun kept j _ taken => ?_⟩
+  · obtain ⟨j, here⟩ := List.mem_iff_getElem?.mp taken
+    exact kept j (forward j i here) here
+  · exact kept (List.mem_iff_getElem?.mpr ⟨j, taken⟩)
 
 theorem mem_standing_history {e : ℕ → Step Law} {n : ℕ} {law : Law} :
-    law ∈ standing (history e n) ↔ ∃ i < n, e i = .tell law ∧ ∀ j < n, e j ≠ .takeBack i := by
-  have entry (i : ℕ) : (history e n)[i]? = some (.tell law) ↔ i < n ∧ e i = .tell law := by
+    law ∈ standing (history e n) ↔ ∃ i < n, e i = .tell law ∧ ∀ j < n, i < j → e j ≠ .takeBack i := by
+  have entry (i : ℕ) (step : Step Law) : (history e n)[i]? = some step ↔ i < n ∧ e i = step := by
     rw [List.getElem?_eq_some_iff]
     simp [history]
-  simp only [standing, mem_ofPred_eq, entry, mem_history, not_exists, not_and, and_assoc]
+  simp only [mem_standing, entry, ne_eq, not_and, and_assoc]
+  exact exists_congr fun i => and_congr_right fun _ => and_congr_right fun _ =>
+    ⟨fun kept j less late => kept j late less, fun kept j late less => kept j less late⟩
 
 /-- A law that stands in the end stands from the step after it was told. -/
 theorem eventually_mem_standing {e : ℕ → Step Law} {law : Law} (final : law ∈ standingInTheEnd e) :
     ∀ᶠ n in atTop, law ∈ standing (history e n) := by
   obtain ⟨i, told, kept⟩ := final
   exact (eventually_gt_atTop i).mono fun n later =>
-    mem_standing_history.mpr ⟨i, later, told, fun j _ => kept j⟩
+    mem_standing_history.mpr ⟨i, later, told, fun j _ late => kept j late⟩
+
+/-! ### Withdrawal by source -/
+
+/-- A step of several sources.  A source is taken back as a whole. -/
+inductive SourcedStep (Source : Type*) (Law : Type uL) : Type _
+  | tell (source : Source) (law : Law)
+  | withdraw (source : Source)
+  | nothing
+
+/-- The laws whose source has not been withdrawn since they were told.  A source that speaks again after its
+withdrawal is heard again. -/
+def standingOfSources {Source : Type*} (steps : List (SourcedStep Source Law)) : Set Law :=
+  {law | ∃ (i : ℕ) (s : Source), steps[i]? = some (SourcedStep.tell s law) ∧
+    ∀ j, i < j → steps[j]? ≠ some (SourcedStep.withdraw s)}
+
+/-- Every step as its own source. -/
+def named (steps : List (Step Law)) : List (SourcedStep ℕ Law) :=
+  steps.mapIdx fun i step => match step with
+    | .tell law => .tell i law
+    | .takeBack k => .withdraw k
+    | .nothing => .nothing
+
+/-- If every step is its own source, the two ways to take back agree. -/
+theorem standingOfSources_named (steps : List (Step Law)) : standingOfSources (named steps) = standing steps := by
+  have tell (i s : ℕ) (law : Law) :
+      (named steps)[i]? = some (SourcedStep.tell s law) ↔ s = i ∧ steps[i]? = some (Step.tell law) := by
+    rw [named, List.getElem?_mapIdx]
+    cases here : steps[i]? with
+    | none => simp
+    | some step => cases step <;> simp [eq_comm]
+  have back (j s : ℕ) : (named steps)[j]? = some (SourcedStep.withdraw s) ↔ steps[j]? = some (Step.takeBack s) := by
+    rw [named, List.getElem?_mapIdx]
+    cases here : steps[j]? with
+    | none => simp
+    | some step => cases step <;> simp
+  ext law
+  rw [mem_standing]
+  simp only [standingOfSources, mem_ofPred_eq, tell, back, ne_eq]
+  exact ⟨fun ⟨i, _, ⟨rfl, told⟩, kept⟩ => ⟨_, told, kept⟩, fun ⟨i, told, kept⟩ => ⟨i, i, ⟨rfl, told⟩, kept⟩⟩
 
 /-- The stages at which a law is taken back. -/
 def withdrawals (e : ℕ → Step Law) : Set ℕ := {n | ∃ i, e n = .takeBack i}
@@ -66,10 +202,10 @@ theorem standing_subset_of_not_withdrawal {e : ℕ → Step Law} {n : ℕ} (stea
     standing (history e n) ⊆ standing (history e (n + 1)) := by
   intro law member
   obtain ⟨i, less, told, kept⟩ := mem_standing_history.mp member
-  refine mem_standing_history.mpr ⟨i, by omega, told, fun j before taken => ?_⟩
+  refine mem_standing_history.mpr ⟨i, by omega, told, fun j before late taken => ?_⟩
   by_cases last : j = n
   · exact steady ⟨i, last ▸ taken⟩
-  · exact kept j (by omega) taken
+  · exact kept j (by omega) late taken
 
 /-! ## A bounded number of withdrawals -/
 
@@ -264,7 +400,7 @@ theorem dispute_of_takeBack {j i : ℕ} (taken : disputeSource agent j = .takeBa
     · exact ⟨b₀, by rw [Step.takeBack.inj said]⟩
     · exact absurd said (by simp)
 
-/-- **Without a bound on the withdrawals no agent succeeds**, computable or not, even on a single
+/-- **With infinitely many withdrawals no agent succeeds**, computable or not, even on a single
 question.  Every law here says "the answer to question 0 is `b`".  No law is taken back twice, and the
 laws that stand in the end can be satisfied; but whatever answer the agent settles on, a law that
 stands in the end contradicts it. -/
@@ -284,10 +420,10 @@ theorem no_agent_for_all_withdrawals (agent : List (Step Bool) → Bool) :
     · exact (once taken' taken less).elim
   · -- two laws cannot both stand in the end: the second is told only when the first was taken back
     have single {i i' : ℕ} {b b' : Bool} (told : disputeSource agent i = .tell b)
-        (kept : ∀ j, disputeSource agent j ≠ .takeBack i) (told' : disputeSource agent i' = .tell b')
+        (kept : ∀ j, i < j → disputeSource agent j ≠ .takeBack i) (told' : disputeSource agent i' = .tell b')
         (less : i < i') : False := by
-      rcases (disputed i').others i less b told with ⟨j, _, taken⟩ | stands
-      · exact kept j taken
+      rcases (disputed i').others i less b told with ⟨j, before, taken⟩ | stands
+      · exact kept j ((disputed i').later j before i taken) taken
       · have said := disputeSource_eq (agent := agent) i'
         rw [told', stands] at said
         simp only [object] at said
@@ -327,10 +463,57 @@ theorem no_agent_for_all_withdrawals (agent : List (Step Bool) → Bool) :
       | succ m after ih =>
         rw [dispute_succ, ih, constant m (late.trans after)]
         simp [object, contradicts]
-    refine ⟨b, ⟨i, ((disputed n).stands i b stands).2.1, fun j taken => ?_⟩, contradicts⟩
+    refine ⟨b, ⟨i, ((disputed n).stands i b stands).2.1, fun j _ taken => ?_⟩, contradicts⟩
     exact ((disputed (max n (j + 1))).stands i b (forever _ (le_max_left _ _))).2.2 j
       ((Nat.lt_succ_self j).trans_le (le_max_right _ _)) taken
 
 end Unbounded
+
+/-! ## Controls -/
+
+namespace Control
+
+/-- A withdrawal that names a later step does not forbid the law that is told there. -/
+theorem no_veto_on_the_future :
+    standing [Step.takeBack 1, .tell true] = {true} ∧
+      ¬ ∃ i, [Step.takeBack 1, .tell true][i]? = some (Step.tell true) ∧
+        Step.takeBack i ∉ [Step.takeBack 1, .tell true] := by
+  constructor
+  · ext law
+    rw [mem_standing]
+    constructor
+    · rintro ⟨i, told, _⟩
+      match i with
+      | 0 => simp at told
+      | 1 => simpa using told.symm
+      | i + 2 => simp at told
+    · rintro rfl
+      refine ⟨1, rfl, fun j late => ?_⟩
+      match j with
+      | j + 2 => simp
+  · rintro ⟨i, told, kept⟩
+    match i with
+    | 0 => simp at told
+    | 1 => simp at kept
+    | i + 2 => simp at told
+
+/-- The same law told twice: one step is taken back, and the law still stands; the source is withdrawn, and it does
+not. -/
+theorem occurrence_and_source_differ :
+    true ∈ standing [Step.tell true, .tell true, .takeBack 0] ∧
+      true ∉ standingOfSources [SourcedStep.tell () true, .tell () true, .withdraw ()] := by
+  constructor
+  · refine mem_standing.mpr ⟨1, rfl, fun j late => ?_⟩
+    match j with
+    | 2 => simp
+    | j + 3 => simp
+  · rintro ⟨i, _, told, kept⟩
+    match i with
+    | 0 => exact kept 2 (by decide) rfl
+    | 1 => exact kept 2 (by decide) rfl
+    | 2 => simp at told
+    | i + 3 => simp at told
+
+end Control
 
 end Mettapedia.Logic.WorldModel.DefiniteViews

@@ -1,5 +1,7 @@
 module
 
+public import Mettapedia.GSLT.Compilation.Correctness.Binding.ArgumentSlots
+
 public import Mettapedia.GSLT.Compilation.Correctness.BinderArguments
 public import Mettapedia.GSLT.Compilation.Correctness.DependentNominal
 public import Mettapedia.GSLT.Compilation.Correctness.LocalReplies
@@ -45,7 +47,7 @@ open Mettapedia.GSLT.LanguageDef
 open Mettapedia.GSLT.LanguageDef.ModuleSource
 open Mettapedia.OSLF.MeTTaIL
 open Syntax
-open CoreReduction (Anchors Binding bindingSites exposed localGuard)
+open CoreReduction (Anchors Binding exposed localGuard)
 open BinderPositions (select)
 open LbnfDecode (Decode)
 open ParametricDecode (Hypothesis)
@@ -80,18 +82,72 @@ structure Place where
 
 def root (x : String) : Place := {name := x, names := [], sorts := some []}
 
+/-- A written application supplies the arguments at its own site.
+The use of the function cannot take a binder away from the body
+that supplied it. Its arguments can still contain implicit bodies. -/
+def implicitSites (names : BinderPositions.Scope) (p : Pattern) :=
+  (CoreReduction.sites .left names [] p).filter fun s => !CoreReduction.applicationAt p s.path
+
+theorem implicitSites_iff (names : BinderPositions.Scope) (p : Pattern) (site) :
+    site ∈ implicitSites names p ↔ site ∈ CoreReduction.sites .left names [] p ∧
+      CoreReduction.applicationAt p site.path = false := by
+  simp [implicitSites]
+
+-- A use of p at q and a constructor taking both p and q.
+example :
+    (implicitSites [some "a"] (.apply Pattern.evalHead [.fvar "p",.fvar "q"])).map
+      (fun s => (s.name,s.names)) = [("q",[some "a"])] ∧
+    (implicitSites [some "a"] (.apply "Pair" [.fvar "p",.fvar "q"])).map
+      (fun s => (s.name,s.names)) = [("p",[some "a"]),("q",[some "a"])] := by
+  decide +kernel
+
+/-- Follow an occurrence through an applied abstraction. The innermost
+domain of its body comes from the actual argument. Unlike an ordinary
+constructor this application supplies no field telescope of its own. -/
+def atValue (l : LanguageDef) (ctx : List (String × TypeExpr)) (around : List TypeExpr)
+    (expected : Option TypeExpr) (p : Pattern) : List Nat → Option (List TypeExpr)
+  | [] => some around
+  | i :: is => do
+    let sortOf := fun x => ((EquationSortInference.rootSorts l ctx x).getD []).head?
+    match p with
+    | .apply f [.lambda name b,v] =>
+      if f == Pattern.evalHead then
+        if i == 0 then return ← atValue l ctx ((← sortOf v) :: around) expected b is
+        if i == 1 then return ← atValue l ctx around (sortOf v) v is
+        none
+      else
+        let c ← EquationSortInference.constructorRule? l f
+        let slot ← c.params[i]?
+        atValue l ctx around (WellSorted.parameterType? slot) (← [.lambda name b, v][i]?) is
+    | .apply f args =>
+      let c ← EquationSortInference.constructorRule? l f
+      let slot ← c.params[i]?
+      atValue l ctx around (WellSorted.parameterType? slot) (← args[i]?) is
+    | .lambda _ b =>
+      guard (i == 0)
+      let .arrow a t ← expected | none
+      atValue l ctx (a :: around) (some t) b is
+    | .collection k xs _ =>
+      let (_,t) ← EquationSortInference.collectionSort? l k (← expected)
+      atValue l ctx around (some t) (← xs[i]?) is
+    | _ => none
+termination_by structural path => path
+
 /-- The places in a pattern that itself stands below the binders of `here`. -/
 def placesIn (l : LanguageDef) (ctx : List (String × TypeExpr)) (here : Place)
     (expected : Option TypeExpr) (p : Pattern) : List Place :=
   let q := CoreReduction.resolve [] p
   let type := expected.orElse fun _ => ((EquationSortInference.rootSorts l ctx q).getD []).head?
-  (bindingSites .left here.names p).map fun s => {here with
+  (implicitSites here.names p).map fun s => {here with
     name := s.name
     names := s.names
     sorts := if s.names.isEmpty then some [] else do
-      let o ← EquationSortInference.occurrenceAt? l (← here.sorts) (← type) q s.path
-      guard (o.binders.length = s.names.length)
-      return o.binders}
+      let around ← here.sorts
+      let direct := type.bind fun t =>
+        (EquationSortInference.occurrenceAt? l around t q s.path).map (·.binders)
+      let bs ← direct <|> atValue l ctx around type p s.path
+      guard (bs.length = s.names.length)
+      return bs}
 
 /-- A shallowest place of a formal. Among those of one depth, prefer the
 first one whose sorts are known. -/
@@ -202,7 +258,8 @@ on a body and the tests on its members. The reply of one step can be the
 subject of another, wherever that premise is written. -/
 def places (l : LanguageDef) (m : Movements.Movement) (tests : List FreshnessCondition) :
     List Place :=
-  let canonical := CoreReduction.coreSpelling l (CoreReduction.slotDepths l 0 m.left)
+  let canonical := fun p => CoreReduction.unwrap (CoreReduction.bareLabels l)
+    (CoreReduction.betaNormal (ArgumentSlots.term l m.context (CoreReduction.slotDepths l 0 m.left) 0 p))
   let sides := [m.left,m.right].flatMap fun p => placesIn l m.context (root "") none (canonical p)
   let waiting := (m.premises.flatMap subjects).eraseDups
   settle (derived l m tests) waiting (waiting.length + 1) (sides ++ derived l m tests []).eraseDups
@@ -522,8 +579,10 @@ def Telescope.place (b : Telescope) (around : BinderPositions.Scope) : Decode (L
 
 variable (env : Env) (frame : Frame)
 
+variable (outerFirst : Bool)
+
 /-- A name that means a binder denotes it. A formal is applied to the
-binders on which it depends, in the order of its sorts, nearest first. An
+binders on which it depends, in the order of its sorts. An
 occurrence under a permutation uses the corresponding projections. -/
 def applyBody (names : BinderPositions.Scope) (x : String) : Decode Pattern := do
   if names.contains (some x) then return .fvar x
@@ -534,34 +593,51 @@ def applyBody (names : BinderPositions.Scope) (x : String) : Decode Pattern := d
     let some i := BinderPositions.index around w | throw s!"the binder {w} is not in scope"
     return refer i
   let some b := lookup env x | return .fvar x
-  return DeclaredApplications.applyAt x ((← b.place around).map refer)
+  let chosen ← b.place around
+  return DeclaredApplications.applyAt x ((if outerFirst then chosen.reverse else chosen).map refer)
 
 mutual
 
-def term (names : BinderPositions.Scope) : Pattern → Decode Pattern
-  | .fvar x => applyBody env frame names x
+def termIn (names : BinderPositions.Scope) : Pattern → Decode Pattern
+  | .fvar x => applyBody env frame outerFirst names x
   | .bvar i => return .bvar i
-  | .apply f xs => return .apply f (← terms names xs)
-  | .lambda x b => return .lambda x (← term (x :: names) b)
+  | .apply f xs => do
+    if f == Pattern.evalHead then
+      if let .fvar x :: a :: rest := xs then
+        return .apply f (.fvar x :: (← termsIn names (a :: rest)))
+    return .apply f (← termsIn names xs)
+  | .lambda x b => return .lambda x (← termIn (x :: names) b)
   | .multiLambda n xs b => do
     let ns := if xs.length == n then xs.reverse.map some else List.replicate n none
-    return .multiLambda n xs (← term (ns ++ names) b)
-  | .subst b x => return .subst (← term (none :: names) b) (← term names x)
+    return .multiLambda n xs (← termIn (ns ++ names) b)
+  | .subst b x => return .subst (← termIn (none :: names) b) (← termIn names x)
   | .collection k xs r => do
-    let items ← terms names xs
+    let items ← termsIn names xs
     if let some x := r then
       if (lookup env x).isSome then
-        let tail ← applyBody env frame names x
+        let tail ← applyBody env frame outerFirst names x
         return .collection k (.apply remainderHead [tail] :: items) none
     return .collection k items r
 termination_by structural p => p
 
-def terms (names : BinderPositions.Scope) : List Pattern → Decode (List Pattern)
+def termsIn (names : BinderPositions.Scope) : List Pattern → Decode (List Pattern)
   | [] => return []
-  | p :: ps => return (← term names p) :: (← terms names ps)
+  | p :: ps => return (← termIn names p) :: (← termsIn names ps)
 termination_by structural ps => ps
 
 end
+
+/-- Movement captures take their nearest binder first. Inference parameters
+follow the written order of the enclosing binders. -/
+abbrev term := termIn env frame false
+abbrev terms := termsIn env frame false
+
+theorem applied (names : BinderPositions.Scope) (x : String) (a : Pattern) (args : List Pattern) :
+    term env frame names (.apply Pattern.evalHead (.fvar x :: a :: args)) =
+      (do return .apply Pattern.evalHead (.fvar x :: (← terms env frame names (a :: args)))) := by
+  unfold term terms
+  rw [termIn]
+  simp
 
 def openScope (x : String) : Env := env.filter (·.name != x)
 
@@ -569,7 +645,7 @@ def openScope (x : String) : Env := env.filter (·.name != x)
 Open only the outer slots not already supplied by that binder. -/
 def missing (t : Pattern) : List (Option String × TypeExpr) := Id.run do
   let mut extra := []
-  for site in bindingSites .left [] t do
+  for site in implicitSites [] t do
     let some b := lookup env site.name | continue
     let around := site.names ++ extra.map Prod.fst ++ frame.map Prod.fst
     if (b.slots around).isSome then continue
@@ -620,6 +696,16 @@ termination_by structural ps => ps
 
 end
 
+/-- A name tested for absence is already a closed value, or a reference
+to an enclosing binder. Its value may vary from member to member without
+taking the surrounding binders as arguments. A nested test introduces
+its own member and reads its collection in the surrounding scope. -/
+def testedName (y : String) : Hypothesis TypeExpr → Bool
+  | .absent x _ => y == x
+  | .each xs x p => y != xs && y != x && testedName y p
+  | _ => false
+termination_by structural p => p
+
 def read (l : LanguageDef) (m : Movements.Movement) : Decode Movements.Movement := do
   let tests := m.premises.filterMap own
   let kept := m.premises.filter fun p => (own p).isNone
@@ -627,6 +713,19 @@ def read (l : LanguageDef) (m : Movements.Movement) : Decode Movements.Movement 
   let seen := places l m tests
   unless derived l m tests seen ⊆ seen do
     throw s!"the binders around the formals of {m.label} do not settle"
+  -- A reply computed under the test needs its enclosing slots. A
+  -- tested name has no such application. Its member index remains.
+  for p in kept do
+    let .each xs x body := p | continue
+    let some outer := decisive tests seen xs | continue
+    if outer.names.isEmpty then continue
+    for y in DependentJudgments.Motion.LocalReplies.inside xs x body do
+      if testedName y body then continue
+      if DependentJudgments.Motion.LocalReplies.level
+          (.rewriting m.left m.right) kept y == 0 then continue
+      let some result := decisive tests seen y | continue
+      unless outer.names.isSuffixOf result.names do
+        throw s!"the value of {y} leaves out a binder of the test on {xs}"
   let env := (← context.mapM fun (x,t) => telescope m.label tests seen x t).filterMap id
   let side := fun p => if env.isEmpty then pure p else
     return CoreReduction.resolve [] (← term env [] [] p)
@@ -643,5 +742,8 @@ theorem read_complete {l : LanguageDef} {m v : Movements.Movement} (ok : read l 
     derived l m tests (places l m tests) ⊆ places l m tests := by
   by_contra open_
   simp [read, open_, bind, Except.bind, throw, throwThe, MonadExceptOf.throw] at ok
+
+#print axioms implicitSites_iff
+#print axioms applied
 
 end Mettapedia.GSLT.Compilation.Correctness.IndCompiler.Contextual.Captures

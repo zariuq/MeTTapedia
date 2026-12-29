@@ -2,7 +2,7 @@ module
 
 public import Mettapedia.GSLT.Core.NonFactorization
 public import Mathlib.Data.Set.Image
-public import Mathlib.Data.Setoid.Basic
+public import Mathlib.Order.Setoid.Basic
 
 /-!
 # Descent of predicates: the two liftings

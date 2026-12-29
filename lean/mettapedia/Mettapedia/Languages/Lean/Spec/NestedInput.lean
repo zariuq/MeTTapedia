@@ -50,6 +50,11 @@ def uniform (src : InductDecl) : Nat → Expr → Bool
   | k, .proj _ _ s => uniform src k s
   | _, _ => true
 
+theorem appN_unApp (e : Expr) : appN e.unApp.1 e.unApp.2 = e := by
+  induction e with
+  | app f a ih => simp only [unApp, appN_append, appN_cons, appN_nil, ih]
+  | _ => rfl
+
 private theorem prefixCheck_const {src : InductDecl} {n : Name} (hn : n ∈ src.typeNames)
     (k : Nat) (us : List VLevel) (xs : List Expr) :
     prefixCheck src k (appN (.const n us) xs) =

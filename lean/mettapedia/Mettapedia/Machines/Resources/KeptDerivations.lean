@@ -30,7 +30,9 @@ for this rule (`patient_two_sharp`). Where reading a fact again is two
 hundred times cheaper than deriving it, the rule holds it for two hundred steps
 without use. This is the rent-or-buy argument of Karlin,
 Manasse, Rudolph and Sleator (*Competitive snoopy caching*, 1988), as it stands
-in `Machines.Order.RentOrBuy`, with the rent paid by the step.
+in `Machines.Order.RentOrBuy`, with the rent paid by the step. If the source may
+be edited, and a kept fact has to be repaired then, the best factors stay what
+they are without edits: `Machines.Resources.RepairedDerivations`.
 
 **What can be reached.** Let one step allow `b` derivations. Keeping for `t`
 steps reaches exactly what a single thought of `t * b` derivations reaches

@@ -1,5 +1,7 @@
 module
 
+public import Mettapedia.Languages.ProcessCalculi.Common.VisibleSolutions
+
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardSemantics
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPrefixAsks
 
@@ -55,39 +57,51 @@ theorem append_refines (problem extra : EquationStore (Term (signature S capture
   intro Future future candidate model
   exact ((ContextualFrameUnifier.models_append candidate problem extra).mp model).1
 
+theorem refines_append {first second : EquationStore (Term (signature S captures) Γ sort)}
+    (refinement : Refines first second) (extra : EquationStore (Term (signature S captures) Γ sort)) :
+    Refines (first ++ extra) (second ++ extra) := by
+  intro Future future candidate
+  simp only [ContextualFrameUnifier.models_append]
+  exact fun ⟨old, added⟩ => ⟨refinement Future future candidate old, added⟩
+
 theorem equivalent_append {first second : EquationStore (Term (signature S captures) Γ sort)}
     (same : Equivalent first second) (extra : EquationStore (Term (signature S captures) Γ sort)) :
-    Equivalent (first ++ extra) (second ++ extra) := by
-  constructor
-  · intro Future future candidate model
-    obtain ⟨old, added⟩ := (ContextualFrameUnifier.models_append candidate first extra).mp model
-    exact (ContextualFrameUnifier.models_append candidate second extra).mpr
-      ⟨same.1 Future future candidate old, added⟩
-  · intro Future future candidate model
-    obtain ⟨old, added⟩ := (ContextualFrameUnifier.models_append candidate second extra).mp model
-    exact (ContextualFrameUnifier.models_append candidate first extra).mpr
-      ⟨same.2 Future future candidate old, added⟩
+    Equivalent (first ++ extra) (second ++ extra) :=
+  ⟨refines_append same.1 extra, refines_append same.2 extra⟩
 
 theorem tells_idempotent (problem extra : EquationStore (Term (signature S captures) Γ sort)) :
     Equivalent ((problem ++ extra) ++ extra) (problem ++ extra) := by
-  refine ⟨append_refines _ _, ?_⟩
-  intro Future future candidate model
-  exact (ContextualFrameUnifier.models_append candidate (problem ++ extra) extra).mpr
-    ⟨model, ((ContextualFrameUnifier.models_append candidate problem extra).mp model).2⟩
+  simp only [Equivalent, Refines, ContextualFrameUnifier.models_append, and_assoc, and_self]
+  exact fun _ _ _ h => h
 
 theorem tells_commute (problem first second : EquationStore (Term (signature S captures) Γ sort)) :
     Equivalent ((problem ++ first) ++ second) ((problem ++ second) ++ first) := by
-  constructor <;> intro Future future candidate model
-  · obtain ⟨⟨old, left⟩, right⟩ :=
-      (and_congr_left (fun _ => ContextualFrameUnifier.models_append candidate problem first)).mp
-        ((ContextualFrameUnifier.models_append candidate (problem ++ first) second).mp model)
-    exact (ContextualFrameUnifier.models_append candidate (problem ++ second) first).mpr
-      ⟨(ContextualFrameUnifier.models_append candidate problem second).mpr ⟨old, right⟩, left⟩
-  · obtain ⟨⟨old, right⟩, left⟩ :=
-      (and_congr_left (fun _ => ContextualFrameUnifier.models_append candidate problem second)).mp
-        ((ContextualFrameUnifier.models_append candidate (problem ++ second) first).mp model)
-    exact (ContextualFrameUnifier.models_append candidate (problem ++ first) second).mpr
-      ⟨(ContextualFrameUnifier.models_append candidate problem first).mpr ⟨old, left⟩, right⟩
+  constructor <;> intro _ _ candidate <;>
+    simp only [ContextualFrameUnifier.models_append] <;>
+    exact fun ⟨⟨old, left⟩, right⟩ => ⟨⟨old, right⟩, left⟩
+
+/-- Each old assignment can still be realized with the same visible captures,
+in the same future declaration frame. The hidden fields may change together. -/
+def ConservativeOn (visible : Shared → Prop)
+    (old new : EquationStore (Term (signature S captures) Γ sort)) : Prop :=
+  ∀ (Future : Type) (future : Future → MetaArity S),
+    VisibleSolutions.Preserves (fun x y : Assignment captures future => ∀ i, visible i → x i = y i)
+      (fun x => ContextualFrameUnifier.Models x old)
+      (fun x => ContextualFrameUnifier.Models x new)
+
+theorem conservative_iff_reflects (visible : Shared → Prop)
+    (old new : EquationStore (Term (signature S captures) Γ sort)) :
+    ConservativeOn visible old new ↔
+      ∀ (Future : Type) (future : Future → MetaArity S) (p : Assignment captures future → Prop),
+        VisibleSolutions.ReadsOnly (fun x y => ∀ i, visible i → x i = y i) p →
+        (∀ y, ContextualFrameUnifier.Models y new → p y) →
+        ∀ x, ContextualFrameUnifier.Models x old → p x := by
+  unfold ConservativeOn
+  apply forall_congr'
+  intro Future
+  apply forall_congr'
+  intro future
+  exact VisibleSolutions.preserves_iff_reflects (VisibleSolutions.agreement visible)
 
 theorem ask_of_refines {first second : EquationStore (Term (signature S captures) Γ sort)}
     (refinement : Refines first second)
@@ -97,6 +111,21 @@ theorem ask_of_refines {first second : EquationStore (Term (signature S captures
     ContextualGuardSemantics.Ask locals first rows world check :=
   fun Future future candidate model => asked Future future candidate
     (refinement Future future candidate model)
+
+/-- A guard reading only the protected captures cannot tell the refined
+store from the old one, even after the declaration frame grows. -/
+theorem ask_iff_of_conservative {visible : Shared → Prop}
+    {old new : EquationStore (Term (signature S captures) Γ sort)}
+    (keep : ConservativeOn visible old new) (restrict : Refines new old)
+    {rows : O → ContextualStoredRows.Row locals captures Γ sort} {world : Finset O}
+    {check : Check (Term (signature S captures) Γ sort)}
+    (locality : ∀ (Future : Type) (future : Future → MetaArity S),
+      VisibleSolutions.ReadsOnly (fun x y : Assignment captures future => ∀ i, visible i → x i = y i)
+        (fun x => ContextualGuardSemantics.Holds locals x rows world check)) :
+    ContextualGuardSemantics.Ask locals new rows world check ↔
+      ContextualGuardSemantics.Ask locals old rows world check :=
+  ⟨fun asked F f => VisibleSolutions.reflect (keep F f) (locality F f) (asked F f),
+    ask_of_refines locals restrict⟩
 
 theorem admitted_refinement {first second : EquationStore (Term (signature S captures) Γ sort)}
     (refinement : Refines first second)

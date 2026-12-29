@@ -1138,13 +1138,6 @@ lean_lib GSLTMachineCorpusQuotation where
   needs := #[`@/gsltRadix16ModuleSource, `@/gsltOCamlIRSource, `@/gsltOCamlMachineSource,
     `@/gsltErlangDataSource, `@/gsltErlangMailboxSource, `@/gsltMachineCorpusInputs]
 
-target gsltLeanKernelInputs pkg : Array FilePath :=
-  gsltModuleInputs pkg #["KernelPrim.module", "LeanKernel.module"]
-
-lean_lib GSLTLeanKernelQuotation where
-  roots := #[`Mettapedia.Languages.Lean.KernelModule.Source]
-  needs := #[`@/gsltLeanKernelInputs]
-
 -- An import of a module file is resolved to the Lean module that read it, so each of these
 -- reads one file.
 target gsltLeanLogicInputs pkg : Array FilePath :=
@@ -1211,7 +1204,7 @@ lean_lib GSLTLeanConstantsQuotation where
 
 target gsltLeanWholePageInputs pkg : Array FilePath :=
   gsltModuleInputs pkg #["LeanLogic.module", "LeanLevelEquality.module", "LeanConstants.module",
-    "LeanInductive.module", "LeanQuotients.module", "LeanLiterals.module"]
+    "LeanInductive.module", "LeanRevisions.module", "LeanQuotients.module", "LeanLiterals.module"]
 lean_lib GSLTLeanWholePageQuotation where
   roots := #[`Mettapedia.Logic.TierZero.Adequacy.LeanPages.WholePage]
   needs := #[`@/gsltLeanWholePageInputs]
@@ -1231,7 +1224,7 @@ lean_lib GSLTDeduktiComputationQuotation where
 
 target gsltLeanComputationInputs pkg : Array FilePath :=
   gsltModuleInputs pkg #["LeanLogic.module", "LeanLevelEquality.module", "LeanConstants.module",
-    "LeanInductive.module", "LeanQuotients.module", "LeanLiterals.module", "LeanAxioms.module", "LeanFiles.module",
+    "LeanInductive.module", "LeanRevisions.module", "LeanQuotients.module", "LeanLiterals.module", "LeanAxioms.module", "LeanFiles.module",
     "LeanComputation.module", "LeanMeanings.module"]
 lean_lib GSLTLeanComputationQuotation where
   roots := #[`Mettapedia.Logic.TierZero.Adequacy.LeanComputationSource.Text,
@@ -1246,9 +1239,11 @@ lean_lib GSLTMegalodonKernelExampleQuotation where
   needs := #[`@/gsltMegalodonComputationInputs, `@/gsltMegalodonKernelExamples]
 
 target gsltDeduktiKernelExamples pkg : Array FilePath :=
-  gsltModuleInputs pkg #["../examples/DeduktiKernelFiles.module", "../examples/DeduktiCarelessKernel.module"]
+  gsltModuleInputs pkg #["../examples/DeduktiKernelFiles.module", "../examples/DeduktiCarelessKernel.module",
+    "../examples/DeduktiRewriteRules.module"]
 lean_lib GSLTDeduktiKernelExampleQuotation where
-  roots := #[`Mettapedia.Validation.Dedukti.KernelPage, `Mettapedia.Validation.Dedukti.KernelPage.CarelessKernel]
+  roots := #[`Mettapedia.Validation.Dedukti.KernelPage, `Mettapedia.Validation.Dedukti.KernelPage.CarelessKernel,
+    `Mettapedia.Validation.Dedukti.KernelPage.RewriteRules]
   needs := #[`@/gsltDeduktiComputationInputs, `@/gsltDeduktiKernelExamples]
 
 -- A small page that publishes entries under new names.
@@ -1305,14 +1300,6 @@ target gsltDeduktiProofsInputs pkg : Array FilePath :=
 lean_lib GSLTDeduktiProofsQuotation where
   roots := #[`Mettapedia.Logic.TierZero.Certification.Systems.DeduktiProofs.Host]
   needs := #[`@/gsltDeduktiProofsInputs]
-
-input_file gsltCheckedCallsSource where
-  path := "../../metta/gslt/examples/CheckedCalls.module"
-  text := false
-
-lean_lib GSLTCheckedCallsQuotation where
-  roots := #[`Mettapedia.Languages.Lean.KernelModule.CheckedCallRules]
-  needs := #[`@/gsltCheckedCallsSource]
 
 target gsltEntryControlInputs pkg : Array FilePath :=
   gsltModuleInputs pkg #["IndexedNatVec.module", "MeTTaSExpressionPresentation.module", "controls/Spellings.module"]

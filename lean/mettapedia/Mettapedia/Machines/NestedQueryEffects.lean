@@ -314,9 +314,9 @@ theorem coe_apply (e : Effect Row) (store : List Row) :
   | add row => exact coe_append_singleton store row
   | insert row =>
       by_cases h : row ∈ store
-      · simp only [apply, act, h, if_true]
+      · simp only [apply, act, h, ite_true]
         exact (Multiset.ndinsert_of_mem (Multiset.mem_coe.mpr h)).symm
-      · simp only [apply, act, h, if_false]
+      · simp only [apply, act, h, ite_false]
         rw [coe_append_singleton, Multiset.ndinsert_of_notMem (by simpa using h)]
   | remove pattern =>
       calc

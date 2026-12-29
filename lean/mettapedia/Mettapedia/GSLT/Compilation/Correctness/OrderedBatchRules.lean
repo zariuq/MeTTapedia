@@ -2,6 +2,14 @@ module
 
 public import Mettapedia.GSLT.Compilation.Correctness.OrderedFamilies
 public import Mettapedia.GSLT.Compilation.Correctness.OrderedBatchRoutes
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.LbnfDecode
+import all Init.Data.String.Basic
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.List.Basic
+import all Init.Data.Repr
 
 /-!
 # The installed batch declarations as a family of rewrite rules

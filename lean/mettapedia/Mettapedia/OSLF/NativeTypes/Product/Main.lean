@@ -1,10 +1,10 @@
 module
 
 public import Lean
-public import Mettapedia.OSLF.NativeTypes.Product.Query
+public import Mettapedia.OSLF.NativeTypes.Product.ModuleInput
 public import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
 
-import all Mettapedia.OSLF.NativeTypes.Product.Query
+import all Mettapedia.OSLF.NativeTypes.Product.ModuleInput
 import all Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
 import all Batteries.Data.List.Basic
 import all Init.Data.String.Basic
@@ -51,9 +51,21 @@ file (`Product.readDefinitions`). A language whose rules query relations is aske
 `closed Relation Complement` close a table under the name of its complement. Both files are found relative to the
 working directory for one question and to the matrix file for a matrix.
 
+`allocate=RELATION` supplies an explicit binary world relation. A request
+passes the world and receives a representative fresh for that world and
+the initial subject. The rule chooses which atoms the next world retains.
+
+In a language of parallel reactions, an authored scoped premise lets a
+restriction pass a step to its open body. The parallel unit allows a
+singleton to act. Removing unused restrictions, exchanging names and
+extruding scope additionally require the corresponding equations. Rule
+paths distinguish a direct action from one performed under a binder.
+The certified restriction procedure uses the names of the selected
+occurrences to check whether a prescribed path is possible.
+
 The executable runs Lean's frontend on a short source that reads the module files with the format's reader and
-evaluates the front door (`Mettapedia.OSLF.NativeTypes.Product.report`), so the language is elaborated exactly as the
-library elaborates it, under the names the module writes (`ModuleSource.elaborateAuthored`), and read as
+evaluates the front door (`Mettapedia.OSLF.NativeTypes.Product.report`), with authored names. Typed root observations
+may cross sorts (`Product.moduleInput`). Ordinary languages are read as
 `Product.readingOf` reads it: as the language with certified forms its rows present (`Product.certifiedPresentation`)
 when there is one, through its core otherwise. The library is linked into the executable, and the frontend prefers its
 compiled code (`nativeOptions`), so the front door runs compiled, not interpreted.
@@ -68,7 +80,7 @@ def nativeOptions : Options := ({} : Options).setBool `interpreter.prefer_native
 
 def usage : String :=
   "usage: oslf LANGUAGE.module[#Theory] FORMULA TERM [BUDGET ...] [fuel=N] [hints=N] [definitions=FILE]\n" ++
-  "         [tables=FILE]\n" ++
+  "         [tables=FILE] [allocate=RELATION]\n" ++
   "       oslf --matrix ROWS   (each row: file | formula | term | budget | expected [| settings])\n" ++
   "  FORMULA and TERM are S-expressions, for example\n" ++
   "    oslf Counters.module '(reach (Halted))' '(Counter (Succ Zero))' 2 4 8"
@@ -114,10 +126,10 @@ def splitTheory (argument : String) : String × Option String :=
 /-- The language a module denotes, under the names it is written with: its entry, or the named theory applied to no
 arguments. -/
 def languageTerm (base : String) : Option String → String
-  | none => s!"(Mettapedia.GSLT.LanguageDef.ModuleSource.elaborateAuthored {base}.library {base}.module)"
+  | none => s!"(Mettapedia.OSLF.NativeTypes.Product.moduleInput {base}.library {base}.module none)"
   | some theory =>
-    s!"(Mettapedia.GSLT.LanguageDef.ModuleSource.elaborateTheoryAuthored {base}.library {base}.module " ++
-      s!"{(theory.splitOn ".").map String.quote})"
+    s!"(Mettapedia.OSLF.NativeTypes.Product.moduleInput {base}.library {base}.module " ++
+      s!"(some {(theory.splitOn ".").map String.quote}))"
 
 /-- Load each root with the existing parser and recursive import loader, in its own namespace. -/
 def moduleSources (files : List String) : String :=
@@ -128,7 +140,7 @@ def moduleSources (files : List String) : String :=
 /-- The source the frontend runs. -/
 def source (file language formula term : String) (budgets : List Nat) (settings : List String)
     (definitions tables : Option String := none) : String :=
-  "import Mettapedia.OSLF.NativeTypes.Product.Query\n" ++
+  "import Mettapedia.OSLF.NativeTypes.Product.ModuleInput\n" ++
   moduleSources [file] ++
   s!"#eval Mettapedia.OSLF.NativeTypes.Product.report {language} {formula.quote} {term.quote} {budgets} " ++
     s!"{settings.map String.quote} {textTerm definitions} {textTerm tables}\n"
@@ -161,7 +173,7 @@ def readRows (text : String) : Except String (List Row) :=
 /-- The source that checks a matrix. -/
 def matrixSource (files : List String) (rows : List (Row × String × List String × Option String × Option String)) :
     String :=
-  "import Mettapedia.OSLF.NativeTypes.Product.Query\n" ++
+  "import Mettapedia.OSLF.NativeTypes.Product.ModuleInput\n" ++
   moduleSources files ++
   "#eval Mettapedia.OSLF.NativeTypes.Product.checkRows [" ++
   ", ".intercalate (rows.map fun (row, base, settings, definitions, tables) =>

@@ -28,7 +28,8 @@ solvable, heating fires at every occurrence, and the prefix CCS program derived 
 (`ccsIdle_refused`) and derives nothing (`ccsIdle_not_derived`); so is a rule that takes the empty bag
 (`ccsEmptyBag_not_derived`). With the reaction the derivation reads from the rule (`Ccs.reads_idle`), the
 presentation violates `takes_members` (`Ccs.derivedIdle_violates`), and no weak correspondence hosts `0` at its
-initial state (`Ccs.derivedIdle_not_hosted`). A rule that takes a bare unknown is accepted (`ccsAny_accepted`).
+initial state (`Ccs.derivedIdle_not_hosted`). A rule that takes a bare unknown is refused (`ccsAny_refused`): in the
+definition the unknown also stands for a whole composition, and for none.
 -/
 
 
@@ -89,11 +90,13 @@ def ccsAnyRule : RewriteRule where
 def ccsAny : LanguageDef :=
   { ccsPrefix with name := "CCSPrefixAny", rewrites := ccsPrefix.rewrites ++ [ccsAnyRule] }
 
-/-- **The recognizer accepts a reaction that takes a bare unknown.** -/
-theorem ccsAny_accepted :
-    (match verdict ccsAny with
-      | .accepted _ => true
-      | .refused _ => false) = true := by decide +kernel
+/-- **A reaction that takes a bare unknown is refused**, naming the reaction and the unknown. -/
+theorem ccsAny_refused : verdict ccsAny = .refused (.takesUnknown "Any" "p") := by decide +kernel
+
+/-- **A language with a reaction that takes a bare unknown derives nothing**, over any signature. -/
+theorem ccsAny_not_derived {S : Signature} [DecidableEq S.Srt] (X : Lexicon S) (profile : ReflectionProfile)
+    (K : Similarity S) : derive X ccsAny profile K = none :=
+  derive_of_refused X ccsAny_refused profile K
 
 /-! ## A signature with a sort that has no closed term (a control) -/
 
@@ -529,7 +532,7 @@ end Ccs
 #print axioms ccsWithSums_not_derived
 #print axioms ccsIdle_not_derived
 #print axioms ccsEmptyBag_not_derived
-#print axioms ccsAny_accepted
+#print axioms ccsAny_refused
 #print axioms everyStringSignature_isEmpty
 #print axioms ccsEveryString_not_hosted
 #print axioms Ccs.derives

@@ -558,7 +558,7 @@ def stepCorrespondence {O : Type} [DecidableEq O] [Infinite O] (relEnv : Relatio
 def ruleText (index : Nat) (rule : SRule) : String :=
   let taken := rule.body.take.map fun term => " " ++ RootRewritesOnTheStep.termText term
   let made := rule.body.produce.map fun term => " " ++ RootRewritesOnTheStep.termText term
-  s!"(rule r{index} (take{String.join taken}) (make{String.join made}))"
+  s!"(transform r{index} (take{String.join taken}) (make{String.join made}))"
 
 /-- **The compiled program, started at one bag**: the one-firing step, a row for each
 member, and one rule per rewrite. -/

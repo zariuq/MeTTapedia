@@ -281,7 +281,7 @@ end
 def ruleText (name : String) (take make : List (Observation S D)) : String :=
   let taken := take.map fun o => " " ++ termText spell unknown o.2.2
   let made := make.map fun o => " " ++ termText spell unknown o.2.2
-  s!"(rule {name} (take{String.join taken}) (make{String.join made}))"
+  s!"(transform {name} (take{String.join taken}) (make{String.join made}))"
 
 end Text
 
@@ -365,10 +365,10 @@ def rhoSpelling : Spelling sig where
 /-- **The text of the compiled reflective program.** -/
 theorem rho_programText : programText rhoTyped rhoSpelling =
     "(step contextual)\n" ++
-    "(rule r0 (take (PInput ($n) (bind 2 ($p #0 #1))) (POutput ($n) ($q))) (make ($p (NQuote ($q)) ($q))))\n" ++
-    "(rule heat (take (bag (cons ($first) ($rest)))) (make ($first) (bag ($rest))))\n" ++
-    "(rule clearBag (take (bag (nil))) (make))\n" ++
-    "(rule clearUnit (take (PZero)) (make))\n" := by
+    "(transform r0 (take (PInput ($n) (bind 2 ($p #0 #1))) (POutput ($n) ($q))) (make ($p (NQuote ($q)) ($q))))\n" ++
+    "(transform heat (take (bag (cons ($first) ($rest)))) (make ($first) (bag ($rest))))\n" ++
+    "(transform clearBag (take (bag (nil))) (make))\n" ++
+    "(transform clearUnit (take (PZero)) (make))\n" := by
   decide +kernel
 
 end Rho

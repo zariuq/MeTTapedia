@@ -192,6 +192,110 @@ theorem cross_owner_rejected (domains : NameDomains Domain)
       | none => rfl
       | some entry => simp [different]
 
+omit [DecidableEq Owner] in
+/-- Information relevant to acquisition when the name domain and wire
+value are fixed. A capability for a different name, resource or domain
+cannot be used here, regardless of which registry is consulted. -/
+def retained (domains : NameDomains Domain) (domain : Domain) (wire : WireHandle)
+    (authority : Option (Capability Domain Owner)) : Option (Capability Domain Owner) :=
+  authority.filter fun c => decide (c.domain = domain ∧ c.resource = wire.resource ∧
+    domains.spelling domain wire.name = some c.kind)
+
+omit [DecidableEq Owner] in
+private theorem retained_some (domains : NameDomains Domain) (domain : Domain)
+    (wire : WireHandle) (a : Option (Capability Domain Owner)) (c : Capability Domain Owner) :
+    retained domains domain wire a = some c ↔
+      a = some c ∧ c.domain = domain ∧ c.resource = wire.resource ∧
+      domains.spelling domain wire.name = some c.kind := by
+  simp [retained, Option.filter_eq_some_iff]
+
+theorem acquire_retained (domains : NameDomains Domain) (registry : Registry Domain Owner)
+    (domain : Domain) (wire : WireHandle) (a : Option (Capability Domain Owner)) :
+    acquire domains registry domain wire (retained domains domain wire a) =
+      acquire domains registry domain wire a := by
+  cases h : retained domains domain wire a with
+  | some c => rw [((retained_some _ _ _ _ _).mp h).1]
+  | none =>
+    cases result : acquire domains registry domain wire a with
+    | none => simp [acquire]
+    | some value =>
+      obtain ⟨d, c, _, hd, ha, _, hc, _, _, _, kind, _, res, _⟩ :=
+        acquire_sound domains registry domain wire a result
+      have spelling : domains.spelling domain wire.name = some c.kind := by
+        unfold decode at hd
+        obtain ⟨name, found, rfl⟩ := Option.map_eq_some_iff.mp hd
+        exact found.trans (congrArg some kind.symm)
+      have := (retained_some domains domain wire a c).mpr ⟨ha, hc, res, spelling⟩
+      simp [h] at this
+
+omit [DecidableEq Owner] in
+/-- A single live entry can distinguish any usable capability from a
+different owner, generation, or plain value with the same spelling. -/
+private def witness (c : Capability Domain Owner) : Registry Domain Owner where
+  owner := c.owner
+  current domain id :=
+    if domain = c.domain ∧ id = c.resource then
+      some ⟨domain, c.owner, c.kind, c.generation, id, true⟩
+    else none
+
+private theorem witness_reads (domains : NameDomains Domain) (domain : Domain)
+    (wire : WireHandle) (a : Option (Capability Domain Owner)) (c : Capability Domain Owner) :
+    acquire domains (witness c) domain wire a = some wire.resource ↔
+      retained domains domain wire a = some c := by
+  rw [retained_some]
+  constructor
+  · intro ok
+    obtain ⟨d, b, e, hd, ha, he, bd, _, bo, _, bk, ek, br, bg, _⟩ :=
+      acquire_sound domains (witness c) domain wire a ok
+    unfold decode at hd
+    obtain ⟨name, spelling, rfl⟩ := Option.map_eq_some_iff.mp hd
+    simp only [witness] at he bo
+    split at he
+    · obtain ⟨dc, rc⟩ := ‹domain = c.domain ∧ wire.resource = c.resource›
+      cases he
+      have eq : b = c := by
+        cases b
+        cases c
+        simp only [Capability.mk.injEq]
+        exact ⟨bd.trans dc, bo, bk.trans ek.symm, br.trans rc, bg⟩
+      exact ⟨ha.trans (congrArg some eq), dc.symm, rc.symm,
+        spelling.trans (congrArg some ek.symm)⟩
+    · contradiction
+  · rintro ⟨rfl, dc, rc, spelling⟩
+    simp [acquire, decode, witness, spelling, dc, rc]
+
+/-- Equality under every acquisition context is exactly equality of
+the retained information. This also characterizes when a bare numeric
+representation suffices, by taking the second authority to be absent. -/
+theorem same_acquisitions_iff (domains : NameDomains Domain) (domain : Domain)
+    (wire : WireHandle) (a b : Option (Capability Domain Owner)) :
+    (∀ registry, acquire domains registry domain wire a =
+      acquire domains registry domain wire b) ↔
+      retained domains domain wire a = retained domains domain wire b := by
+  constructor
+  · intro same
+    have both : ∀ c, retained domains domain wire a = some c ↔
+        retained domains domain wire b = some c := by
+      intro c
+      rw [← witness_reads, ← witness_reads, same]
+    cases ha : retained domains domain wire a with
+    | some c => exact ((both c).mp ha).symm
+    | none =>
+      cases hb : retained domains domain wire b with
+      | none => rfl
+      | some c => exact ha.symm.trans ((both c).mpr hb)
+  · intro same registry
+    rw [← acquire_retained domains registry domain wire a, same, acquire_retained]
+
+/-- The exact condition for forgetting the retained part while keeping
+the wire value in the same name domain. -/
+theorem forget_iff (domains : NameDomains Domain) (domain : Domain) (wire : WireHandle)
+    (a : Option (Capability Domain Owner)) :
+    (∀ registry, acquire domains registry domain wire a =
+      acquire domains registry domain wire none) ↔ retained domains domain wire a = none := by
+  rw [same_acquisitions_iff]
+  rfl
+
 namespace Controls
 
 inductive TwoDomains where
@@ -303,9 +407,29 @@ theorem identical_wire_data_does_not_cross_registry_owners :
         (some sharedCapability) = none := by
   exact ⟨rfl, rfl⟩
 
+/-- A currently unsuccessful read can become successful in another
+permitted context. The same numeric name alone would lose that result. -/
+theorem rejected_here_observable_elsewhere :
+    acquire sharedNames (sharedRegistry rightRegistry 42) () wire (some sharedCapability) =
+      acquire sharedNames (sharedRegistry rightRegistry 42) () wire none ∧
+    ¬∀ registry, acquire sharedNames registry () wire (some sharedCapability) =
+      acquire sharedNames registry () wire none := by
+  refine ⟨rfl, ?_⟩
+  rw [forget_iff]
+  decide
+
+theorem unrelated_name_can_forget :
+    ∀ registry, acquire sharedNames registry () ⟨7, 2⟩ (some sharedCapability) =
+      acquire sharedNames registry () ⟨7, 2⟩ none :=
+  (forget_iff _ _ _ _).mpr (by decide)
+
 end Controls
 
 #print axioms acquire_sound
+#print axioms same_acquisitions_iff
+#print axioms forget_iff
+#print axioms Controls.rejected_here_observable_elsewhere
+#print axioms Controls.unrelated_name_can_forget
 #print axioms transport_acquire_composes
 #print axioms borrow_mints_no_authority
 #print axioms cross_owner_rejected

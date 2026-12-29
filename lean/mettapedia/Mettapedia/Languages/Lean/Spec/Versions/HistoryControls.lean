@@ -176,7 +176,7 @@ theorem project_typed (f : Features) (allowed : f.projections = true) :
     exact .appDF (A := .sort poly) (B := .sort poly)
       (.constDF info (by decide) (by decide) level level rfl (.cons rfl .nil)) alpha
   let inner := Expr.forallE (.bvar 1) (wrapped 2)
-  refine .projDF (tn := `Wrap) (ΓT := [.sort poly]) (ΔC := [.sort poly,.bvar 0])
+  refine .projLiteral (tn := `Wrap) (ΓT := [.sort poly]) (ΔC := [.sort poly,.bvar 0])
     (lT := poly) (BC := wrapped 1) (ls := [poly]) (params := [.bvar 1]) (indices := [])
     (rTys := [ctor,inner]) (stepDoms := [.sort poly])
     (stepBodies := [.forallE (.bvar 0) (wrapped 1)]) (finalBody := wrapped 2)
@@ -220,9 +220,9 @@ theorem structure_eta :
       (.forallE (.bvar 1) (wrapped 2)) := by
     exact .appDF (A := .sort poly) (B := .forallE (.bvar 0) (wrapped 1))
       (.constDF made (by decide) (by decide) level level rfl (.cons rfl .nil)) alpha
-  exact .structEta (tn := `Wrap) (ΓT := [.sort poly]) (ΔC := [.sort poly,.bvar 0])
-    (lT := poly) (BC := wrapped 1) (ls := [poly]) (params := [.bvar 1])
-    projection_permission.2.2 info made rfl rfl rfl rfl (.bvar .zeroC)
+  exact .structEta (tn := `Wrap) (ΔC := [.sort poly,.bvar 0])
+    (BC := wrapped 1) (ls := [poly]) (params := [.bvar 1])
+    projection_permission.2.2 info made rfl rfl rfl (.bvar .zeroC)
     (.appDF prefixTy (project_typed dataRecord rfl))
 
 end Mettapedia.Languages.Lean.Spec.Revision.HistoryControls

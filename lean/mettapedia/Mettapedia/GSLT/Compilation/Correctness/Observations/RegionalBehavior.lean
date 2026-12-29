@@ -54,16 +54,17 @@ private theorem from_equiv {x y z : S.Term} (e : S.Equiv x y) (go : S.Step x z) 
   exact S.rewrites_resp_right step (S.equations.iseqv.symm same)
 
 /-- Only points in the closed region or their equivalent displays
-are related. Different named points may have the same image. -/
-theorem region_bisimilar (f : S.Term → T.Term) (xs : List S.Term)
+are related. Different named points may have the same image. The region
+can be infinite. -/
+theorem region_bisimilar (f : S.Term → T.Term) (inside : S.Term → Prop)
     (equations : ∀ {x y}, S.Equiv x y → T.Equiv (f x) (f y))
-    (ok : ∀ x ∈ xs, (∀ y, S.Step x y → ∃ z ∈ xs, S.Equiv y z) ∧
+    (ok : ∀ x, inside x → (∀ y, S.Step x y → ∃ z, inside z ∧ S.Equiv y z) ∧
       PreservesStepsAt S T f x ∧ CoversOutgoingAt S T f x)
-    {x y} (hx : x ∈ xs) (hy : y ∈ xs) :
+    {x y} (hx : inside x) (hy : inside y) :
     T.Bisimilar (f x) (f y) ↔ S.Bisimilar x y := by
   let R : S.Term → T.Term → Prop :=
-    fun a b => ∃ z ∈ xs, S.Equiv z a ∧ T.Equiv (f z) b
-  have own (u : S.Term) (here : u ∈ xs) : R u (f u) :=
+    fun a b => ∃ z, inside z ∧ S.Equiv z a ∧ T.Equiv (f z) b
+  have own (u : S.Term) (here : inside u) : R u (f u) :=
     ⟨u,here,S.equations.iseqv.refl _,T.equations.iseqv.refl _⟩
   have lift : Responds S T R := by
     rintro a b ⟨z,mem,src,dst⟩ t step
@@ -97,7 +98,7 @@ theorem Region.behavior (h : Region (P := P) (A := A) source s f.state xs)
       (Observation.behavior (P := A) s x y).holds (live X z prior) := by
   rw [live_eq]
   exact region_bisimilar (S := shown source s A) (T := shown source s P)
-    f.state xs (Observations.ConservativeGrowth.displayGraph_mapEquiv path.preserves displays plain)
+    f.state (· ∈ xs) (Observations.ConservativeGrowth.displayGraph_mapEquiv path.preserves displays plain)
     h hx hy
 
 #print axioms region_bisimilar

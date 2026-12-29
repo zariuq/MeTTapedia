@@ -1,5 +1,6 @@
 module
 
+public import Mettapedia.Machines.ReadOnlyQuerySupport
 public import Mettapedia.Machines.CellRootObservation
 
 /-!
@@ -124,21 +125,8 @@ theorem must_read_changed_cell
     (correct : ∀ cells, (ReadOnlyQuery.run cells program).answer = reference cells)
     (cells : CellStore Nat) (key : Nat) (new : Option (Term Nat Nat))
     (changed : reference (Function.update cells key new) ≠ reference cells) :
-    key ∈ (ReadOnlyQuery.run cells program).reads.map Prod.fst := by
-  by_contra absent
-  have agree : ReadOnlyQuery.Agrees (Function.update cells key new)
-      (ReadOnlyQuery.run cells program).reads := by
-    intro observed member
-    have different : observed.1 ≠ key := by
-      intro same
-      apply absent
-      exact List.mem_map.mpr ⟨observed, member, same⟩
-    have old := ReadOnlyQuery.run_agrees cells program observed member
-    simpa [Function.update, different] using old
-  have same := congrArg ReadOnlyQuery.Observation.answer
-    (ReadOnlyQuery.run_eq_of_agrees cells (Function.update cells key new) program agree)
-  rw [correct, correct] at same
-  exact changed same
+    key ∈ (ReadOnlyQuery.run cells program).reads.map Prod.fst :=
+  ReadOnlyQuery.must_read_changed reference program correct cells key new changed
 
 theorem alias_query_lower_bound (cell : Nat)
     (program : ReadOnlyQuery.Program Nat (Option (Term Nat Nat)) (Option (Term Nat Nat)))

@@ -234,12 +234,14 @@ private theorem evaluate_step_transition {program : Program} {state : State}
     · cases computed
       apply Transition.call_enter rfl _ (by assumption)
       simp only [controlForm]
-      split <;> (simp only [Atom.expression.injEq, List.cons.injEq, Atom.symbol.injEq] at * <;> aesop)
+      split <;> simp only [Atom.expression.injEq, List.cons.injEq, Atom.symbol.injEq] at *
+      all_goals aesop
     · rename_i notCallable
       cases computed
       apply Transition.data_enter rfl _ (Bool.eq_false_iff.mpr notCallable)
       simp only [controlForm]
-      split <;> (simp only [Atom.expression.injEq, List.cons.injEq, Atom.symbol.injEq] at * <;> aesop)
+      split <;> simp only [Atom.expression.injEq, List.cons.injEq, Atom.symbol.injEq] at *
+      all_goals aesop
   · -- The remaining expressions are exactly the unheaded ones: a headed expression
     -- was taken by the call/data arm above.
     cases computed
@@ -1084,7 +1086,8 @@ theorem completed_run_has_path (program : Program) (fuel : Nat)
       cases source with
       | mk initial control frames pending printed =>
           cases control <;> cases frames
-          all_goals try solve | simp only [run] at completed; cases completed; all_goals exact .refl _
+          all_goals try solve | simp only [run] at completed; contradiction
+          all_goals try solve | simp only [run] at completed; cases completed; exact .refl _
           all_goals exact advance _ completed rfl
 
 theorem completed_run_iff_path (program : Program) (source : Configuration)
@@ -1115,7 +1118,7 @@ theorem completed_run_more_fuel (program : Program) (fuel extra : Nat)
           all_goals first
             | contradiction
             | cases completed
-              all_goals cases extra <;> rfl
+              cases extra <;> rfl
   | succ fuel ih =>
       have advance (current : Configuration)
           (completed : run program (fuel + 1) current = .complete state answers input output)
@@ -1134,10 +1137,11 @@ theorem completed_run_more_fuel (program : Program) (fuel extra : Nat)
       cases source with
       | mk initial control frames pending printed =>
           cases control <;> cases frames
+          all_goals try solve | simp only [run] at completed; contradiction
           all_goals try solve
             | simp only [run] at completed
               cases completed
-              all_goals exact run_finished program (fuel + 1 + extra) state answers input output
+              exact run_finished program (fuel + 1 + extra) state answers input output
           all_goals exact advance _ completed rfl
 
 theorem completed_result_unique (program : Program) (firstFuel secondFuel : Nat)

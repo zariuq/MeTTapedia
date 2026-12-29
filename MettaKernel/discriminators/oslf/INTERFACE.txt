@@ -1,0 +1,30 @@
+Reading the generated examples
+
+    make check-consumers PETTA=/path/to/run.sh
+    make check CETTA=cetta
+    make refresh CETTA=cetta
+
+Run these commands from this directory. The first runs the original
+entries 11, 12 and 13 plus markings.metta in PeTTa offline. The second
+checks the same examples in CeTTa, compares a fresh table with the saved
+one, and requires rejection of a graph with a missing successor. The last
+regenerates measurements.metta. Run the checks after changing a scenario.
+
+cases.metta supplies calibration inputs. It uses Rho.module and Petri.module
+from the published oslf-languages directory. The literal comparison removes
+two specified laws from Rho. Each removal must have exactly one source.
+
+measure.metta and emit.metta are untrusted adapters. They check the queries
+against the generated predicate vocabulary, request complete outgoing edges
+and require settled answers. Every successor must already have an input in
+that reading. Emission requires agreement of all aliases of a state.
+
+In the derived table each State contains a representative, a count of
+firing witnesses and a list of distinct target classes. An extra A in the
+Petri example gives two witnesses but one target class. The labels used for
+classes are local to a reading. Compare representatives across readings.
+
+observe.metta provides generic table access. The four consumer programs
+are calibration fixtures, including a bounded comparison of successors.
+The results concern these finite inputs. They do not prove a correspondence
+between a runtime and the mathematical semantics.

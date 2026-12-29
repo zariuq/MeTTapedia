@@ -185,9 +185,10 @@ theorem declared_image {y : Query A.root} (check : declared a s t)
     change (B.root.judgments.get (a.val.call c).index).header.observation = _ at kind
     rw [inputs,kind]
     refine ⟨_,_,slot first hl,slot last hr,?_⟩
-    rcases obs with ⟨k,rfl⟩ | ⟨k,same,rfl⟩
+    rcases obs with ⟨k,rfl⟩ | ⟨k,rfl⟩ | ⟨k,same,rfl⟩
     · exact .inl ⟨k,rfl⟩
-    · exact .inr ⟨k,congrArg (expand a.val.symbols) same,rfl⟩
+    · exact .inr (.inl ⟨k,rfl⟩)
+    · exact .inr (.inr ⟨k,congrArg (expand a.val.symbols) same,rfl⟩)
   have ar : (!(B.root.judgments.get (a.val.call c).index).header.inputs.isEmpty ∧
       (B.root.judgments.get (a.val.call c).index).header.outputs.length = 1) := by
     change (B.root.judgments.get (a.val.call c).index).header.inputs.length = _ at inputs

@@ -283,7 +283,7 @@ theorem toDigits_head_ne_zero : ∀ (n : Nat), n ≠ 0 → ∀ c cs, Nat.toDigit
   induction n using Nat.strong_induction_on with
   | _ n ih =>
     intro hn c cs h
-    rw [Nat.toDigits_eq_if (by decide)] at h
+    rw [Nat.toDigits_eq_ite (by decide)] at h
     split at h
     · simp only [List.cons.injEq] at h
       obtain ⟨rfl, -⟩ := h

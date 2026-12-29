@@ -294,7 +294,8 @@ namespace Observer
 
 open Mettapedia.OSLF.Framework.ObserverBisimilarity
 open Mettapedia.OSLF.Framework.ObserverExtension
-open Mettapedia.OSLF.MeTTaIL.ContextualStep
+open Mettapedia.OSLF.MeTTaIL.ContextualStep (BasePremiseEvaluator engineBasePremises)
+open Mettapedia.OSLF.MeTTaIL.ScopedReduction (rewriteAt)
 open Mettapedia.OSLF.MeTTaIL.Engine
 open Mettapedia.OSLF.Formula
 open Mettapedia.OSLF.Framework.KSUnificationSketch

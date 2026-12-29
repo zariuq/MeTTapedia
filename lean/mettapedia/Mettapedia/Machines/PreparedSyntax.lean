@@ -73,7 +73,7 @@ mutual
         simp only [source]
         cases sourceFields sem constructor registers fields <;> rfl
   termination_by sizeOf term
-  decreasing_by all_goals simp_wf
+  decreasing_by simp_wf
 
   theorem lowerFields_refine (sem : RegisterCode.Sem V L O P H) (constructor : O)
       (answer : H → List V → Option V) (registers : RegisterCode.Regs V)
@@ -92,7 +92,7 @@ mutual
             rw [lowerFields_refine sem constructor answer registers rest]
             simp [sourceFields, found, Function.comp_def]
   termination_by sizeOf fields
-  decreasing_by all_goals (simp_wf <;> omega)
+  decreasing_by all_goals (simp_wf; omega)
 end
 
 /-- Literal operator spellings in data do not select a call oracle. -/

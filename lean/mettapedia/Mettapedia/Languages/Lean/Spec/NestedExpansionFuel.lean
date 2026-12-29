@@ -32,22 +32,6 @@ theorem whnf_le (le : f ≤ g) (Γ : List Expr) (e : Expr) :
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le le
   exact Check.run_le f k _
 
-theorem deepWhnfField_le {w₁ w₂ : List Expr → Expr → Check.Res Expr}
-    (hw : ∀ Γ e, (w₁ Γ e).Le (w₂ Γ e)) (le : f ≤ g) (Γ : List Expr) (A : Expr) :
-    (deepWhnfField w₁ f Γ A).Le (deepWhnfField w₂ g Γ A) := by
-  induction f generalizing g Γ A with
-  | zero => exact Check.Res.out_le _
-  | succ f ih =>
-    cases g with
-    | zero => omega
-    | succ g =>
-      simp only [deepWhnfField]
-      exact Check.Res.bind_le (hw Γ A) fun A' => by
-        cases A' with
-        | forallE D B =>
-          exact Check.Res.map_le (ih (Nat.le_of_succ_le_succ le) _ _)
-        | _ => exact .refl _
-
 variable {so so' : Block.SortOracle} {w₁ w₂ : List Expr → Expr → Check.Res Expr}
   {names : List Name} {rs : List Request}
 
@@ -56,7 +40,7 @@ theorem classify_le (hw : ∀ Γ e, (w₁ Γ e).Le (w₂ Γ e)) (le : f ≤ g)
     Refines (classify src names w₁ f k Γ A) (classify src names w₂ g k Γ A) := by
   unfold classify
   split
-  · rcases deepWhnfField_le hw le Γ (consumeTypeAnnotations A) with hOut | hEq
+  · rcases Block.deepWhnfField_le hw le Γ (Expr.consumeTypeAnnotations A) with hOut | hEq
     · rw [hOut]
       exact .inr (.inl rfl)
     · rw [hEq]
@@ -72,12 +56,12 @@ theorem fields_le (more : so.Le so') (hw : ∀ Γ e, (w₁ Γ e).Le (w₂ Γ e))
     rw [readFields, readFields]
     apply Refines.bind (classify_le hw le k Γ A)
     intro kind
-    rcases more src.uvars Γ (consumeTypeAnnotations A) with unresolved | eq
+    rcases more src.uvars Γ (Expr.consumeTypeAnnotations A) with unresolved | eq
     · rw [unresolved]
       exact .inr (.inl rfl)
     · rw [eq]
       split
-      · exact (ih (k+1) (consumeTypeAnnotations A :: Γ)).bind fun _ => .refl _
+      · exact (ih (k+1) (Expr.consumeTypeAnnotations A :: Γ)).bind fun _ => .refl _
       · exact .refl _
 
 theorem ctor_le (more : so.Le so') (hw : ∀ Γ e, (w₁ Γ e).Le (w₂ Γ e)) (le : f ≤ g)

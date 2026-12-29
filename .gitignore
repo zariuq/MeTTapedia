@@ -131,6 +131,7 @@ lean/mettapedia/scripts/*
 !lean/mettapedia/scripts/check_gslt_coverage.py
 !lean/mettapedia/scripts/test_gslt_coverage.py
 !lean/mettapedia/scripts/gslt_applications.py
+!lean/mettapedia/scripts/gslt_negative_selectors.py
 !lean/mettapedia/scripts/gslt_module_index.py
 !lean/mettapedia/scripts/CheckRelayTheories.lean
 !lean/mettapedia/scripts/check_transform_readings.py
@@ -146,7 +147,6 @@ lean/mettapedia/scripts/*
 !lean/mettapedia/scripts/CheckOnlineChoices.lean
 !lean/mettapedia/scripts/CheckProofSchedules.lean
 !lean/mettapedia/scripts/CheckSortParameters.lean
-!lean/mettapedia/scripts/CheckKernelSorts.lean
 !lean/mettapedia/scripts/CheckTypedJudgments.lean
 !lean/mettapedia/scripts/CheckMultipleBinders.lean
 !lean/mettapedia/scripts/ExportSortArguments.lean

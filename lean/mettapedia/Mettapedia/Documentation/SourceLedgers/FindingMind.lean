@@ -1859,7 +1859,9 @@ def chapter18 : List Obligation :=
         ++ "subtermAt / plug; Syntax/RhoScopedParallelContexts.lean: the "
         ++ "category of original rho source-equation process classes, at "
         ++ "every ambient scope, has relative pushouts through its independently "
-        ++ "constructed typed prime-inventory equivalence"
+        ++ "constructed typed prime-inventory equivalence. "
+        ++ "Syntax/LocatedReactions.lean gives an interface at any ambient "
+        ++ "scope for the action of classes of linear contexts on term classes"
       provedTheorem := "Framework/RedexPosition.lean: position enumeration "
         ++ "soundness and completeness for the binder-free fragment, not a "
         ++ "minimal enabling-context universal property; "
@@ -1868,7 +1870,11 @@ def chapter18 : List Obligation :=
         ++ "parallel label and residue for every process and admitted original "
         ++ "scoped root. RhoScopedParallelSourceAdequacy.lean: "
         ++ "parallelStepModE_iff_actIPO_identity compares the independently "
-        ++ "authored closed COMM/Drop/ParCong rules in both directions"
+        ++ "authored closed COMM/Drop/ParCong rules in both directions. "
+        ++ "Syntax/LocatedReactions.lean, labelled_iff_located and factor_at_root, "
+        ++ "retains the root assignment through the relative pushout. "
+        ++ "Syntax/ParallelLeastLabels.lean, all_bounds and minimal_exactly, "
+        ++ "computes the least label for the three-channel parallel theory"
       instanceWitness := "Languages/ProcessCalculi/RhoCalculus/PlatformLabels.lean; "
         ++ "Syntax/RhoScopedParallelReactiveControls.lean: actual_comm_label / "
         ++ "actual_comm_transition / open_comm_retains_caller"
@@ -2003,11 +2009,18 @@ def chapter18 : List Obligation :=
       statement := "Which logic this is adequate for: the observation index is "
         ++ "part of the claim."
       sourceProves := true
-      construction := "Framework/EnumeratedAdequacy.lean"
-      provedTheorem := ""
+      construction := "Framework/EnumeratedAdequacy.lean and "
+        ++ "Syntax/GeneratedModalAdequacy.lean. The generated system uses "
+        ++ "raw terms and separate labels for each supply of rely parameters"
+      provedTheorem := "Syntax/GeneratedModalAdequacy.lean, adequate, assumes a "
+        ++ "finite behavioral cover per label. Syntax/LocatedPaths.lean, "
+        ++ "sat_dia_iff_at_cut and root_adequacy_iff, compares raw root "
+        ++ "possibilities with contextual diamonds modulo equations"
       instanceWitness := "Framework/EnumeratedAdequacy.lean: "
-        ++ "imageFiniteModulo_of_enumeration"
-      negativeControl := ""
+        ++ "imageFiniteModulo_of_enumeration. Syntax/GeneratedModalControls.lean, "
+        ++ "adequate_here and infinite_replies"
+      negativeControl := "Syntax/GeneratedModalControls.lean, unit_changes_root "
+        ++ "and selected_without_rely"
       audited := true
       standing := .constructedHere }
   , { chapter := 18, citation := "Theorem 18.1"
@@ -2188,7 +2201,10 @@ def chapter19 : List Obligation :=
         ++ "is enumerated by its zippers). Syntax/ContextualSplitting.lean: "
         ++ "positionOfFibre_fibreOfPosition / fibreOfPosition_positionOfFibre "
         ++ "are record-level round trips for algebraic substitution cuts, whose "
-        ++ "context field does not require exactly one hole"
+        ++ "context field does not require exactly one hole. For linear cuts, "
+        ++ "Syntax/QuotientContextCategory.lean, listed_iff_represented, "
+        ++ "characterizes the fibre by actual positions of representatives "
+        ++ "and proves composition compatible with substitution"
       instanceWitness := "Syntax/ContextualSplitting.lean: fire_source; "
         ++ "GSLT/LanguageDef/Interaction/FireInstances.lean: handshakeRoot_fires"
       negativeControl := "Syntax/ContextualSplitting.lean: shape_does_not_locate; "
@@ -2228,7 +2244,12 @@ def chapter19 : List Obligation :=
         ++ "congruences) / Splitting.headed_of_exposesRedex (exposed redexes are "
         ++ "headed by the family of the base rewrites). "
         ++ "Syntax/ContextualSplitting.lean: fire_gives_a_step requires "
-        ++ "holeCount K = 1 separately"
+        ++ "holeCount K = 1 separately. Syntax/LocatedEventCategory.lean, "
+        ++ "enabled_iff and refine_event, covers exactly these linear events. "
+        ++ "Syntax/LocatedPaths.lean, sat_after_iff_located, recovers a path "
+        ++ "for each accepted finite experiment with rule-index labels. "
+        ++ "Syntax/OccurrenceSchedules.lean, accepted_history, retains each "
+        ++ "site's ordered assignments when independent histories interleave"
       instanceWitness := "Syntax/FireSparseness.lean: liveCut_fires; "
         ++ "GSLT/LanguageDef/Interaction/FireInstances.lean: handshakeRoot_fires / "
         ++ "openingInsideContent_firesTo / ambient_step_iff_exists_firesTo"
@@ -2237,7 +2258,9 @@ def chapter19 : List Obligation :=
         ++ "handshake_fires_iff / guarded_exposed_not_available (a redex beneath "
         ++ "a prefix matches a base rewrite and the state cannot move) / "
         ++ "contended_one_cut_two_events (with a contact carried by a bag one "
-        ++ "cut carries two events)"
+        ++ "cut carries two events). Syntax/SelectedModalities.lean, "
+        ++ "endpoints_lose_position, separates two choices of subject with "
+        ++ "the same rule and the same two equation classes"
       audited := true
       standing := .provedHere }
   ]
@@ -2290,14 +2313,16 @@ def chapter20 : List Obligation :=
         ++ "under complete component separation in arbitrary source contexts. "
         ++ "Syntax/RhoScopedNameSeparatedDecomposition.lean identifies actual "
         ++ "canonical channel supports with complete inventory supports, then "
-        ++ "derives component separation under explicit NamesDetect. The "
-        ++ "original injectivity and channel-only uniqueness sketch is not "
-        ++ "credited without these earned conditions"
+        ++ "derives component separation under explicit NamesDetect. "
+        ++ "Syntax/RhoScopedOriginDecision.lean characterizes uniqueness "
+        ++ "under component separation by testing for a joint split of "
+        ++ "an exposed body and its suspension"
       provedTheorem := "Syntax/RhoScopedScopeDecomposition.lean: "
         ++ "quote_injective_on_exposed / composite_unique / "
         ++ "exposedComposites_of_nonempty; "
         ++ "Syntax/RhoScopedNameSeparatedDecomposition.lean: "
-        ++ "channelSupport_eq_inventory / named_quoted_decomposition_unique"
+        ++ "channelSupport_eq_inventory / named_quoted_decomposition_unique. "
+        ++ "Syntax/RhoScopedOriginDecision.lean, uniqueness_iff and at_most_two"
       instanceWitness := "Syntax/RhoScopedScopeDecompositionControls.lean: "
         ++ "actual_quoted_scope_has_unique_components / "
         ++ "fast_readback_preserves_duplicate_occurrences retain two equal "
@@ -2310,9 +2335,15 @@ def chapter20 : List Obligation :=
         ++ "complete_scope_channel_supports_are_disjoint / "
         ++ "disjoint_scopes_and_channels_do_not_determine_quoted_halves "
         ++ "exhibit reassignment of an actual unnamed nonzero rho component "
-        ++ "even with exposed bodies; original_name_detection_is_not_automatic"
+        ++ "even with exposed bodies. Framework/RhoScopeGradeSeparation.lean, "
+        ++ "grade_zero_does_not_determine_parts and catalogue_exact exhibit "
+        ++ "two positive formulas saturated over quotation origins. The "
+        ++ "extensions are disjoint, canonical_grade_zero holds for every "
+        ++ "namespace, no_communication excludes a spanning interaction, "
+        ++ "and exactly two distinct process pairs give the same name on "
+        ++ "the rho quotient with the parallel unit and QuoteDrop"
       audited := true
-      standing := .constructedHere }
+      standing := .refutedHere }
   , { chapter := 20, citation := "Corollary 20.1"
       draft26Citation := "Corollary 18.1"
       statement := "Under the preceding proposition's hypotheses, description "
@@ -2327,8 +2358,12 @@ def chapter20 : List Obligation :=
         ++ "formula semantics. Framework/RhoScopeBinaryDescription.lean "
         ++ "constructs an independently decoded binary grammar including mu "
         ++ "and arbitrary variable indices. Quoted parallel descriptions add "
-        ++ "six bits, earning a semantic minimum upper bound. No additive "
-        ++ "lower bound or cost of predicate evaluation is inferred"
+        ++ "six bits, earning a semantic minimum upper bound. The supplied "
+        ++ "symbol lengths of the two quoted formulas add exactly. In one "
+        ++ "fixed language the minimum cost of a joint description can save "
+        ++ "arbitrarily many bits even for unique splits. A supported "
+        ++ "classifier can check both origins. The cost of evaluating the "
+        ++ "predicates depends on their interpretation"
       provedTheorem := "Syntax/RhoScopedScopeDecision.lean: "
         ++ "verdict_iff_composite / composite_iff_catalogue_nonempty / "
         ++ "admittedCatalogue_singleton; Framework/RhoScopeBinaryDescription.lean: "
@@ -2336,7 +2371,9 @@ def chapter20 : List Obligation :=
         ++ "quoted_parallel_description_length; "
         ++ "Framework/RhoScopeExpressionDecomposition.lean: "
         ++ "formula_membership_iff_fast_verdict / "
-        ++ "formula_membership_iff_complete_search / composite_minimum_upper_bound"
+        ++ "formula_membership_iff_complete_search / composite_minimum_upper_bound. "
+        ++ "Framework/RhoScopeSharedDescription.lean, supplied_length, "
+        ++ "classified_membership and unbounded_saving"
       instanceWitness := "Syntax/RhoScopedScopeDecompositionControls.lean: "
         ++ "independent_search_is_exactly_the_recovered_pair; "
         ++ "Framework/RhoScopeDescriptionControls.lean: "
@@ -2349,7 +2386,9 @@ def chapter20 : List Obligation :=
         ++ "wrong_sort_and_underflow_are_rejected / "
         ++ "unbound_variable_is_rejected_by_closed_admission / "
         ++ "shared_primitive_can_make_the_composite_shorter / "
-        ++ "equal_predicates_can_have_unbounded_distinct_descriptions"
+        ++ "equal_predicates_can_have_unbounded_distinct_descriptions. "
+        ++ "Framework/RhoScopeGradeSeparation.lean, no_predicate_independent_split. "
+        ++ "Framework/RhoScopeSharedDescription.lean, absent_label and part_minimum"
       audited := true
       standing := .constructedHere }
   , { chapter := 20, citation := "Remark 20.2"
@@ -3612,12 +3651,10 @@ theorem numbered_entered :
 def countBy (st : Standing) : Nat :=
   (ledger.filter (fun row => row.standing == st)).length
 
-/-- Exact counts of recorded standings, not a semantic completion certificate.
-(Migrated 114 rows: 46 proved, 40 constructed, 4 refuted, 16 respected, 8 open;
-Chapter 23's 28 rows add 9 proved, 14 constructed, 3 respected, 2 open.) -/
+/-- Recorded standings after the grade-zero counterexample in Chapter 20. -/
 theorem standing_tally :
-    countBy .provedHere = 55 ∧ countBy .constructedHere = 54
-      ∧ countBy .refutedHere = 4 ∧ countBy .respectedHere = 19
+    countBy .provedHere = 55 ∧ countBy .constructedHere = 53
+      ∧ countBy .refutedHere = 5 ∧ countBy .respectedHere = 19
       ∧ countBy .openHere = 10 := by
   refine ⟨by decide, by decide, by decide, by decide, by decide⟩
 
@@ -3647,10 +3684,17 @@ theorem chapter21_recorded_resolved :
     chapter21.all (fun row => row.standing == Standing.provedHere ||
       row.standing == Standing.refutedHere) = true := by decide
 
-/-- Exact source claims carrying kernel-checked separating counterexamples. -/
+/-- Chapter 21 claims carrying kernel-checked separating counterexamples. -/
 theorem chapter21_refuted_claims :
-    (ledger.filter (fun row => row.standing == Standing.refutedHere)).map (·.citation) =
+    (chapter21.filter (fun row => row.standing == Standing.refutedHere)).map (·.citation) =
       ["Section 21.4, M-STEP", "Section 21.4, M-ELIM",
+       "Section 21.5, structural and propositional generation",
+       "Remark 21.6"] := by decide
+
+/-- The complete list also records the distinct structural origins of a rho name. -/
+theorem refuted_claims :
+    (ledger.filter (fun row => row.standing == Standing.refutedHere)).map (·.citation) =
+      ["Proposition 20.1", "Section 21.4, M-STEP", "Section 21.4, M-ELIM",
        "Section 21.5, structural and propositional generation",
        "Remark 21.6"] := by decide
 

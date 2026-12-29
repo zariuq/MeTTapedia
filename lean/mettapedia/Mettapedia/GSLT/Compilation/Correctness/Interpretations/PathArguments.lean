@@ -70,19 +70,58 @@ open Motion (Caller GivenGoals HasRequests)
 
 variable {A B : Program} {a : ActionOf A B} {h : Hop} {k n : Nat}
 
+/-- The final input of a declared path service is its source.
+Test its type in the original telescope, before instantiation. -/
+def namedInput (a : ActionOf A B) (d : DependentJudgments.Declaration) : Bool :=
+  if d.header.observation == .path then
+    if bound : d.header.inputs.length - 1 < d.count then
+      B.orderly && fixedSort B.root (expand a.val.symbols (d.telescope.lookup (Fin.rev ⟨_,bound⟩)))
+    else false
+  else true
+
+private theorem named_input (formed : B.root.Formed)
+    (yes : A.root.judgments.all (namedInput a)) (q : A.Claim)
+    (named : A.NamedPath q.val) : B.Composable (a.claim q) := by
+  obtain ⟨q,ok⟩ := q
+  obtain ⟨m,Γ,hs,c,l,r,read,rfl⟩ := named
+  obtain ⟨u,v,first,_,h⟩ := (Service.observation_iff c _).mp read
+  rcases h with ⟨_,bad⟩ | ⟨kind,eq⟩ | ⟨_,_,bad⟩
+  · cases bad
+  · cases eq
+    have test := List.all_eq_true.mp yes _ (List.get_mem A.root.judgments c.index)
+    rw [namedInput,kind] at test
+    simp only [beq_self_eq_true,ite_true] at test
+    split at test
+    · rename_i bound
+      rw [Service.endpoint,dite_eq_left bound] at first
+      have same := Option.some.inj first
+      subst l
+      obtain ⟨ordered,fixed⟩ := Bool.and_eq_true_iff.mp test
+      apply Program.composable_of_test formed
+      change B.composesAt (expand a.val.symbols (subst c.values
+        ((A.root.judgments.get c.index).telescope.lookup (Fin.rev ⟨_,bound⟩)))) = true
+      rw [expand_subst]
+      exact Bool.or_eq_true_iff.mpr (.inr (Bool.and_eq_true_iff.mpr
+        ⟨ordered,(Bool.and_eq_true_iff.mp (fixed_instance fixed _)).1⟩))
+    · contradiction
+  · cases bad
+
 /-- Each path premise of a rule, at any depth, goes to a sort made of names
 where the paths of the receiver compose. -/
 def pathInputs (a : ActionOf A B) : Bool :=
-  B.scalar || (List.finRange A.root.source.sites.length).all fun i =>
+  B.scalar || A.root.judgments.all (namedInput a) &&
+    (List.finRange A.root.source.sites.length).all fun i =>
     (Motion.rootForm A.root i).any fun p => p.every fun
       | .path x _ => B.orderly && fixedSort B.root (expand a.val.symbols x.type)
       | _ => true
 
 theorem path_inputs (formed : B.root.Formed) (yes : pathInputs a) : PathInputs a := by
-  intro i n Γ hs σ q mem
-  rcases Bool.or_eq_true_iff.mp yes with plain | each
-  · exact Program.Retypes.composable (Program.retypes_of_scalar plain) _
-  · obtain ⟨p,form,every⟩ := (Option.any_eq_true ..).mp (List.all_eq_true.mp each i (List.mem_finRange _))
+  rcases Bool.or_eq_true_iff.mp yes with plain | both
+  · exact .of_retypes (Program.retypes_of_scalar plain)
+  · obtain ⟨names,each⟩ := Bool.and_eq_true_iff.mp both
+    refine ⟨?_,named_input formed names⟩
+    intro i n Γ hs σ q mem
+    obtain ⟨p,form,every⟩ := (Option.any_eq_true ..).mp (List.all_eq_true.mp each i (List.mem_finRange _))
     have inside : q.val ∈ (p.branch σ Γ hs).children := by
       rw [← Motion.rootForm_branch form]
       exact mem
@@ -99,6 +138,37 @@ theorem path_inputs (formed : B.root.Formed) (yes : pathInputs a) : PathInputs a
       exact Bool.or_eq_true_iff.mpr (.inr (Bool.and_eq_true_iff.mpr
         ⟨orderly,(Bool.and_eq_true_iff.mp (fixed_instance fixed _)).1⟩))
     | _ => rfl
+
+/-- Agreement on every claim transports both sources of path requests. -/
+theorem PathInputs.of_agreement {b : ActionOf A B} (paths : PathInputs a)
+    (same : ∀ q : A.Claim, a.claim q = b.claim q) : PathInputs b where
+  rule i _ Γ hs σ q mem := by
+    rw [← same]
+    exact paths.rule i Γ hs σ q mem
+  named q name := by
+    rw [← same]
+    exact paths.named q name
+
+/-- A named reachability call has a checked image exactly when its
+two transported states are connected. This is an existence result:
+different source paths can have the same endpoints. -/
+theorem PathInputs.checked_named_iff (paths : PathInputs a)
+    {q : A.Claim} {x y : A.State} (named : A.NamedPath q.val)
+    (ends : observe q.val = .path x.val y.val) :
+    (∃ w, B.checked (a.claim q,w)) ↔ B.Reaches (a.state x) (a.state y) := by
+  have mapped : observe (a.claim q).val = .path (a.state x).val (a.state y).val := by
+    rw [ActionOf.shape,ends]
+    rfl
+  have start := paths.named q named (a.state x) (a.state y) mapped
+  rw [start.path_answer mapped,← B.found_iff]
+  constructor
+  · rintro ⟨w,ok⟩
+    obtain ⟨n,issued⟩ := (B.checked_iff _).mp ok
+    exact ⟨n,w,issued⟩
+  · rintro ⟨n,w,issued⟩
+    exact ⟨w,(B.checked_iff _).mpr ⟨n,issued⟩⟩
+
+#print axioms PathInputs.checked_named_iff
 
 /-! ### Maps through paths -/
 
@@ -117,7 +187,7 @@ theorem ready_inputs (paths : PathInputs a) {i : A.root.Index} {Γ : Context n}
       (Motion.applyAt (A.root.atIndex i) Γ hs σ).obligations := by
   refine ⟨used.1,used.2.1,fun p mem => ?_⟩
   obtain ⟨ok,test,send⟩ := used.2.2 p mem
-  exact ⟨ok,test,fun pos => ⟨send pos,(paths i Γ hs σ ⟨p,ok⟩ mem).proof (send pos)⟩⟩
+  exact ⟨ok,test,fun pos => ⟨send pos,(paths.rule i Γ hs σ ⟨p,ok⟩ mem).proof (send pos)⟩⟩
 
 theorem ready_premise {m : Nat} {Γ : Context n} {hs : List (Call A.root.judgments n)}
     {σ : Assignment m n} {p : Goal A.root.judgments m}

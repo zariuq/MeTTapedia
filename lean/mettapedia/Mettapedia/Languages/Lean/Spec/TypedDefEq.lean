@@ -29,8 +29,8 @@ Typing is its diagonal (`TypedHasType`).
   of mutual `partial` or `unsafe` definitions, the quotient (one declaration after `Eq`,
   `Env.addQuot` with `quotEqn`), and inductive blocks, which install exactly the records and
   equations they generate once they pass the block check over this judgment (`typedJ`,
-  `Block.WF`), under a safety and axiom policy. Each is checked at the safety the kernel checks it
-  at.
+  `Block.WF`) and are laid out as the kernel lays them out (`Block.LaidOut`), under a safety and
+  axiom policy. Each is checked at the safety the kernel checks it at.
 * **Controls**: the polymorphic identity at `Prop`, refused admissions (an axiom outside the
   whitelist, `propext : False` under a whitelist, an unsafe constant in a safe declaration, a
   forged quotient constant, a theorem in `Type`), and projections out of a recursive indexed
@@ -51,6 +51,51 @@ open Lean4Lean
 def natInductInfo : ConstInfo :=
   .inductInfo natName 0 (.sort (.succ .zero)) 0 0 0 [natName] [natZeroName, natSuccName]
     true false false
+
+/-- The binder types and the final sort of a type that is written as `n` products over a sort. -/
+def Expr.arity? (n : Nat) (T : Expr) : Option (List Expr × VLevel) :=
+  match T.peelForall n with
+  | some (Δ, .sort l) => some (Δ, l)
+  | _ => none
+
+theorem Expr.arity?_forallTel (Δ : List Expr) (l : VLevel) :
+    (Expr.forallTel Δ (.sort l)).arity? Δ.length = some (Δ, l) := by
+  rw [Expr.arity?, Expr.peelForall_forallTel]
+
+/-- **The telescope a type former's declared type stands for**: `n` products with the binder types
+`Δ` over `Sort l`, for a type `T` with `uvars` universe parameters. Either `T` is written in this
+form, or it is not, and then the telescope is closed and its levels are in scope; that `T` is equal
+to it is a premise of the judgment (`TypedDefEq.projDF`). -/
+structure Expr.ArityForm (T : Expr) (uvars n : Nat) (Δ : List Expr) (l : VLevel) : Prop where
+  length : Δ.length = n
+  form : T = Expr.forallTel Δ (.sort l) ∨
+    T.arity? n = none ∧ (Expr.forallTel Δ (.sort l)).ClosedN 0 ∧
+      (Expr.forallTel Δ (.sort l)).LevelWF uvars
+
+theorem Expr.ArityForm.literal {uvars n : Nat} {Δ : List Expr} {l : VLevel} (h : Δ.length = n) :
+    (Expr.forallTel Δ (.sort l)).ArityForm uvars n Δ l :=
+  ⟨h, .inl rfl⟩
+
+theorem Expr.arity?_literal {n : Nat} {Δ : List Expr} {l : VLevel} (h : Δ.length = n) :
+    (Expr.forallTel Δ (.sort l)).arity? n = some (Δ, l) :=
+  h ▸ Expr.arity?_forallTel Δ l
+
+/-- A type written as `n` products over a sort is the telescope it stands for. -/
+theorem Expr.ArityForm.eq_of_written {T : Expr} {uvars n : Nat} {Δ : List Expr} {l : VLevel}
+    (h : T.ArityForm uvars n Δ l) (written : (T.arity? n).isSome = true) :
+    T = Expr.forallTel Δ (.sort l) := by
+  rcases h.form with rfl | ⟨none, -⟩
+  · rfl
+  · rw [none] at written; cases written
+
+/-- A written telescope stands for no other one. -/
+theorem Expr.ArityForm.literal_eq {uvars n : Nat} {Δ Δ' : List Expr} {l l' : VLevel}
+    (h : (Expr.forallTel Δ (.sort l)).ArityForm uvars n Δ' l') (length : Δ.length = n) :
+    Δ = Δ' ∧ l = l' := by
+  have found := Expr.arity?_literal (l := l) length
+  rw [h.eq_of_written (by rw [found]; rfl), Expr.arity?_literal h.length] at found
+  cases found
+  exact ⟨rfl, rfl⟩
 
 /-- **Lean's typed definitional equality** `Γ ⊢ e₁ ≡ e₂ : A`. -/
 inductive TypedDefEq (ext : Bool) (pg : ProjGuardPolicy)
@@ -158,24 +203,29 @@ inductive TypedDefEq (ext : Bool) (pg : ProjGuardPolicy)
   inductive type with exactly one constructor, applied to its parameters and then its indices
   (nested, recursive and mutual types included). The structure's sort is the type former's
   declared sort instantiated at the use's levels (`lT.inst ls`), as the kernel infers it from the
-  declared type, never a sort reached by conversion. The constructor's type is instantiated with
+  declared type, never a sort reached by conversion of the structure's type. The declared type `T`
+  itself may be a definition that stands for a telescope over a sort: where it is not written in
+  this form (`T.arity?`), it is equal to such a telescope at the use's levels. A structure declared
+  at a definition of `Type` has its projections, and one declared at a definition of `Prop` is a
+  proposition like any other. The constructor's type is instantiated with
   the parameters and walked literally over the fields before `i`, each instantiated with its
   projection, as the kernel's walk reads a declared telescope. Unless the policy rules the
   structure out of `Prop`, the projected field must be a proposition, and so must every earlier
   field on which the rest of the telescope depends (its step body mentions the bound variable
   `0`). Safety is checked where constants are typed, as in Lean's kernel, and is not re-checked at
-  projections. A type former or constructor whose declared type is not literally a telescope (one
-  that only unfolds to one) has no projection here: a known decline, incompleteness and not
-  unsoundness, since the kernel reader refuses such blocks and no admitted environment has one. -/
-  | projDF {Γ tn indU nP nI nN allNms isRec isRefl uInd ctorNm ctorU nF uCtor
+  projections. The constructor's declared type is literally a telescope: the kernel admits no
+  constructor whose type only unfolds to one. -/
+  | projDF {Γ tn indU T nP nI nN allNms isRec isRefl uInd ctorNm ctorU nF uCtor
             i ls params indices s₁ s₂ fieldLvl fieldTy}
-      {ΓT ΔC : List Expr} {lT : VLevel} {BC : Expr}
+      {ΓT ΔC : List Expr} {lT vT : VLevel} {BC : Expr}
       {rTys stepDoms stepBodies : List Expr} {finalBody : Expr} :
       ext = true →
-      E.lookup tn = some (.inductInfo tn indU (Expr.forallTel ΓT (.sort lT)) nP nI nN allNms
-        [ctorNm] isRec isRefl uInd) →
+      E.lookup tn = some (.inductInfo tn indU T nP nI nN allNms [ctorNm] isRec isRefl uInd) →
       E.lookup ctorNm = some (.ctorInfo ctorNm ctorU (Expr.forallTel ΔC BC) tn 0 nP nF uCtor) →
-      ΓT.length = nP + nI →
+      T.ArityForm indU (nP + nI) ΓT lT →
+      (T.arity? (nP + nI) = none →
+        TypedDefEq ext pg E eqs U safety Γ (T.instL ls) ((Expr.forallTel ΓT (.sort lT)).instL ls)
+          (.sort vT)) →
       ΔC.length = nP + nF →
       i < nF →
       params.length = nP →
@@ -212,15 +262,13 @@ inductive TypedDefEq (ext : Bool) (pg : ProjGuardPolicy)
   /-- A projection of a constructor application is its field, as the kernel's projection
   reduction does on the terms its projection inference accepts: the projection and the field are
   typed at one type, and the constructor's arguments are typed along the constructor's declared
-  telescope, walked literally. -/
-  | projBeta {Γ tn indU nP nI nN allNms isRec isRefl uInd ctorNm ctorU nF uCtor
+  telescope, walked literally. The type former's declared type `T` plays no part. -/
+  | projBeta {Γ tn indU T nP nI nN allNms isRec isRefl uInd ctorNm ctorU nF uCtor
               i ls args fieldTy val}
-      {ΓT ΔC : List Expr} {lT : VLevel} {BC : Expr} {aTys aDoms aBodies : List Expr} :
+      {ΔC : List Expr} {BC : Expr} {aTys aDoms aBodies : List Expr} :
       ext = true →
-      E.lookup tn = some (.inductInfo tn indU (Expr.forallTel ΓT (.sort lT)) nP nI nN allNms
-        [ctorNm] isRec isRefl uInd) →
+      E.lookup tn = some (.inductInfo tn indU T nP nI nN allNms [ctorNm] isRec isRefl uInd) →
       E.lookup ctorNm = some (.ctorInfo ctorNm ctorU (Expr.forallTel ΔC BC) tn 0 nP nF uCtor) →
-      ΓT.length = nP + nI →
       ΔC.length = nP + nF →
       ls.length = ctorU →
       i < nF →
@@ -251,18 +299,17 @@ inductive TypedDefEq (ext : Bool) (pg : ProjGuardPolicy)
   type applied to its parameters is the constructor applied to those parameters and to the
   projections of `e`: `e ≡ C.{ls} params (e.0) … (e.(n-1)) : T.{ls} params`, where `n` is the
   constructor's number of fields. Both sides are typed by the premises, and the sort of the type
-  is not restricted. The type former's and the constructor's declared types are literal
-  telescopes, as for projections; a block whose former only unfolds to one has no η here (a known
-  decline, as for projections). lean4lean's theory has no projections and states structure eta
+  is not restricted. The type former's declared type `T` plays no part of its own: the projections
+  on the right are typed only where it stands for a telescope over a sort (`projDF`). The
+  constructor's declared type is literally a telescope. lean4lean's theory has no projections and
+  states structure eta
   with projections defined by the recursor, so the correspondence of this rule to lean4lean
   depends on a translation of projections there, which is an open question. -/
-  | structEta {Γ tn indU nP nN allNms isRefl uInd ctorNm ctorU nF uCtor ls params e}
-      {ΓT ΔC : List Expr} {lT : VLevel} {BC : Expr} :
+  | structEta {Γ tn indU T nP nN allNms isRefl uInd ctorNm ctorU nF uCtor ls params e}
+      {ΔC : List Expr} {BC : Expr} :
       ext = true →
-      E.lookup tn = some (.inductInfo tn indU (Expr.forallTel ΓT (.sort lT)) nP 0 nN allNms
-        [ctorNm] false isRefl uInd) →
+      E.lookup tn = some (.inductInfo tn indU T nP 0 nN allNms [ctorNm] false isRefl uInd) →
       E.lookup ctorNm = some (.ctorInfo ctorNm ctorU (Expr.forallTel ΔC BC) tn 0 nP nF uCtor) →
-      ΓT.length = nP →
       ΔC.length = nP + nF →
       ls.length = indU →
       params.length = nP →
@@ -282,6 +329,48 @@ inductive TypedDefEq (ext : Bool) (pg : ProjGuardPolicy)
 abbrev TypedHasType (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (eqs : Equation → Prop)
     (U : Nat) (safety : DefinitionSafety) (Γ : List LocalDecl) (e A : Expr) : Prop :=
   TypedDefEq ext pg E eqs U safety Γ e e A
+
+/-- **Projection typing where the type former's declared type is written as a telescope over a
+sort**: the form of `TypedDefEq.projDF` in which nothing is asked of that type. -/
+theorem TypedDefEq.projLiteral {ext : Bool} {pg : ProjGuardPolicy} {E : Env} {eqs : Equation → Prop}
+    {U : Nat} {safety : DefinitionSafety} {Γ : List LocalDecl} {tn : Name} {indU nP nI nN : Nat}
+    {allNms : List Name} {isRec isRefl uInd : Bool} {ctorNm : Name} {ctorU nF : Nat} {uCtor : Bool}
+    {i : Nat} {ls : List VLevel} {params indices : List Expr} {s₁ s₂ : Expr} {fieldLvl : VLevel}
+    {fieldTy : Expr} {ΓT ΔC : List Expr} {lT : VLevel} {BC : Expr}
+    {rTys stepDoms stepBodies : List Expr} {finalBody : Expr}
+    (hext : ext = true)
+    (hl : E.lookup tn = some (.inductInfo tn indU (Expr.forallTel ΓT (.sort lT)) nP nI nN allNms
+      [ctorNm] isRec isRefl uInd))
+    (hlc : E.lookup ctorNm =
+      some (.ctorInfo ctorNm ctorU (Expr.forallTel ΔC BC) tn 0 nP nF uCtor))
+    (hΓT : ΓT.length = nP + nI) (hΔC : ΔC.length = nP + nF) (hi : i < nF)
+    (hparams : params.length = nP) (hindices : indices.length = nI)
+    (hls1 : ls.length = indU) (hls2 : ls.length = ctorU) (hlsScope : ∀ l ∈ ls, l.WF U)
+    (hctorScope : (Expr.forallTel ΔC BC).LevelWF ctorU)
+    (hsort : TypedHasType ext pg E eqs U safety Γ ((Expr.const tn ls).appN (params ++ indices))
+      (.sort (lT.inst ls)))
+    (hs : TypedDefEq ext pg E eqs U safety Γ s₁ s₂ ((Expr.const tn ls).appN (params ++ indices)))
+    (hrl : rTys.length = nP + i + 1) (hdl : stepDoms.length = nP + i)
+    (hbl : stepBodies.length = nP + i)
+    (hr0 : rTys[0]? = some ((Expr.forallTel ΔC BC).instL ls))
+    (hsteps : ∀ k : Fin (nP + i),
+      rTys[k.val]? = some (.forallE (stepDoms.getD k.val (.sort .zero))
+        (stepBodies.getD k.val (.sort .zero))))
+    (hnext : ∀ k : Fin (nP + i),
+      rTys[k.val + 1]? = some ((stepBodies.getD k.val (.sort .zero)).inst
+        ((params ++ (List.range i).map (fun j => Expr.proj tn j s₁)).getD k.val (.sort .zero))))
+    (hdep : ∀ k : Fin (nP + i),
+      nP ≤ k.val → ¬ projStructNeverProp pg (lT.inst ls) →
+      (stepBodies.getD k.val (.sort .zero)).hasLooseBVar 0 = true →
+      TypedHasType ext pg E eqs U safety Γ (stepDoms.getD k.val (.sort .zero)) (.sort .zero))
+    (hfin : rTys[nP + i]? = some (.forallE fieldTy finalBody))
+    (hfield : TypedHasType ext pg E eqs U safety Γ fieldTy (.sort fieldLvl))
+    (hallowed : projFieldAllowed pg (lT.inst ls) fieldLvl) :
+    TypedDefEq ext pg E eqs U safety Γ (.proj tn i s₁) (.proj tn i s₂) fieldTy :=
+  .projDF (vT := .zero) hext hl hlc (.literal hΓT)
+    (fun h => nomatch (Expr.arity?_literal hΓT).symm.trans h)
+    hΔC hi hparams hindices hls1 hls2 hlsScope hctorScope hsort hs hrl hdl hbl hr0 hsteps hnext hdep
+    hfin hfield hallowed
 
 /-- **The K-rule, derived**: a proof of a proposition `I ls args` is definitionally equal to a
 constructor application of the same type, by proof irrelevance. -/
@@ -531,7 +620,8 @@ inductive TypedDeclStep (ext : Bool) (pg : ProjGuardPolicy) (policy : AxiomPolic
       (hwf : Block.WF (typedJ ext pg E eqs (if isUnsafe then .unsafe else .safe))
         (Block.InEnvOf E eqs (if isUnsafe then .unsafe else .safe))
         (typedJ ext pg ((Block.typeInfos decl isUnsafe).foldl Env.extend E) eqs
-          (if isUnsafe then .unsafe else .safe)) decl) :
+          (if isUnsafe then .unsafe else .safe)) decl)
+      (hlaid : Block.LaidOut (Block.InEnvOf E eqs (if isUnsafe then .unsafe else .safe)) decl) :
       TypedDeclStep ext pg policy (E, eqs)
         ((Block.blockInfos decl isUnsafe).foldl Env.extend E,
           fun df => eqs df ∨ df ∈ Block.blockEqns decl isUnsafe)
@@ -778,7 +868,7 @@ theorem proj_recursive_indexed (pg : ProjGuardPolicy) :
       (.proj kW 0 (.bvar 0)) (.sort .zero) := by
   have hq : LocalTyLookup [.cdecl (.app (.const kW []) (.bvar 0)), .cdecl (.sort .zero)] 1
       (.sort .zero) := .succ .zeroC
-  exact TypedDefEq.projDF (ls := []) (params := []) (indices := [.bvar 1])
+  exact TypedDefEq.projLiteral (ls := []) (params := []) (indices := [.bvar 1])
     (ΓT := [.sort .zero]) (lT := .succ .zero)
     (ΔC := [.sort .zero, .app (.const kW []) (.bvar 0)]) (BC := .app (.const kW []) (.bvar 1))
     (fieldLvl := .succ .zero) (rTys := [wMkTy]) (stepDoms := []) (stepBodies := [])
@@ -804,7 +894,7 @@ theorem proj_past_context_only_field (pg : ProjGuardPolicy) :
   refine ⟨?_, fun x h => ?_⟩
   · have hP : LocalTyLookup [.cdecl (.app (.const kS []) (.bvar 0)), .cdecl (.sort .zero)] 1
         (.sort .zero) := .succ .zeroC
-    refine TypedDefEq.projDF (ls := []) (params := [.bvar 1]) (indices := [])
+    refine TypedDefEq.projLiteral (ls := []) (params := [.bvar 1]) (indices := [])
       (ΓT := [.sort .zero]) (lT := .zero)
       (ΔC := [.sort .zero, .sort (.succ .zero), .bvar 1]) (BC := .app (.const kS []) (.bvar 2))
       (fieldLvl := .zero)

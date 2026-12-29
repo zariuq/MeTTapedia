@@ -12,12 +12,15 @@ arbitrary functions of what they were told, this is a source like any other, and
 
 * `exists_patient_opponent`, `exists_opponent`: for every `m` there is one opponent for all agents.  It
   excludes, again and again, just the way in which the agent answers the first `m` questions at the moment,
-  as long as another way is left.  If the agent leaves some of them undecided, it waits.  An agent that settles on a coherent view must have gone through all ways, so it changed at
-  least one time less than there are ways: `2 ^ m - 1` times for yes/no questions.  Since this opponent
-  only looks at the answers, tossing coins gains nothing against it.
+  as long as another way that occurs in a world is left.  If the agent leaves some of them undecided, it
+  waits.  An agent that settles on a coherent view must have gone through all these ways, so it changed at
+  least one time less than there are ways: `2 ^ m - 1` times for yes/no questions if all ways occur.  What
+  this means if not all occur is the subject of `ShortestWalk`.  Since this opponent only looks at the
+  answers, tossing coins gains nothing against it.
 * `exact_price`: together with the agent of `ReflectedOrder` this is exact, for the sum of the prices
-  of the first `m` questions.  For yes/no questions no single price of that agent can be lowered without
-  raising another one (`no_better_profile`).
+  of the first `m` questions.  That one picture has to be changed `2 ^ m - 1` times is due to D. Angluin (1988)
+  and W. Maass (1991).  For yes/no questions no single price of that agent can be lowered without
+  raising another one (`no_better_profile`).  `Shares` says which other lists of prices are possible.
 
 The quantifiers matter.  One agent serves all sources; every agent meets a source that makes it pay.
 In a single fixed world nobody has to pay: `exists_agent_of_satisfiable`.
@@ -53,6 +56,9 @@ theorem history_sourceOf (reply : List Law → Law) (n : ℕ) :
   induction n with
   | zero => rfl
   | succ n ih => rw [history_succ, ih]; rfl
+
+theorem length_play (reply : List Law → Law) (n : ℕ) : (play reply n).length = n := by
+  rw [← history_sourceOf, history, List.length_map, List.length_range]
 
 /-! ## Forcing -/
 
@@ -130,93 +136,94 @@ def Holds (m : ℕ) (view : ∀ q, Option (A q)) (p : ∀ i : Fin m, A i) : Prop
 
 open Classical in
 /-- Wait until the first `m` questions are answered, and exclude these answers as long as another way to
-answer is left. -/
-noncomputable def contrary (exclude : (∀ i : Fin m, A i) → Law) (nothing : Law) (laws : List Law)
-    (view : ∀ q, Option (A q)) : Law :=
-  if held : ∃ p, Holds m view p ∧ ∃ other ≠ p, exclude other ∉ laws then exclude held.choose else nothing
+answer, one that occurs, is left. -/
+noncomputable def contrary (occurs : (∀ i : Fin m, A i) → Prop) (exclude : (∀ i : Fin m, A i) → Law)
+    (nothing : Law) (laws : List Law) (view : ∀ q, Option (A q)) : Law :=
+  if held : ∃ p, Holds m view p ∧ ∃ other ≠ p, occurs other ∧ exclude other ∉ laws then
+    exclude held.choose else nothing
 
 /-- **Waiting does not help who has to decide some day.**  Suppose the laws can exclude each way of answering
-the first `m` questions, and each way occurs in some world.  Then one opponent, who only looks at the laws
-told so far and at the present answers, produces against every agent that may leave questions undecided a
-satisfiable source on which the agent, if it settles on answers to all questions that are coherent, has
-given every way of answering the first `m` questions at some time. -/
+the first `m` questions.  Then one opponent, who only looks at the laws told so far and at the present answers,
+produces against every agent that may leave questions undecided a satisfiable source on which the agent, if it
+settles on answers to all questions that are coherent, has answered the first `m` questions at some time in
+every way that occurs in a world. -/
 theorem exists_patient_opponent [Finite (∀ i : Fin m, A i)]
-    (occurs : ∀ p : ∀ i : Fin m, A i, ∃ w, beginning m (ask w) = p)
     (exclude : (∀ i : Fin m, A i) → Law) (excludes : ∀ w p, Sat w (exclude p) ↔ beginning m (ask w) ≠ p)
     (nothing : Law) (idle : ∀ w, Sat w nothing) [Nonempty World] :
     ∃ opponent : List Law → (∀ q, Option (A q)) → Law, ∀ agent : Agent Law fun q => Option (A q),
       Satisfiable Sat (against opponent agent) ∧
         ∀ v : ∀ q, A q, Settles (run agent (against opponent agent)) (fun q => some (v q)) →
           Coherent Sat ask (against opponent agent) v →
-            ∀ p, ∃ n, Holds m (run agent (against opponent agent) n) p := by
+            ∀ w, ∃ n, Holds m (run agent (against opponent agent) n) (beginning m (ask w)) := by
   classical
   have := Fintype.ofFinite (∀ i : Fin m, A i)
-  refine ⟨contrary exclude nothing, fun agent => ?_⟩
-  set L : ℕ → Law := against (contrary exclude nothing) agent with hL
-  have told (n : ℕ) : L n = contrary exclude nothing (history L n) (run agent L n) :=
+  let occurs (p : ∀ i : Fin m, A i) : Prop := ∃ w, beginning m (ask w) = p
+  refine ⟨contrary occurs exclude nothing, fun agent => ?_⟩
+  set L : ℕ → Law := against (contrary occurs exclude nothing) agent with hL
+  have told (n : ℕ) : L n = contrary occurs exclude nothing (history L n) (run agent L n) :=
     against_eq _ _ n
   have unique {n : ℕ} {p p' : ∀ i : Fin m, A i} (here : Holds m (run agent L n) p)
       (there : Holds m (run agent L n) p') : p = p' :=
     funext fun i => Option.some.inj ((here i).symm.trans (there i))
-  -- what is excluded determines the way
-  have apart {p p' : ∀ i : Fin m, A i} (same : exclude p = exclude p') : p = p' := by
-    obtain ⟨w, answers⟩ := occurs p
-    have violated : ¬ Sat w (exclude p') := same ▸ fun holds => (excludes w p).mp holds answers
-    rw [excludes, not_not] at violated
-    exact answers.symm.trans violated
   -- a law of the source is empty or excludes the answers of that moment
-  have only (n : ℕ) (p : ∀ i : Fin m, A i) (same : L n = exclude p) : Holds m (run agent L n) p := by
-    rw [told] at same
-    unfold contrary at same
-    split at same
+  have only (n : ℕ) (w : World) (same : L n = exclude (beginning m (ask w))) :
+      Holds m (run agent L n) (beginning m (ask w)) := by
+    have violated : ¬ Sat w (L n) := same ▸ fun holds => (excludes w _).mp holds rfl
+    rw [told] at violated
+    unfold contrary at violated
+    split at violated
     · rename_i held
-      exact apart same ▸ held.choose_spec.1
-    · obtain ⟨w, answers⟩ := occurs p
-      exact absurd (same ▸ idle w) fun holds => (excludes w p).mp holds answers
-  -- some way of answering is left at every stage
-  have left (n : ℕ) : ∃ p, exclude p ∉ history L n := by
+      rw [excludes, not_not] at violated
+      exact violated ▸ held.choose_spec.1
+    · exact absurd (idle w) violated
+  -- some way that occurs is left at every stage
+  have left (n : ℕ) : ∃ w, exclude (beginning m (ask w)) ∉ history L n := by
     induction n with
     | zero =>
       obtain ⟨w⟩ := ‹Nonempty World›
-      exact ⟨beginning m (ask w), by simp⟩
+      exact ⟨w, by simp⟩
     | succ n ih =>
-      by_cases held : ∃ p, Holds m (run agent L n) p ∧ ∃ other ≠ p, exclude other ∉ history L n
-      · obtain ⟨p, here, other, different, absent⟩ := held
-        refine ⟨other, fun member => ?_⟩
+      by_cases held : ∃ p, Holds m (run agent L n) p ∧ ∃ other ≠ p, occurs other ∧ exclude other ∉ history L n
+      · obtain ⟨p, here, _, different, ⟨w, rfl⟩, absent⟩ := held
+        refine ⟨w, fun member => ?_⟩
         rw [history_succ, List.mem_append, List.mem_singleton] at member
         rcases member with member | same
         · exact absent member
-        · exact different (unique (only n other same.symm) here)
-      · obtain ⟨p, absent⟩ := ih
-        refine ⟨p, fun member => ?_⟩
+        · exact different (unique (only n w same.symm) here)
+      · obtain ⟨w, absent⟩ := ih
+        refine ⟨w, fun member => ?_⟩
         rw [history_succ, List.mem_append, List.mem_singleton] at member
         rcases member with member | same
         · exact absent member
         · have silent : L n = nothing := by
             rw [told]
             exact dite_eq_right held
-          obtain ⟨w, answers⟩ := occurs p
-          have holds : Sat w (exclude p) := by
+          have holds : Sat w (exclude (beginning m (ask w))) := by
             rw [same, silent]
             exact idle w
-          exact (excludes w p).mp holds answers
-  -- and so some way is never excluded
-  have survivor : ∃ p, ∀ n, exclude p ≠ L n := by
+          exact (excludes w _).mp holds rfl
+  -- and so some way that occurs is never excluded
+  have survivor : ∃ w, ∀ n, exclude (beginning m (ask w)) ≠ L n := by
     by_contra none
     push Not at none
-    choose stage excluded using none
-    obtain ⟨p, absent⟩ := left (Finset.univ.sup stage + 1)
-    exact absent (mem_history.mpr
-      ⟨stage p, Nat.lt_succ_of_le (Finset.le_sup (Finset.mem_univ p)), (excluded p).symm⟩)
-  refine ⟨?_, fun v settles coherent p => ?_⟩
-  · obtain ⟨p, never⟩ := survivor
-    obtain ⟨w, answers⟩ := occurs p
+    have some_stage (p : ∀ i : Fin m, A i) : ∃ n, occurs p → exclude p = L n := by
+      by_cases real : occurs p
+      · obtain ⟨w, rfl⟩ := real
+        obtain ⟨n, excluded⟩ := none w
+        exact ⟨n, fun _ => excluded⟩
+      · exact ⟨0, fun real' => absurd real' real⟩
+    choose stage excluded using some_stage
+    obtain ⟨w, absent⟩ := left (Finset.univ.sup stage + 1)
+    exact absent (mem_history.mpr ⟨stage (beginning m (ask w)),
+      Nat.lt_succ_of_le (Finset.le_sup (Finset.mem_univ _)), (excluded _ ⟨w, rfl⟩).symm⟩)
+  refine ⟨?_, fun v settles coherent x => ?_⟩
+  · obtain ⟨w, never⟩ := survivor
     refine ⟨w, fun n => ?_⟩
-    by_cases held : ∃ p, Holds m (run agent L n) p ∧ ∃ other ≠ p, exclude other ∉ history L n
+    by_cases held : ∃ p, Holds m (run agent L n) p ∧ ∃ other ≠ p, occurs other ∧ exclude other ∉ history L n
     · have chosen : L n = exclude held.choose := by
         rw [told]
         exact dite_eq_left held
-      rw [chosen, excludes, answers]
+      rw [chosen, excludes]
       exact fun same => never n (by rw [chosen, ← same])
     · have silent : L n = nothing := by
         rw [told]
@@ -227,13 +234,13 @@ theorem exists_patient_opponent [Finite (∀ i : Fin m, A i)]
     have final : ∀ᶠ n in atTop, Holds m (run agent L n) (beginning m (ask w)) :=
       Filter.eventually_all.mpr fun i => settles i
     obtain ⟨n, here⟩ := final.exists
-    by_cases same : p = beginning m (ask w)
+    by_cases same : beginning m (ask x) = beginning m (ask w)
     · exact ⟨n, same ▸ here⟩
-    -- at that stage nothing else is left, so every other way was held and excluded before
-    have excluded : exclude p ∈ history L n := by
+    -- at that stage no other way that occurs is left, so each of them was held and excluded before
+    have excluded : exclude (beginning m (ask x)) ∈ history L n := by
       by_contra absent
-      have held : ∃ p, Holds m (run agent L n) p ∧ ∃ other ≠ p, exclude other ∉ history L n :=
-        ⟨_, here, p, same, absent⟩
+      have held : ∃ p, Holds m (run agent L n) p ∧ ∃ other ≠ p, occurs other ∧ exclude other ∉ history L n :=
+        ⟨_, here, _, same, ⟨x, rfl⟩, absent⟩
       have chosen : L n = exclude (beginning m (ask w)) := by
         rw [told, unique here held.choose_spec.1]
         exact dite_eq_left held
@@ -241,12 +248,13 @@ theorem exists_patient_opponent [Finite (∀ i : Fin m, A i)]
       rw [chosen, excludes] at this
       exact this rfl
     obtain ⟨i, _, excluded⟩ := mem_history.mp excluded
-    exact ⟨i, only i p excluded⟩
+    exact ⟨i, only i x excluded⟩
 
-/-- **One opponent makes every agent pay.**  Under the same assumptions one opponent, who only looks at the
-laws told so far and at the present answers, produces against every definite agent a satisfiable source on
-which the agent, if it settles on a coherent view, changes its answers to the first `m` questions at least
-one time less than there are ways to answer them. -/
+/-- **One opponent makes every agent pay.**  Let each way of answering the first `m` questions occur in some
+world.  Under the same assumptions one opponent, who only looks at the laws told so far and at the present
+answers, produces against every definite agent a satisfiable source on which the agent, if it settles on a
+coherent view, changes its answers to the first `m` questions at least one time less than there are ways to
+answer them. -/
 theorem exists_opponent [Fintype (∀ i : Fin m, A i)]
     (occurs : ∀ p : ∀ i : Fin m, A i, ∃ w, beginning m (ask w) = p)
     (exclude : (∀ i : Fin m, A i) → Law) (excludes : ∀ w p, Sat w (exclude p) ↔ beginning m (ask w) ≠ p)
@@ -258,14 +266,15 @@ theorem exists_opponent [Fintype (∀ i : Fin m, A i)]
             ((Fintype.card (∀ i : Fin m, A i) : ℕ) : ℕ∞) ≤
               {n | beginning m (run agent (against opponent agent) (n + 1)) ≠
                 beginning m (run agent (against opponent agent) n)}.encard + 1 := by
-  obtain ⟨opponent, forces⟩ := exists_patient_opponent (Sat := Sat) (ask := ask) occurs exclude excludes nothing idle
+  obtain ⟨opponent, forces⟩ := exists_patient_opponent (Sat := Sat) (ask := ask) exclude excludes nothing idle
   refine ⟨fun laws view => opponent laws fun q => some (view q), fun agent => ?_⟩
   obtain ⟨satisfiable, all⟩ := forces fun laws q => some (agent laws q)
   refine ⟨satisfiable, fun v settles coherent => ?_⟩
   let L : ℕ → Law := against (fun laws view => opponent laws fun q => some (view q)) agent
   have onto : range (fun n => beginning m (run agent L n)) = univ := by
     refine eq_univ_of_forall fun p => ?_
-    obtain ⟨n, holds⟩ := all v (fun q => (settles q).mono fun n same => congrArg some same) coherent p
+    obtain ⟨w, rfl⟩ := occurs p
+    obtain ⟨n, holds⟩ := all v (fun q => (settles q).mono fun n same => congrArg some same) coherent w
     exact ⟨n, funext fun i => Option.some.inj (holds i)⟩
   have := encard_range_le fun n => beginning m (run agent L n)
   rwa [onto, Set.encard_univ, ENat.card_eq_coe_fintype_card] at this
@@ -350,31 +359,31 @@ theorem exact_price_yes_no (m : ℕ) :
   simpa using exact_price (A := fun _ => Bool) m
 
 /-- **What the number `2 ^ q` means for a single question.**  Any one question can be made cheap, by asking it
-first.  But an agent that settles coherently on every satisfiable source, and never pays more than `2 ^ q` for
-any question `q`, pays exactly `2 ^ q` for each of them, on some source. -/
+first.  But take an agent that settles coherently on every satisfiable source and never pays more than `2 ^ q`
+for any question `q`.  For every `m` one source makes it pay exactly `2 ^ q` for all questions `q < m`. -/
 theorem no_better_profile (agent : Agent (Exclusion fun _ => Bool) fun _ => Bool)
     (coherent : ∀ L, Satisfiable Exclusion.Holds L →
       ∃ v, Settles (run agent L) v ∧ Coherent Exclusion.Holds id L v)
-    (cheap : ∀ L, Satisfiable Exclusion.Holds L → ∀ q, price (run agent L) q ≤ (2 ^ q : ℕ)) (q : ℕ) :
-    ∃ L, Satisfiable Exclusion.Holds L ∧ price (run agent L) q = (2 ^ q : ℕ) := by
-  obtain ⟨L, satisfiable, forced⟩ := (exact_price_yes_no (q + 1)).2 agent
+    (cheap : ∀ L, Satisfiable Exclusion.Holds L → ∀ q, price (run agent L) q ≤ (2 ^ q : ℕ)) (m : ℕ) :
+    ∃ L, Satisfiable Exclusion.Holds L ∧ ∀ q < m, price (run agent L) q = (2 ^ q : ℕ) := by
+  obtain ⟨L, satisfiable, forced⟩ := (exact_price_yes_no m).2 agent
   obtain ⟨v, settles, final⟩ := coherent L satisfiable
-  refine ⟨L, satisfiable, le_antisymm (cheap L satisfiable q) ?_⟩
-  have total := forced v settles final
-  by_contra less
-  rw [not_le] at less
-  obtain ⟨p, hp⟩ := ENat.ne_top_iff_exists.mp (ne_top_of_lt less)
-  rw [← hp] at less
-  have less' : p < 2 ^ q := by exact_mod_cast less
-  have before : ∑ i ∈ Finset.range q, price (run agent L) i ≤ ((2 ^ q - 1 : ℕ) : ℕ∞) := by
-    calc ∑ i ∈ Finset.range q, price (run agent L) i
-        ≤ ∑ i ∈ Finset.range q, ((2 ^ i : ℕ) : ℕ∞) := Finset.sum_le_sum fun i _ => cheap L satisfiable i
-      _ = ((∑ i ∈ Finset.range q, 2 ^ i : ℕ) : ℕ∞) := (Nat.cast_sum _ _).symm
-      _ = _ := by rw [Nat.geomSum_eq le_rfl]; norm_num
-  rw [Finset.sum_range_succ, ← hp] at total
-  have both : 2 ^ (q + 1) - 1 ≤ 2 ^ q - 1 + p := by exact_mod_cast total.trans (add_le_add_left before _)
-  have positive : 0 < 2 ^ q := by positivity
-  rw [pow_succ] at both
-  omega
+  refine ⟨L, satisfiable, ?_⟩
+  choose p hp using fun q => ENat.ne_top_iff_exists.mp
+    (ne_top_of_le_ne_top (ENat.natCast_ne_top _) (cheap L satisfiable q))
+  have each (q : ℕ) : p q ≤ 2 ^ q := by
+    have := cheap L satisfiable q
+    rw [← hp q] at this
+    exact_mod_cast this
+  have total : ∑ q ∈ Finset.range m, 2 ^ q ≤ ∑ q ∈ Finset.range m, p q := by
+    rw [Nat.geomSum_eq le_rfl]
+    have : ((2 ^ m - 1 : ℕ) : ℕ∞) ≤ ((∑ q ∈ Finset.range m, p q : ℕ) : ℕ∞) := by
+      rw [Nat.cast_sum]
+      simpa only [hp] using forced v settles final
+    simpa using (Nat.cast_le (α := ℕ∞)).mp this
+  have equal := (Finset.sum_eq_sum_iff_of_le fun q _ => each q).mp
+    (le_antisymm (Finset.sum_le_sum fun q _ => each q) total)
+  intro q less
+  rw [← hp q, equal q (Finset.mem_range.mpr less)]
 
 end Mettapedia.Logic.WorldModel.DefiniteViews

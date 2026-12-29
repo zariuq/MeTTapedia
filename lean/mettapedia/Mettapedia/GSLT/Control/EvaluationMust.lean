@@ -148,7 +148,8 @@ def Result.verdict : Result X → Mettapedia.GSLT.PrefixVerdicts.Verdict
   | .no .. => .no
 
 def restrict (g : X → Finset X) (region : Finset X) (x : region) : Finset region :=
-  region.attach.filter fun y => y.val ∈ g x.val
+  let outgoing := g x.val
+  region.attach.filter fun y => y.val ∈ outgoing
 
 private theorem mem_restrict {g : X → Finset X} {region : Finset X} {x y : region} :
     y ∈ restrict g region x ↔ y.val ∈ g x.val := by simp [restrict]
@@ -181,6 +182,51 @@ def inspect (g : X → Finset X) (hit : X → Bool) (region : Finset X) (s : reg
     if s ∈ FiniteMustQuery.winning localNext (region.attach.filter fun x => ok x = true) then .yes else
       .no ((terminals localNext ok s).image Subtype.val) ((cycles localNext ok s).image Subtype.val)
   else .pending
+
+/-- The restricted graph as rows. Producing the outgoing edges of a
+state may itself involve a search. Record each row before iterating the
+winning-region calculation. -/
+def rows (g : X → Finset X) (region : Finset X) : Finset (region × Finset region) :=
+  region.attach.image fun x => (x,restrict g region x)
+
+def row (table : Finset (X × Finset X)) (x : X) : Finset X :=
+  table.biUnion fun entry => if entry.1 = x then entry.2 else ∅
+
+theorem row_rows (g : X → Finset X) (region : Finset X) :
+    row (rows g region) = restrict g region := by
+  funext x
+  ext y
+  rw [row,Finset.mem_biUnion]
+  constructor
+  · rintro ⟨entry,stored,edge⟩
+    obtain ⟨z,_,rfl⟩ := Finset.mem_image.mp stored
+    change y ∈ (if z = x then restrict g region z else ∅) at edge
+    split at edge
+    · next eq => rwa [eq] at edge
+    · exact (Finset.notMem_empty _ edge).elim
+  · intro edge
+    refine ⟨(x,restrict g region x),Finset.mem_image.mpr ⟨x,Finset.mem_attach _ x,rfl⟩,?_⟩
+    simpa only [↓reduceIte] using edge
+
+/-- Decide universal reachability when no counterexample is requested.
+The closure test still precedes restriction, so a missing edge outside
+the region cannot be mistaken for a dead end. -/
+def inspectVerdict (g : X → Finset X) (hit : X → Bool) (region : Finset X) (s : region) :
+    Mettapedia.GSLT.PrefixVerdicts.Verdict :=
+  let next := cut g hit
+  if ∀ x ∈ region, next x ⊆ region then
+    let table := rows next region
+    if s ∈ FiniteMustQuery.winning (row table) (region.attach.filter fun x => hit x.val) then
+      .yes
+    else .no
+  else .pending
+
+theorem inspectVerdict_eq (g : X → Finset X) (hit : X → Bool) (region : Finset X) (s : region) :
+    inspectVerdict g hit region s = (inspect g hit region s).verdict := by
+  simp only [inspectVerdict,inspect,row_rows]
+  split
+  · split <;> rfl
+  · rfl
 
 theorem inspect_pending (g : X → Finset X) (hit : X → Bool) (region : Finset X) (s : region) :
     inspect g hit region s = .pending ↔ ¬∀ x ∈ region, cut g hit x ⊆ region := by

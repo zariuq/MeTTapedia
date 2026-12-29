@@ -588,7 +588,7 @@ theorem ax_103_projEq (E : Spec.Env) (eqs : Spec.Equation → Prop) : AxiomSound
   rw [hduFdL] at hFdLe; obtain rfl := evalExpr_inv_univ hFdLe
   refine ⟨.proj nmT (denNum (instF σ' ti1)) es1, .proj nmT (denNum (instF σ' ti1)) es2, eFT,
     by rw [hdp1]; exact .proj hnmT hs1e, by rw [hdp2]; exact .proj hnmT hs2e, hFTe,
-    Spec.TypedDefEq.projDF rfl hInd hCtor hΓT hΔC hiLt hParamsLen hIndsLen hlsLen hlsLen hlsWF
+    Spec.TypedDefEq.projLiteral rfl hInd hCtor hΓT hΔC hiLt hParamsLen hIndsLen hlsLen hlsLen hlsWF
       hCtorWF hdefST hdefs hrLen hdLen hbLen hr0
       (fun k => hty ⟨k.val, by simp [hParamsLen, k.isLt]⟩)
       (fun k => hinst ⟨k.val, by simp [hParamsLen, k.isLt]⟩)
@@ -694,7 +694,7 @@ theorem ax_104_projEqProp (E : Spec.Env) (eqs : Spec.Equation → Prop) : AxiomS
   rw [hduFdL] at hFdLe; obtain rfl := evalExpr_inv_univ hFdLe
   refine ⟨.proj nmT (denNum (instF σ' ti1)) es1, .proj nmT (denNum (instF σ' ti1)) es2, eFT,
     by rw [hdp1]; exact .proj hnmT hs1e, by rw [hdp2]; exact .proj hnmT hs2e, hFTe,
-    Spec.TypedDefEq.projDF rfl hInd hCtor hΓT hΔC hiLt hParamsLen hIndsLen hlsLen hlsLen hlsWF
+    Spec.TypedDefEq.projLiteral rfl hInd hCtor hΓT hΔC hiLt hParamsLen hIndsLen hlsLen hlsLen hlsWF
       hCtorWF hdefST hdefs hrLen hdLen hbLen hr0
       (fun k => hty ⟨k.val, by simp [hParamsLen, k.isLt]⟩)
       (fun k => hinst ⟨k.val, by simp [hParamsLen, k.isLt]⟩)
@@ -793,7 +793,7 @@ theorem ax_107_projBeta (E : Spec.Env) (eqs : Spec.Equation → Prop) : AxiomSou
   obtain rfl := readsTerm_eq hval hval5; obtain rfl := readsTerm_eq hval hval10
   obtain rfl := readsTerm_eq hval hval10'
   obtain rfl := readsTerm_eq hFT hFT9; obtain rfl := readsTerm_eq hFT hFT10
-  obtain ⟨nmT, nmC, _, _, _, _, _, _, _, _, _, hnmT, hnmC, hInd, hCtor, hΓT, hΔC, _, _, hCtorEv⟩ :=
+  obtain ⟨nmT, nmC, _, _, _, _, _, _, _, _, _, hnmT, hnmC, hInd, hCtor, _, hΔC, _, _, hCtorEv⟩ :=
     hP0.mp hsm0
   obtain ⟨hlsLen, _, _, _, _⟩ := hP1.mp hsm1
   have hiLt := hP2.mp hsm2
@@ -826,7 +826,7 @@ theorem ax_107_projBeta (E : Spec.Env) (eqs : Spec.Equation → Prop) : AxiomSou
   rw [hParamsLen] at hArgsGet
   rw [hArgsLen] at haLen hdLen hbLen
   exact ⟨_, eVal, eFT, hProje, hVale, hFTe,
-    Spec.TypedDefEq.projBeta rfl hInd hCtor hΓT hΔC hlsLen hiLt hArgsLen hArgsGet haLen hdLen
+    Spec.TypedDefEq.projBeta rfl hInd hCtor hΔC hlsLen hiLt hArgsLen hArgsGet haLen hdLen
       hbLen ha0 (fun k => hlit ⟨k.val, by rw [hArgsLen]; exact k.isLt⟩)
       (fun k => hinst ⟨k.val, by rw [hArgsLen]; exact k.isLt⟩)
       (fun k => hargs ⟨k.val, by rw [hArgsLen]; exact k.isLt⟩) hdefProj hdefVal⟩
@@ -866,7 +866,7 @@ theorem ax_108_structEta (E : Spec.Env) (eqs : Spec.Equation → Prop) : AxiomSo
   obtain rfl := readsTerm_eq he he4; obtain rfl := readsTerm_eq he he5; obtain rfl := readsTerm_eq he he5'
   obtain rfl := readsTerm_eq hctorApp hctorApp4; obtain rfl := readsTerm_eq hctorApp hctorApp6
   obtain rfl := readsTerm_eq hctorApp hctorApp6'
-  obtain ⟨nmT, nmC, _, _, _, _, _, _, _, _, _, hnmT, hnmC, hInd, hCtor, hΓT, hΔC⟩ := hP0.mp hsm0
+  obtain ⟨nmT, nmC, _, _, _, _, _, _, _, _, _, hnmT, hnmC, hInd, hCtor, _, hΔC⟩ := hP0.mp hsm0
   obtain ⟨hlsLen, _, _, _, _⟩ := hP1.mp hsm1
   refine hgoal (hC.mpr fun ΓL ρ hsc => ?_)
   obtain ⟨ee, ee', eST, hee, hee', hSTe, hdefE⟩ := hP5.mp hsm5 ΓL ρ hsc
@@ -887,7 +887,7 @@ theorem ax_108_structEta (E : Spec.Env) (eqs : Spec.Equation → Prop) : AxiomSo
   rw [specExpr_appN_append] at hCAeq
   subst hCAeq
   exact ⟨ee, _, _, hee, hCAe, hSTe,
-    Spec.TypedDefEq.structEta rfl hInd hCtor hΓT hΔC hlsLen hParamsLen hdefE hdefCA⟩
+    Spec.TypedDefEq.structEta rfl hInd hCtor hΔC hlsLen hParamsLen hdefE hdefCA⟩
 
 /-- **All 109 certified axioms of `core.mm0 + alpha.mm0 + proj.mm0` (`ProjSpecTables.T`)
 are sound** under `semJudgment E eqs` into `Spec.TypedDefEq true .strictNeverZero E eqs U .safe`. -/

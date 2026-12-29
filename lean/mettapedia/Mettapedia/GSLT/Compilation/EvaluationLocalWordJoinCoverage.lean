@@ -92,7 +92,7 @@ private theorem port_safe (op : PortRules.Action) (g : GrammarRule) (ord : Nat) 
   have step (θ : String → Atom) : PortRules.Operates g i op (substitute θ io.1) (substitute θ io.2) := by
     apply (PortRules.schema_iff op g ord i _ _).mp
     refine ⟨θ,?_⟩
-    change substitute θ (form "rule" [.symbol _,form "read" [io.1],form "make" [io.2]]) = _
+    change substitute θ (form "transform" [.symbol _,form "read" [io.1],form "make" [io.2]]) = _
     simp only [substitute_form,List.map_cons,List.map_nil,Frames.substitute_symbol]; rfl
   have output := (input ▸ step σ : PortRules.Operates g i op (substitute τ io.1) (substitute σ io.2)).deterministic (step τ)
   simp only [c,Cmd.syntax,substitute_form,List.map_cons,List.map_nil,Frames.substitute_symbol,input,output]

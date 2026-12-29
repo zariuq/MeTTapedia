@@ -97,20 +97,59 @@ theorem compared (s : Scope n) (k ends) (x y : Term n) :
   | holds r => cases r <;> cases ends <;> simp [comparison,a,b]
   | _ => cases ends <;> simp [comparison,a,b]
 
+theorem collection_support (s : Scope n) (x : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern) :
+    Supported (fun h => collectionHint e h s x) := by
+  cases x <;> try exact fixed _
+  rename_i kind fields rest
+  intro f
+  let xs := fields.findSome? (expression e s.names)
+  refine ⟨xs.toList.map (fun x => ⟨n,s.context,x⟩), fun g agree => ?_⟩
+  have same : ∀ t, xs = some t → f s.context t = g s.context t := by
+    intro t ht
+    apply agree ⟨n,s.context,t⟩
+    simp [ht]
+  unfold collectionHint
+  cases h : fields.findSome? (expression e s.names) with
+  | none => simp [bind,Option.bind,h]
+  | some t => simp [bind,Option.bind,h,same t h]
+
+theorem operand_support (s : Scope n) (x y) :
+    Supported (fun h => operands e h s x y) := by
+  cases l : expression e s.names x <;> cases r : expression e s.names y <;>
+    simp only [operands,l,r]
+  · exact combine (collection_support e s x) (collection_support e s y) fun a b => do
+      let ty ← a <|> b
+      return (← expressionAt e (some ty) s.names x, ← expressionAt e (some ty) s.names y)
+  · rename_i b
+    intro f
+    refine ⟨[⟨n,s.context,b⟩],fun g same => ?_⟩
+    have eq : f s.context b = g s.context b := same _ List.mem_cons_self
+    simp only [eq]
+  · rename_i a
+    intro f
+    refine ⟨[⟨n,s.context,a⟩],fun g same => ?_⟩
+    have eq : f s.context a = g s.context a := same _ List.mem_cons_self
+    simp only [eq]
+  · exact fixed _
+
+theorem patterns (s : Scope n) (k ends x y) :
+    Supported (fun h => comparePatterns e ds h s k ends x y) := by
+  cases ends with
+  | none =>
+    exact followed (operand_support e s x y)
+      (fun p h => comparison ds h s k none p.1 p.2) (fun p => compared s _ _ p.1 p.2)
+  | some pair =>
+    obtain ⟨a,b⟩ := pair
+    cases l : comparedTerm e s (some a) x <;> cases r : comparedTerm e s (some b) y <;>
+      simp only [comparePatterns,l,r,bind,Option.bind]
+    all_goals first | exact fixed _ | exact compared s _ _ _ _
+
 theorem under_scope (k ends x y) (bs : List TypeExpr) (s : Scope n) :
     Supported (fun h => below e ds h k ends x y bs s) := by
   induction bs generalizing n with
   | nil =>
-    cases l : expression e s.names x with
-    | none => simpa [below,l] using fixed (none : Option (Branch ds n))
-    | some a =>
-      cases r : expression e s.names y with
-      | none => simpa [below,l,r] using fixed (none : Option (Branch ds n))
-      | some b =>
-        intro f
-        obtain ⟨qs,h⟩ := compared (ds := ds) s k ends a b f
-        refine ⟨qs,fun g same => ?_⟩
-        simp only [below,l,r,bind,Option.bind_some,h g same]
+    exact mapped (B := Option (Branch ds n)) (patterns (ds := ds) e s k ends x y)
+      (fun answer => do return Guard.ask (← answer))
   | cons a rest ih =>
     cases domain : s.sort a with
     | none => simpa [below,domain] using fixed (none : Option (Branch ds n))
@@ -201,51 +240,12 @@ theorem branch (p : Hypothesis TypeExpr) : Local e ds p := by
       refine ⟨qs,fun g same => ?_⟩
       simp only [premise,value,bind,Option.bind_some,h g same]
 
-theorem collection_support (s : Scope n) (x : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern) :
-    Supported (fun h => collectionHint e h s x) := by
-  cases x <;> try exact fixed _
-  rename_i kind fields rest
-  intro f
-  let xs := fields.findSome? (expression e s.names)
-  refine ⟨xs.toList.map (fun x => ⟨n,s.context,x⟩), fun g agree => ?_⟩
-  have same : ∀ t, xs = some t → f s.context t = g s.context t := by
-    intro t ht
-    apply agree ⟨n,s.context,t⟩
-    simp [ht]
-  unfold collectionHint
-  cases h : fields.findSome? (expression e s.names) with
-  | none => simp [bind,Option.bind,h]
-  | some t => simp [bind,Option.bind,h,same t h]
-
-theorem operand_support (s : Scope n) (x y) :
-    Supported (fun h => operands e h s x y) := by
-  cases l : expression e s.names x <;> cases r : expression e s.names y <;>
-    simp only [operands,l,r]
-  · exact combine (collection_support e s x) (collection_support e s y) fun a b => do
-      let ty ← a <|> b
-      return (← expressionAt e (some ty) s.names x, ← expressionAt e (some ty) s.names y)
-  · rename_i b
-    intro f
-    refine ⟨[⟨n,s.context,b⟩],fun g same => ?_⟩
-    have eq : f s.context b = g s.context b := same _ List.mem_cons_self
-    simp only [eq]
-  · rename_i a
-    intro f
-    refine ⟨[⟨n,s.context,a⟩],fun g same => ?_⟩
-    have eq : f s.context a = g s.context a := same _ List.mem_cons_self
-    simp only [eq]
-  · exact fixed _
-
 theorem boundary (s : Scope n) (goal : ParametricDecode.Goal) :
     Supported (fun h => result e ds h s goal) := by
   cases goal with
   | judgment => exact fixed _
-  | rewriting x y =>
-    exact followed (operand_support e s x y)
-      (fun p h => comparison ds h s (.holds .step) none p.1 p.2) (fun p => compared s _ _ p.1 p.2)
-  | equation x y =>
-    exact followed (operand_support e s x y)
-      (fun p h => comparison ds h s (.holds .equation) none p.1 p.2) (fun p => compared s _ _ p.1 p.2)
+  | rewriting x y => exact patterns e s (.holds .step) none x y
+  | equation x y => exact patterns e s (.holds .equation) none x y
 
 private theorem finite_clause (r : Site) : Supported (fun h => openClause e ds h r) := by
   cases item : clause r.statement with

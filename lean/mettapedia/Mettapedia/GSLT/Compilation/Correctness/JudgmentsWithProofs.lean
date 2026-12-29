@@ -13,6 +13,7 @@ public import Mettapedia.GSLT.Compilation.Correctness.JudgmentsWithProofs.Stored
 public import Mettapedia.GSLT.Compilation.Correctness.JudgmentsWithProofs.TestsInPortions
 public import Mettapedia.GSLT.Compilation.Correctness.JudgmentsWithProofs.DerivableInferencesExample
 public import Mettapedia.GSLT.Compilation.Correctness.JudgmentsWithProofs.Articles
+public import Mettapedia.GSLT.Compilation.Correctness.JudgmentsWithProofs.NameEmbedding
 public import Mettapedia.GSLT.Compilation.Correctness.JudgmentsWithProofs.Worlds
 public import Mettapedia.GSLT.Compilation.Correctness.JudgmentsWithProofs.WaysBack
 public import Mettapedia.GSLT.Compilation.Correctness.JudgmentsWithProofs.Files

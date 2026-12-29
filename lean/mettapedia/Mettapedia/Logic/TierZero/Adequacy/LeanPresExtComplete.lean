@@ -10,8 +10,9 @@ Every judgment of the specification is derivable in the presentation from cited 
 derivation of its encoding in any distinct names. A binder rule, `let` included, extends the names
 by one that is not among them (`freshName`); a projection walks the constructor's telescope with
 the values `walkVal` assigns to the rule's formals (`proj_derivGX`), and so does a projection
-reduction (`projBeta_derivGX`); both rules are read off the literal records the checker's reader
-gives (`structRec?_eq`).
+reduction (`projBeta_derivGX`); both rules are read off the declarations of the structure
+(`structDecls?_eq`), a projection's by the declared type of the type former: written as a telescope
+over a sort, or a definition that stands for one.
 
 **Adequacy** (`derivable_iff_typedDefEq`, `derivable_iff_typedHasType`): for an environment whose
 declared types, values and equations are closed, the encoding of `Γ ⊢ e ≡ e' : A` in distinct
@@ -556,22 +557,6 @@ theorem getD_of_lt {α : Type} {l : List α} {n : ℕ} {d : α} (hn : n < l.leng
   rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hn]
   rfl
 
-/-- **The checker's reader gives a structure's literal records**: when the type former and the
-constructor are declared at literal telescopes of the records' lengths, `Check.structRec?` reads
-them. -/
-theorem structRec?_eq {tn : Name} {indU nP nI nN : ℕ} {allNms : List Name} {ctorNm : Name}
-    {isRec isRefl uInd : Bool} {ctorU nF : ℕ} {uCtor : Bool} {ΓT ΔC : List Expr} {lT : VLevel}
-    {BC : Expr}
-    (htn : E.lookup tn = some (.inductInfo tn indU (Expr.forallTel ΓT (.sort lT)) nP nI nN allNms
-      [ctorNm] isRec isRefl uInd))
-    (hctor : E.lookup ctorNm =
-      some (.ctorInfo ctorNm ctorU (Expr.forallTel ΔC BC) tn 0 nP nF uCtor))
-    (hΓ : ΓT.length = nP + nI) (hΔ : ΔC.length = nP + nF) :
-    Check.structRec? E tn = some ⟨indU, nP, nI, isRec, ctorNm, ctorU, nF, ΓT, lT, ΔC, BC⟩ := by
-  unfold Check.structRec?
-  simp only [htn, hctor, nameEqB_iff, and_self, ↓reduceIte, ← hΓ, ← hΔ,
-    Expr.peelForall_forallTel]
-
 /-- The values of a rule's formals: `head k` below `w`, then two for each of `m` steps of a walk,
 the domain and the body of the product the step computes, then `tail`. -/
 def walkVal (w m : ℕ) (head : ℕ → Tm) (D B : ℕ → Tm) (tail : Tm) (k : ℕ) : Tm :=
@@ -638,15 +623,14 @@ theorem walk_inst {σ : Subst ℕ Tm} {ls : List VLevel} (args : LevelArgs σ 1 
 
 /-- **Projection reduction is derivable.** -/
 theorem projBeta_derivGX (closed : Spec.EnvClosed E eqs) (hext : ext = true) {tn : Name}
-    {indU nP nI nN : ℕ} {allNms : List Name} {isRec isRefl uInd : Bool} {ctorNm : Name}
+    {T : Expr} {indU nP nI nN : ℕ} {allNms : List Name} {isRec isRefl uInd : Bool} {ctorNm : Name}
     {ctorU nF : ℕ} {uCtor : Bool} {i : ℕ} {ls : List VLevel} {args : List Expr}
-    {fieldTy val : Expr} {ΓT ΔC : List Expr} {lT : VLevel} {BC : Expr}
-    {aTys aDoms aBodies : List Expr}
-    (htn : E.lookup tn = some (.inductInfo tn indU (Expr.forallTel ΓT (.sort lT)) nP nI nN allNms
-      [ctorNm] isRec isRefl uInd))
+    {fieldTy val : Expr} {ΔC : List Expr} {BC : Expr} {aTys aDoms aBodies : List Expr}
+    (htn : E.lookup tn =
+      some (.inductInfo tn indU T nP nI nN allNms [ctorNm] isRec isRefl uInd))
     (hctor : E.lookup ctorNm =
       some (.ctorInfo ctorNm ctorU (Expr.forallTel ΔC BC) tn 0 nP nF uCtor))
-    (hΓ : ΓT.length = nP + nI) (hΔ : ΔC.length = nP + nF) (hls : ls.length = ctorU)
+    (hΔ : ΔC.length = nP + nF) (hls : ls.length = ctorU)
     (hi : i < nF) (hlen : args.length = nP + nF) (hget : args[nP + i]? = some val)
     (hT0 : aTys[0]? = some ((Expr.forallTel ΔC BC).instL ls))
     (hlit : ∀ k : Fin (nP + nF), aTys[k.val]? = some (.forallE (aDoms.getD k.val (.sort .zero))
@@ -667,7 +651,7 @@ theorem projBeta_derivGX (closed : Spec.EnvClosed E eqs) (hext : ext = true) {tn
   have hne : ΔC ≠ [] := fun h => by simp [h] at hΔ; omega
   have hr : extTable ext pg E eqs U safety (.projBeta tn i) =
       some (projBetaRule tn ctorNm ctorU nP nF ΔC BC i) := by
-    simp [extTable, hext, projBetaRuleOf, structRec?_eq htn hctor hΓ hΔ, hi]
+    simp [extTable, hext, projBetaRuleOf, structDecls?_eq htn hctor hΔ, hi]
   -- the values of the formals
   obtain ⟨head, hhead⟩ : ∃ head : ℕ → Tm, head = fun k =>
       if k = 0 then encCtxX ns Γ
@@ -775,15 +759,14 @@ theorem projBeta_derivGX (closed : Spec.EnvClosed E eqs) (hext : ext = true) {tn
   · exact premOK_judg (inst_eqJ_of p0 hV hV pF) ih₂
 
 /-- **Structure eta is derivable.** -/
-theorem structEta_derivGX (hext : ext = true) {tn : Name} {indU nP nN : ℕ}
+theorem structEta_derivGX (hext : ext = true) {tn : Name} {T : Expr} {indU nP nN : ℕ}
     {allNms : List Name} {isRefl uInd : Bool} {ctorNm : Name} {ctorU nF : ℕ} {uCtor : Bool}
-    {ls : List VLevel} {params : List Expr} {e : Expr} {ΓT ΔC : List Expr} {lT : VLevel}
-    {BC : Expr}
-    (htn : E.lookup tn = some (.inductInfo tn indU (Expr.forallTel ΓT (.sort lT)) nP 0 nN allNms
-      [ctorNm] false isRefl uInd))
+    {ls : List VLevel} {params : List Expr} {e : Expr} {ΔC : List Expr} {BC : Expr}
+    (htn : E.lookup tn =
+      some (.inductInfo tn indU T nP 0 nN allNms [ctorNm] false isRefl uInd))
     (hctor : E.lookup ctorNm =
       some (.ctorInfo ctorNm ctorU (Expr.forallTel ΔC BC) tn 0 nP nF uCtor))
-    (hΓ : ΓT.length = nP) (hΔ : ΔC.length = nP + nF) (hls : ls.length = indU)
+    (hΔ : ΔC.length = nP + nF) (hls : ls.length = indU)
     (hlen : params.length = nP) (ns : List ℕ) (Γ : List LocalDecl)
     (ih₁ : DerivGX ext pg E eqs U safety fr (encEqX ns Γ e e ((Expr.const tn ls).appN params)))
     (ih₂ : DerivGX ext pg E eqs U safety fr (encEqX ns Γ
@@ -795,7 +778,7 @@ theorem structEta_derivGX (hext : ext = true) {tn : Name} {indU nP nN : ℕ}
       ((Expr.const tn ls).appN params)) := by
   have hr : extTable ext pg E eqs U safety (.structEta tn) =
       some (structEtaRule tn ctorNm indU nP nF) := by
-    simp [extTable, hext, structEtaRuleOf, structRec?_eq htn hctor (by simpa using hΓ) hΔ]
+    simp [extTable, hext, structEtaRuleOf, structDecls?_eq htn hctor hΔ]
   obtain ⟨vals, hvals⟩ : ∃ vals : List Tm, vals =
       encCtxX ns Γ :: encX ns 0 e :: (ls.map encL ++ params.map (encX ns 0)) := ⟨_, rfl⟩
   have hlv : vals.length = (structEtaRule tn ctorNm indU nP nF).nformals := by
@@ -842,18 +825,19 @@ theorem structEta_derivGX (hext : ext = true) {tn : Name} {indU nP nN : ℕ}
 /-- **A projection is derivable**: its rule's values are read off a derivation of `projDF`, the
 guard chosen by the structure's sort; a field the rest of the telescope depends on in the declared
 telescope is one the walked step depends on (`walk_stepDepends`), so its premise is one of
-`projDF`'s. -/
+`projDF`'s. The rule is chosen by the declared type of the type former: written as a telescope over
+a sort, or standing for one. -/
 theorem proj_derivGX (closed : Spec.EnvClosed E eqs) (hext : ext = true) {Γ : List LocalDecl}
-    {tn : Name} {indU nP nI nN : ℕ} {allNms : List Name} {isRec isRefl uInd : Bool}
+    {tn : Name} {T : Expr} {indU nP nI nN : ℕ} {allNms : List Name} {isRec isRefl uInd : Bool}
     {ctorNm : Name} {ctorU nF : ℕ} {uCtor : Bool} {i : ℕ} {ls : List VLevel}
     {params indices : List Expr} {s₁ s₂ : Expr} {fieldLvl : VLevel} {fieldTy : Expr}
-    {ΓT ΔC : List Expr} {lT : VLevel} {BC : Expr} {rTys stepDoms stepBodies : List Expr}
+    {ΓT ΔC : List Expr} {lT vT : VLevel} {BC : Expr} {rTys stepDoms stepBodies : List Expr}
     {finalBody : Expr}
-    (htn : E.lookup tn = some (.inductInfo tn indU (Expr.forallTel ΓT (.sort lT)) nP nI nN allNms
-      [ctorNm] isRec isRefl uInd))
+    (htn : E.lookup tn =
+      some (.inductInfo tn indU T nP nI nN allNms [ctorNm] isRec isRefl uInd))
     (hctor : E.lookup ctorNm =
       some (.ctorInfo ctorNm ctorU (Expr.forallTel ΔC BC) tn 0 nP nF uCtor))
-    (hΓ : ΓT.length = nP + nI) (hΔ : ΔC.length = nP + nF) (hi : i < nF)
+    (stands : T.ArityForm indU (nP + nI) ΓT lT) (hΔ : ΔC.length = nP + nF) (hi : i < nF)
     (hpl : params.length = nP) (hil : indices.length = nI) (hlsU : ls.length = indU)
     (hlsC : ls.length = ctorU) (wls : ∀ l ∈ ls, l.WF U)
     (hwf : (Expr.forallTel ΔC BC).LevelWF ctorU)
@@ -866,6 +850,9 @@ theorem proj_derivGX (closed : Spec.EnvClosed E eqs) (hext : ext = true) {Γ : L
         ((params ++ (List.range i).map (fun j => Expr.proj tn j s₁)).getD k.val (.sort .zero))))
     (hfin : rTys[nP + i]? = some (.forallE fieldTy finalBody))
     (hallow : projFieldAllowed pg (lT.inst ls) fieldLvl)
+    (ihunf : T.arity? (nP + nI) = none → ∀ ns : List ℕ, ns.Nodup → ns.length = Γ.length →
+      DerivGX ext pg E eqs U safety fr
+        (encEqX ns Γ (T.instL ls) ((Expr.forallTel ΓT (.sort lT)).instL ls) (.sort vT)))
     (ihT : ∀ ns : List ℕ, ns.Nodup → ns.length = Γ.length → DerivGX ext pg E eqs U safety fr
       (encEqX ns Γ ((Expr.const tn ls).appN (params ++ indices))
         ((Expr.const tn ls).appN (params ++ indices)) (.sort (lT.inst ls))))
@@ -891,9 +878,20 @@ theorem proj_derivGX (closed : Spec.EnvClosed E eqs) (hext : ext = true) {Γ : L
   have gF : guarded = false → projStructNeverProp pg (lT.inst ls) := fun h => by
     rw [hgd] at h
     exact (neverPropB_iff pg (lT.inst ls)).mp (by simpa using h)
-  have hr : extTable ext pg E eqs U safety (.proj tn i guarded) =
-      some (projRule tn indU nP nI lT ΔC BC i guarded) := by
-    simp [extTable, hext, projRuleOf, structRec?_eq htn hctor hΓ hΔ, hi, hwf]
+  -- the rule: the declared type of the type former is a telescope over a sort, or stands for one
+  obtain ⟨name, unfolding, hr, hunf⟩ : ∃ name unfolding,
+      extTable ext pg E eqs U safety name =
+        some (projRule tn indU nP nI lT ΔC BC i guarded unfolding) ∧
+      ∀ p, unfolding = some p →
+        p = (T, Expr.forallTel ΓT (.sort lT)) ∧ T.arity? (nP + nI) = none := by
+    have read := structDecls?_eq htn hctor hΔ
+    rcases stands.form with rfl | ⟨hidden, clD, wfD⟩
+    · exact ⟨.proj tn i guarded, none, by
+        simp [extTable, hext, projRuleOf, read, Expr.arity?_literal stands.length, hi, hwf], nofun⟩
+    · refine ⟨.projAt tn i guarded ΓT lT, some (T, Expr.forallTel ΓT (.sort lT)), ?_, fun p hp => ?_⟩
+      · simp [extTable, hext, projAtRuleOf, read, hidden, stands.length, clD, wfD, hi, hwf]
+      · cases hp
+        exact ⟨rfl, hidden⟩
   -- the walk's types, products up to the field
   obtain ⟨dL, hdL⟩ : ∃ f : ℕ → Expr, ∀ t, f t = (stepDoms ++ [fieldTy]).getD t (.sort .zero) :=
     ⟨_, fun _ => rfl⟩
@@ -946,7 +944,8 @@ theorem proj_derivGX (closed : Spec.EnvClosed E eqs) (hext : ext = true) {Γ : L
   obtain ⟨a, ha⟩ : ∃ a : List Tm,
       a = (List.range (projFieldLvl (projBase indU nP nI) (nP + i) + 1)).map
         (walkVal (projBase indU nP nI + 2) (nP + i) head (fun t => encX ns 0 (dL t))
-          (fun t => encX ns 1 (bL t)) (encL fieldLvl)) := ⟨_, rfl⟩
+          (fun t => encX ns 1 (bL t)) (encL fieldLvl)) ++ unfolding.toList.map fun _ => encL vT :=
+    ⟨_, rfl⟩
   have hfl : projFieldLvl (projBase indU nP nI) (nP + i) =
       projBase indU nP nI + 2 + 2 * (nP + i) := rfl
   have hb : projBase indU nP nI = 1 + indU + nP + nI := rfl
@@ -954,8 +953,10 @@ theorem proj_derivGX (closed : Spec.EnvClosed E eqs) (hext : ext = true) {Γ : L
       (pv k : Pat).inst (substOf a) = some (walkVal (projBase indU nP nI + 2) (nP + i) head
         (fun t => encX ns 0 (dL t)) (fun t => encX ns 1 (bL t)) (encL fieldLvl) k) := by
     intro k hk
-    rw [ha]
-    exact inst_walkVal hk
+    rw [ha, inst_pv]
+    simp only [substOf]
+    rw [List.getElem?_append_left (by simpa using hk), List.getElem?_map, List.getElem?_range hk]
+    rfl
   have p0 : (pv 0 : Pat).inst (substOf a) = some (encCtxX ns Γ) := by
     rw [hσ 0 (by omega), walkVal_head (by omega), hhead]
     simp
@@ -1044,9 +1045,9 @@ theorem proj_derivGX (closed : Spec.EnvClosed E eqs) (hext : ext = true) {Γ : L
         List.getElem?_range (by omega)]
       rfl
   -- the rule
-  have hlen : a.length = (projRule tn indU nP nI lT ΔC BC i guarded).nformals := by
+  have hlen : a.length = (projRule tn indU nP nI lT ΔC BC i guarded unfolding).nformals := by
     simp [ha, projRule]
-  have hconcl : (projRule tn indU nP nI lT ΔC BC i guarded).concl.inst (substOf a) =
+  have hconcl : (projRule tn indU nP nI lT ΔC BC i guarded unfolding).concl.inst (substOf a) =
       some (encEqX ns Γ (.proj tn i s₁) (.proj tn i s₂) fieldTy) := by
     simp only [projRule]
     rw [← hdLN]
@@ -1054,7 +1055,7 @@ theorem proj_derivGX (closed : Spec.EnvClosed E eqs) (hext : ext = true) {Γ : L
       (inst_projP_of i (inst_nameP _ tn) pS2) (hW (nP + i) le_rfl).1
   refine derivGX_prems hr hlen hconcl (fun pr mpr => ?_)
   simp only [projRule, List.mem_append] at mpr
-  rcases mpr with ((mh | mw) | mg) | mf
+  rcases mpr with (((mh | mw) | mg) | mf) | mu
   · simp only [projHeadPrems, List.mem_append, List.mem_cons, List.not_mem_nil, or_false,
       List.mem_map, List.mem_range] at mh
     rcases mh with (rfl | rfl) | ⟨j, hj, rfl⟩
@@ -1103,6 +1104,25 @@ theorem proj_derivGX (closed : Spec.EnvClosed E eqs) (hext : ext = true) {Γ : L
       | false =>
           simp only [Bool.false_eq_true, ↓reduceIte]
           exact premOK_judg (inst_neverPropJ_of hsort) (neverProp_derivGX hext (gF rfl))
+  · cases hu : unfolding with
+    | none => simp [hu, projUnfoldPrems] at mu
+    | some p =>
+        obtain ⟨rfl, hidden⟩ := hunf p hu
+        simp only [hu, projUnfoldPrems, List.mem_singleton] at mu
+        subst mu
+        have clT : T.ClosedN 0 := closed.type_closed htn
+        have clD : (Expr.forallTel ΓT (.sort lT)).ClosedN 0 := by
+          rcases stands.form with written | ⟨-, c, -⟩
+          · exact written ▸ clT
+          · exact c
+        have iT := inst_patX args ns T 0 clT
+        have iD := inst_patX args ns _ 0 clD
+        rw [hlsU] at iT iD
+        have pU : (pv (projFieldLvl (projBase indU nP nI) (nP + i) + 1) : Pat).inst (substOf a) =
+            some (encL vT) := by
+          rw [ha, hu, inst_pv]
+          simp [substOf]
+        exact premOK_judg (inst_eqJ_of p0 iT iD (inst_sortP_of pU)) (ihunf hidden ns nodup len)
 
 /-! ## Completeness -/
 
@@ -1274,18 +1294,18 @@ theorem completeX (closed : Spec.EnvClosed E eqs) {Γ : List LocalDecl} {e e' A 
   | @strLitDF Γ s hext hstr _ ih =>
       intro ns nodup len
       exact strLit_derivGX hext hstr s ns Γ (ih ns nodup len)
-  | projDF hext htn hctor hΓ hΔ hi hpl hil hlsU hlsC wls hwf _ _ _ hdl hbl hr0 hlit hnext _ hfin _
-      hallow ihT ihS ihguard ihfield =>
+  | projDF hext htn hctor stands _ hΔ hi hpl hil hlsU hlsC wls hwf _ _ _ hdl hbl hr0 hlit hnext _
+      hfin _ hallow ihunf ihT ihS ihguard ihfield =>
       intro ns nodup len
-      exact proj_derivGX closed hext htn hctor hΓ hΔ hi hpl hil hlsU hlsC wls hwf hdl hbl hr0 hlit
-        hnext hfin hallow ihT ihS ihguard ihfield ns nodup len
-  | projBeta hext htn hctor hΓ hΔ hls hi hlen hget _ _ _ hT0 hlit hnext _ _ _ ihArgs ih₁ ih₂ =>
+      exact proj_derivGX closed hext htn hctor stands hΔ hi hpl hil hlsU hlsC wls hwf hdl hbl hr0
+        hlit hnext hfin hallow ihunf ihT ihS ihguard ihfield ns nodup len
+  | projBeta hext htn hctor hΔ hls hi hlen hget _ _ _ hT0 hlit hnext _ _ _ ihArgs ih₁ ih₂ =>
       intro ns nodup len
-      exact projBeta_derivGX closed hext htn hctor hΓ hΔ hls hi hlen hget hT0 hlit hnext ns _
+      exact projBeta_derivGX closed hext htn hctor hΔ hls hi hlen hget hT0 hlit hnext ns _
         (fun k => ihArgs k ns nodup len) (ih₁ ns nodup len) (ih₂ ns nodup len)
-  | structEta hext htn hctor hΓ hΔ hls hlen _ _ ih₁ ih₂ =>
+  | structEta hext htn hctor hΔ hls hlen _ _ ih₁ ih₂ =>
       intro ns nodup len
-      exact structEta_derivGX hext htn hctor hΓ hΔ hls hlen ns _ (ih₁ ns nodup len)
+      exact structEta_derivGX hext htn hctor hΔ hls hlen ns _ (ih₁ ns nodup len)
         (ih₂ ns nodup len)
 
 end Completeness

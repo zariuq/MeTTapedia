@@ -292,18 +292,6 @@ private theorem bundleCode_replay :
 #print axioms synthesizedBundle_origin
 #print axioms bundleCode_replay
 
-private theorem check_application_of {Head : Type} {RootCode : Nat → Type}
-    (R : Rules Head) (choices : FormationSensitiveElaboration.Choices Head RootCode) [DecidableEq Head]
-    (fuel : Nat) {n : Nat} (context : Ctx Head n) (function argument expected : Tm Head n)
-    (inferred : FormationSensitiveElaboration.Inferred Head RootCode n)
-    (result : FormationSensitiveElaboration.Code Head RootCode n)
-    (produced : FormationSensitiveElaboration.synth R choices fuel context (.app function argument) = some inferred)
-    (aligned : FormationSensitiveElaboration.align R choices fuel context (.app function argument)
-      inferred.type expected inferred.evidence = some result) :
-    FormationSensitiveElaboration.check R choices (fuel+1) context (.app function argument) expected = some result := by
-  cases choices.normalize fuel expected <;>
-    simp only [FormationSensitiveElaboration.check, produced, aligned, Option.bind_eq_bind, Option.bind_some]
-
 private theorem candidate6_expected : candidateType6 = branchBundleType := rfl
 
 private theorem final_alignment : FormationSensitiveElaboration.align inventoryRules inventoryChoices 253
@@ -321,9 +309,12 @@ theorem bundle_origin : FormationSensitiveElaboration.check inventoryRules inven
   have aligned := final_alignment
   rw [termEq] at aligned
   rw [← original_term, termEq]
+  have notLambda : ∀ body, (applicationPrefix 5) ≠ .lam body := by
+    intro body h
+    cases h
   with_reducible
-    exact check_application_of inventoryRules inventoryChoices 253 branchContext
-      (applicationPrefix 5) (.var 0) branchBundleType ⟨candidateType6,bundleCode⟩ bundleCode produced aligned
+    exact FormationSensitiveElaboration.check_application_of inventoryRules inventoryChoices 253 branchContext
+      (applicationPrefix 5) (.var 0) branchBundleType notLambda ⟨candidateType6,bundleCode⟩ bundleCode produced aligned
 
 theorem bundle_replay : StructuralTypingReplay.check inventoryRules
     (fun code left right => code.check inventoryRules.headEq inventoryDecoder.decode left right)

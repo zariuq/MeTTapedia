@@ -74,6 +74,7 @@ def resolve (target : String) (l : LanguageDef) (b : Block) : Except String Spec
   resolveWith target l b.theoryName b.values (fun _ => resolveOrders l b.sequences)
 
 def resolveStrategy (target : String) (l : LanguageDef) : StrategyBlock → Except String Spec
+  | .structural key _ _ (.questions _) => .error s!"{key}: select a judgment search"
   | .structural key _ _ (.words ..) => .error s!"{key}: select the local-word machine"
   | .structural .. => .error "head-value placement requires an unconditional value constructor"
   | .named b => resolve target l b

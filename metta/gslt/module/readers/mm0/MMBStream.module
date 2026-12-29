@@ -352,18 +352,18 @@ Module MMBStream {
              (PackByte d0 (PackByte d1 (PackByte d2 (PackByte d3 (PackByte d4 (PackByte d5 (PackByte b6 (PackByte b7 (NatZero)))))))))
              (NatPred (NatBit b n)) rest);
       MMBTypeWordsVecCheckOK:
-        (MMBTypeWordsVecCheck (Byte8 (Bit0) d54 d53 d52 d51 d50 d49 d48) word nextCnt rest)
-        ~> (MMBTypeWordsVecPrepend word (MMBTypeWordsVecGo nextCnt rest));
+        (MMBTypeWordsVecCheck (Byte8 (Bit0) d54 d53 d52 d51 d50 d49 d48) typeWord nextCnt rest)
+        ~> (MMBTypeWordsVecPrepend typeWord (MMBTypeWordsVecGo nextCnt rest));
       MMBTypeWordsVecCheckReserved:
-        (MMBTypeWordsVecCheck (Byte8 (Bit1) d54 d53 d52 d51 d50 d49 d48) word nextCnt rest)
+        (MMBTypeWordsVecCheck (Byte8 (Bit1) d54 d53 d52 d51 d50 d49 d48) typeWord nextCnt rest)
         ~> (MMBTysVecBad);
       MMBTypeWordsVecPrependOK:
-        (MMBTypeWordsVecPrepend word (MMBTysVecOK tail rest))
-        ~> (MMBTysVecOK (MMBTysCons word tail) rest);
+        (MMBTypeWordsVecPrepend typeWord (MMBTysVecOK tail rest))
+        ~> (MMBTysVecOK (MMBTysCons typeWord tail) rest);
       MMBTypeWordsVecPrependShort:
-        (MMBTypeWordsVecPrepend word (MMBTysVecShort)) ~> (MMBTysVecShort);
+        (MMBTypeWordsVecPrepend typeWord (MMBTysVecShort)) ~> (MMBTysVecShort);
       MMBTypeWordsVecPrependBad:
-        (MMBTypeWordsVecPrepend word (MMBTysVecBad)) ~> (MMBTysVecBad);
+        (MMBTypeWordsVecPrepend typeWord (MMBTysVecBad)) ~> (MMBTysVecBad);
       MMBTypeWordsShort0: (MMBTypeWordsVecGo (NatBit b n) (BNil)) ~> (MMBTysVecShort);
       MMBTypeWordsShort1: (MMBTypeWordsVecGo (NatBit b n) (BCons b0 (BNil))) ~> (MMBTysVecShort);
       MMBTypeWordsShort2: (MMBTypeWordsVecGo (NatBit b n) (BCons b0 (BCons b1 (BNil)))) ~> (MMBTysVecShort);

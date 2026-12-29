@@ -46,7 +46,7 @@
 ;   Part 8. Judgment modes and store tables (no logic rules)
 ; =============================================================================
 
-(store set)
+(space set)
 (native-binder lam)
 (prefix "mgp_")
 
@@ -538,15 +538,15 @@
 (infer nr/tall  (fresh $a (no-reach $c ($b $a))) --- (no-reach $c (TypeAll (a. ($b a)))))  ; descend TypeAll
 
 ;; 7b. Transitive axiom & hole support (9 rules) — extra: CeTTa verdict ledger tracks support; awaits (traverse ...).
-(rule use/known (read (pf-collect $t (Known $k))) (make (pf-uses $t $k)))                                      ; record Known citation
-(rule use/tmap  (read (pf-collect $t (TermApp $d $u))) (make (pf-collect $t $d)))                              ; walk TermApp
-(rule use/pfap  (read (pf-collect $t (ProofApp $d $e))) (make (pf-collect $t $d) (pf-collect $t $e)))          ; walk ProofApp
-(rule use/tpap  (read (pf-collect $t (PfTypeApp $d $A))) (make (pf-collect $t $d)))                            ; walk PfTypeApp
-(rule use/plam  (read (pf-collect $t (ProofLam $P (h. ($d h))))) (make (pf-collect $t ($d (fv dep)))))         ; walk ProofLam
-(rule use/mlam  (read (pf-collect $t (TermLam  $A (x. ($d x))))) (make (pf-collect $t ($d (fv dep)))))         ; walk TermLam
-(rule use/tlam  (read (pf-collect $t (PfTypeLam   (a. ($d a))))) (make (pf-collect $t ($d (fv dep)))))         ; walk PfTypeLam
-(rule dep/ax    (read (pf-uses $t $k) (known-dep-ax $k $ax))  (make (known-dep-ax $t $ax)))                    ; transitive axiom closure
-(rule dep/hole  (read (pf-uses $t $k) (known-dep-hole $k $h)) (make (known-dep-hole $t $h)))                   ; transitive hole closure
+(transform use/known (read (pf-collect $t (Known $k))) (make (pf-uses $t $k)))                                      ; record Known citation
+(transform use/tmap  (read (pf-collect $t (TermApp $d $u))) (make (pf-collect $t $d)))                              ; walk TermApp
+(transform use/pfap  (read (pf-collect $t (ProofApp $d $e))) (make (pf-collect $t $d) (pf-collect $t $e)))          ; walk ProofApp
+(transform use/tpap  (read (pf-collect $t (PfTypeApp $d $A))) (make (pf-collect $t $d)))                            ; walk PfTypeApp
+(transform use/plam  (read (pf-collect $t (ProofLam $P (h. ($d h))))) (make (pf-collect $t ($d (fv dep)))))         ; walk ProofLam
+(transform use/mlam  (read (pf-collect $t (TermLam  $A (x. ($d x))))) (make (pf-collect $t ($d (fv dep)))))         ; walk TermLam
+(transform use/tlam  (read (pf-collect $t (PfTypeLam   (a. ($d a))))) (make (pf-collect $t ($d (fv dep)))))         ; walk PfTypeLam
+(transform dep/ax    (read (pf-uses $t $k) (known-dep-ax $k $ax))  (make (known-dep-ax $t $ax)))                    ; transitive axiom closure
+(transform dep/hole  (read (pf-uses $t $k) (known-dep-hole $k $h)) (make (known-dep-hole $t $h)))                   ; transitive hole closure
 
 
 ; =============================================================================

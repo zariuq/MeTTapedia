@@ -26,7 +26,7 @@ open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.ModelTheory
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 
-abbrev Spec.Match := Spec.Match.Merge.MatchRel
+abbrev EqualityMatch := Spec.Match.Merge.MatchRel
   Spec.Match.Merge.equalityGroundedSemantic
 
 private theorem assignmentsNonVariable_empty :
@@ -95,7 +95,7 @@ private theorem specVarNonVar_of_solution
       applyClassSolution valuation (encodeModelAtom value))
     (hvarBound : (valuation varName).size < bound)
     (hvalueBound : HESolutionAtomSize valuation value < bound) :
-    ∃ out, Spec.Match (.var varName) value out ∧
+    ∃ out, EqualityMatch (.var varName) value out ∧
       HEBindingSatisfied valuation out ∧
       HEAssignmentsNonVariable out ∧
       HEBindingSolutionSizeBound valuation out bound := by
@@ -128,7 +128,7 @@ private theorem specNonVarVar_of_solution
       valuation varName)
     (hvalueBound : HESolutionAtomSize valuation value < bound)
     (hvarBound : (valuation varName).size < bound) :
-    ∃ out, Spec.Match value (.var varName) out ∧
+    ∃ out, EqualityMatch value (.var varName) out ∧
       HEBindingSatisfied valuation out ∧
       HEAssignmentsNonVariable out ∧
       HEBindingSolutionSizeBound valuation out bound := by
@@ -161,7 +161,7 @@ theorem exists_specMatch_leaf_of_solution
     (hleaf : ¬BothExpressions left right)
     (hleftBound : HESolutionAtomSize valuation left < bound)
     (hrightBound : HESolutionAtomSize valuation right < bound) :
-    ∃ out, Spec.Match left right out ∧
+    ∃ out, EqualityMatch left right out ∧
       HEBindingSatisfied valuation out ∧
       HEAssignmentsNonVariable out ∧
       HEBindingSolutionSizeBound valuation out bound := by
@@ -300,7 +300,7 @@ private theorem specBoundedMatcherPack
       HEAtomEquationSatisfied valuation left right →
       HESolutionAtomSize valuation left < bound →
       HESolutionAtomSize valuation right < bound →
-      ∃ out, Spec.Match left right out ∧
+      ∃ out, EqualityMatch left right out ∧
         HEBindingSatisfied valuation out ∧
         HEAssignmentsNonVariable out ∧
         HEBindingSolutionSizeBound valuation out bound) ∧
@@ -324,7 +324,7 @@ private theorem specBoundedMatcherPack
       HEAtomEquationSatisfied valuation left right →
       HESolutionAtomSize valuation left < bound →
       HESolutionAtomSize valuation right < bound →
-      ∃ out, Spec.Match left right out ∧
+      ∃ out, EqualityMatch left right out ∧
         HEBindingSatisfied valuation out ∧
         HEAssignmentsNonVariable out ∧
         HEBindingSolutionSizeBound valuation out bound
@@ -621,7 +621,7 @@ private theorem exists_specExpressionMatch_at_solutionSize
       (.expression lefts) (.expression rights))
     (hleftSize : HESolutionAtomSize valuation (.expression lefts) = bound)
     (hrightSize : HESolutionAtomSize valuation (.expression rights) = bound) :
-    ∃ out, Spec.Match (.expression lefts) (.expression rights) out ∧
+    ∃ out, EqualityMatch (.expression lefts) (.expression rights) out ∧
       HEBindingSatisfied valuation out ∧
       HEAssignmentsNonVariable out ∧
       HEBindingSolutionSizeBound valuation out bound := by
@@ -658,7 +658,7 @@ private theorem exists_specNonvariableMatch_at_solutionSize
     (hrightNonvariable : DeclMatchSpec.Atom.isVarB right = false)
     (hleftSize : HESolutionAtomSize valuation left = bound)
     (hrightSize : HESolutionAtomSize valuation right = bound) :
-    ∃ out, Spec.Match left right out ∧
+    ∃ out, EqualityMatch left right out ∧
       HEBindingSatisfied valuation out ∧
       HEAssignmentsNonVariable out ∧
       HEBindingSolutionSizeBound valuation out bound := by
@@ -1012,7 +1012,7 @@ the executable-independent relation. -/
 theorem exists_specMatch_of_solution
     {valuation : String → Metta.Atom} {left right : Atom}
     (hequation : HEAtomEquationSatisfied valuation left right) :
-    ∃ out, Spec.Match left right out ∧
+    ∃ out, EqualityMatch left right out ∧
       HEBindingSatisfied valuation out := by
   let bound := max
     (HESolutionAtomSize valuation left)
@@ -1094,7 +1094,7 @@ theorem exists_specMerge_of_solution
 
 /-- Positive recursive canary: one valuation witnessing two equal expression
 images yields a spec match without passing through an executable matcher. -/
-example : ∃ out, Spec.Match
+example : ∃ out, EqualityMatch
     (.expression [.var "x", .symbol "a"])
     (.expression [.symbol "b", .var "y"]) out := by
   let valuation : String → Metta.Atom := fun name =>

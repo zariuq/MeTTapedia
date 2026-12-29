@@ -2978,7 +2978,7 @@ theorem no_publish_step {Context : Type} (policy : Policy) (program : SpaceSeman
     (machine policy program).step cursor ≠ some (.publish events target) := by
   intro bad
   simp only [machine] at bad
-  repeat' first | split at bad | contradiction
+  repeat' split at bad
   all_goals simp at bad
 
 /-- Every scheduler cut preserves the source delimiter invariant. -/
@@ -4758,7 +4758,7 @@ theorem value_return_has_empty_goals {Context : Type} (policy : Policy)
   | cons goal rest =>
     cases goal <;> simp only [machine, goals] at returned
     all_goals
-      repeat' first | split at returned | contradiction | cases returned
+      repeat' first | split at returned | cases returned
 
 /-- Lift one actual child terminal return into the existing scope carrier.
 The selected work, reached world, raw equations and occurrence path are read
@@ -5573,7 +5573,7 @@ theorem predicateEntry_wellDelimited (retained : Nat) (selected : Control)
   | nil => simp [predicateEntry,goals,WellDelimited]
   | cons goal older =>
       cases goal <;> simp_all [predicateEntry,WellDelimited]
-      all_goals omega
+      omega
 
 /-- Install equation alternatives without erasing their physical source index.
 The single allocation boundary includes all retained scopes. -/
@@ -8826,15 +8826,13 @@ theorem Prepared.execution {policy : Policy} {program : Program} {control : Cont
   | application head arguments ordinary declared =>
       unfold prepare
       split <;> simp_all [lexicalForm, replace, List.append_assoc]
-      all_goals
-        rename_i _ children noHead same
-        exact (noHead head arguments same.symm).elim
+      rename_i _ children noHead same
+      exact (noHead head arguments same.symm).elim
   | construction head arguments ordinary data =>
       unfold prepare
       split <;> simp_all [lexicalForm, replace]
-      all_goals
-        rename_i _ children noHead same
-        exact (noHead head arguments same.symm).elim
+      rename_i _ children noHead same
+      exact (noHead head arguments same.symm).elim
   | tuple children noHead =>
       unfold prepare
       split <;> simp_all [replace]

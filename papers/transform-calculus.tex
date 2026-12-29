@@ -859,6 +859,61 @@ refutes it~\cite{miller-pattern}.\footnote{\lean{ContextualPatternTermination.so
 Outside the pattern fragment a solver may leave equations as residuals; the solvers used never
 lose a solution.\footnote{\lean{ContextualFrameWorklist.preserves\_every\_solution}.}
 
+\paragraph{What a conditional row retains.}
+Read two ports of a join. An unknown of the query is shared between
+them; a private unknown of a stored schema is fresh at each port,
+even when both select the same physical row. The output columns and
+remaining equations of one alternative live in a single returned
+frame. They must be instantiated together. For example $F(x,x)=x$
+admits both projections; choosing one before receiving a further
+equation about $F$ can lose an answer.
+
+In any fixed future declaration family, telling two packets to an
+unfinished solver in succession gives exactly the joint column
+instances of solving from scratch with the packets reversed. Each
+solver call can have a different budget, even zero. The proof factors
+one solution through the returned frame and composes back in the
+other direction. For a scan, filtering an ordered list of candidate
+tuples by these instances gives the same subsequence as direct
+portwise matching, including repeated occurrences. This is a law of
+interpretation, not a decision procedure for the residuals or a
+guarantee on enumeration time.\footnote{\lean{ContextualAnswerRefinement.staged\_iff},
+\lean{ContextualOpenQueries.resume\_exact}, \lean{ordered\_scan}.}
+
+Suppose growth inserts tuples without changing the order or contents
+of the old ones. In a fixed target family the old scan then suffices for
+every further packet and every requested result on the chosen columns
+if and only if no added tuple has a joint solution now. An impossible
+tuple stays impossible under more equations. A possible one already
+changes the occurrence list with the empty packet, even if an old
+tuple prints the same value. A different rigid operator at one port
+suffices to exclude a tuple, regardless of contextual fields. The
+test fails for an unknown at the root. This criterion does not cover
+withdrawal of an equation or replacement of an old row.\footnote{%
+\lean{ContextualOpenQueries.reuse\_iff}, \lean{reuse\_of\_head\_clash}.}
+
+\paragraph{A count has a boundary.}
+Suppose two private rows both return \mt{yes}, one with $x=1$ and one
+with $x=2$. A third is waiting for $y$. Telling $x=1$ while the count
+is open must exclude the second row, even though its result contains
+no variable. Telling a fact inconsistent with the parent of the count
+removes the parent itself; a count of zero would be a different answer.
+Relay stages the changes to private rows, suspended branches and their
+callers before installing any of them. A collection can retain the
+domain of its closed assignments to skip disjoint packets. Open values,
+aliases and nontrivial heap images require conservative review. This
+operation does not retract a count already used by another computation.
+
+With 512 early closed rows, eight intermediate packets for the last
+row, then the reply it awaits, the minimum successful interpreter fuel
+fell from 5,268 with per-row review to 660. With closed assignments on
+the early rows, checking every packet against them required 8,853;
+checking their domain first required 4,245. A final packet selecting
+one of those assignments required 4,758, yielding two occurrences
+instead of 513. These are execution-budget measurements, not timings
+or a charge for every memory operation.\footnote{%
+\nolinkurl{benchmarks/relay/refining_counts.py}, including the zero-row control.}
+
 \paragraph{Why the tower ends with $\eta$.} Consider the pattern equation $m(x)\keq n(x)$, where
 $m$ and $n$ are unknowns of function type and $x$ is bound. With $\eta$ it has the principal
 answer $m:=n$. Without $\eta$ the solutions $m:=n$ and $m:=\lambda y.\,n(y)$ are distinct, and
@@ -2061,6 +2116,66 @@ theorem.\footnote{\lean{ProofRelevantRuns.helly}.} Separation of firings does no
 outcomes independent: two operationally separated firings can have correlated
 survival.\footnote{\lean{Interface.KnowledgeTensorCore.SeparatedControls.separated\_yet\_correlated}.}
 
+\paragraph{One simultaneous use of shared resources.}
+Suppose each consumer must take a separate occurrence, while readers
+may share occurrences not taken. A fixed pool with $t$ consumers and
+at least one reader needs exactly $t+1$ copies, however many readers
+there are. With different finite menus the exact test is this:
+partition the readers into groups, replace each group by one demand
+on the intersection of its menus, and ask for an injective selection
+for those demands and the consumers. Some partition passes if and
+only if a joint allocation exists. A given allocation groups readers
+by their actual choices. Conversely an injection gives each reader
+the choice of its group. Hall's condition on finite subfamilies
+applies even for infinitely many ports. If pairwise disjoint read
+menus can be selected so that every read menu includes one of them,
+only these representatives and the consumers need be tested.\footnote{%
+\lean{SharedReads.matching\_iff}, \lean{admits\_iff}, \lean{basis\_iff},
+\lean{one\_pool\_iff}.}
+
+This accounts for positions, not for agreements on the contents of
+messages. The Relay form \mt{Together} assembles the explicitly
+connected roles into one scoped firing. A quick refusal uses one
+group of repeated flat patterns: count even uncertain candidates,
+but require one untaken survivor when there is a read. Passing this
+test never licenses a write. The ordinary matcher must still find a
+joint solution.\footnote{\lean{Ports.Plan.pressure}.}
+With eight takes, seven identical eligible copies and two decoys,
+the minimum interpreter fuel for preparation and preview fell from
+150,716 to 25. With eight copies it rose from 78 to 86. These are
+budgets, not instruction counts or running times.\footnote{%
+\nolinkurl{benchmarks/relay/participant_stock.py}.}
+
+\paragraph{Same selection, new cut.}
+Store the one-based position of each positive conjunct in the
+normalized plan. A written grouped take may supply several such
+positions. At the private world boundary translate positions to birth
+numbers. A stable deletion splits a consecutive run into at most two;
+makes append above the largest number ever issued. A complete replacement
+with no survivor witness gives fresh numbers throughout.
+Revalidation maps births back to positions and restricts positive
+enumeration to these positions; the ordinary scoped matcher still
+checks the bindings, guards and multiplicities. An absence involving
+one row may be tested only on the new suffix. A joint absence is
+tested on the whole store: an old row can join a new one.
+The result is a draft on the current store, not permission to publish.
+
+\paragraph{The price of reading.}
+The chosen firing and an all-witness observation can use the same
+certificate that an index cannot skip a matching occurrence. The
+former writes; the latter does not. On plain bags, a selection with
+no evaluator callbacks can borrow the entry state until the first
+write. With 2,000 edge facts, 400 lookups from the end of the bag,
+each publishing its answer into a separate growing destination, cost
+6,751 million user instructions with eager copies and full scans,
+175 million with borrowing and indexing. A read-only \mt{match}
+cost 46 million. With ten facts the two writing runs cost 177 and
+170 million. For the 400 writes, peak resident memory changed from
+12,668 to 12,248 KiB on the larger bag and from 11,080 to 11,188 KiB
+on the smaller one. These are medians of three complete command runs
+per measure, including input and output, not parallel speedup
+(\nolinkurl{benchmarks/relay/transform_reads.py}).
+
 \paragraph{Every serial order with shared resources.}
 There is a different question from simultaneous firing. Can a community
 reuse one instrument, passing it on between jobs, in \emph{any} order?
@@ -2222,17 +2337,13 @@ on alternate trials (\texttt{benchmarks/relay/retained\_readings.py},
 CeTTa core \texttt{b5f33bab3881}).
 
 \paragraph{A stored binder has two readings.}
-Consider two stored occurrences of a rule returning
-$\lambda i.(v,i)$, one written using $i$ and one using $j$,
-and a third returning $\lambda i.(i,v)$. A scoped query for the
-first pattern finds two occurrences, not one or three. In Relay,
-loaded records can still carry named binders while a live edit
-supplies scoped terms. Matching opens the record in the active
-signature. A withdrawal compares variants of private variables,
-not arbitrary unifiers, and retains the identity of explicit
-captures. A take consumes the selected position in the original
-store. This also explains why using the scoped term as the
-occurrence identifier would be wrong.
+Of three stored rules, two return $\lambda i.(v,i)$ up to renaming
+and one returns $\lambda i.(i,v)$. A scoped query finds the first
+two. Relay's \texttt{match} is the indexed reading case of
+\texttt{transform}. Both run the body once per witness. A quoted body
+returns syntax. A consuming firing rechecks its proposal and removes
+the original position. Opening a rule in the active signature preserves
+its captures but cannot identify its position.
 
 \paragraph{Changing a rule without changing the answer.}
 Consider a pair of total binary natural-number equations. At zero
@@ -2532,6 +2643,44 @@ and its zero equation pass; the open successor equation does not
 hold by conversion. It would take a further proof to use this
 alternative up to propositional equality.
 
+\paragraph{A column for each subterm.}
+Given a one-sorted finitary algebra $M$ on $A$, number the finite
+domain by $d:\mathrm{Fin}(n)\to A$ with a section $c$ satisfying
+$d c=1_A$. Positions need not be distinct values. For each
+$k$-ary operation, tabulate
+\[
+  (i_1,\ldots,i_k)\longmapsto
+     c\bigl(M(f)(d(i_1),\ldots,d(i_k))\bigr).
+\]
+Use a base-$n$ address with the first argument most significant.
+Interpret a term on a family of assignments by projecting a column
+for each variable and gathering the result column at each operation.
+A variable at position $i$ receives $c(d(i))$, not $i$. Otherwise
+the identity function can fail its own equation on a repeated value.
+
+Induction on a bounded term gives the ordinary evaluation at each
+coordinate, followed by $c$. The argument needs no default member
+of $A$. Equality of the columns is equivalent to the law on $A$.
+For a nonempty presentation one may omit variables read by neither
+side. Retain the others in declaration order. Filling the omitted
+coordinates with zero preserves strict address order and gives the
+least extension of every restricted assignment. Thus the first
+counterexample, with all coordinates restored, is unchanged
+(\lean{Columns.digit}, \lean{tail\_digit}, \lean{pointwise},
+\lean{law\_iff}, \lean{first\_restricted}, \lean{reduced\_iff}).
+
+In Relay, \nolinkurl{algebra:check-finite-model} freezes an operation
+only after checking its single-valuedness and closure on each tuple.
+On eight subrelations of the two-point order, eleven semiring laws
+and closure cover 2,290 rows. With scalar lookup the median was
+47,453,920,669 user instructions and 3,847,720 KiB peak RSS; with
+columns, 1,131,564,750 and 77,352 KiB. These are three runs apiece
+including start-up, loading the presentation and producing the result
+(\nolinkurl{benchmarks/relay/equation_columns.py}). On a singleton
+identity law columns used slightly more instructions. The full
+sixteen-relation example covers 17,250 rows with columns; no scalar
+comparison is claimed at that size.
+
 \paragraph{Three readings of a constructor equation.}
 Given the telescope, indices and a clause for each constructor, the
 Relay library \texttt{relay\_family\_equations} retains the executable
@@ -2569,6 +2718,28 @@ runs included admission and a call through each reading. These are
 three-run medians including startup (CeTTa core \texttt{b5f33bab3881});
 the reload excludes prior image construction. No external proof
 service is timed.
+
+\paragraph{A continuation under a question.}
+The \texttt{RequestReplay} presentation in \texttt{Relay.module}
+extends a request language by a stack of frames. A frame binds
+a returned value to a program. If its producer is waiting for
+$q$ with reply binder $y.h(y)$ and read history $r$, the new wait is
+\[
+  \mathsf{Wait}\bigl(q,\ y.\mathsf{Inside}(h(y),C),\ r\bigr)
+\]
+for the entire remaining stack $C$. Substituting $y$ for a frame's
+input would be wrong: $h$ can return its successor, ask a second
+question, branch or fail. The binders of $C$ are distinct from $y$.
+
+The judgment \texttt{review} tests the old producer and composite
+histories against the new table, including reads on failed branches.
+A lost producer read requires revisiting the producer. A loss only
+in the composite permits keeping the producer. Otherwise resume.
+The three cases partition fixed partial assignments
+(\lean{ReviewCut.correct}, \lean{ReviewCut.unique\_decision}).
+Conflicting tables yield no verdict. In \nolinkurl{where_to_resume.metta}
+one edit exhibits all three cases. Replacing and deleting a reply yield
+the same verdict, yet the proof fails at the changed conclusion.
 
 \paragraph{What a strict clause asks of its children.}
 The Relay inspection library derives an indexed family from a group
@@ -2967,10 +3138,862 @@ The dependent rules allow contraction in type comparison, leaving
 argument domains invariant up to the admitted conversion.
 For these two enclosure cases, membership induction, and a mixed
 local context, independent replay at the respective questions
-checked 34 source and 920 dependent proof steps. The latter count
+checked 33 source and 877 dependent proof steps. The latter count
 includes explicit formation. A second check in an empty Lean
 environment uses independently stated target types. These are
 four comparisons, not a proof of a general translation functor.
+
+\paragraph{Selecting a translation before reading out every proof.}
+An inference in \texttt{ExplicitPaths} can translate both an operand
+and the type mentioning it. Different derivations can have the same
+normal result. To request just one, Relay places \texttt{(first)} on
+the selected judgment mode for discovery. The other modes, in
+particular those solving its premises, retain their alternatives.
+This preference also affects recursive uses of the selected mode.
+The receiver reconstructs both output ports and replays the article
+against the original theory. Failure to select a proof does not
+certify absence. The selected proof need not be the first in the
+unrestricted enumeration.
+
+In \nolinkurl{benchmarks/relay/path_translation.py}, a term with
+$k$ fields repeats the witness $\mathsf{refl}\,p$ under a binder for
+a small identity $p$. Its requested type uses the same $p$ at a
+larger carrier. At $k=1,2,3,4,5$ we observed respectively
+$3,6,12,24,48$ candidates. For five fields, median costs over three
+runs, including discovery, replay, native checking and normalization,
+were:
+\begin{center}
+\begin{tabular}{lrr}
+Request & Instructions ($10^6$) & Peak KiB\\
+\hline
+Pull one answer from a search & 17317 & 1412492\\
+Select after discovery & 6665 & 468008\\
+Select during discovery & 1039 & 60320
+\end{tabular}
+\end{center}
+The expected normalized term and its dependent type were checked
+separately, including the changing position of $p$ under the sum
+binders. For the single-answer question $0:\mathsf{Nat}$, selection
+during discovery cost $111$ million instructions against $106$
+million without a preference. These comparisons concern one checked
+result, not proof counts or complete enumeration.
+
+\paragraph{One selection, several recipients.}
+Suppose request $x$ at key $k$ computes $v(x,k)$, and each recipient
+$y$ constructs its own output $d(y,v)$. Retain the first value per key.
+For an observer $o$, the ordered outputs agree with separate calls on
+every finite list if and only if, for all $x,y$ at the same key $k$,
+\[
+  o(d(y,v(x,k)))=o(d(y,v(y,k))).
+\]
+Necessity takes just the list $[x,y]$. For sufficiency, each retained
+value comes from an earlier request at its key. Immediate answers
+without a key bypass the table. Each distinct key incurs exactly one
+call, even across intervening keys.\footnote{\lean{List.BatchMap.exact\_iff}
+and \lean{List.BatchMap.calls\_exact}. For written type checking,
+\lean{InterfaceAbstraction.batch\_exact} and
+\lean{InterfaceAbstraction.batch\_sound}.}
+
+In Relay the key is the closed term \emph{and} its closed type after
+abstracting the required declaration types. Only the selection is
+shared, within one frozen module and budget. Each recipient restores
+its own names and checks the named destination. In
+\nolinkurl{benchmarks/relay/declaration_interfaces.py} we first compared
+the entire ordered packets, including proof articles. The timed runs
+also applied each translated function to reflexivity and checked the
+expected constructor and literal. Three-run medians are shown below.
+\begin{center}
+\begin{tabular}{rrrrrr}
+& & \multicolumn{2}{c}{Instructions ($10^6$)} & \multicolumn{2}{c}{Peak KiB}\\
+Names & Keys & Separate & Shared & Separate & Shared\\
+\hline
+1 & 1 & 428.9 & 429.4 & 41320 & 41320\\
+4 & 1 & 1332.9 & 539.3 & 96332 & 50308\\
+8 & 1 & 2556.8 & 697.2 & 169496 & 63088\\
+16 & 1 & 5068.1 & 1049.9 & 320008 & 91496\\
+8 & 8 & 2698.3 & 2681.8 & 178980 & 178688
+\end{tabular}
+\end{center}
+Giving each constructor a different literal removed almost all the
+saving. The comparison includes preparing the module reader. It does
+not price enumeration, or justify sharing independently sampled answers.
+
+\paragraph{Induction as a checked argument.}
+For an inline elimination, the mathematical module supplies its
+family declaration and the paths through the recursive fields.
+\nolinkurl{relay_principle.metta} builds a function whose arguments
+are the parameters, motive, constructor methods, indices and subject.
+Its body is the original elimination form applied to those arguments.
+The module checks this function at the generated type. Relay adds a
+slot at that type to the closed translation problem, treats the
+elimination as an application, then restores the elimination with its
+original case labels and checks the named target. This checks a use
+of an induction principle without installing new Transform rules per
+family. A bare slot by itself has no computation equations.
+
+In \nolinkurl{indexed_dispatch.metta}, a proof between types must be
+lifted at the index and three constructor occurrences. Two of these
+occurrences are under functions. The result computes to four. Replacing
+it by the constant four preserves that observation but fails replay.
+The second client in \nolinkurl{induction_principles.metta} uses both
+a pair of recursive results and a single result indexed by the first
+projection of a dependent pair.
+
+\paragraph{Equations confined to one bound operation.}
+Consider a proof by reflexivity that folding the natural successor
+over one returns one. This is not a theorem about every operation
+of the induction type. When a named client checks but its ordinary
+abstraction is rejected, the receiver can construct a second question
+in \texttt{ScopedEquations}. For each participating principle it builds
+the constructor equations and asks for typed equality of both sides
+as functions of all their inputs in the receiving module.
+
+The resulting book follows the telescope of the client. A parameter
+adds only a typing assumption. An operation also adds an equation
+table at that fresh variable. An entry uses higher-order binders for
+the operation, its arguments and the constructor arguments. Opening it
+must recover the particular operation, parameters, motive, method
+vector and subject. Only the varying indices may differ by conversion.
+For example, $\mathsf{succ}(\pi_1(0,c))$ and $\mathsf{succ}(0)$
+agree. A second operation at the same type does not inherit the first
+one's table. The \texttt{under} judgment is conditional: replay at
+the interface constructs its own book instead of accepting one from
+the sender.
+
+In \nolinkurl{scoped_equations.metta} the two nested branches reduce
+at a variable $x$ to four successors of $x$. A branch with an unknown
+child instead leaves one successor of an elimination on that child.
+The specialization theorem for open constructor equations establishes
+the syntactic law and its interpretation under checked equations. It
+does not identify the native checker with this presentation or prove
+completeness of conversion search.
+
+\paragraph{A firing after a change of declaration order.}
+The operation and its constructors have names. Their positions in
+the proof need not be their positions in the next library. A typed
+link preserves the meaning of an open term whose names resolve,
+under any further interpretation of the recipient. For a constructor
+firing we need this condition on the call but need not assume it
+again on the residual. A name absent from the call and both sides of
+the selected equation cannot be introduced by binding, feeding the
+two argument lists or opening the recursive calls. Hence a checked
+equation and a resolved call suffice for resolution of the residual
+(\nolinkurl{InterfaceRelocation.knows_residual}). Given a valid family,
+a formed context, the checked equation and the successive typing and
+index equality judgments, the two terms interpreted at the recipient
+are equal at the instantiated result type
+(\nolinkurl{InterfaceRelocation.relocated_step}).
+
+In \nolinkurl{reordered_folds.metta}, a proof-indexed tree supplies a
+field to a fold over a length-indexed sequence. A receiver interchanges
+the two families and inserts an unused definition. It recovers the
+order of the article from its own selected declarations, checks their
+dependencies and rebuilds the equation book. The same article replays
+in both directions with its three explicit path lifts. Changing the
+initial value of the fold instead breaks the source equation.
+
+\paragraph{Selected equations and local definitions.}
+A case label reserves a place in a method vector. It does not by
+itself require the computation equation of that constructor. In
+the selection strategy, the receiver collects constructor names
+in the written client, including the method bodies, in the types
+of selected declarations and in the bodies used for unfolding.
+It constructs and checks the corresponding equations without
+renumbering the methods. The complete table is available separately.
+A proof carries its selection mode, not authority to populate the
+table. Taking a proof from one mode to the other still requires
+replay at the recipient's question.
+
+The two-spine template theorem explains this restriction at the
+level of scoped terms. Specializing the template at the two lists
+of operands must reconstruct the original call, with possible joins
+only at the varying indices. The resulting row and residual are
+unique. A table covering the initial terms and closed under the
+names of its retained templates suffices for forward reductions
+when the index comparison commutes with substitution. This is a
+sufficient condition, not a proof of the implementation of name
+collection or the entire proof engine.
+
+\paragraph{What can be supplied before a call?}
+An application can supply a domain for a lambda that would not
+synthesize a type in isolation. The \texttt{supplied} judgment
+collects operands on the left spine and checks the body under its
+binders. An inner application supplies its operands before the
+outstanding ones. The last supplied operand must meet a bare
+binder; a written final domain belongs to the ordinary application
+rule. In either case unused arguments must check. The reader uses
+the compiled field and judgment sorts: the same lambda syntax can
+denote an object of sort \texttt{Term} or bind the argument of a
+higher-order field.
+
+The \texttt{specialize} judgment infers the type of the original
+call and records both the number of prefix contractions and the
+length of the untouched suffix. Its article cannot be replayed
+with a further reduced result, even one equal by conversion.
+If the exact result loses a domain needed for synthesis, the receiver
+may reconstruct an annotated reading and check it separately
+(\nolinkurl{applied_spines.metta}). The article is about the exact cut.
+
+\paragraph{Taking a prefix in a module.}
+The \texttt{cutUnder} judgment enters a local book of parameters,
+operations and visible definitions. It checks each visible body at
+its declared type and installs two local premises. Conversion can
+use its equation; the prefix rule can follow it at a function head.
+An arbitrary conversion step is not a license to count another
+application. The outside-in derivation peels exactly the supplied
+prefix when the head-first procedure can run it
+(\nolinkurl{ScopedPrefix.peel_iff}). The suffix remains attached.
+
+The receiver abstracts selected names into one telescope, reads the
+result under the same binders and checks that abstracting it again
+recovers both output ports. The native proposal distinguishes a name
+whose type matters from a body that must compute. For example, an
+opaque proof of $0=0$ at the carrier $\mathsf{Scalar}$ need not
+be inspected, but forming its type can require the equation
+$\mathsf{Scalar}=\mathbb N$. Conversely applying a function can
+require its body even when checking the use requires only its type.
+The proposal selects what to attempt, not what is true.
+
+\paragraph{Reusing an application derivation.}
+If the method checks before the remaining operands are known,
+derive \texttt{cutUnder} once with empty suffix. Use its result type
+to check the later operands in order. Append each argument to the
+exact residual without contracting it. Keep a second reading with
+an ascription at the function boundary, where its domain and result
+family are still available. A receiver must reconstruct the question
+from its own call, replay the method and check the new arguments.
+An edited rule can invalidate the article even if it gives the same
+score at the point used by its proof. The two functions in
+\nolinkurl{late_witness.metta} agree there and differ at one.
+
+A product can emerge after an argument has been supplied. The
+\texttt{expose} premise of \texttt{Ask} concerns the operator
+type, not a normalization of the whole call. For instance the term
+$\mathsf{fst}(\mathsf{pair}(\Pi x:A.B,u))$ exposes $\Pi x:A.B$
+without simplifying $B$. The checked argument reader
+\texttt{type:spine} distinguishes such an opening from a written
+product, where the previous type already supplies the binder.
+Recording the whole remaining telescope on each argument took
+$43{,}941$ bytes of printed output for a constant function with
+$96$ natural arguments. Recording just each argument and its domain
+in this case took $1{,}653$ bytes. This counts the printed observation
+including its final newline, not allocated storage or execution time.
+A chain of computed products may still have large readback. The
+calculus comparison includes projection, beta reduction, identity
+elimination and the natural-number recursor under contextual
+definitions; it does not validate every native eliminator.
+
+\paragraph{A comparison requires a type.}
+In \nolinkurl{Dependent.module}, \texttt{agrees} requires formation of
+the proposed type and checking of both operands. Only then does
+\texttt{compareAt} inspect a function at a fresh variable or a
+dependent pair in order. At identity, two reflexivity introductions
+may be compared through their subjects. The rules do not identify
+arbitrary neutral proofs. Comparing a function does not rewrite
+its quotation.
+
+For applications with a shared head, \texttt{commonCall} checks
+each pair of operands at the current domain and opens the body
+at the left operand. If the result is to serve as a type, the
+synthesized type must expose a universe. If it is to serve at
+a requested comparison type, the result must be usable there.
+The corresponding typed application law follows by successive
+application congruence and preservation
+(\nolinkurl{ComparisonPlan.shared}, \nolinkurl{call_at},
+\nolinkurl{family}). The explicit-path profile admits the short
+common-reduct derivation and a directed comparison at exposed
+carriers. It does not import the implicit raising of identity
+evidence. The presentation remains partial; the mathematical
+argument is not a completeness theorem for discovery.
+
+\paragraph{Comparing blocked eliminations.}
+The shared premise \texttt{sameElim} retains a result type
+for later arguments and projections. For natural recursion it
+compares the two step methods under a fresh $i:\mathsf{Nat}$
+and $h:M(i)$. For path induction it opens the motive at a fresh
+$y:A$ and $p:\operatorname{Id}_A(x,y)$, checks the method at
+reflexivity, and compares the actual endpoints and paths.
+Displayed domains have to check before opening. The caller
+\texttt{agrees} still checks the common type and both inputs.
+
+In the parameterized calculus with complete algorithmic equality
+and its formation and reduction laws, equal neutral applications
+of declared constants have the same head. Their argument lists
+align in order at the successive domains instantiated on the
+left (\nolinkurl{NeutralArguments.neutral_inputs}). All argument
+comparisons use one formed context extension and one injective
+renaming: a function comparison may have introduced fresh
+variables. This is not a cancellation principle for arbitrary
+computations. Two recursions at zero can agree while their
+step methods differ.
+
+\paragraph{A fixed operation with varying indices.}
+In \texttt{ScopedEquations}, the \texttt{aligned} premise starts at an
+identical operation prefix. Each further application exposes the next
+domain from the generated call, checks the two inputs and compares
+them at that domain. Only the declared number of indices may differ.
+The subject remains fixed. An interface can therefore justify a
+function index by typed $\eta$ without rewriting a quoted function
+or disclosing the function body.
+
+The comparison can open a visible lambda prefix using the same
+\texttt{peel} judgment as partial evaluation. Requiring a positive
+cut prevents a vacuous recursive comparison. For $k$ visible beta
+steps, lifting each individual step through the remaining
+applications gives $k(k-1)/2$ uses of operator congruence in addition
+to the $k$ contractions (\nolinkurl{PrefixWork.expand}).
+Opening that prefix in a formed target preserves checking in both
+directions (\nolinkurl{PrefixWork.target}). The argument concerns
+visible lambdas, not unrestricted unfolding of names.
+
+With 24 function indices, the wide example in
+\nolinkurl{check_clock_indices.py} produced 259 proof rows including
+assumptions, against 603 in the first typed implementation.
+The final article still had 3,753 term entries. A shorter sequence
+of inferences does not imply linear storage, nor does the shortcut
+license a different answer to a one-step question.
+
+\paragraph{A sequence of dependent questions.}
+The \texttt{ask} rule now serves ordinary application and
+\texttt{course}. It exposes the product at the current type, checks
+the operand, and opens the binder with that operand. The course
+retains the domain questions in order and returns the unreduced
+result type. A projection may have to reduce its subject, and an
+induction may have to compute its discriminant, before the head
+is known. The transport of a dependent pair can now also project
+from a computed call, not just from the constructed pair.
+
+In \nolinkurl{ask_in_order.metta} the base case separates two
+observations. The native reader retains an application of the
+motive where the authored rule has already opened its binder.
+When these types differ, the receiver can demand a second article
+for the actual contraction at the inferred universe, in addition
+to native comparison at that universe. Equal normal values would
+not determine such a step. Both articles must replay.
+
+For sixteen identity questions the ordinary and shared derivations
+had the same $226$ steps, rule choices, premise links and output ports.
+Their serialized sizes were $155{,}654$ and $36{,}829$ bytes.
+Discovery and conclusion replay including process setup used
+$1{,}016$ and $930$ million user instructions and peaked at
+$88{,}792$ and $91{,}088$ KiB respectively (medians of three,
+\nolinkurl{benchmarks/relay/selection_articles.py}). The smaller
+article did not reduce peak memory in this case.
+
+\paragraph{Questions under declarations.}
+The two observations \texttt{HeadCut} and \texttt{LastInputs}
+enter one declaration frame. The former asks for a residual and
+its type. For the latter, \texttt{AskClient} peels the specified
+number of outer applications, preserving the order of the
+arguments and any applications already in the head. It derives
+the domains in sequence and returns the head and a product
+encoding the instantiated domains and final type. A classifier
+can itself require a computation to expose a universe.
+
+In \nolinkurl{branch_questions.metta} a step asks for evidence
+before a choice, whereas a branch can ask for a choice before
+the evidence. At a function-valued child the chosen input
+determines which subtree to inspect. The same rules use the
+local equations of the declared tree, without an evaluator
+specific to this tree. The receiving module reconstructs the
+written question and its declarations, then replays the
+derivation. A different written head can be refused even if it
+elaborates to the same applications. A missing equation may
+instead leave discovery pending. This tests the question
+sequence, not just the value computed at its end.
+
+\paragraph{Interpreting the operation as an argument.}
+In \nolinkurl{reading_paths.metta}, the receiving signature has no
+declaration for the source path family. The existing declaration
+frame abstracts the family, its constructor and the generated
+eliminator. Substitute the supplied values under the original
+binders, in dependency order. Check their types and, separately,
+each constructor equation with the parameters and methods still
+bound. If a constructor field type itself uses an earlier operation,
+that operation's equations must pass too. The receiver checks the
+image of each submitted typing judgment; an unassigned source
+name cannot fall through to a coincidentally named target constant.
+
+For twelve distinct reflexivity clients, constructing one such
+reading and reusing it took $492$ million user instructions and
+$45{,}620$ KiB peak, versus $1{,}415$ million and $121{,}604$ KiB
+for separate readings. For one client both cost about $304$ million
+instructions. These are medians of three whole-process runs, including
+the first admission. The comparison checks the full translated
+records and equations before timing the normalized answers
+(\nolinkurl{tests/relay/check_models.py}, option \texttt{--bench}).
+
+\paragraph{Reusing a local judgment.}
+The reader in \nolinkurl{which_proof_survives.metta} retains a
+checked observation and the scoped problem which justified it.
+A visit reconstructs the recipient's application prefixes, selected
+declaration order, visible bodies, induction equations and exact
+ports. Only agreement on the entire problem permits local reuse.
+The recipient issues its own stamp and reports the current suffixes.
+An imported record instead requires replay before such a reader
+can be constructed. Passing the full article through the comparison
+is unnecessary; its selected dependencies suffice to pose the question.
+
+For twelve additions of unrelated declarations to one branching
+example, checking afresh by replay at each destination took
+$20{,}246$ million user instructions and $1{,}263{,}000$ KiB peak.
+Local reuse took $7{,}237$ million and $569{,}640$ KiB. These
+are medians of three whole processes including the original
+discovery. The comparison requires identical destination
+records and canonical serializations and charges neither route
+for a second check at the origin on each edit
+(\nolinkurl{tests/relay/check_retained_courses.py}, option
+\texttt{--bench}). The gain does not apply when a visible change
+requires a new derivation.
+
+\paragraph{Reusing only part of a group.}
+A portfolio stores separate proofs of groups under their respective
+declaration frames. The recipient reconstructs the accepted prefix of
+every request. An unchanged local module can project a stored group
+directly. A different module must first reconstruct the same scoped
+problem for that group. Imported derivations require replay. New
+requests with the same written head are grouped for discovery; this
+is a search policy, not a rule of inference.
+
+For sixteen dependent calls and ten successive replacements of one
+operand and its witness by previously unseen inputs, rebuilding one
+joint proof each time took $16{,}714$ million user instructions and
+$1{,}523{,}024$ KiB peak. Retaining groups took $4{,}492$ million
+and $391{,}196$ KiB. When all six requests alternated together for
+six edits, the retained version instead cost slightly more on both
+measures. These are medians of three processes per route, including
+the initial discovery. The comparison requires the same stamped
+ordered claims and stopping observations, not the same derivation.
+It does not include exporting to another recipient
+(\nolinkurl{tests/relay/check_portfolio.py}, option \texttt{--bench}).
+
+\paragraph{Cutting a joint proof.}
+For a locally discovered shared article of \texttt{ScopedEquations},
+\nolinkurl{without_the_middle.metta} requests the third client and
+two copies of the first. The reader projects the input, selector and
+two output ports together, through the original declaration binders.
+A split retaining one child refers to that child's proof.
+A split retaining both children keeps their order.
+The reader follows premise citations from the new root and term
+references from every retained sequent and hypothesis. In each
+table the greatest pending position can be closed permanently:
+every edge points strictly backwards. Its new address is its rank
+among retained positions. The ordinary checker must replay the
+proposal at the requested conclusion. If dropping a client also
+drops the only use of a declaration, the old frame can fail this
+test; a separate search may still produce a proof.
+
+This operation avoids discovery, not necessarily work.
+Including the original proof and recipient replay, projection used
+$836$ million user instructions against $737$ million for fresh
+extraction on the ticket group. On the higher-order tree group
+the corresponding costs were $14{,}927$ and $10{,}068$ million,
+with peaks $1{,}030{,}156$ and $722{,}428$ KiB. These are medians
+of three processes per route
+(\nolinkurl{tests/relay/check_projection.py}, option \texttt{--bench}).
+Rebuilding and checking a shared proof in this representation
+does not by itself give a cheaper implementation.
+
+\paragraph{Taking a step without choosing a reply.}
+In \nolinkurl{ExperimentPlans.module} the judgment \texttt{front}
+stops at the next measurement. For example, if the first plan
+$p$ exposes a question $q$ and body $b$, sequencing $p$ with
+$k$ exposes
+\[
+  \mathsf{AwaitReply}(q,\lambda r.\,
+    \mathsf{Seq}(b[r],\lambda x.\,k[x])) .
+\]
+The two binders serve different purposes. Substituting the
+reply for $x$ would bypass the computation of the intermediate
+value. The \texttt{resume} rule requires the policy judgment
+for this question and reply before opening the first binder.
+A completed first plan opens the second binder; a halted one
+discards it. No rule enumerates future branches in advance.
+
+In the typed semantics a source rewrite preserving the full
+request tree preserves the tree left after any accepted history
+(\nolinkurl{ExperimentPlans.Frontier.residual}). It need not
+leave identical source syntax. The live client in
+\nolinkurl{experiments_in_flight.metta} checks the type again
+after resumption. This test of the authored rules is separate
+from the semantic theorem.
+
+\paragraph{Different constructor vocabularies.}
+For a name map $h$, transport the stored constructor name and
+all constants in the scoped template, leaving the variable
+addresses intact. For all prepared tables, moving before a
+substitution and dispatch agrees with moving the result afterwards
+exactly when $h$ is injective and the two index tests agree on
+mapped inputs. A one-row table detects a collision of constructor
+names. A one-index row detects any difference between the two
+tests (\nolinkurl{FamilyAlignment.preserves_iff}). A particular
+programme may observe less.
+
+At a fixed order of methods, compare the declared parameter and
+index boundaries, the field paths, the labels and both sides and
+type of the open equations. This can be done before the future
+inputs are supplied. Packing a template, opening it with methods
+and then supplying later values commute with this renaming.
+For valid aligned declarations every target constructor step
+comes from a source step and conversely
+(\nolinkurl{FamilyAlignment.layers_iff}). In the listening example
+the target table can be read in reverse. A different child index
+preserves the whole left side of the rule but changes the recursive
+call on the right (\nolinkurl{DialogAlignment.same_left},
+\nolinkurl{fixed_child_refused}).
+
+For the listener at zero the translated client occupies $358$
+bytes rather than $1{,}666$ for the general interpretation by
+application. For $24$ calls, requiring exact round trips cost
+$2{,}825$ million user instructions and $240{,}176$ KiB peak,
+against $1{,}575$ million and $128{,}524$ KiB for the general
+reader. These routes agree on the measured numeric answers but
+have different obligations. Compactness is not a speedup
+(\nolinkurl{tests/relay/check_alignment.py}).
+
+\paragraph{One scope, multiple exact observations.}
+The \texttt{Alongside} selector pairs two observations only after
+entering the common declaration frame. The two leaves still
+recover their own argument boundaries, domains and result types.
+The \texttt{BothClients} rule is independent of the family. For
+six distinct calls on a tree with a function-valued child,
+discovery and replay used $6{,}441$ million user instructions
+and $507{,}128$ KiB peak together, versus $22{,}670$ million
+and $1{,}595{,}532$ KiB separately. For twelve calls the ratios
+were $4.57$ and $3.93$ respectively. For a single call both
+routes cost about $3{,}939$ million instructions. A mixed set
+of six, including a failed operand, gave ratios of $3.01$ and
+$2.79$. The comparison requires the same stamped questions,
+written conclusions, orders and stopping observations, not the
+same proof tree or success at all search budgets. Both comparisons
+use medians of three whole processes including setup
+(\nolinkurl{tests/relay/check_course_groups.py}, option
+\texttt{--bench}).
+
+In \nolinkurl{benchmarks/relay/method_arguments.py}, twelve distinct
+input pairs cost $15.96$ billion user instructions with separate
+derivations and $1.42$ billion with one prepared method. Peak memory
+fell from $1{,}149{,}232$ to $114{,}784$ KiB. Both routes returned
+the same signature, source call, unreduced expression and written
+type. For a single input the costs were close ($1.43$ versus $1.37$
+billion). For a different question, asking just for the twelve
+normal results, direct normalization used $0.22$ billion instructions
+against $1.46$ billion with preparation. These are medians of three
+whole-process runs including setup, not a general speedup for
+evaluation.
+
+\paragraph{Credit follows the questioner.}
+Give one task $m$ turns. A successful request firing replaces the
+previous question and consumes one turn before the calculation.
+Thus an unsuccessful check or a change of strategy cannot refund
+the turn. Stopping and publishing are distinct terminal firings.
+In the deferred presentation a grant and a separate proposal are
+needed. Two drafts made at the same cut cannot both commit, even
+with distinct rights (\nolinkurl{TaskCredit.competition}).
+
+Project a schedule to its successful actions and the interpretations
+at those actions. The resulting schedules are exactly those of the
+task rules, with fresh grants and tickets available for the converse.
+In particular a publication follows a list of paid questions; it
+concerns the last question, with remaining allowance equal to $m$
+minus the length of the list. At most $m+1$ actions succeed, sharply
+(\nolinkurl{TaskCredit.schedules}, \nolinkurl{sent_iff},
+\nolinkurl{allowance}, \nolinkurl{sharp}). This is a bound on
+successful transitions, not a deadline for unanswered requests.
+
+In \nolinkurl{revising_intention.metta} two readings change, an old
+witness is replaced, and then the advisor changes its own sampling
+rule. The previous proof fails replay and another turn establishes a
+new method. Withdrawal after preview prevents the write. In a separate
+twelve-question comparison, charging both strategies for the task,
+all questions, answers and the final task state, local method reuse
+took $626$ million user instructions and $59{,}112$ KiB peak memory
+against $3{,}824$ million and $331{,}980$ KiB for fresh discovery.
+One question cost about $525$ million either way (three-run medians,
+\nolinkurl{benchmarks/relay/intentions.py}).
+
+\paragraph{A worker that loses its turn.}
+An outstanding proposal can delimit the lifetime of a computation
+without being consumed by the computation. Testing the grant, ticket
+and data cut is equivalent to asking whether that proposal could
+publish now (\nolinkurl{GuardedWork.borrow_iff}). Once that test
+fails after issue, monotonicity of the clock, spent tickets and
+revocations makes the refusal permanent. Each successful task action
+advances the cut, even on a repeated question. Thus after a new turn
+the previous guarded machine takes zero further steps, for any local
+state that may have resulted from intervening input
+(\nolinkurl{GuardedWork.no_late_effect}, \nolinkurl{after_turn}).
+This concerns one worker, not a rollback of the effects of completed
+instructions.
+
+For a continuously runnable job in a rotating queue, let $d$ be the
+number of jobs ahead of it. Other cancellations reduce or preserve
+$d$; a new arrival at the back cannot increase it. Each visit to a
+different head reduces $d$ by at least one. With width at most $w$
+and a positive allocation to this job whenever visited, $wk$ visits
+supply at least $k$ dispatch opportunities. For independent workers
+their projected history through $k$ opportunities is the same guarded
+prefix as for an uninterrupted allocation
+(\nolinkurl{RotatingService.service}, \nolinkurl{by_deadline}).
+This is not a bound on elapsed time. The runtime can separately limit
+semantic fuel: one atomic instruction can exceed a particular fuel
+allowance even when the dispatch scheduler offers it a turn.
+
+\paragraph{A visit through nested requests.}
+A scheduled caller may itself be waiting for another computation.
+In \nolinkurl{borrowed_turns.metta}, a desk requests a page from
+a listener to a silent radio. A limit on outer instructions alone
+cannot bound the work of the listener. Under
+\texttt{(Dispatches tree 80)} the request can instead remain pending;
+a different alternative returns \texttt{ready}. A scheduler pause
+does not manufacture an empty reply inside the programme.
+
+At the return boundary, list the permissions $b_0,\ldots,b_{d-1}$
+from the innermost caller outwards. After discharging $i$ callers,
+delivery is permitted exactly if $c\leq i$, where $c=0$ if all
+passed, and otherwise $c$ is one plus the largest failed index
+(\nolinkurl{BorrowedVisits.cut_le}, \nolinkurl{at_return}).
+Thus one sweep replaces repeated checks of all suffixes.
+At depth $d$ exactly $d+1$ codes are necessary and sufficient:
+each number of inner refusals followed by outer permissions has
+a different first permitted return
+(\nolinkurl{cut_bound}, \nolinkurl{necessary}).
+This does not encode reasons for refusal, restore a cancelled
+capability or predict a later visit. A firing remains indivisible.
+
+\paragraph{Before the constructor is revealed.}
+One can stop between the two occurrences of \texttt{pass} in
+\texttt{UseEquation}. For each available row store its remaining
+template and the number of varying indices. The operand list
+already supplied can itself contain variables. Substitution acts
+on the stored template and the call; it does not change the
+delimiter marking the end of the operands. Resume by reading the
+subject spine and testing the reconstructed call, including any
+newly possible index joins. For the mathematical constructor rules
+this realizes, and only realizes, the source layers after substitution
+(\nolinkurl{ConstructorFiring.refine_iff}). A table chosen just from
+the constructor names already in the question can be too small.
+The exact requirement for a family of permitted inputs is coverage
+of all labels those inputs can enable
+(\nolinkurl{ConstructorFiring.frontier_iff}).
+
+Relay exposes two routes. In \texttt{ScopedEquations} the judgment
+\texttt{layer} enters the local book under the declaration binders
+and uses \texttt{application}, \texttt{operands} and
+\texttt{instantiate} to derive the next expression. It stops before
+applying the chosen method. A receiver reconstructs this problem and
+replays the article at the stated result. A bare lambda occurring
+as the function of an application must still be a term. Losing this
+distinction changed the conclusion when reading a returned method.
+Substituting its final normal form for the next expression also
+fails replay, even when both compute the same number.
+
+The second route prepares the methods explicitly. Fresh variables
+stand at the ignored index positions. Reclosing over the operation
+alone checks that none escapes into the stored continuation.
+The runner is pinned to its mathematical module. It checks the
+applied principle, the input and conversion to the result, but
+does not issue a Transform article. In \nolinkurl{dispatch_tree.metta}
+the recursive field of a fan is a function. Its recursive argument
+to the method must itself bind the probe, and apply the field to
+that very probe. The prepared term and the replayed conclusion agree
+on eight distinct trees, including trees with opaque children.
+
+For these eight subjects, preparing once took 535 million user
+instructions and 46,324 KiB peak memory, against 2,748 million and
+202,476 KiB for eight separate preparations. There was no material saving
+for one subject. For eight different depths the corresponding costs
+were 565 million and 46,776 KiB against 2,752 million and 202,384 KiB.
+These are whole-process medians of three runs of
+\nolinkurl{benchmarks/relay/constructor_steps.py}. The comparisons
+ask for the same next expression, not a normal form or a portable
+proof. They do not measure subsequent evaluation of the children.
+
+\paragraph{Changing a sibling method.}
+Consider a fold with a stop method and a tick method. Changing
+only stop can change the very next expression at tick: the recursive
+call takes the whole vector of methods. In \nolinkurl{fold_revision.metta}
+the retained object therefore has two levels. Restore the recursive
+operation under the method binders, keeping the slots with their
+scoped term. A fresh copy of the slots receives the current arguments.
+If the arguments have not changed, the instantiated rows can be
+used directly. On either route the receiving module checks the
+principle, its equations and their application. Changing the family
+or the written order of the methods calls for a new compilation.
+
+For sixteen versions of a fold with a function-valued child,
+changing a referenced definition cost 1,011 million instructions
+and 53,092 KiB with retention, against 4,745 million and 348,932 KiB
+preparing afresh. Changing a leaf method as well cost 1,084 million
+and 55,612 KiB against 4,770 million and 349,348 KiB. For one version
+retention cost slightly more instructions. These medians of three
+whole processes include module creation, the initial preparation
+and the full stamped next expressions
+(\nolinkurl{benchmarks/relay/fold_revision.py}).
+
+When a named definition is needed for computation, a second
+abstraction exposes selected bodies and includes their dependencies.
+At each declaration, place the remaining operations used by that
+declaration immediately before it, preserving their order. Reserve
+the rest for later declarations and the final client. At every
+prefix the operations introduced are a permutation of the stock
+filtered by demand in that prefix, including repeated occurrences.
+If an operation can only be supplied after certain earlier
+declarations, this placement works whenever any placement meeting
+those deadlines can work
+(\nolinkurl{FirstUsePlacement.by_prefix}, \nolinkurl{feasible}).
+The rule \texttt{WithBody} checks the body at the name's type and
+adds its contraction before checking the later domains. No such
+rule is generated for opaque definitions. For example, folding a vector of length one uses the
+induction operation in the body of the fold, even though the client
+mentions only the name. A change to the body can invalidate the
+article without changing the answer on this particular vector.
+For a proof by identity elimination, either motive binder may
+retain an explicit domain. The second domain is checked in the
+extended context and the existing elimination judgment checks the
+opened motive. In \nolinkurl{parameter_fold.metta}, mapping the
+identity over a vector of arbitrary length gives the original
+vector. Exchanging the two inputs in an ordered fold fails even
+though it would preserve a commutative observation.
+
+\paragraph{A stack of outstanding questions.}
+Relay can ask for the same typed judgment or the same outer step
+with different bodies hidden. The proof finder proposes a support;
+the receiving rulebook must still derive the exact conclusion.
+An exclusion that could yield a new minimal support must hit each
+known support. Branch on the first permitted hit, leaving the
+preceding names available. Even when a question hits several names
+in a support it occurs in exactly one child
+(\nolinkurl{ExclusionSearch.Region.partition}).
+
+For $n$ known supports of width at most $d+1$, a depth-first
+search from one region keeps at most $1+dn$ pending regions. Each
+descent through a support settles it for descendants and adds at
+most $d$ siblings. A revision can instead start with several
+regions; replace one by their number. Between revisions, if $k$
+distinct names occur in the supports reached, each proof attempt
+removes at least one of at most $2^k$ questions. These bounds count
+regions and questions, not bytes, proof size or cost of deciding
+a question (\nolinkurl{Exploration.space}, \nolinkurl{Exploration.cost}).
+
+For the first question on 256 independent pairs, continuing the
+scan and using forced hits took 110 million user instructions and
+19,908 KiB peak memory, against 4,519 million and 341,952 KiB for
+rescanning and testing individual deletions. The gain concerns
+question selection. For two edits of a pair of equality proofs,
+including article checks, the retained search used 3,205 million
+instructions and 219,560 KiB versus 2,863 million and 246,984 KiB
+starting afresh. These are whole-process medians of three runs of
+\nolinkurl{benchmarks/relay/revised_reasons.py}.
+
+\paragraph{Which definitions must compute?}
+The native \texttt{type:uses} query tries omissions on private
+declaration links. It tests the client and the implementations it
+opens, not the normal form printed for the user. This proposes a
+set of names. The receiving module supplies the actual declarations
+at those names; replay checks the reconstructed question. A proof
+using an abstract function at an index computed by a fold survives a
+change to the function, even though its concrete result changes from
+one to two (\nolinkurl{mixed_laws.metta}). Changing the offset used
+by the fold instead breaks the theorem.
+
+For twelve numerical reports used by type only, plus one definition
+that had to compute, including every body took 2223 million instructions
+and 150360 KiB peak memory. Automatic selection took 842 million
+and 73172 KiB; specifying the set by hand took 843 million and
+72824 KiB. When all six extra bodies had to compute, selection
+took 653 million versus 646 million for the full reading. These
+are three-run whole-process medians
+(\nolinkurl{benchmarks/relay/definition_demand.py}).
+
+\paragraph{Exposing a neutral spine once.}
+When the operator was neutral, head reduction used to normalize
+the entire operator. Normalizing the exposed application then
+visited the same operator again. For a chain with constant-sized
+normal arguments this contains two traversals of each shorter
+prefix. The revised checker keeps the exposed discriminant
+of each stuck elimination. A second traversal finishes the other
+fields without restarting head search along the exposed path.
+Quotation still stops normalization. Argument checking precedes
+the decision to use an argument.
+
+The table gives whole-process medians of three runs of
+\nolinkurl{benchmarks/relay/neutral_spines.py} using the same
+libraries on both binaries. The first rows check the entire normal
+form of an open function; the last two check the original and
+translated statements of a fold at the last of sixteen constructors.
+Both selection modes require every method.
+\begin{center}
+\begin{tabular}{lrrrr}
+ & \multicolumn{2}{c}{Instructions ($10^6$)} & \multicolumn{2}{c}{Peak KiB}\\
+ & Before & After & Before & After\\
+\hline
+Two applications & 2.30 & 2.30 & 10184 & 10016\\
+Twenty applications & 1346.35 & 3.13 & 9944 & 10160\\
+Twelve calls with projections & 773.00 & 3.19 & 10544 & 10016\\
+Sixteen methods, all equations & 16472.48 & 6601.09 & 517768 & 517876\\
+Sixteen methods, focused & 12269.08 & 2402.87 & 211652 & 212200
+\end{tabular}
+\end{center}
+Here the reduction in peak memory comes from equation selection.
+The traversal change alone makes little difference to peak memory.
+The smallest call barely changed. On the separate repeated function
+test in \nolinkurl{benchmarks/relay/normalize.py}, the five-run
+median \emph{increased} from 200.83 to 203.08 million instructions.
+These costs concern particular terms and one constructor family,
+not general proof search.
+
+\paragraph{Sharing terms within a selected proof.}
+Transform can write a dictionary with backwards references. For
+selection, the Relay reader expands just the output operands of the
+last sequent under a work allowance. The ordinary judgment reader
+checks the entire dictionary and proof against the reconstructed
+conclusion. The two forms had equal outputs, rule order and premise
+links. The table gives three-run medians including discovery and
+replay, ordinary then shared
+(\nolinkurl{benchmarks/relay/selection_articles.py}).
+\begin{center}
+\begin{tabular}{lrrrr}
+Case & Steps & Bytes & Instructions ($10^6$) & Peak KiB\\
+\hline
+$0:\mathsf{Nat}$ & 8 & 1059 / 1017 & 162.8 / 163.3 & 23200 / 23440\\
+Dispatch & 1394 & 2285086 / 542741 & 5340 / 2346 & 229136 / 145024\\
+Trail & 1026 & 1894208 / 490988 & 5440 / 3091 & 244800 / 186928
+\end{tabular}
+\end{center}
+For twelve distinct trail arguments, replaying on each call used
+$20.70$ billion instructions and $1{,}009{,}832$ KiB. Preparing the
+checked function once used $4.64$ billion and $204{,}436$ KiB.
+Manually moving replay and the module reviewer outside the loop
+already achieved $4.63$ billion and $204{,}456$ KiB. The prepared
+interface packages this discipline, not a further speedup over it.
+The costs include one initial translation and checking each application
+(\nolinkurl{benchmarks/relay/induction_methods.py}).
+
+\paragraph{Specializing the statement rather than its value.}
+An instance of the open equation should still mention the fold.
+The prepared operation checks each argument at the current domain
+and substitutes it into both the term and its written type. Both
+the source and translated instances must check. In
+\nolinkurl{benchmarks/relay/equation_instances.py}, all policies
+produce the requested unreduced equations for the first $n$ natural
+inputs. Costs include the initial translation; the receiver column
+also charges a separate replay on import. The manual program uses
+the known single binder. Three-run medians in billions of instructions:
+\begin{center}
+\begin{tabular}{rrrrr}
+$n$ & Ground batch & Receiver & Local plan & Manual\\
+\hline
+1 & 1.60 & 2.69 & 1.70 & 1.70\\
+4 & 6.03 & 2.69 & 1.71 & 1.70\\
+12 & 18.39 & 2.72 & 1.74 & 1.72
+\end{tabular}
+\end{center}
+For twelve inputs the respective peak memory costs in KiB were
+$1{,}466{,}744$, $209{,}032$, $146{,}120$ and $146{,}204$.
+For a single ground statement, selecting its proof directly cost less.
+These are costs of producing the same written instances; they do not
+give the same collection of independently discovered proof articles.
 
 \paragraph{Interpreting the same article a second way.}
 The judgment \texttt{denotes(PairSet(a,b))} binds two descriptions
@@ -2991,6 +4014,146 @@ On 33 equality, inclusion and membership requests it accepted the
 reported bits and refused every opposite bit. An exchange of operands
 preserved the article precisely for identical scoped operands.
 A failed formation search is not a negative membership answer.
+
+\paragraph{From a bound premise to a checked method.}
+For a different use of the same proof traversal, read just the
+constructor declarations of an installed language. Generate a fresh
+scope judgment for each sort. Under a binder, introduce a fresh name
+with a local hypothesis. At a sealed field first change the stage
+used for those hypotheses. The evidence reader treats an assumption
+as a leaf and retains the ordered vector of parents. Two fields may
+cite the same row. The term $\lambda x.\,x\,x$ thus has two variable
+occurrences even when the proof of lookup is shared.
+
+The mathematical proof tree for these rules records the local
+assumptions, the stage selected at each port and the proof at each
+typed premise position. Reconstruct the subject upwards. Lookup sees
+a local exactly at its recorded stage. On a reset choose a stage
+absent from \emph{all} the old assumptions, then introduce the field's
+own binders. Merely changing stage fails: the sequence $0,1,0$
+would let $\lambda x.\,\mathrm{Seal}(\mathrm{Seal}(x))$ pass.
+The image of the trees is exactly the terms admitted by the
+field policy; for the literal-name calculus each has a unique
+source term (\lean{Stages.exact\_image}, \lean{Quotation.source\_iff},
+\lean{two\_resets}). A proof can be interpreted with values only
+for the visible locals. Two proofs of the same subject, even at
+different policies, have equal values in the same model if the
+inputs agree wherever both are visible (\lean{Stages.run\_eq},
+\lean{common\_meaning}). A hidden sort can be empty. This concerns
+the mathematical rules, not the parser, proof storage or a
+particular fresh-name allocator.
+
+Relay's \texttt{derive} module assigns values and dependent properties
+to the sorts. It generates an obligation for every operator reachable
+by sort from the selected root, including unused operators. A binder
+contributes a pointwise proof taking local values and evidence about
+them. The native dependent checker checks these obligations. A separate
+reader reconstructs the value and property of the requested term,
+then checks the submitted proof at that property without the original
+method table. These tests are separate from the mathematical lifting
+and comparison theorems (\lean{Displayed.lift}, \lean{Related.compare}).
+They do not prove that the compiler or the native checker is sound.
+
+For one entry sort in each of twelve profiles two generated methods
+choose the first and last leaf. This checks 293 operator obligations
+per direction, counting shared declarations in each profile. The
+two routes in the example above disagree even on an identical leaf.
+The Relay proof transports an inhabitant along a supposed identity
+between the left and right injections into the empty type.
+
+Preparing the two readers once per immutable interpretation leaves
+each scope check, derivation and replay in place. On sixteen distinct
+dependent case terms, preparing once rather than afresh per term took
+3,855 versus 32,215 million user instructions and 267,812 versus
+2,654,128 KiB peak resident memory. On sixteen literal-name terms it
+took 978 versus 3,897 million instructions and 78,352 versus 344,896 KiB.
+On one term the prepared interface took \emph{more} instructions:
+2,619 versus 2,513 million and 397 versus 395 million respectively.
+These are three-run medians including startup, generation and both
+readers (\nolinkurl{benchmarks/relay/checked_methods.py}), not a
+comparison against another proof assistant.
+
+\paragraph{A language supplied as text.}
+A Relay program can supply a module and a closed catalogue of imports.
+The \texttt{ModuleFile} parser requires one complete tree. Selections
+share its lexical environment and instantiate separate theories. The
+positional constructors determine scope independently of local axioms.
+
+In \nolinkurl{own_programs.metta}, Relay reads its own recursive doubling
+equation and interprets it through \texttt{Relay.module}. The two orders
+for application use the same higher-order continuations. With two copies
+of a function and one missing argument, evaluating the function first
+gives two waits. Reversing the order gives one. After supplying the
+argument both orders give two answers. A proof of one suspension fails
+at the other entry (\lean{ContinuationFlow.Order.waiting\_order\_iff}
+gives the mathematical criterion in the request calculus).
+
+In \nolinkurl{guest_scopes.metta}, two closed letters pass, a third
+captures a name. The receiver checks the top-level states of a rewrite
+path, including conversions, leaving auxiliary derivations alone.
+Both search directions exclude the capturing intermediate. The proof
+through a closed letter replays under the new policy.
+
+The call-by-name guest \texttt{Lambda.module} admits open terms under
+higher-order binders. After $n$ head steps a pending observation names
+the exact residual and guarantees another redex (\lean{WeakHead.pending\_iff}).
+For eight questions with discovery, replay and a changed conclusion,
+opening afresh cost $25.14$ billion user instructions against $4.80$ billion
+with one open session. Peak memory fell from $383600$ to $340440$ KiB.
+One question with extra scope checks cost $3.95$ billion against $3.73$
+without them (three-run medians, \nolinkurl{benchmarks/relay/lambda_guest.py}).
+
+With \texttt{transform:frontier}, forks read one deterministic search
+at separate positions. Each reader pays even for silent advances.
+Pages bound advances without renewing the total allowance.
+Only obsolete prefix records can be released. A policy change requires
+fresh tests of exclusions and replay before reuse.
+
+In \nolinkurl{benchmarks/relay/proof_frontier.py} sixteen readers
+request the same 32-step proof. At each positive depth eight further
+rewrites lead to dead ends. Sixteen fresh runs used 1,027 million
+user instructions against 123 million with forks, with about
+16,000 KiB peak resident memory either way. Without the dead ends
+the counts were 97 and 64 million. One reader did not benefit.
+These are three-run medians including delivery of each proof.
+The reader law for deterministic machines does not verify memory
+management in this implementation.
+
+For each term on a path record the free variables and fields
+that must remain open. Checking just the endpoints suffices at every
+permission and reset policy iff their combined requirements cover the
+entire path. Checking only the source suffices on every compatible
+path iff no root step introduces a requirement. Test single steps for
+necessity. For sufficiency, carry the implication through each binding
+position with its inherited or reset permissions and compose
+(\lean{Footprint.endpoints\_iff}, \lean{roots\_iff},
+\lean{Quotation.unwrap\_safe}, \lean{same\_endpoints}).
+
+In \nolinkurl{benchmarks/relay/guest_paths.py} eight pairs of parallel
+rules give 256 proofs through one refused intermediate and a longer
+admissible route. Finding one proof by listing used 45,211 million
+instructions and 5,103,828 KiB against 6,520 million and 365,872 KiB
+by exclusion and retry. With eight different refused states these
+costs were close (6,996 versus 6,923 million and 392,396 versus 392,516
+KiB). Three-run medians include startup, receiver construction and
+checking. Listing receives the raw program without recompilation.
+
+Change the reply of $\mathrm{Fetch}(q,x.p)$ from $q$ to its successor.
+For $p=\mathrm{Done}(x)$ the conclusion changes. If a later binding
+ignores the result and returns zero, the answer survives but replay
+fails on its intermediate step. For $p=\mathrm{Done}(0)$ even the
+substituted premise survives. The rule ordinal alone decides none of these.
+
+The in-memory compiler uses an immutable index and the same equations
+as the build, with local collection, scalar and string operations.
+Their bytes agreed for twelve installed profiles and four workshop
+theories. This tests the shared compiler over positional constructors
+and explicit rules. A separate beta example rejects a capturing step.
+Earlier three-run medians for compiling and printing four workshop
+entries were 8,548 million instructions and 609,780 KiB with shared
+scope against 10,179 million and 667,232 KiB separately. One entry
+cost about 3,398 million and 229,000 KiB either way
+(\nolinkurl{benchmarks/relay/guest_source.py}).
 
 \paragraph{When an expansion is unnecessary.}
 For a positive membership test, Relay keeps a list of explicit

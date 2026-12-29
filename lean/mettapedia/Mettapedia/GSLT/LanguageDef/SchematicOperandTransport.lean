@@ -1,6 +1,6 @@
 module
 
-public import Mettapedia.GSLT.LanguageDef.SchematicPassageTransport
+public import Mettapedia.GSLT.LanguageDef.SchematicPassageNaturality
 
 /-!
 # Transporting computed arguments at an occurrence
@@ -101,28 +101,53 @@ theorem Frames.splice (bs d k x) :
   | none => intro _ eq; cases eq; rfl
   | some x => exact spread s k (fun _ => m.call bs d x [])
 
-mutual
+include m in
+theorem Frames.splice_map (bs d k x) :
+    g.splice (mapBindings s bs) d k x = (f.splice bs d k x).map (List.map (mapPattern s)) := by
+  cases x with
+  | none => rfl
+  | some x =>
+    have sent := m.call_map bs d x []
+    rw [List.map_nil] at sent
+    simp only [Frame.splice, sent]
+    cases f.call bs d x [] with
+    | none => rfl
+    | some v =>
+      cases v <;> try rfl
+      rename_i actual values rest
+      cases rest with
+      | some => rfl
+      | none =>
+        simp only [Option.map_some, Option.bind_some, mapPattern, mapPatternList_eq_map, closedElements]
+        split <;> rfl
 
-theorem Frames.expression (m : Frames s f g) (role : Reserved s) (bs : Bindings) (d : Nat) : ∀ p : Pattern,
-    Supports (mapPattern s) (f.expression bs d p) (g.expression (mapBindings s bs) d (mapPattern s p))
-  | .fvar x => fun _ => m.call bs d x []
-  | .bvar i => by intro _ eq; cases eq; rfl
-  | .lambda _ t => (Frames.expression m role bs _ t).map fun _ => rfl
-  | .multiLambda _ _ t => (Frames.expression m role bs _ t).map fun _ => rfl
+mutual
+theorem Frames.expression_map (m : Frames s f g) (role : Reserved s) (bs : Bindings) (d : Nat) :
+    ∀ p : Pattern, g.expression (mapBindings s bs) d (mapPattern s p) =
+      (f.expression bs d p).map (mapPattern s)
+  | .fvar x => m.call_map bs d x []
+  | .bvar _ => rfl
+  | .lambda _ t => by
+    simp only [Frame.expression,mapPattern,Frames.expression_map m role bs]
+    cases f.expression bs (d+1) t <;> rfl
+  | .multiLambda k _ t => by
+    simp only [Frame.expression,mapPattern,Frames.expression_map m role bs]
+    cases f.expression bs (d+k) t <;> rfl
   | .subst t u => by
-    refine (Frames.expression m role bs (d+1) t).bind fun b => ?_
-    exact (Frames.expression m role bs d u).bind fun a => Supports.pure (mapPattern_instantiateBVar s a b)
+    simp only [Frame.expression,mapPattern,Frames.expression_map m role bs]
+    cases f.expression bs (d+1) t <;> cases f.expression bs d u <;>
+      simp
   | .collection k xs rest => by
-    simp only [mapPattern,mapPatternList_eq_map,Frame.expression]
-    refine (Frames.expressions m role bs d xs).bind fun fields => ?_
-    refine (m.splice bs d k rest).bind fun extra => Supports.pure ?_
-    simp only [mapPattern,mapPatternList_eq_map,List.map_append]
+    simp only [mapPattern,mapPatternList_eq_map,Frame.expression,Frames.expressions_map m role bs,
+      m.splice_map]
+    cases f.expressions bs d xs <;> cases f.splice bs d k rest <;>
+      simp [mapPattern,mapPatternList_eq_map]
   | .apply op args => by
-    have regular : Supports (mapPattern s) ((f.expressions bs d args).map (.apply op))
-        ((g.expressions (mapBindings s bs) d (args.map (mapPattern s))).map
-          (.apply (s.constructor op))) :=
-      (Frames.expressions m role bs d args).map fun xs => by
-        simp only [mapPattern,mapPatternList_eq_map]
+    have regular : (g.expressions (mapBindings s bs) d (args.map (mapPattern s))).map
+          (.apply (s.constructor op)) =
+        ((f.expressions bs d args).map (.apply op)).map (mapPattern s) := by
+      rw [Frames.expressions_map m role bs]
+      cases f.expressions bs d args <;> simp [mapPattern,mapPatternList_eq_map]
     cases args with
     | nil => exact regular
     | cons t ts =>
@@ -131,41 +156,68 @@ theorem Frames.expression (m : Frames s f g) (role : Reserved s) (bs : Bindings)
       rename_i x
       simp only [Frame.expression,mapPattern,role op]
       split
-      · exact (Frames.expressions m role bs d ts).bind fun vs _ => m.call bs d x vs
+      · rw [Frames.expressions_map m role bs]
+        cases f.expressions bs d ts with
+        | none => rfl
+        | some ys => exact m.call_map bs d x ys
       · exact regular
 termination_by structural p => p
 
-theorem Frames.expressions (m : Frames s f g) (role : Reserved s) (bs : Bindings) (d : Nat) : ∀ xs : List Pattern,
-    Supports (List.map (mapPattern s)) (f.expressions bs d xs)
-      (g.expressions (mapBindings s bs) d (xs.map (mapPattern s)))
-  | [] => by intro _ eq; cases eq; rfl
-  | x :: xs => (Frames.expression m role bs d x).cons (Frames.expressions m role bs d xs)
+theorem Frames.expressions_map (m : Frames s f g) (role : Reserved s) (bs : Bindings) (d : Nat) :
+    ∀ xs : List Pattern, g.expressions (mapBindings s bs) d (xs.map (mapPattern s)) =
+      (f.expressions bs d xs).map (List.map (mapPattern s))
+  | [] => rfl
+  | x :: xs => by
+    rw [List.map_cons,Frame.expressions,Frame.expressions,Frames.expression_map m role,
+      Frames.expressions_map m role]
+    cases f.expression bs d x <;> cases f.expressions bs d xs <;> rfl
 termination_by structural xs => xs
-
 end
+
+include m role in
+theorem Frames.expression (bs : Bindings) (d : Nat) (p : Pattern) :
+    Supports (mapPattern s) (f.expression bs d p) (g.expression (mapBindings s bs) d (mapPattern s p)) := by
+  intro t read
+  rw [m.expression_map role, read]
+  rfl
+
+include m role in
+theorem Frames.expressions (bs : Bindings) (d : Nat) (xs : List Pattern) :
+    Supports (List.map (mapPattern s)) (f.expressions bs d xs)
+      (g.expressions (mapBindings s bs) d (xs.map (mapPattern s))) := by
+  intro ts read
+  rw [m.expressions_map role, read]
+  rfl
+
+include m role in
+theorem Frames.resolve_map (bs : Bindings) (p : Passage) :
+    g.resolveUse (mapBindings s bs) (passage s p) = passage s (f.resolveUse bs p) := by
+  cases p with
+  | apply ds d args e operands outer =>
+    simp only [passage,Frame.resolveUse,m.expressions_map role]
+    cases f.expressions bs e operands <;> simp [extra]
+  | _ => rfl
 
 include m role in
 theorem Frames.resolve (bs : Bindings) (p : Passage) {x y : Pattern}
     (ok : (f.resolveUse bs p).act x = some y) :
     (g.resolveUse (mapBindings s bs) (passage s p)).act (mapPattern s x) = some (mapPattern s y) := by
-  cases p with
-  | apply ds d args e operands outer =>
-    simp only [passage,Frame.resolveUse] at ok ⊢
-    cases seen : f.expressions bs e operands with
-    | none => rw [seen] at ok; cases ok
-    | some actual =>
-      rw [seen] at ok
-      simp only [m.expressions role bs e operands seen,extra]
-      exact act s (.apply ds d args e actual (extraScope e actual)) ok
-  | _ => exact act s _ ok
+  rw [m.resolve_map role, act_map, ok]
+  rfl
+
+include m role in
+theorem Frames.sending_map (port bs x path d) (v : Pattern) :
+    (g.sending (mapBindings s bs) port x path d).act (mapPattern s v) =
+      ((f.sending bs port x path d).act v).map (mapPattern s) := by
+  simp only [Frame.sending,Frame.forward,m.address.usage m.sites,m.resolve_map role,act_map]
 
 include m role in
 theorem Frames.sending (port bs x path d) :
     ∀ v, Supports (mapPattern s) ((f.sending bs port x path d).act v)
       ((g.sending (mapBindings s bs) port x path d).act (mapPattern s v)) := by
   intro v w ok
-  simp only [Frame.sending,Frame.forward,m.address.usage m.sites]
-  exact m.resolve role bs _ ok
+  rw [m.sending_map role,ok]
+  rfl
 
 include m role in
 theorem Frames.compareAt (bs i) :

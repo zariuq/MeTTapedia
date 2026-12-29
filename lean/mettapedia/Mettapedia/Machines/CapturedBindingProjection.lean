@@ -121,7 +121,7 @@ def project {Value : Type} (edges : Key → Finset Key) (root : RootSupport Key)
 theorem projected_reachable_lookup {Value : Type} (edges : Key → Finset Key)
     (root : RootSupport Key) (source : Key → Option Value) (key : Key)
     (reached : Reachable edges root.ports key) : project edges root source key = source key := by
-  simp only [project, if_pos (saturate_complete edges root.ports reached)]
+  simp only [project, ite_eq_left (saturate_complete edges root.ports reached)]
 
 /-- The original binding of every saved port survives publication. -/
 theorem captured_ports_retained {Value : Type} (edges : Key → Finset Key)

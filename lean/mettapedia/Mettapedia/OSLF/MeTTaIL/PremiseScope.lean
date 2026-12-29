@@ -215,6 +215,33 @@ structure Frame where
 def Frame.forward (f : Frame) (port : Nat) := atUse f.sites f.address port false
 def Frame.backward (f : Frame) (port : Nat) := atUse f.sites f.address port true
 
+/-- Structural readout of a collection after its value has been supplied. -/
+def closedElements (kind : CollType) : Pattern → Option (List Pattern)
+  | .collection actual values none => if actual == kind then some values else none
+  | _ => none
+
+/-- A request may still be schematic. Keep the unresolved tail distinct
+from an actual empty sequence. A finished result requires a sequence. -/
+def asRemainder (name : String) : Option (List Pattern) → List Pattern × Option String
+  | some xs => (xs, none)
+  | none => ([], some name)
+
+/-- A bound variable is the only object whose head an occurrence
+substitution can change. Its argument can be an entire collection.
+For an existing list the members travel in their original order. -/
+def restContribution (kind : CollType) (name : String) (act : Pattern → Option Pattern) :
+    Pattern → Option (List Pattern × Option String)
+  | .bvar i => some (asRemainder name ((act (.bvar i)).bind (closedElements kind)))
+  | .collection actual xs none =>
+    if actual == kind then (xs.mapM act).map fun ys => (ys, none)
+    else some ([], some name)
+  | _ => some ([], some name)
+
+theorem index_moved (d e i : ℕ) (kind : CollType) :
+    (moveBVars d e (.bvar i)).bind (closedElements kind) = none := by
+  simp only [moveBVars, Substitution.liftBVars, Substitution.lowerBVars?]
+  split_ifs <;> rfl
+
 namespace Frame
 
 /-- An operand contains its own written applications. Here the
@@ -239,9 +266,7 @@ def call (f : Frame) (bs : Bindings) (d : Nat) (x : String)
 def splice (f : Frame) (bs : Bindings) (d : Nat) (k : CollType) :
     Option String → Option (List Pattern)
   | none => some []
-  | some x => do
-    let .collection kind values none ← f.call bs d x [] | none
-    if kind == k then return values else none
+  | some x => (f.call bs d x []).bind (closedElements k)
 
 mutual
 /-- Simultaneous substitution through an operand. Only the syntax
@@ -311,9 +336,7 @@ missing collection rest cannot silently stand for an empty collection. -/
 def finishRest (f : Frame) (bs : Bindings) (path : List Nat) (d : Nat) (k : CollType) :
     Option String → Option (List Pattern)
   | none => some []
-  | some x => do
-    let .collection kind values none ← f.conclusion bs x path d | none
-    if kind == k then return values else none
+  | some x => (f.conclusion bs x path d).bind (closedElements k)
 
 mutual
 def finish (f : Frame) (bs : Bindings) (path : List Nat) (d : Nat) : Pattern → Option Pattern
@@ -351,11 +374,8 @@ def rest (k : CollType) (path : List Nat) (d : Nat) :
   | none => some ([],none)
   | some x =>
     match bs.find? (·.1 == x) with
-    | some (_, .collection actual xs none) =>
-      if actual == k then
-        (xs.mapM (f.sending bs port x path d).act).map fun ys => (ys,none)
-      else some ([],some x)
-    | _ => some ([],some x)
+    | some (_, v) => restContribution k x (f.sending bs port x path d).act v
+    | none => some ([],some x)
 
 mutual
 def instantiate : List Nat → Nat → Pattern → Option Pattern

@@ -63,16 +63,16 @@ def reading (k : CollType) : NamedPresentation :=
 The displayed rule retains the new label in its output. -/
 theorem applied_left (k : CollType) :
     checkStep RelationEnv.empty (reading k).language (two k) chosen = some (one k "z") ∧
-    checkStep RelationEnv.empty (reading k).toCore.language (two k) chosen =
+    checkStep RelationEnv.empty (reading k).nameless (two k) chosen =
       some (one k "z").eraseBinderMetadata ∧
     checkStep RelationEnv.empty (reading k).language written chosen = none ∧
     checkStep RelationEnv.empty (applied k) (two k) chosen = none := by
   cases k <;> decide +kernel
 
 theorem compiled_left (k : CollType) (select : Nat → Bool) :
-    fires .presentation select (ScopedContexts.compile RelationEnv.empty (reading k).toCore.language)
+    fires .presentation select ((reading k).compile RelationEnv.empty)
       (two k) chosen (one k "z").eraseBinderMetadata :=
-  (fires_iff ..).mpr ((checkStep_eq_some_iff ..).mp (applied_left k).2.1)
+  (checked_firing ..).mpr ((checkStep_eq_some_iff ..).mp (applied_left k).2.1)
 
 private theorem algebra {kind r k a} (law : AlgebraRule (signature kind) r k a) : False := by
   obtain rfl := List.mem_singleton.mp law.authored

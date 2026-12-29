@@ -30,7 +30,7 @@ def simpleRequest (e : Entry) (ds : Signature) (guess : Suggestions) (s : Scope 
     Hypothesis TypeExpr → Option (Goal ds m)
   | .call fact => return .judgment (← readCall e ds s.names fact)
   | .proving k [] ends x y => do
-    let a ← comparison ds guess s k ends (← expression e s.names x) (← expression e s.names y)
+    let a ← comparePatterns e ds guess s k ends x y
     if Guard.unaltered a then some a else none
   | .absent x term => do
     let v ← s.names x
@@ -80,11 +80,8 @@ theorem simpleRequest_eq {e : Entry} {guess : Suggestions} {s : Scope m}
     | nil =>
       rw [premise,List.reverse_nil,below] at read
       rw [simpleRequest] at flat
-      obtain ⟨a,left,read⟩ := Option.bind_eq_some_iff.mp read
-      obtain ⟨b,right,read⟩ := Option.bind_eq_some_iff.mp read
       obtain ⟨g,found,read⟩ := Option.bind_eq_some_iff.mp read
       cases Option.some.inj read
-      rw [left,right] at flat
       simp only [found,bind,Option.bind] at flat
       split at flat <;> try contradiction
       cases flat

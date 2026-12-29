@@ -14,9 +14,13 @@ Where a literal sits decides what the core check (the extensions off) says.
   `Block.blockInfos_strip`). `auxLitDecl`, `inductive T | mk` with an auxiliary type former over
   `Bool` whose declared type and one of whose constructors' parameter binders are
   `(fun _ : Nat => Type) 1` (`litType`), passes the core check after `Bool`
-  (`auxLitDecl_core_wf`) and is admitted there (`admit_auxLit`); it installs exactly the records
-  and equations of the same block without the literal (`auxLitDecl_records`,
-  `auxLitDecl_eqns`), every record's type a lean4lean term (`auxLitDecl_records_images`).
+  (`auxLitDecl_core_wf`); it generates exactly the records and equations of the same block without
+  the literal (`auxLitDecl_records`, `auxLitDecl_eqns`), every record's type a lean4lean term
+  (`auxLitDecl_records_images`).
+* **The block check does not say which auxiliary type formers a block needs.** Lean's kernel adds
+  one only for an application to a declared type. `Bool` has no parameters, so the kernel never
+  makes the block above, and with or without the literal it is not laid out as the kernel's
+  (`auxBlock_not_laidOut`); no admission installs it.
 * **In an installed part, a literal is refused by the core check.** `litTypeDecl`, a declared
   type former of type `litType`, is refused by the core check in every environment that has an
   erasure (`litTypeDecl_core_refused`): the check over the core judgment holds only of blocks whose
@@ -65,7 +69,7 @@ abbrev auxDecl : InductDecl := auxBlock (.sort (.succ .zero)) []
 
 theorem auxLitDecl_toV : InductDecl.toV auxLitDecl = none := rfl
 
-/-- The names it installs: `T`, `T.mk`, and the recursors `T.rec` and `T.rec_1`. -/
+/-- The names of its records: `T`, `T.mk`, and the recursors `T.rec` and `T.rec_1`. -/
 theorem auxLitDecl_names :
     (blockInfos auxLitDecl false).map ConstInfo.name = [`T, `T.mk, `T.rec, .str `T s!"rec_{1}"] :=
   rfl
@@ -149,27 +153,19 @@ theorem auxLitDecl_core_wf (pg : ProjGuardPolicy) :
           (blockInfos_allowed _ false _ hm) (fun _ h => nomatch h) (fun _ h => nomatch h)
           (fun _ h => nomatch h) rfl .nil
 
-/-- **It is admitted after `Bool`**, with the extensions off. -/
-theorem admit_auxLit (pg : ProjGuardPolicy) (policy : AxiomPolicy) :
-    TypedDeclStep false pg policy (boolEnv, boolEqs)
-      ((blockInfos auxLitDecl false).foldl Env.extend boolEnv,
-        fun df => boolEqs df ∨ df ∈ blockEqns auxLitDecl false) :=
-  .addInductive false auxLitDecl (fun h => nomatch h)
-    (fun ci hci => by
-      have hn : ci.name ∈ [`T, `T.mk, `T.rec, .str `T s!"rec_{1}"] := by
-        rw [← auxLitDecl_names]; exact List.mem_map_of_mem hci
-      simp only [List.mem_cons, List.mem_nil_iff, or_false] at hn
-      rcases hn with h | h | h | h <;> rw [h] <;>
-        simp [isQuotFamily, quotName, quotMkName, quotLiftName, quotIndName])
-    auxLitDecl_fresh auxLitDecl_nodup (auxLitDecl_core_wf pg)
+/-- **An auxiliary type former over `Bool` belongs to no declaration**: `Bool` has no parameters, so
+no application of it mentions the declared type `T`, whatever blocks are present. -/
+theorem auxBlock_not_laidOut (inEnv : InductDecl → Prop) (aux : Expr) (ps : List Expr) :
+    ¬ LaidOut inEnv (auxBlock aux ps) := fun h =>
+  nomatch h.nested _ (List.mem_singleton_self _) ⟨`Bool, [], []⟩ rfl
 
-/-- **It installs the records of the block without the literal.** -/
+/-- **It generates the records of the block without the literal.** -/
 theorem auxLitDecl_records : blockInfos auxLitDecl false = blockInfos auxDecl false := rfl
 
 /-- **And its equations.** -/
 theorem auxLitDecl_eqns : blockEqns auxLitDecl false = blockEqns auxDecl false := rfl
 
-/-- **The type of every record it installs is a lean4lean term.** -/
+/-- **The type of every record it generates is a lean4lean term.** -/
 theorem auxLitDecl_records_images :
     ∀ ci ∈ blockInfos auxLitDecl false, ∃ v : VExpr, ci.type = ofV v := by
   intro ci hci

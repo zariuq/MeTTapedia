@@ -1,7 +1,7 @@
 module
 
 public import Mettapedia.Logic.TierZero.Kernel
-public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Basis
+public import Mettapedia.Languages.ProcessCalculi.OccurrenceCommits.Expressiveness
 public import Mettapedia.Enactive.Finite
 public import Mettapedia.Algebra.QuantaleWeakness
 
@@ -25,7 +25,7 @@ Four kernel forms are compared. Each is a set of step shapes over spaces.
    (`card_parts_rho_lt_sequential`, `card_parts_sequential_lt_dataflow`). Counting parts is a
    description length: it is the simplicity-maxing instance of Goertzel's constraint-cost
    quantale, and it ranks rho simplest.
-2. **What each part buys**, from the separation theorems of `OccurrenceCommits.Basis`:
+2. **What each part buys**, from the separation theorems of `OccurrenceCommits.Expressiveness`.
    * two nodes citing one theorem by keeping it are independent steps (`citeKeep_independent`),
      while citing by take-and-make makes them clash (`citeTake_clash`); and no step without keep
      encodes a keeping citation once the same theorem can be proved twice (`citeKeep_needs_keep`);
@@ -143,14 +143,7 @@ theorem card_parts_sequential_lt_dataflow :
 
 /-- Two nodes citing one theorem by keeping it are independent: they commute. -/
 theorem citeKeep_independent : Independent lab (citeKeep 1) (citeKeep 2) := by
-  refine ⟨?_, ?_, ?_⟩
-  · rintro (h | h) <;> exact h (by decide)
-  · rintro (h | ⟨read, mem, -⟩)
-    · exact h (by decide)
-    · simp [citeKeep] at mem
-  · rintro (h | ⟨read, mem, -⟩)
-    · exact h (by decide)
-    · simp [citeKeep] at mem
+  rw [independent_iff_disjoint_of_positive] <;> first | rfl | decide
 
 /-- Two nodes citing one theorem by taking it clash: at most one of them goes first. -/
 theorem citeTake_clash : Clash (citeTake 1) (citeTake 2) :=

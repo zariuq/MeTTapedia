@@ -314,6 +314,25 @@ private def guardedSources (root : System.FilePath) : IO Unit := do
   if left.origin == right.origin then throw (IO.userError "sibling projections share an origin")
   altered source trees (source.main.replace "Right(x)" "Right(fam.Families())") false
   IO.println "Guarded movements, explicit carriers, shared import and both projections checked"
+  let (input,docs) ← sourceFiles root (root / "examples/ActingRewrites.module")
+  let install ← IO.ofExcept (read input docs)
+  let actual ← IO.ofExcept (install none)
+  let expanded := input.main.replace "(a ~> b)" "\"~>\"(a,b)"
+  unless expanded != input.main do throw (IO.userError "missing infix rewrite")
+  let explicitTree ← CheckJudgmentSources.readText root expanded
+  let explicitInstall ← IO.ofExcept (read {input with main := expanded} {docs with main := explicitTree})
+  let explicitEntry ← IO.ofExcept (explicitInstall (some "Workshop"))
+  let movements := fun (sites : List MovementTelescopes.Site) => sites.filterMap fun site =>
+    match site.statement with
+    | .movement m => some (site.origin,m)
+    | _ => none
+  let found := movements actual.program.source.sites
+  unless found.any (fun (_,m) => m.label == "Install") &&
+      found == movements explicitEntry.program.source.sites do
+    throw (IO.userError "infix and explicit rewrites gave different movements")
+  altered input docs (input.main.replace "(a ~> b)" "(k ~> b)") false
+  altered input docs (input.main.replace "\"~>\" . a:Atom" "\"Deferred\" . a:Atom") false
+  IO.println "Rewrite terms, constructor declarations and operand sorts checked"
 
 def main : IO Unit := do
   let some root ← IO.getEnv "CETTA_ROOT" | throw (IO.userError "set CETTA_ROOT")

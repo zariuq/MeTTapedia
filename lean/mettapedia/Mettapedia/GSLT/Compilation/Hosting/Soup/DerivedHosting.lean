@@ -3,19 +3,18 @@ module
 public import Mettapedia.GSLT.Compilation.Hosting.Soup.DerivedAdmissible
 
 /-!
-# The derived program hosts the presentation as read
+# The derived program hosts the soup semantics of the definition
 
-`derive` puts each bare taken unknown at each former of a member (`memberHeads`). When every member is headed by
-one of those formers, this changes no step of the soup semantics (`derive_soupSource`). Over the term signature of
-every accepted language it is so:
+`termHosting`: over its term signature, the program derived from an accepted definition hosts the soup semantics of the
+presentation read from it.
+
+Members and their heads:
 
 * a member is headed when every closed list is empty or a member before a list (`BagFormer.headed_of_isMember`);
   with a third list former, the bag of a list it builds is a member headed by the bag
   (`ExtraList.bag_extra_isMember`, `ExtraList.bag_extra_not_headed`);
 * over the term signature, every closed list is (`termLexicon_lists`), and every former of a member is a former of
-  the presentation's constructors (`termLexicon_complete`);
-* so the derived presentation has the soup semantics of the presentation as read (`termLexicon_soupSource`), and
-  its compiled program hosts that semantics (`termHosting`).
+  the presentation's constructors (`termLexicon_complete`).
 -/
 
 
@@ -187,16 +186,6 @@ theorem mem_memberHeads {L : LanguageDef} {shape : Shape} {proc : S.Srt} {o : S.
     simp [notBag, notUnit]
   simp only [labels, Bool.false_eq_true, ↓reduceIte, former, ↓reduceDIte]
 
-/-- Whenever the presentation is derived, it is read. -/
-theorem readPresentation_of_derive {L : LanguageDef} {profile : ReflectionProfile} {K : Similarity S}
-    {P : Presentation S} (derived : derive X L profile K = some P) :
-    ∃ Q, readPresentation X L profile K = some Q := by
-  unfold derive at derived
-  unfold readPresentation
-  cases h : readAll X L profile with
-  | none => rw [h] at derived; cases derived
-  | some read => exact ⟨_, rfl⟩
-
 end Lexicon
 
 /-! ## Over the term signature -/
@@ -276,22 +265,13 @@ theorem termLexicon_complete (B : BagFormer (termSignature L shape))
 
 variable {L shape}
 
-/-- **Over its term signature, the derived presentation of every accepted language has the soup semantics of the
-presentation as read.** -/
-theorem termLexicon_soupSource {profile : ReflectionProfile} (accepted : verdict L = .accepted shape)
-    {P Q : Presentation (termSignature L shape)}
-    (derived : derive (termLexicon L shape) L profile (syntactic _) = some P)
-    (read : readPresentation (termLexicon L shape) L profile (syntactic _) = some Q) :
-    soupSource P = soupSource Q :=
-  derive_soupSource (termLexicon L shape) accepted (termLexicon_complete L shape) derived read
-
-/-- **The derived program hosts the presentation as read**, for every accepted language over its term signature. -/
+/-- **The derived program hosts the presentation read from the definition**, for every accepted language over its term
+signature. -/
 noncomputable def termHosting {profile : ReflectionProfile} (accepted : verdict L = .accepted shape)
-    {P Q : Presentation (termSignature L shape)}
-    (derived : derive (termLexicon L shape) L profile (syntactic _) = some P)
-    (read : readPresentation (termLexicon L shape) L profile (syntactic _) = some Q) :
-    WeakCorrespondence (soupSource Q) (soupTarget P) :=
-  termLexicon_soupSource accepted derived read ▸ soupHosting P (termLexicon_admissible L shape accepted derived)
+    {P : Presentation (termSignature L shape)}
+    (derived : derive (termLexicon L shape) L profile (syntactic _) = some P) :
+    WeakCorrespondence (soupSource P) (soupTarget P) :=
+  soupHosting P (termLexicon_admissible L shape accepted derived)
 
 end TermSignature
 
@@ -303,11 +283,9 @@ end TermSignature
 #print axioms ExtraList.bag_extra_not_headed
 #print axioms formerFrom_spec
 #print axioms mem_memberHeads
-#print axioms readPresentation_of_derive
 #print axioms termFormer_eq
 #print axioms termLexicon_lists
 #print axioms termLexicon_complete
-#print axioms termLexicon_soupSource
 #print axioms termHosting
 
 end Mettapedia.GSLT.Compilation.Hosting.Soup

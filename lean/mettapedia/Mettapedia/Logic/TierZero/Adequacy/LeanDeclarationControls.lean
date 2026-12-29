@@ -67,9 +67,10 @@ theorem unsafe_checked :
   decide +kernel
 
 def emitEmpty {policy : AxiomPolicy} {d : Decl}
-    (ok : checkDecl true .semEqZero policy Spec.Env.empty [] [] 12 d = true) : Packet :=
+    (ok : checkDecl true .semEqZero policy Spec.Env.empty [] [] 12 d = true)
+    (written : d.parametersB = true) : Packet :=
   (Packet.emit (eqL := []) (ops := []) frame envClosed_empty (fun _ h => nomatch h)
-    (fun _ _ _ h => nomatch h) ok).val
+    (fun _ _ _ h => nomatch h) ok written).val
 
 def replayEmpty (p : Packet) :=
   p.replay true .semEqZero Spec.Env.empty (fun _ => False) frame
@@ -83,36 +84,36 @@ def replayEmpty (p : Packet) :=
 def summary (p : Packet) :=
   (p.initial.map (·.proof.length), p.extended.map (·.proof.length), replayEmpty p)
 
-theorem identity_replays : summary (emitEmpty id_checked) = ([5,5], [], true) := by
+theorem identity_replays : summary (emitEmpty id_checked rfl) = ([5,5], [], true) := by
   decide +kernel
 
-theorem unsafe_replays : summary (emitEmpty unsafe_checked) = ([5], [5], true) := by
+theorem unsafe_replays : summary (emitEmpty unsafe_checked rfl) = ([5], [5], true) := by
   decide +kernel
 
-theorem bool_replays : summary (emitEmpty bool_checked) = ([2], [1,1], true) := by
+theorem bool_replays : summary (emitEmpty bool_checked rfl) = ([2], [1,1], true) := by
   decide +kernel
 
-theorem nat_replays : summary (emitEmpty nat_checked) = ([2], [1,1,1,3], true) := by
+theorem nat_replays : summary (emitEmpty nat_checked rfl) = ([2], [1,1,1,3], true) := by
   decide +kernel
 
 theorem dropped_constructor :
-    replayEmpty {emitEmpty bool_checked with extended := (emitEmpty bool_checked).extended.tail}
+    replayEmpty {emitEmpty bool_checked rfl with extended := (emitEmpty bool_checked rfl).extended.tail}
       = false := by decide +kernel
 
 theorem swapped_claims :
-    replayEmpty {emitEmpty id_checked with initial := (emitEmpty id_checked).initial.reverse}
+    replayEmpty {emitEmpty id_checked rfl with initial := (emitEmpty id_checked rfl).initial.reverse}
       = false := by decide +kernel
 
 theorem missing_scope :
-    replayEmpty {emitEmpty unsafe_checked with extended := []} = false := by decide +kernel
+    replayEmpty {emitEmpty unsafe_checked rfl with extended := []} = false := by decide +kernel
 
 theorem altered_root :
-    replayEmpty {emitEmpty id_checked with initial :=
-      ((emitEmpty id_checked).initial.map fun b => {b with root := .node 0})} = false := by
+    replayEmpty {emitEmpty id_checked rfl with initial :=
+      ((emitEmpty id_checked rfl).initial.map fun b => {b with root := .node 0})} = false := by
   decide +kernel
 
 theorem extra_claim :
-    replayEmpty {emitEmpty id_checked with extended := (emitEmpty bool_checked).initial}
+    replayEmpty {emitEmpty id_checked rfl with extended := (emitEmpty bool_checked rfl).initial}
       = false := by decide +kernel
 
 #print axioms identity_replays

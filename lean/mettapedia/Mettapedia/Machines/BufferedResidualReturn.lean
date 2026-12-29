@@ -1196,7 +1196,7 @@ theorem entered_packet_driver_refines (services : Services World Value Fault Del
       some (NativeCallReturn.referenceRead
         (NativeCallReturn.meaning (services.invoke world).packet context)) := by
   rw [execute_refines]
-  simp only [reference, active, referenceActive, complete, entered, if_true, Option.map_some]
+  simp only [reference, active, referenceActive, complete, entered, ite_true, Option.map_some]
   exact congrArg some (NativeEntry.native_packet_driver_refines context (services.invoke world).packet)
 
 /-- Completing a retained classification never repeats provider, fallback or

@@ -273,9 +273,9 @@ def integerCompareNegativeNonnegative : RuleShape :=
     node "R16OrderIs" [R.order .lt])
 
 def compareData : RuleShape :=
-  ([.congruence (node "ErRank" [.fvar "left"]) (node "R16CountIs" [.fvar "a"]),
-    .congruence (node "ErRank" [.fvar "right"]) (node "R16CountIs" [.fvar "b"]),
-    .congruence (node "R16CountCompare" [.fvar "a", .fvar "b"]) (node "R16OrderIs" [.fvar "order"]),
+  ([.congruence (node "ErRank" [.fvar "left"]) (node "R16CountIs" [.fvar "leftCount"]),
+    .congruence (node "ErRank" [.fvar "right"]) (node "R16CountIs" [.fvar "rightCount"]),
+    .congruence (node "R16CountCompare" [.fvar "leftCount", .fvar "rightCount"]) (node "R16OrderIs" [.fvar "order"]),
     .congruence (node "ErCompareRanked" [.fvar "order", .fvar "left", .fvar "right"]) (.fvar "answer")],
     node "ErCompareData" [.fvar "left", .fvar "right"],
     .fvar "answer")
@@ -348,9 +348,9 @@ def compareIdenticalNo : RuleShape :=
     node "ErCompareIs" [node "ErCompareProfileRequired" [.fvar "left", .fvar "right"]])
 
 def compareKindTuple : RuleShape :=
-  ([.congruence (node "ErValuesLength" [.fvar "fields"]) (node "R16CountIs" [.fvar "a"]),
-    .congruence (node "ErValuesLength" [.fvar "others"]) (node "R16CountIs" [.fvar "b"]),
-    .congruence (node "R16CountCompare" [.fvar "a", .fvar "b"]) (node "R16OrderIs" [.fvar "order"]),
+  ([.congruence (node "ErValuesLength" [.fvar "fields"]) (node "R16CountIs" [.fvar "leftCount"]),
+    .congruence (node "ErValuesLength" [.fvar "others"]) (node "R16CountIs" [.fvar "rightCount"]),
+    .congruence (node "R16CountCompare" [.fvar "leftCount", .fvar "rightCount"]) (node "R16OrderIs" [.fvar "order"]),
     .congruence (node "ErCompareTuples" [.fvar "order", .fvar "fields", .fvar "others"]) (.fvar "answer")],
     node "ErCompareKind" [node "ErTuple" [.fvar "fields"], node "ErTuple" [.fvar "others"]],
     .fvar "answer")
@@ -438,9 +438,9 @@ def compareFieldsThenProfile : RuleShape :=
     node "ErCompareIs" [node "ErCompareProfileRequired" [.fvar "left", .fvar "right"]])
 
 def sameData : RuleShape :=
-  ([.congruence (node "ErRank" [.fvar "left"]) (node "R16CountIs" [.fvar "a"]),
-    .congruence (node "ErRank" [.fvar "right"]) (node "R16CountIs" [.fvar "b"]),
-    .congruence (node "R16CountCompare" [.fvar "a", .fvar "b"]) (node "R16OrderIs" [.fvar "order"]),
+  ([.congruence (node "ErRank" [.fvar "left"]) (node "R16CountIs" [.fvar "leftCount"]),
+    .congruence (node "ErRank" [.fvar "right"]) (node "R16CountIs" [.fvar "rightCount"]),
+    .congruence (node "R16CountCompare" [.fvar "leftCount", .fvar "rightCount"]) (node "R16OrderIs" [.fvar "order"]),
     .congruence (node "ErSameRanked" [.fvar "order", .fvar "left", .fvar "right"]) (.fvar "answer")],
     node "ErSameData" [.fvar "left", .fvar "right"],
     .fvar "answer")
@@ -562,9 +562,9 @@ def sameFieldsMore : RuleShape :=
     .fvar "answer")
 
 def identical : RuleShape :=
-  ([.congruence (node "ErRank" [.fvar "left"]) (node "R16CountIs" [.fvar "a"]),
-    .congruence (node "ErRank" [.fvar "right"]) (node "R16CountIs" [.fvar "b"]),
-    .congruence (node "R16CountCompare" [.fvar "a", .fvar "b"]) (node "R16OrderIs" [.fvar "order"]),
+  ([.congruence (node "ErRank" [.fvar "left"]) (node "R16CountIs" [.fvar "leftCount"]),
+    .congruence (node "ErRank" [.fvar "right"]) (node "R16CountIs" [.fvar "rightCount"]),
+    .congruence (node "R16CountCompare" [.fvar "leftCount", .fvar "rightCount"]) (node "R16OrderIs" [.fvar "order"]),
     .congruence (node "ErIdenticalRanked" [.fvar "order", .fvar "left", .fvar "right"]) (.fvar "answer")],
     node "ErIdentical" [.fvar "left", .fvar "right"],
     .fvar "answer")
@@ -617,9 +617,9 @@ def identicalKindTuple : RuleShape :=
     .fvar "answer")
 
 def identicalKindClosure : RuleShape :=
-  ([.congruence (node "ErCountOf" [.fvar "arity"]) (node "R16CountIs" [.fvar "a"]),
-    .congruence (node "ErCountOf" [.fvar "otherArity"]) (node "R16CountIs" [.fvar "b"]),
-    .congruence (node "R16CountCompare" [.fvar "a", .fvar "b"]) (node "R16OrderIs" [.fvar "order"]),
+  ([.congruence (node "ErCountOf" [.fvar "arity"]) (node "R16CountIs" [.fvar "leftCount"]),
+    .congruence (node "ErCountOf" [.fvar "otherArity"]) (node "R16CountIs" [.fvar "rightCount"]),
+    .congruence (node "R16CountCompare" [.fvar "leftCount", .fvar "rightCount"]) (node "R16OrderIs" [.fvar "order"]),
     .congruence (node "ErIsEq" [.fvar "order"]) (node "ErDecisionIs" [.fvar "same"]),
     .congruence (node "ErIdenticalFunction" [.fvar "function", .fvar "other"]) (node "ErDecisionIs" [.fvar "alike"]),
     .congruence (node "ErIdenticalEnvironment" [.fvar "captured", .fvar "environment"])
@@ -642,9 +642,10 @@ def identicalFunctionLambda : RuleShape :=
 def identicalFunctionRecursive : RuleShape :=
   ([.congruence (node "R16Lex" [.fvar "digits", .fvar "other"]) (node "R16OrderIs" [.fvar "order"]),
     .congruence (node "ErIsEq" [.fvar "order"]) (node "ErDecisionIs" [.fvar "same"]),
-    .congruence (node "ErCountOf" [.fvar "slot"]) (node "R16CountIs" [.fvar "a"]),
-    .congruence (node "ErCountOf" [.fvar "otherSlot"]) (node "R16CountIs" [.fvar "b"]),
-    .congruence (node "R16CountCompare" [.fvar "a", .fvar "b"]) (node "R16OrderIs" [.fvar "slotOrder"]),
+    .congruence (node "ErCountOf" [.fvar "slot"]) (node "R16CountIs" [.fvar "leftCount"]),
+    .congruence (node "ErCountOf" [.fvar "otherSlot"]) (node "R16CountIs" [.fvar "rightCount"]),
+    .congruence (node "R16CountCompare" [.fvar "leftCount", .fvar "rightCount"])
+      (node "R16OrderIs" [.fvar "slotOrder"]),
     .congruence (node "ErIsEq" [.fvar "slotOrder"]) (node "ErDecisionIs" [.fvar "alike"]),
     .congruence (node "ErDecisionBoth" [.fvar "same", .fvar "alike"]) (.fvar "answer")],
     node "ErIdenticalFunction" [
@@ -1290,8 +1291,8 @@ theorem rules_of_authors {lang : LanguageDef}
     | false => fire authors RuleShape.integerCompareNonnegativeNegative at [("left", d), ("right", e)]
     | true => fire authors RuleShape.integerCompareNegativeNonnegative at [("left", d), ("right", e)]
   compareData v w a b o answer ranked ranked' compared kind := by
-    fire authors RuleShape.compareData at [("left", v), ("right", w), ("a", R.count a), ("b", R.count b),
-      ("order", R.order o), ("answer", answer)]
+    fire authors RuleShape.compareData at [("left", v), ("right", w),
+      ("leftCount", R.count a), ("rightCount", R.count b), ("order", R.order o), ("answer", answer)]
   compareRankedApart o v w apart := by
     cases o with
     | lt => fire authors RuleShape.compareRankedLt at [("left", v), ("right", w)]
@@ -1319,8 +1320,8 @@ theorem rules_of_authors {lang : LanguageDef}
   compareIdenticalYes l r := by fire authors RuleShape.compareIdenticalYes at [("left", l), ("right", r)]
   compareIdenticalNo l r := by fire authors RuleShape.compareIdenticalNo at [("left", l), ("right", r)]
   compareKindTuple vs ws a b o answer length length' compared tuples := by
-    fire authors RuleShape.compareKindTuple at [("fields", vs), ("others", ws), ("a", R.count a),
-      ("b", R.count b), ("order", R.order o), ("answer", answer)]
+    fire authors RuleShape.compareKindTuple at [("fields", vs), ("others", ws),
+      ("leftCount", R.count a), ("rightCount", R.count b), ("order", R.order o), ("answer", answer)]
   compareTuplesEq vs ws answer fields := by
     fire authors RuleShape.compareTuplesEq at [("fields", vs), ("others", ws), ("answer", answer)]
   compareTuplesApart o vs ws apart := by
@@ -1357,8 +1358,8 @@ theorem rules_of_authors {lang : LanguageDef}
   compareFieldsThenProfile l r t u := by
     fire authors RuleShape.compareFieldsThenProfile at [("left", l), ("right", r), ("tail", t), ("rest", u)]
   sameData v w a b o answer ranked ranked' compared kind := by
-    fire authors RuleShape.sameData at [("left", v), ("right", w), ("a", R.count a), ("b", R.count b),
-      ("order", R.order o), ("answer", answer)]
+    fire authors RuleShape.sameData at [("left", v), ("right", w),
+      ("leftCount", R.count a), ("rightCount", R.count b), ("order", R.order o), ("answer", answer)]
   sameRankedApart o v w apart := by
     cases o with
     | lt => fire authors RuleShape.sameRankedLt at [("left", v), ("right", w)]
@@ -1400,8 +1401,8 @@ theorem rules_of_authors {lang : LanguageDef}
     fire authors RuleShape.sameFieldsMore at [("head", h), ("tail", t), ("first", f), ("rest", r),
       ("result", x), ("other", y), ("answer", answer)]
   identical v w a b o answer ranked ranked' compared kind := by
-    fire authors RuleShape.identical at [("left", v), ("right", w), ("a", R.count a), ("b", R.count b),
-      ("order", R.order o), ("answer", answer)]
+    fire authors RuleShape.identical at [("left", v), ("right", w),
+      ("leftCount", R.count a), ("rightCount", R.count b), ("order", R.order o), ("answer", answer)]
   identicalRankedApart o v w apart := by
     cases o with
     | lt => fire authors RuleShape.identicalRankedLt at [("left", v), ("right", w)]
@@ -1427,16 +1428,17 @@ theorem rules_of_authors {lang : LanguageDef}
   identicalKindClosure a f c b g e n m o x y z xy answer arity arity' compared same functions environments
       both both' := by
     fire authors RuleShape.identicalKindClosure at [("arity", a), ("function", f), ("captured", c),
-      ("otherArity", b), ("other", g), ("environment", e), ("a", R.count n), ("b", R.count m),
-      ("order", R.order o), ("same", decision x), ("alike", decision y), ("kept", decision z),
-      ("both", decision xy), ("answer", answer)]
+      ("otherArity", b), ("other", g), ("environment", e),
+      ("leftCount", R.count n), ("rightCount", R.count m), ("order", R.order o), ("same", decision x),
+      ("alike", decision y), ("kept", decision z), ("both", decision xy), ("answer", answer)]
   identicalFunctionLambda d e o answer compared decided := by
     fire authors RuleShape.identicalFunctionLambda at [("digits", word d), ("other", word e),
       ("order", R.order o), ("answer", answer)]
   identicalFunctionRecursive d e s s' o x n m p y answer compared same slot slot' slots alike both := by
     fire authors RuleShape.identicalFunctionRecursive at [("digits", word d), ("other", word e), ("slot", s),
-      ("otherSlot", s'), ("order", R.order o), ("same", decision x), ("a", R.count n), ("b", R.count m),
-      ("slotOrder", R.order p), ("alike", decision y), ("answer", answer)]
+      ("otherSlot", s'), ("order", R.order o), ("same", decision x),
+      ("leftCount", R.count n), ("rightCount", R.count m), ("slotOrder", R.order p),
+      ("alike", decision y), ("answer", answer)]
   identicalFunctionLambdaRecursive c g s := by
     fire authors RuleShape.identicalFunctionLambdaRecursive at [("code", c), ("group", g), ("slot", s)]
   identicalFunctionRecursiveLambda g s c := by

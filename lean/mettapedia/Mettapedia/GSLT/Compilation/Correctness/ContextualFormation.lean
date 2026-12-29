@@ -41,7 +41,7 @@ theorem origin (s : Site) (choices : List Statement) (x : Site) (h : x ∈ readi
 
 def rule (i : Judgments.Inference) : Decode JudgmentTelescopes.Rule := do
   let args ← i.context.mapM (fun (n,t) => JudgmentTelescopes.ordinary n t)
-  return ⟨i.name,args,i.premises,i.conclusion,none⟩
+  return ⟨i.name,args,i.premises,i.conclusion,none,[]⟩
 
 def guardReadings (l : LanguageDef) (m : Movements.Movement) :
     ParametricDecode.Hypothesis TypeExpr → List Judgments.Premise
@@ -134,11 +134,12 @@ def unambiguous (marks : List String) (written : Pattern) (choices : List Patter
 
 def expand (src : Selection) (hs : List FormationLaws.Header) (e : Entry) (ds : Signature)
     (advice : Motion.Advice) (js : List LogicRelationDecl) (s : Site) : Decode (List Site) := do
-  let marks := marked src s.afterObjects
-  let l := notationAt (Ordinary.grammar src s.afterObjects) marks
-  let valid := fun v => Ordinary.checks e ds advice {s with statement := v}
+  let ready := Ordinary.available src s
+  let marks := marked src ready.afterObjects
+  let l := notationAt (Ordinary.grammar src ready.afterObjects) marks
+  let valid := fun v => Ordinary.checks e ds advice {ready with statement := v}
   let proposals ← match s.statement with
-    | .inference r => pure (inferenceReadings l r)
+    | .inference r => pure (inferenceReadings l (← Ordinary.inferRule src l r))
     | .movement x => do
       if (position s).isSome then return [s]
       let some m := x.ordinary? | do
@@ -157,7 +158,7 @@ def expand (src : Selection) (hs : List FormationLaws.Header) (e : Entry) (ds : 
       pure parts.flatten
   let choices := proposals.filter valid
   if choices.isEmpty then throw s!"no formed reading for {s.statement.name}"
-  return readings s choices
+  return readings ready choices
 
 /-- The compiler enumerates all authored inferences of an application
 before the inferences derived from its equations. A later imported block
@@ -188,8 +189,9 @@ def answerKinds (src : Selection) : List CollType :=
         0 < Motion.LocalReplies.level goal asked x then [.vec] else []
     | none => []
 
-def assembleSites (src : Selection) (hs : List FormationLaws.Header)
+def assembleSites (written : Selection) (hs : List FormationLaws.Header)
     (advice : Motion.Advice) : Decode Selection := do
+  let src ← withDenials written
   let g := Ordinary.grammar src src.parts.length
   let js ← Ordinary.signatureHints src g
   let headers ← js.mapM Ordinary.header

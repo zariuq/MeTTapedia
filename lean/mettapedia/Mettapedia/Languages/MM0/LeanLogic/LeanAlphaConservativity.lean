@@ -1397,8 +1397,9 @@ theorem shipped_mmb_replay_decl_prefix_isErasure
       obtain ⟨v, hv, _, hchk⟩ := admitted'.1 ds b later rfl
       unfold checkInductStep at hchk
       rw [hSpec] at hchk
+      obtain ⟨hchk, written⟩ := Bool.and_eq_true_iff.mp hchk
       obtain ⟨_, _, venv', hadd, hDeclWF, hEr', hClosed'⟩ :=
-        InductiveAdmission.checkInductStep_sound hErasure hchk
+        InductiveAdmission.checkInductStep_sound hErasure hchk written
       let entry := AdmittedEntry.ofVInduct v
       have hent : AdmittedEntry.ofDeclWithBlocks vOf (.induct b) = some entry := by
         simp [AdmittedEntry.ofDeclWithBlocks, hv, entry]
@@ -1594,14 +1595,15 @@ theorem shipped_mmb_replay_decl_history_wf
     obtain ⟨v, hv, hmatch, hchk⟩ := admitted.1 earlier b later rfl
     unfold checkInductStep at hchk
     rw [hSpec] at hchk
-    obtain ⟨_, hvwf, _, _, _, _, _⟩ := InductiveAdmission.checkInductStep_sound hEr hchk
+    obtain ⟨hchk, written⟩ := Bool.and_eq_true_iff.mp hchk
+    obtain ⟨_, hvwf, _, _, _, _, _⟩ := InductiveAdmission.checkInductStep_sound hEr hchk written
     obtain ⟨allEntries, hAllHist, hndAll⟩ := ArenaReplay.decl_history_and_nodup built
     rw [ArenaReplay.declHistoryWithBlocks_append, hPrior] at hAllHist
     have hCons : ArenaReplay.declHistoryWithBlocks vOf (.induct b :: later) =
         (ArenaReplay.declHistoryWithBlocks vOf later).map (AdmittedEntry.ofVInduct v :: ·) := by
       unfold ArenaReplay.declHistoryWithBlocks
       rw [List.mapM_cons]
-      simp only [AdmittedEntry.ofDeclWithBlocks, hv, Option.bind_eq_bind, Option.bind_some, Option.pure_def]
+      simp only [AdmittedEntry.ofDeclWithBlocks, hv, Option.bind_eq_bind, Option.pure_def]
       cases List.mapM (AdmittedEntry.ofDeclWithBlocks vOf) later <;> rfl
     rw [hCons] at hAllHist
     cases hLat : ArenaReplay.declHistoryWithBlocks vOf later with

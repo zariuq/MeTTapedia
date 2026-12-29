@@ -38,7 +38,7 @@ def layout (items : List Atom) : Decode (List (Placement Blocks)) := do
   return positions.toList
 
 def theoryLayout (item : Atom) : Decode (String × List (Placement Blocks)) := do
-  let ("MTheory",[name,_,expr]) ← node item | throw "missing theory owner"
+  let ("MTheory",[name,_,expr]) ← node (← DefinitionSyntax.theory item) | throw "missing theory owner"
   let items ← match ← node expr with
     | ("MExtend",[_,first,more]) | ("MBlocks",[first,more]) => pure (first :: (← list more))
     | _ => pure []

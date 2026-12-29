@@ -6,6 +6,10 @@ import all Mettapedia.GSLT.LanguageDef.ModuleSource.LbnfDecode
 import all Init.Data.String.Basic
 import all Init.Data.List.Basic
 import all Init.Data.Repr
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
 
 /-!
 # The sort data at the installed SplitRequests sites

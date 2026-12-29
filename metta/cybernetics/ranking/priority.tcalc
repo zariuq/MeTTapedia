@@ -1,0 +1,25 @@
+; Rumour, then retraction. The goals tied at 6 keep their relative order.
+; watch names this ranking. Its evidence is keyed by item, its slots by position.
+(tcalc
+  (policy (step one) (observe outcomes))
+  (space multiset
+    (next watch 0 1) (next watch 1 2) (next watch 2 3)
+    (at watch 0 (belief rain))      (score watch (belief rain) 8)
+    (at watch 1 (goal shelter))     (score watch (goal shelter) 6)
+    (at watch 2 (goal water))       (score watch (goal water) 6)
+    (at watch 3 (belief fire))      (score watch (belief fire) 2)
+    ; Remember the prior score. Retract only after fire actually comes first.
+    (revise watch (belief fire) 10
+      (prior. (@ (await (read (at watch 0 (belief fire)))
+                   (make (revise watch (belief fire) prior
+                           (peak. (@ (retracted (belief fire) peak prior))))))))))
+  (transforms
+    (update
+      (take (revise $space $item $new $then) (score $space $item $old))
+      (make (score $space $item $new) (* (@apply $then $old))))
+    (repair
+      (read (next $space $i $j))
+      (take (at $space $i $a) (at $space $j $b))
+      (read (score $space $a $left) (score $space $b $right))
+      (check (< $left $right))
+      (make (at $space $i $b) (at $space $j $a)))))

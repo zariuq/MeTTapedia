@@ -81,9 +81,9 @@ theorem endpoints (closed : EnvClosed E eqs) (known : Bodies E eqs)
     refine ⟨?_,(ctor ctx).1⟩
     intro _ _ impossible
     cases impossible
-  | projBeta _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ proj field =>
+  | projBeta _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ proj field =>
     exact ⟨(proj ctx).1,(field ctx).1⟩
-  | structEta _ _ _ _ _ _ _ _ _ value application =>
+  | structEta _ _ _ _ _ _ _ _ value application =>
     exact ⟨(value ctx).1,(application ctx).1⟩
 
 theorem product (closed : EnvClosed E eqs) (known : Bodies E eqs)

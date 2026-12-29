@@ -225,4 +225,5 @@ def runExport : MetaM Unit := do
     for (file, text) in outputs do IO.FS.writeFile (dir / file) text
     IO.println s!"exported {declarations.length} declarations"
 
+set_option maxHeartbeats 0 in
 #eval runExport

@@ -41,7 +41,7 @@
 ;   Part 5. [DECLS]    Modes, selective pure memoization, & 6 store-maps
 ; =============================================================================
 
-(store set)
+(space set)
 (native-binder lam)
 (prefix "mmp_")
 

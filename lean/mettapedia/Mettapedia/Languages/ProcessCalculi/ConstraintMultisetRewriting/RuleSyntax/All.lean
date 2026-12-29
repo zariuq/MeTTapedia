@@ -13,6 +13,7 @@ public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Ru
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.GradedChoice
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.GradedRunControls
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Locality
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Prices
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ObservationChanges
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ObservationEvidence
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RecordedStep
@@ -58,6 +59,10 @@ separates mandatory checks from preferences. `ScoreBounds` gives the evidence ne
 with bounds or a finite dominating list. `GradedRuns` compares assessments across arbitrary
 sequences of admitted effects and gives the ordinary step an execution with the same firing word.
 `GradedRunControls` exercises both exact checks and a run with no exact terminal solution.
+
+**Prices.** `Prices` adds resource takes at each site. A budget lifts a run when the selected rows
+avoid the original observations. The decrease in balance counts source firings under unit prices.
+A finite control graph with no free cycle guarantees termination.
 
 **The existing steps, restricted, are this step.**
 * One frame (`FirstOrderEq`): the first-order step restricted to the fresh openings of a program is the

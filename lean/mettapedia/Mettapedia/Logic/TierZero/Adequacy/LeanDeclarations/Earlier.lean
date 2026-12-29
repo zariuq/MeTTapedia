@@ -7,9 +7,10 @@ public import Mettapedia.Logic.TierZero.Adequacy.LeanPresDeclOwner
 # The earlier admission judgment
 
 A block carries finite lists of claims. The formation premise accounts
-for each use of a typing judgment. Every claim must independently be
-accepted, in the signature appropriate to that phase. The earlier
-owner computes the new recursors and equations from the block.
+for each use of a typing judgment, and asks that the block is laid out
+as the kernel lays it out (`Block.LaidOut`). Every claim must
+independently be accepted, in the signature appropriate to that phase.
+The earlier owner computes the new recursors and equations from the block.
 -/
 
 @[expose] public section
@@ -86,7 +87,8 @@ def premise (k : String) (d : LeanDecl) : Prop :=
     | "unreserved" => ∀ ci ∈ Block.blockInfos block risk, isQuotFamily ci.name = false
     | "distinct" => ((Block.blockInfos block risk).map ConstInfo.name).Nodup
     | "formation" => Block.WF (Block.Judgment.ofList initial) (Block.InEnvOf E eqs (safetyOf risk))
-        (Block.Judgment.ofList headers) block ∧ before ∧ after
+        (Block.Judgment.ofList headers) block ∧
+        Block.LaidOut (Block.InEnvOf E eqs (safetyOf risk)) block ∧ before ∧ after
     | _ => False
 
 theorem agrees (d : LeanDecl) :

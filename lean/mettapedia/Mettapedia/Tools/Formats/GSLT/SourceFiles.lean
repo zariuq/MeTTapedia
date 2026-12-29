@@ -25,7 +25,8 @@ def readNotation (value : String) : Decode (Option IndexedSource.Notation) := do
 
 /-- Resolve a parsed root after its local selectors have been read.
 An unavailable import does not erase the named theories in this file. -/
-def resolveImports (root file : System.FilePath) (tree : Atom) (roots : List System.FilePath) :
+def resolveWith (file : System.FilePath) (tree : Atom) (roots : List System.FilePath)
+    (load : System.FilePath → IO (String × Atom)) :
     IO (ModuleGrammar.Files String × ModuleGrammar.Files Atom) := do
   let mut agenda := [(file,tree)]
   let mut seen : List (String × System.FilePath) := []
@@ -49,12 +50,17 @@ def resolveImports (root file : System.FilePath) (tree : Atom) (roots : List Sys
       if let some previous := seen.lookup key then
         unless previous == dep do throw (IO.userError s!"ambiguous import key {key}")
       else
-        let child ← CheckJudgmentSources.readTree root dep
+        let (source,child) ← load dep
         seen := (key,dep) :: seen
-        inputs := (key,← IO.FS.readFile dep) :: inputs
+        inputs := (key,source) :: inputs
         syntaxTrees := (key,child) :: syntaxTrees
         agenda := (dep,child) :: agenda
   return (⟨inputs.reverse,← IO.FS.readFile file⟩,⟨syntaxTrees.reverse,tree⟩)
+
+def resolveImports (root file : System.FilePath) (tree : Atom) (roots : List System.FilePath) :
+    IO (ModuleGrammar.Files String × ModuleGrammar.Files Atom) :=
+  resolveWith file tree roots fun dep => do
+    return (← IO.FS.readFile dep,← CheckJudgmentSources.readTree root dep)
 
 def sourceFiles (root file : System.FilePath) (roots : List System.FilePath := []) :
     IO (ModuleGrammar.Files String × ModuleGrammar.Files Atom) := do

@@ -62,10 +62,10 @@ namespace RhoPrevious
 #module_file "../../../../../../metta/gslt/module/MeTTaRhoStylePresentation-1.0.module"
 #module_roundtrip MeTTaRhoStylePresentation
 end RhoPrevious
-namespace Python
-#module_file "../../../../../../metta/gslt/module/MeTTaPythonStylePresentation.module"
-#module_roundtrip MeTTaPythonStylePresentation
-end Python
+namespace Indent
+#module_file "../../../../../../metta/gslt/module/MeTTaIndentPresentation.module"
+#module_roundtrip MeTTaIndentPresentation
+end Indent
 namespace SExpr
 #module_tree "../../../../../../metta/gslt/module/MeTTaSExpressionPresentation.module" as View
 example : View.lexical = MeTTaSExpressionPresentation.lexical := rfl
@@ -84,7 +84,7 @@ private def counts (m : ModuleData) : Option (Nat × Nat × Nat) := do
 #guard counts CPrevious.MeTTaCStylePresentation.module == some (66,13,0)
 #guard counts RhoCurrent.MeTTaRhoStylePresentation.module == some (94,13,0)
 #guard counts RhoPrevious.MeTTaRhoStylePresentation.module == some (89,13,0)
-#guard counts Python.MeTTaPythonStylePresentation.module == some (67,14,0)
+#guard counts Indent.MeTTaIndentPresentation.module == some (68,15,0)
 #guard counts SExpr.MeTTaSExpressionPresentation.module == some (6,5,0)
 #guard counts FeatureScene.module == some (14,0,16)
 
@@ -126,8 +126,25 @@ theorem escaped_token :
     (SExpr.View.lexical.toOption.bind fun ds => ds.findSome? fun d =>
       match d with | .token "SWord" exp => some exp | _ => none) = some (group ++ group ++ [.punctuation "*"]) := by decide +kernel
 
-theorem python_layout :
-    ((elaborateLexical [] Python.MeTTaPythonStylePresentation.module).toOption.map
+set_option cbv.maxSteps 2000000 in
+/-- The two variable forms in the indented grammar have distinct
+token sorts even after the precedence levels are folded into Exp. -/
+theorem indent_variable_sorts :
+    ["EVar", "EQVar"].map (profile Indent.MeTTaIndentPresentation.language) =
+      [some ("Exp", [.base "PVar"]), some ("Exp", [.base "PQuotedVar"])] := by
+  decide_cbv
+
+theorem indent_variable_tokens :
+    ((elaborateLexical [] Indent.MeTTaIndentPresentation.module).toOption.map
+      (List.filterMap (fun d => match d with
+        | .token "PVar" expr => some (expr.take 2)
+        | .token "PQuotedVar" expr => some (expr.take 2)
+        | _ => none))) =
+      some [[.character '$', .punctuation "("], [.character '$', .character '`']] := by
+  decide +kernel
+
+theorem indent_layout :
+    ((elaborateLexical [] Indent.MeTTaIndentPresentation.module).toOption.map
       (List.filter (fun d => match d with | .layout _ | .layoutStop _ | .layoutToplevel => true | _ => false))) =
       some [.layoutToplevel,.layout [":"],.layoutStop ["else","yield"]] := by decide +kernel
 

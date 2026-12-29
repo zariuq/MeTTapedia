@@ -43,41 +43,6 @@ theorem through_expansions {a b : Expr} (functions : J Γ f g (.forallE A B))
 
 end Mettapedia.Languages.Lean.Spec.Revision.Derives
 
-namespace Mettapedia.Languages.Lean.Spec.Block
-
-open Lean4Lean
-
-/-- A nonrecursive field can have a type which still mentions the family.
-An alternative representative must be both free of the family and typed
-at the very same sort. None of the binder types in the recursor change. -/
-def fieldWitness (d : InductDecl) (Γ : List Expr) (dom type : Expr)
-    (level : VLevel) (a : Expr) : Option (List Claim) :=
-  if a.mentions d.typeNames then none
-  else some [(d.uvars, Γ, type, dom, .sort level), (d.uvars, Γ, type, a, .sort level)]
-
-theorem fieldWitness_iff {d : InductDecl} {Γ : List Expr} {J : Judgment}
-    {dom type : Expr} {level : VLevel} (wf : level.WF d.uvars)
-    (bound : d.resultLevel ≈ .zero ∨ level ≤ d.resultLevel) :
-    (∃ a cs, fieldWitness d Γ dom type level a = some cs ∧ J.AllAt cs) ↔
-      FieldWF J d Γ ⟨dom,type,level,.nonrecursive⟩ := by
-  constructor
-  · rintro ⟨a,cs,h,holds⟩
-    cases absent : a.mentions d.typeNames with
-    | true => simp [fieldWitness, absent] at h
-    | false =>
-      simp only [fieldWitness, absent, Bool.false_eq_true, ite_false, Option.some.injEq] at h
-      subst cs
-      exact ⟨wf, holds _ (List.mem_cons_self ..), bound, a,
-        holds _ (List.mem_cons_of_mem _ (List.mem_cons_self ..)), absent⟩
-  · rintro ⟨_,declared,_,a,ha,absent⟩
-    refine ⟨a, [(d.uvars, Γ, type, dom, .sort level), (d.uvars, Γ, type, a, .sort level)],
-      ?_, ?_⟩
-    · simp [fieldWitness, absent]
-    · rw [Judgment.AllAt.cons, Judgment.AllAt.cons]
-      exact ⟨declared,ha,by simp [Judgment.AllAt]⟩
-
-end Mettapedia.Languages.Lean.Spec.Block
-
 namespace Mettapedia.Languages.Lean.Spec.Revision.Layout.Request
 
 open Recursors

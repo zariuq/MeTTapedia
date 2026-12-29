@@ -83,8 +83,8 @@ def names : Names σ Label where
 
 /-- **The reading prints as the library's** `tcalc:module-text` of `choice.module`. -/
 theorem reading_text : readingText names module [.heads, .tails] =
-    "(rule toss-heads (read (demand (c:toss $x))) (make (value (c:toss $x) (c:heads))))\n" ++
-    "(rule toss-tails (read (demand (c:toss $x))) (make (value (c:toss $x) (c:tails))))\n" := by
+    "(transform toss-heads (read (demand (c:toss $x))) (make (value (c:toss $x) (c:heads))))\n" ++
+    "(transform toss-tails (read (demand (c:toss $x))) (make (value (c:toss $x) (c:tails))))\n" := by
   decide +kernel
 
 theorem apply_toss (θ : Subst (readingSignature σ Label)) (t : T) :

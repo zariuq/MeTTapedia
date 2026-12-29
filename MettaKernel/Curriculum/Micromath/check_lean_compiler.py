@@ -4,7 +4,7 @@ For each Lean export (lean4export NDJSON):
 
 1. CeTTa's higher-order evaluator checks the export and writes a packet of proof
    steps for each declaration, which the evidence reader checks; the same run
-   writes the MMB receipt (tools/lean_gslt.py --evaluate --mmb). Pass
+   writes the MMB receipt (tools/lean_evidence.py --mmb). Pass
    --evidence DIR to reuse recorded packets instead.
 2. The public questions come from the export alone
    (scripts/lean_micromath.lean questions): NAME-typing says the value belongs
@@ -146,9 +146,9 @@ def evidence_for(export, folder, cetta):
     """CeTTa evaluates the export and writes its checked graphs and MMB receipt.
     Returns the evaluator's refusal (None when it accepts), the graphs and the receipt size."""
     out = folder / "evidence"
-    tool = Path(cetta).resolve().parent / "tools" / "lean_gslt.py"
+    tool = Path(cetta).resolve().parent / "tools" / "lean_evidence.py"
     proc = subprocess.run([sys.executable, str(tool), str(Path(cetta).resolve()), str(LEAN.parents[1]), str(export),
-                           "--evaluate", "--mmb", str(out)],
+                           "--mmb", str(out)],
                           cwd=tool.parents[1], stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
     if proc.returncode in (1, 2):
         verdict = next((line for line in reversed(proc.stderr.splitlines())

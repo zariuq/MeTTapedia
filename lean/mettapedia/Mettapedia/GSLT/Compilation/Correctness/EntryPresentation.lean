@@ -146,7 +146,10 @@ structure Resolution where
 namespace Resolution
 
 abbrev core (a : Resolution) := a.named.toCore
-abbrev language (a : Resolution) := a.core.language
+/-- Canonical source observation. The executable declaration is a.core.language. -/
+abbrev language (a : Resolution) := a.named.nameless
+
+theorem presentation (a : Resolution) : a.core.presentation = a.language := a.named.nameless_exact
 
 def read (e : Entry) : Except Entry.Failure Resolution :=
   match h : e.readWith NamedPresentation.read with
@@ -230,7 +233,7 @@ theorem declarations (a : Resolution) :
 theorem counts (a : Resolution) :
     a.language.rewrites.length = a.source.language.rewrites.length ∧
     a.language.equations.length = a.source.language.equations.length := by
-  simp only [language,core,NamedPresentation.toCore,CoreReduction.comparison,List.length_map]
+  simp only [language,NamedPresentation.nameless,CoreReduction.comparison,List.length_map]
   obtain ⟨p,h,rules,laws⟩ := a.declarations
   rw [← rules.length_eq,← laws.length_eq]
   exact a.source.lengths h

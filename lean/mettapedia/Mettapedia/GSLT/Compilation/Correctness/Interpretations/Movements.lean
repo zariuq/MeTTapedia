@@ -229,7 +229,7 @@ private theorem written_goal {e : Entry} {guess : Suggestions} {s : Scope n}
     {out : ParametricDecode.Goal} {g : Goal ds n} (read : result e ds guess s out = some g) :
     pathGoal g = false := by
   cases out <;>
-    simp only [result,comparison,bind,pure,Option.bind_eq_some_iff,Option.some.injEq] at read
+    simp only [result,comparePatterns,comparison,bind,pure,Option.bind_eq_some_iff,Option.some.injEq] at read
   · obtain ⟨_,_,rfl⟩ := read
     rfl
   · obtain ⟨_,_,_,_,_,_,_,_,_,_,rfl⟩ := read

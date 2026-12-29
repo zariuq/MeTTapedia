@@ -2,6 +2,7 @@ module
 
 public import Mettapedia.GSLT.LanguageDef.ModuleSource.Judgments
 public import Mettapedia.GSLT.LanguageDef.ModuleSource.LbnfTree
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.InferenceRows
 public import Mettapedia.GSLT.LanguageDef.ExtensionComposition
 public import Mettapedia.GSLT.Parsing.LanguageDefSyntaxCompiler
 
@@ -126,16 +127,6 @@ theorem registered {forms : Table α} {form : Form} {head : α} {out : Table α}
     · intro other ne
       simp only [resolve, List.lookup_cons, beq_false_of_ne ne]
 
-/-- Words between quotes use the lexer-decoded token. Common mathematical
-signs have a bare spelling as well. -/
-def sign (raw : Atom) : Decode String := do
-  match ← node raw with
-  | ("JEquivalent", []) => return "≡"
-  | ("JApprox", []) => return "≈"
-  | ("JMember", []) => return "∈"
-  | ("JLiteral", [s]) => token s
-  | _ => throw "expected a judgment infix sign"
-
 def item (raw : Atom) : Decode Item := do
   match ← node raw with
   | ("JPlace", []) => return .place
@@ -152,16 +143,40 @@ def declaration (raw : Atom) : Decode (Option (Atom × Form)) := do
   | ("IBinary", _) | ("IAscribed", _) | ("INotation", _) => throw "malformed judgment notation"
   | _ => return none
 
-def makeNode (sort tag : String) (span : Atom) (args : List Atom) : Atom :=
-  .expression [.symbol "LbnfAstNodeV1", .grounded (.string sort), .grounded (.string tag),
-    span, packItems args]
-
-def makeList (sort : String) (span : Atom) (xs : List Atom) : Atom :=
-  .expression [.symbol "LbnfAstListV1", .grounded (.string sort), span, packItems xs]
-
 def application (span head : Atom) (args : List Atom) : Atom :=
   makeNode "JudgmentCall" "JApply" span [head,
     makeList "[CallArg]" span (args.map fun a => makeNode "CallArg" "CArg" span [a])]
+
+/-- The telescope is independent of the additional spelling on a row.
+The spelling itself is used when resolving calls. -/
+def signature (row : Atom) : Decode Atom := do
+  match ← node row with
+  | ("JPlain", [decl]) | ("JWritten", [decl, _]) => return decl
+  | ("JPlain", _) | ("JWritten", _) => throw "malformed judgment row"
+  | _ => return row
+
+def argumentType (field : Atom) : Decode Atom := do
+  match ← node field with
+  | ("JSort", [ty]) | ("JHanded", [_, ty]) => return ty
+  | ("JSort", _) | ("JHanded", _) => throw "malformed judgment sort"
+  | _ => return field
+
+/-- A colon cannot occur in a judgment identifier. A denial therefore
+has its own name, even when the ordinary judgment itself is called `not`. -/
+def denialName (head : String) : String := "not:" ++ head
+
+def denied? (name : String) : Option String :=
+  match name.toList with
+  | 'n' :: 'o' :: 't' :: ':' :: suffix => some (String.ofList suffix)
+  | _ => none
+
+/-- A negative call names only the inputs. A written sign may show
+the omitted outputs as trailing blanks. -/
+def absence (word : Atom) (q : Call) : Decode Call := do
+  unless (← token word) = "not" do throw "expected not before a negative judgment"
+  let xs := (q.args.reverse.dropWhile (· == Pattern.fvar "_")).reverse
+  if xs.contains (.fvar "_") then throw "a blank in a negative judgment must be an output"
+  return ⟨denialName q.head,xs⟩
 
 def freshWith (span kw x ty usingWord fact body : Atom) : Atom :=
   makeNode "JudgmentPremise" "JPFresh" span [kw, x, ty,
@@ -177,6 +192,13 @@ def lowerNode (forms : Table Atom) (category : Atom) (tag : String) (span : Atom
       return application span (← resolve forms (.binary (← sign op))) [l, r]
   | "JAscribed", [l, op, r, ty] =>
       return application span (← resolve forms (.ascribed (← sign op))) [l, r, ty]
+  | "JSigned", [call] => return call
+  | "PrSigned", [call] =>
+      let ("JApply", fields) ← node call | throw "expected a signed judgment"
+      return makeNode "Premise" "PrNamedQuery" span fields
+  | "PrAbsentSigned", [word, call] =>
+      let ("JApply", fields) ← node call | throw "expected a signed judgment after not"
+      return makeNode "Premise" "PrAbsent" span (word :: fields)
   | "JPFreshWith", [kw, x, ty, withKw, fact, body] =>
       return freshWith span kw x ty withKw fact body
   | _, _ =>
@@ -205,7 +227,7 @@ def lower (forms : Table Atom) (raw : Atom) : Decode Atom := do
   | .expression [.symbol "LbnfAstNodeV1", category, .grounded (.string tag), span, children] =>
       if tag ∈ ["IConclusion","IConditional","IConclusionPoly","IConditionalPoly",
           "ITelescopeConclusion","ITelescopeConditional","JPCall","JPWith","JPFresh",
-          "JPFreshWith","JBinary","JAscribed"] then
+          "JPFreshWith","JPAbsent","JSigned","PrSigned","PrAbsentSigned","JBinary","JAscribed"] then
         let (_, args) ← subterms (.expression [.symbol "LbnfAstNodeV1", category,
           .grounded (.string tag), span, children])
         lowerNode forms category tag span (← args.mapM fun x => lower forms x.val)
@@ -228,7 +250,9 @@ def inferences (items : Atom) : Decode (List Atom) := do
     | some (head, form) =>
       unless result.isEmpty do throw "judgment notation must precede the inferences using it"
       forms ← register forms form head
-    | none => result := result.push (← lower forms item)
+    | none =>
+      for row in ← inferenceRows item do
+        result := result.push (← lower forms row)
   return result.toList
 
 end Mettapedia.GSLT.LanguageDef.ModuleSource.Judgments.Notation

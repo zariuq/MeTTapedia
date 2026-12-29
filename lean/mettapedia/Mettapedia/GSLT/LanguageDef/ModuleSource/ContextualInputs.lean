@@ -14,13 +14,23 @@ open Mettapedia.GSLT.LanguageDef.ModuleSource
 open Mettapedia.GSLT.Compilation.Correctness
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 
+/-- Keep the original declarations and their spans. Listing the
+theory names and locating the last declaration need no elaboration
+of a sibling's notation or binding checks. -/
+def theoryRows (tree : Atom) : LbnfDecode.Decode (List Atom) := do
+  match ← LbnfDecode.node tree with
+  | ("MFile",[_,_,theories,_]) | ("MFileAttached",[_,_,theories,_,_,_]) =>
+    LbnfDecode.list theories
+  | _ => throw "missing theory list"
+
 /-- Use the grammar's theory list. Text inside comments and literal
 strings cannot introduce selectors. -/
 def selectors (tree : Atom) : LbnfDecode.Decode (List (String × Nat)) := do
-  let (_, _ :: _ :: theories :: _) ← LbnfDecode.node tree | throw "missing theory list"
-  (← LbnfDecode.list theories).mapM fun item => do
-    let ("MTheory", [name, params, _]) ← LbnfDecode.node item | throw "malformed theory"
-    return (← LbnfDecode.token name, (← LbnfDecode.list params).length)
+  (← theoryRows tree).mapM fun item => do
+    match ← LbnfDecode.node item with
+    | ("MClosed",[name,_]) => return (← LbnfDecode.token name,0)
+    | ("MTheory",[name,params,_]) => return (← LbnfDecode.token name,(← LbnfDecode.list params).length)
+    | _ => throw "malformed theory"
 
 namespace Guided
 

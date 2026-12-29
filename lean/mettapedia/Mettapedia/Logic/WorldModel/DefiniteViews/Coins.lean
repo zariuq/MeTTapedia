@@ -15,8 +15,8 @@ nothing, because the opponent of `Opponents` serves for all agents at once.)
 
 * `priorAgent`: draw worlds independently from a prior and always hold the first one that is still
   possible.
-* `prior_settles`, `prior_price`: let the prior give positive probability to the worlds that satisfy all
-  laws of the source.  Then the agent settles almost surely on one of these worlds, and it changes its
+* `prior_settles`, `prior_price` (K. Podnieks 1975, for lists of functions): let the prior give positive
+  probability to the worlds that satisfy all laws of the source.  Then the agent settles almost surely on one of these worlds, and it changes its
   view, as a whole, at most `log (1 / probability of the lawful worlds)` times on average.  The price is
   the logarithm of how surprising the truth is.  Nothing is assumed about the kind of laws or about the
   number of possible answers: a recurrence law is as good as any other.

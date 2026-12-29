@@ -2,6 +2,7 @@ module
 
 public import Mettapedia.Languages.Lean.Spec.Res
 public import Mettapedia.Languages.Lean.Spec.BlockCheck
+public import Mettapedia.Languages.Lean.Spec.FieldReduction
 public import Lean4Lean.Theory.LevelDecide
 public import Mettapedia.Languages.Lean.Spec.NatLitArith
 
@@ -191,6 +192,17 @@ theorem peelForall_eq_forallTel : ∀ {n : Nat} {e b : Expr} {Δ : List Expr},
     obtain ⟨rfl, rfl⟩ := he
     obtain ⟨hl, rfl⟩ := peelForall_eq_forallTel h'
     exact ⟨congrArg Nat.succ hl, rfl⟩
+
+/-- A type that is read as `n` products over a sort is written so. -/
+theorem arityForm_of_arity? {T : Expr} {uvars n : Nat} {Δ : List Expr} {l : VLevel}
+    (h : T.arity? n = some (Δ, l)) : T.ArityForm uvars n Δ l := by
+  unfold Expr.arity? at h
+  split at h
+  · next peeled =>
+    cases h
+    obtain ⟨length, rfl⟩ := peelForall_eq_forallTel peeled
+    exact .literal length
+  · cases h
 
 /-- The records of `tn`, an inductive type with one constructor, and of its constructor, when
 both declared types are literal telescopes of the records' lengths, the former's ending in a
@@ -1360,7 +1372,7 @@ theorem projAt_sound (hrec : ResSound ext pg E eqs U safety rec) {Γ : List Loca
                 (args.take r.nP ++
                   (List.range i).map fun j => Expr.proj tn' j s₁).length :=
               fun k => by rw [hv]; exact k.isLt
-            exact .projDF (params := args.take r.nP) (indices := args.drop r.nP)
+            exact .projLiteral (params := args.take r.nP) (indices := args.drop r.nP)
               hext hl1 hl2 hΓT hΔC hi hP hI hu1 hu2 hwf hlwf hsT hs h1 h3 h4 h0
               (fun k => hst k.val (hk k)) (fun k => hin k.val (hk k))
               (fun k hk' hnp hb => by
@@ -1403,7 +1415,7 @@ theorem projBetaJ_sound (hrec : ResSound ext pg E eqs U safety rec) {Γ : List L
         obtain ⟨⟨aTys, aDoms, aBodies⟩, hw, he⟩ := Res.map_eq_ok h
         cases he
         obtain rfl := nameEqB_iff.mp hcn
-        obtain ⟨nN, allNms, isRefl, uInd, uCtor, hl1, hl2, hΓT, hΔC⟩ := structRec?_sound hr
+        obtain ⟨nN, allNms, isRefl, uInd, uCtor, hl1, hl2, _, hΔC⟩ := structRec?_sound hr
         have hs := spine_eq hsp
         subst hs
         obtain ⟨h1, h3, h4, h0, hst, hin, hty⟩ :=
@@ -1412,7 +1424,7 @@ theorem projBetaJ_sound (hrec : ResSound ext pg E eqs U safety rec) {Γ : List L
         rw [hlen] at h1 h3 h4
         have hk : ∀ k : Fin (r.nP + r.nF), k.val < args.length :=
           fun k => by rw [hlen]; exact k.isLt
-        exact .projBeta hext hl1 hl2 hΓT hΔC hls hi hlen hval h1 h3 h4 h0
+        exact .projBeta hext hl1 hl2 hΔC hls hi hlen hval h1 h3 h4 h0
           (fun k => hst k.val (hk k)) (fun k => hin k.val (hk k)) (fun k => hty k.val (hk k))
           (projJ_sound hrec hT₀) (conv_sound hrec hconv _ _ (hrec _ _ hT'))
       · cases h
@@ -1506,11 +1518,10 @@ theorem etaStructL_sound (hrec : ResSound ext pg E eqs U safety rec) {Γ : List 
           obtain ⟨_, c₁, h⟩ := Res.bind_eq_ok h
           obtain ⟨_, c₂, h⟩ := Res.bind_eq_ok h
           obtain ⟨_, c₃, rfl⟩ := Res.map_eq_ok h
-          obtain ⟨nN, allNms, isRefl, uInd, uCtor, hl1, hl2, hΓT, hΔC⟩ := structRec?_sound hr
+          obtain ⟨nN, allNms, isRefl, uInd, uCtor, hl1, hl2, _, hΔC⟩ := structRec?_sound hr
           rw [hnI, hrc] at hl1
-          rw [hnI, Nat.add_zero] at hΓT
           have hP : (args.take r.nP).length = r.nP := by rw [List.length_take]; omega
-          have he := TypedDefEq.structEta (params := args.take r.nP) hext hl1 hl2 hΓT hΔC hls hP
+          have he := TypedDefEq.structEta (params := args.take r.nP) hext hl1 hl2 hΔC hls hP
             (conv_sound hrec c₁ _ _ (hrec _ _ h₁)) (conv_sound hrec c₂ _ _ (hrec _ _ h₂))
           exact .trans he (conv_sound hrec c₃ _ _ (cong_sound hrec h₃))
         · cases h
@@ -2490,6 +2501,14 @@ def sortOf (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (eqL : List Equation)
   (run ext pg E eqL [] U safety fuel (.synth (Γ.map .cdecl) A A)).bind fun S =>
     toSort (run ext pg E eqL [] U safety fuel) (Γ.map .cdecl) S
 
+/-- The extra weak-head question is only asked for a nonrecursive field
+whose written type mentions the family. The answer is checked at the
+field's declared universe in the context of earlier fields. -/
+def fieldOracle (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (eqL : List Equation)
+    (safety : DefinitionSafety) (fuel : Nat) : Block.FieldOracle :=
+  .fromWhnf (sortOf ext pg E eqL safety fuel) fuel fun U Γ A =>
+    run ext pg E eqL [] U safety fuel (.whnfTy (Γ.map .cdecl) A)
+
 /-- A claim `Γ ⊢ e ≡ e' : A`, checked: the checker compares `e` with `e'` at a type that converts
 to `A`. -/
 def checkClaim (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (eqL : List Equation)
@@ -2501,7 +2520,7 @@ oracle, and every claim is checked, in `E` and in `E` extended by the type forme
 refused, or not computed before the fuel ends, fail the check. -/
 def checkB (ext : Bool) (pg : ProjGuardPolicy) (E ET : Env) (eqL : List Equation)
     (safety : DefinitionSafety) (fuel : Nat) (decl : InductDecl) : Bool :=
-  match Block.blockClaims (sortOf ext pg E eqL safety fuel) (sortOf ext pg ET eqL safety fuel)
+  match Block.blockClaims (sortOf ext pg E eqL safety fuel) (fieldOracle ext pg ET eqL safety fuel)
       decl with
   | .ok (cs, csT) =>
     cs.all (checkClaim ext pg E eqL safety fuel) && csT.all (checkClaim ext pg ET eqL safety fuel)
@@ -2535,12 +2554,22 @@ theorem checkB_wf (hL : ∀ df ∈ eqL, eqs df) {ET : Env} {decl : InductDecl}
     exact Block.blockClaims_wf hb (allAt_of_check hL h.1) (allAt_of_check hL h.2) inEnv
   · cases h
 
-/-- **A block that passes the check is admitted** once its names are fresh and distinct, not the
-quotient's, and the policy allows its safety. -/
+/-- A block that passes the check has no auxiliary type formers. -/
+theorem checkB_ordinary {ET : Env} {decl : InductDecl}
+    (h : checkB ext pg E ET eqL safety fuel decl = true) : decl.norig = decl.types.length := by
+  unfold checkB at h
+  split at h
+  · next hb => exact Block.blockClaims_ordinary hb
+  · cases h
+
+/-- **A block that passes the check is admitted** once its parameters are written in the type of its
+first type former, its names are fresh and distinct, not the quotient's, and the policy allows its
+safety. -/
 theorem admit_of_checkB {policy : AxiomPolicy} {isUnsafe : Bool} {decl : InductDecl}
     (hL : ∀ df ∈ eqL, eqs df)
     (h : checkB ext pg E ((Block.typeInfos decl isUnsafe).foldl Env.extend E) eqL
       (if isUnsafe then .unsafe else .safe) fuel decl = true)
+    (written : Block.parametersB decl = true)
     (hpol : isUnsafe = true → policy.allowUnsafe = true)
     (hnotq : ∀ ci ∈ Block.blockInfos decl isUnsafe, isQuotFamily ci.name = false)
     (hfresh : ∀ ci ∈ Block.blockInfos decl isUnsafe, E.lookup ci.name = none)
@@ -2549,6 +2578,7 @@ theorem admit_of_checkB {policy : AxiomPolicy} {isUnsafe : Bool} {decl : InductD
       ((Block.blockInfos decl isUnsafe).foldl Env.extend E,
         fun df => eqs df ∨ df ∈ Block.blockEqns decl isUnsafe) :=
   .addInductive isUnsafe decl hpol hnotq hfresh hnodup (checkB_wf hL h _)
+    (.ordinary (checkB_ordinary h) written)
 
 end BlockSoundness
 
@@ -2570,29 +2600,35 @@ theorem sortOf_le (fuel k : Nat) :
     Block.SortOracle.Le (sortOf ext pg E eqL safety fuel) (sortOf ext pg E eqL safety (fuel + k)) :=
   fun _ _ _ => Res.bind_le (run_le fuel k _) fun _ => toSort_le (run_le fuel k)
 
+theorem fieldOracle_le (fuel k : Nat) :
+    Block.FieldOracle.Le (fieldOracle ext pg E eqL safety fuel)
+      (fieldOracle ext pg E eqL safety (fuel + k)) :=
+  Block.FieldOracle.fromWhnf_le (sortOf_le fuel k) (fun _ _ _ => run_le fuel k _)
+    (Nat.le_add_right _ _)
+
 /-- **A block's claims answered with fuel to spare are answered alike at every larger fuel.** -/
 theorem blockClaims_mono {fuel fuel' : Nat} (hle : fuel ≤ fuel')
-    (h : Block.blockClaims (sortOf ext pg E eqL safety fuel) (sortOf ext pg ET eqL safety fuel)
+    (h : Block.blockClaims (sortOf ext pg E eqL safety fuel) (fieldOracle ext pg ET eqL safety fuel)
       decl ≠ .out) :
-    Block.blockClaims (sortOf ext pg E eqL safety fuel') (sortOf ext pg ET eqL safety fuel')
+    Block.blockClaims (sortOf ext pg E eqL safety fuel') (fieldOracle ext pg ET eqL safety fuel')
         decl =
-      Block.blockClaims (sortOf ext pg E eqL safety fuel) (sortOf ext pg ET eqL safety fuel)
+      Block.blockClaims (sortOf ext pg E eqL safety fuel) (fieldOracle ext pg ET eqL safety fuel)
         decl := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hle
-  exact (Block.blockClaims_le (sortOf_le fuel k) (sortOf_le fuel k) decl).eq h
+  exact (Block.blockClaims_le (sortOf_le fuel k) (fieldOracle_le fuel k) decl).eq h
 
 /-- **A block's claims refused with fuel to spare are refused at every larger fuel.** -/
 theorem blockClaims_no_mono {fuel fuel' : Nat} (hle : fuel ≤ fuel')
-    (h : Block.blockClaims (sortOf ext pg E eqL safety fuel) (sortOf ext pg ET eqL safety fuel)
+    (h : Block.blockClaims (sortOf ext pg E eqL safety fuel) (fieldOracle ext pg ET eqL safety fuel)
       decl = .no) :
-    Block.blockClaims (sortOf ext pg E eqL safety fuel') (sortOf ext pg ET eqL safety fuel')
+    Block.blockClaims (sortOf ext pg E eqL safety fuel') (fieldOracle ext pg ET eqL safety fuel')
       decl = .no :=
   (blockClaims_mono hle (by rw [h]; intro h'; cases h')).trans h
 
 /-- **A block whose claims are refused with fuel to spare fails the check at every larger
 fuel.** -/
 theorem checkB_eq_false_of_no {fuel fuel' : Nat} (hle : fuel ≤ fuel')
-    (h : Block.blockClaims (sortOf ext pg E eqL safety fuel) (sortOf ext pg ET eqL safety fuel)
+    (h : Block.blockClaims (sortOf ext pg E eqL safety fuel) (fieldOracle ext pg ET eqL safety fuel)
       decl = .no) :
     checkB ext pg E ET eqL safety fuel' decl = false := by
   unfold checkB
@@ -2617,7 +2653,7 @@ theorem all_checkClaim_mono {E : Env} {fuel fuel' : Nat} (hle : fuel ≤ fuel') 
 /-- **A block check whose claims are defined, and whose claims' searches end with fuel to spare,
 is the check at every larger fuel.** -/
 theorem checkB_mono {fuel fuel' : Nat} (hle : fuel ≤ fuel') {cs csT : List Block.Claim}
-    (h : Block.blockClaims (sortOf ext pg E eqL safety fuel) (sortOf ext pg ET eqL safety fuel)
+    (h : Block.blockClaims (sortOf ext pg E eqL safety fuel) (fieldOracle ext pg ET eqL safety fuel)
       decl = .ok (cs, csT))
     (hcs : ∀ c ∈ cs, claimRes ext pg E eqL safety fuel c ≠ .out)
     (hcsT : ∀ c ∈ csT, claimRes ext pg ET eqL safety fuel c ≠ .out) :

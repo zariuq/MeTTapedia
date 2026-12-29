@@ -1,7 +1,7 @@
 module
 
-public import Mettapedia.GSLT.Compilation.Hosting.Soup.Specialization
-import all Mettapedia.GSLT.Compilation.Hosting.Soup.Specialization
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.Compiler
+import all Mettapedia.GSLT.Compilation.Hosting.Soup.Compiler
 public import Mettapedia.GSLT.Compilation.Hosting.Soup.Recognizer
 import all Mettapedia.GSLT.Compilation.Hosting.Soup.Recognizer
 public import Mettapedia.GSLT.LanguageDef.ReflectionExtension
@@ -37,9 +37,6 @@ member lists of the soup, the former of a dropped quote). Nothing in it names a 
   signature's arities; `drop (quote P)` is the dropped quote of `P`; `p[@q/x]` is the unknown
   `p` at `@q` and at the twin of `@q`, which is `q` when the profile reads the rule's substitution reflectively and
   the dropped quote of `q` otherwise.
-* A taken member that is a bare unknown ranges over members: the derived presentation has one reaction for each
-  former of a member at it (`ReadReaction.specializations` at `memberHeads`, by `specializeAll`). The presentation
-  with each reaction as read is `readPresentation`.
 * The **similarity** of the knowledge is the term model's, given with the signature.
 
 **The reflective calculus comes out as the hand-written placement** (`rho_derived_text`): with the reflective
@@ -255,6 +252,18 @@ def formerFrom (shape : Shape) : Option (BagFormer S) :=
       else none
   | _, _, _ => none
 
+/-- **A reaction read at its frame**: its unknowns are `Fin size`, each with its arity. -/
+structure ReadReaction (S : Signature) (proc : S.Srt) where
+  size : ℕ
+  arity : Fin size → MetaArity S
+  take : List (Term (signature S arity) [] proc)
+  make : List (Term (signature S arity) [] proc)
+  spelling : Fin size → String
+
+/-- **The reaction as read.** -/
+def ReadReaction.reaction {S : Signature} {proc : S.Srt} (r : ReadReaction S proc) : Reaction S proc :=
+  ⟨⟨Fin r.size, r.arity⟩, r.take, r.make, r.spelling⟩
+
 /-- The index of an unknown in a frame. -/
 def indexIn (l : List (String × MetaArity S)) (x : String) : Option (Fin l.length) :=
   (List.finRange l.length).find? fun i => (l.get i).1 == x
@@ -299,16 +308,11 @@ def readAll (L : LanguageDef) (profile : ReflectionProfile) :
           (shape.reactions.mapM fun r => readFrom X shape.twins (reflectiveRule profile r.rule) B.proc r).map
             fun reads => (shape, ⟨B, reads⟩)
 
-/-- **The presentation as read**: each reaction as read, with the similarity of the term model. -/
-def readPresentation (L : LanguageDef) (profile : ReflectionProfile) (K : Similarity S) : Option (Presentation S) :=
-  (readAll X L profile).map fun read => ⟨read.2.1, read.2.2.map ReadReaction.reaction, K⟩
-
 /-- **The derived presentation** of a language definition with its reflection profile, over a term signature with
-a lexicon and the similarity of its term model: each reaction read, with its bare taken unknowns at each former of
-a member; nothing when the language is no soup presentation or a member is not a term of the signature. -/
+a lexicon and the similarity of its term model: each reaction read at its frame; nothing when the language is no soup
+presentation or a member is not a term of the signature. -/
 def derive (L : LanguageDef) (profile : ReflectionProfile) (K : Similarity S) : Option (Presentation S) :=
-  (readAll X L profile).map fun read =>
-    ⟨read.2.1, read.2.2.flatMap (ReadReaction.specializations (memberHeads X L read.1 read.2.1.proc)), K⟩
+  (readAll X L profile).map fun read => ⟨read.2.1, read.2.2.map ReadReaction.reaction, K⟩
 
 /-- **A refused presentation derives nothing**, over every signature. -/
 theorem derive_of_refused {L : LanguageDef} {reason : Refusal} (refused : verdict L = .refused reason)
@@ -356,11 +360,11 @@ theorem rho_ordinary_text :
     (derive rhoLexicon Mettapedia.GSLT.Corpus.rho ReflectionProfile.empty rhoSimilarity).map
         (programText · rhoSpelling) = some
       ("(step contextual)\n" ++
-      "(rule r0 (take (PInput ($n) (bind 2 ($p #0 #1))) (POutput ($n) ($q))) " ++
+      "(transform r0 (take (PInput ($n) (bind 2 ($p #0 #1))) (POutput ($n) ($q))) " ++
         "(make ($p (NQuote ($q)) (dropq ($q)))))\n" ++
-      "(rule heat (take (bag (cons ($first) ($rest)))) (make ($first) (bag ($rest))))\n" ++
-      "(rule clearBag (take (bag (nil))) (make))\n" ++
-      "(rule clearUnit (take (PZero)) (make))\n") := by
+      "(transform heat (take (bag (cons ($first) ($rest)))) (make ($first) (bag ($rest))))\n" ++
+      "(transform clearBag (take (bag (nil))) (make))\n" ++
+      "(transform clearUnit (take (PZero)) (make))\n") := by
   decide +kernel
 
 /-- **Negative control**: a language with an equation of non-principal matching derives nothing. -/
@@ -499,11 +503,11 @@ theorem ccsPrefix_derived_text :
     (derive (termLexicon ccsPrefix ccsPrefixShape) ccsPrefix ReflectionProfile.empty
         (syntactic _)).map (programText · (termSpelling ccsPrefix ccsPrefixShape)) = some
       ("(step contextual)\n" ++
-      "(rule r0 (take (CAct ($a) ($p)) (CCoAct ($a) ($q))) (make ($p) ($q)))\n" ++
-      "(rule r1 (take (CTau ($p))) (make ($p)))\n" ++
-      "(rule heat (take (CPar (cons ($first) ($rest)))) (make ($first) (CPar ($rest))))\n" ++
-      "(rule clearBag (take (CPar (nil))) (make))\n" ++
-      "(rule clearUnit (take (CNil)) (make))\n") := by
+      "(transform r0 (take (CAct ($a) ($p)) (CCoAct ($a) ($q))) (make ($p) ($q)))\n" ++
+      "(transform r1 (take (CTau ($p))) (make ($p)))\n" ++
+      "(transform heat (take (CPar (cons ($first) ($rest)))) (make ($first) (CPar ($rest))))\n" ++
+      "(transform clearBag (take (CPar (nil))) (make))\n" ++
+      "(transform clearUnit (take (CNil)) (make))\n") := by
   decide +kernel
 
 end FirstOrder

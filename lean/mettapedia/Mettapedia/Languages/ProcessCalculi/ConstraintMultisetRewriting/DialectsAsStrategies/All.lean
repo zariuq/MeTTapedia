@@ -14,6 +14,22 @@ public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Di
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.ClausesWithControlSimulation
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.LastCalls
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.ClausesByReference
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.CallsAsFunctions
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.InspectedArguments
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.UnfinishedEvaluations
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.MeaningOfStores
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.AlternativesOfCalls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.AlternativesOfCallsControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.CallsAmongAnyGoals
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.EntriesOfCalls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.EvaluationsOnCredit
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.EvaluatorOfCalls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.EvaluationsOfTerms
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.EvaluationsByReference
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.EvaluationsAmongAnyGoals
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.CallsAsFunctionsControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.FunctionsOfListsInPrologControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.EvaluationsInPiecesControls
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.PeTTaAndHE
 
 /-!
@@ -60,6 +76,37 @@ A language is a core step, a strategy over its runs, and an observation.
 * `ClausesByReference`: any part of a program may be compiled. Compiled goals are text with a frame;
   a goal that is not compiled is read in its frame and left to the general search, and what comes
   after it stays as it was. The choice may be made anew before every step, in both directions.
+* `CallsAsFunctions`, with `CallsAsFunctionsControls`: when a call is a function of what is known of
+  its arguments. A big-step evaluation that finds its only answer, or its first, or that there is
+  none, and otherwise declines; at any moment of a search the call may be replaced by what was
+  found. What was not looked at may be anything. Later clauses may be refuted by calls in them that
+  are only inspected, if nobody can change what is called.
+* `InspectedArguments`: what to write down of the arguments of such a call: known, unbound, or fixed
+  without being known. Only an argument that may become anything is an unbound variable.
+* `UnfinishedEvaluations`: how far an evaluation has got that declines, is interrupted or never
+  ends. It costs at most a constant for each step that the search has to make as well.
+* `MeaningOfStores`: the rest of the search cannot tell the store that the call leaves from the
+  store before the call with the results bound to the outputs.
+* `AlternativesOfCalls`, with `AlternativesOfCallsControls`: who can tell. A call that is evaluated
+  leaves nothing waiting; the search may leave alternatives all of which fail. After a commitment to
+  a scope that holds the call nobody sees a difference. If one alternative that fails waits where the
+  search has left some, nobody can tell by asking whether anything waits.
+* `CallsAmongAnyGoals`: the same for Prolog with any other goals, which may write, change the program,
+  catch errors, and ask whether anything waits.
+* `EntriesOfCalls`: which arguments of a call are outputs, and that the results can always be bound.
+* `EvaluationsOnCredit`: evaluations beside a search, with one account for all that is copied and
+  for all that is lost. Everything together is at most a constant factor and a constant above the
+  search alone.
+* `EvaluatorOfCalls`, `EvaluationsOfTerms`: a program that evaluates calls, all of whose reports are
+  right, and the search that uses it, for every program over terms of first order.
+* `EvaluationsByReference`: the same beside the machine for compiled clauses with shared frames.
+* `EvaluationsAmongAnyGoals`: the same for programs with any other goals, in the query and in the
+  clauses, run on a stack whose height the other goals may ask for.
+* `CollectionsInProlog`, `JoinsOfFacts`, `FunctionsOfListsInProlog`: when an ordered fold may consume
+  successive answers directly, including the empty and exceptional cases.
+* `LastCallsInPlace`, `EvaluationsInPieces`, `WhatPiecesHold`: when a final call can fill the open
+  places of a result, and how to resume at a permitted jump while preserving the alternatives that
+  other goals observe.
 * `PeTTaAndHE`: PeTTa's and HE's strategy and observation; the narrowing from the step is open in
   the sequential evaluator and under a lock around each branch, and not open under the interleaving
   model of hyperpose; PeTTa's `with_mutex` and `transaction` commit to the first answer, so around a

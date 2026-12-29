@@ -10,10 +10,13 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 A set of views leaves some ways open to answer the first questions.  How likely should each of them be?
 Counting ways to continue is good for one number of questions and bad for the others.  Here the weight of
 a beginning is a *power* of the sum of the weights of its continuations, with an exponent of at most one
-that depends on the number of questions.  Such nested sums of powers are also used for the tree-like
-energies of spin glasses (Derrida, Ruelle).
+that depends on the number of questions.  This is McFadden's nested choice (1978).  For finitely many
+questions X. Bai, C. Coester and R. Cosson (*Unweighted layered graph traversal*, SODA 2025, Lemmas 2.2 and
+2.3) use it on trees and bound what moves at a branching by the loss of a weighted entropy; the discrete steps
+below replace their continuous motion.
 
-* `weight`: the weight of a beginning, the limit of `lookAhead` over more and more questions.  It is zero
+* `weight`: the weight of a beginning, the limit of `lookAhead` over more and more questions, so that
+  infinitely many questions are allowed.  It is zero
   exactly for beginnings that no view in the set has.
 * `belief`: go from question to question, each time choosing an answer in proportion to its weight.
 * `weighted_loss_le`: when the set of views shrinks, what the continuations of `u` lose, weighted by their

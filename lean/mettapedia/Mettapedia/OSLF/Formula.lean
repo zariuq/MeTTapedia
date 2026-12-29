@@ -7,6 +7,8 @@ public import Mettapedia.OSLF.MeTTaIL.ContextualStep
 public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Engine
 public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
 public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.Framework.ScopedTypeSynthesis
+public meta import Mettapedia.OSLF.MeTTaIL.ScopedReduction
 public import Mettapedia.OSLF.Framework.CategoryBridge
 public import Mettapedia.OSLF.Framework.ToposReduction
 
@@ -16,6 +18,11 @@ public import Mettapedia.OSLF.Framework.ToposReduction
 The "output artifact" of the OSLF algorithm: a formula language for writing
 behavioral properties of terms, together with an executable bounded model
 checker and a proven-sound denotational semantics.
+
+The language entry points use fixed-input scoped reduction. Their general
+soundness theorems are `checkLangUsing_scoped_sound` and
+`checkLangUsingWithPred_scoped_sound`. Agreement with the contextual graph
+requires a proof of `ReferenceProfile`.
 
 ## Architecture
 
@@ -65,6 +72,8 @@ open Mettapedia.OSLF.MeTTaIL.ContextualStep
 open Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
 open Mettapedia.Languages.ProcessCalculi.RhoCalculus.Engine
 open Mettapedia.OSLF.Framework.TypeSynthesis
+open Mettapedia.OSLF.Framework.ScopedTypeSynthesis
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep (ReferenceProfile)
 open Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 
 /-! ## Formula AST -/
@@ -1596,10 +1605,37 @@ def check (step : Pattern → List Pattern) (I : AtomCheck)
         if label' == label then check step I fuel inner body else .unknown
       | _ => .unknown
 
-/-- Formula checker entrypoint bound to a `LanguageDef` and explicit relation env. -/
+/-! ## Scoped language semantics -/
+
+/-- The scoped relation is closed under the same equation setoid. -/
+theorem frameClosed_scoped (relEnv : RelationEnv) (lang : LanguageDef)
+    (I : EquationAtomSemUsing relEnv lang) :
+    FrameClosed (scopedSemanticReducesUsing relEnv lang)
+      (equationFrameUsing relEnv lang) (fun atom => (I atom).1) :=
+  frameClosed_setoidFrame (langGSLTUsing relEnv lang).equations (scopedSemanticReducesUsing relEnv lang)
+    (fun h step => (scopedGSLTUsing relEnv lang).rewrites_resp_left h step)
+    (fun step h => (scopedGSLTUsing relEnv lang).rewrites_resp_right step h)
+    _ (fun atom => (I atom).2)
+
+/-- Scoped conditional rules, with the original equation-invariant atoms and frame. -/
+def scopedLangFormulaSemUsing (relEnv : RelationEnv) (lang : LanguageDef)
+    (I : EquationAtomSemUsing relEnv lang) (formula : OSLFFormula) :
+    EquationPredicate (scopedGSLTUsing relEnv lang) :=
+  ⟨semEnv (scopedSemanticReducesUsing relEnv lang) (equationFrameUsing relEnv lang)
+    (fun atom => (I atom).1) ScopeEnv.empty formula,
+    frameClosed_scoped relEnv lang I ScopeEnv.empty formula (equationInvariant_scopeEnv_empty relEnv lang)⟩
+
+theorem scopedLangFormulaSemUsing_eq_of_aligned (relEnv : RelationEnv) {lang : LanguageDef}
+    (aligned : ReferenceProfile lang) (I : EquationAtomSemUsing relEnv lang) (formula : OSLFFormula) :
+    (scopedLangFormulaSemUsing relEnv lang I formula).1 = (langFormulaSemUsing relEnv lang I formula).1 := by
+  change semEnv (scopedSemanticReducesUsing relEnv lang) _ _ _ formula = _
+  rw [scopedSemanticReducesUsing_eq_of_aligned relEnv aligned]
+  rfl
+
+/-- Formula checker over scoped, fixed-input steps with a supplied relation environment. -/
 def checkLangUsing (relEnv : RelationEnv) (lang : LanguageDef) (I : AtomCheck)
     (fuel : Nat) (p : Pattern) (φ : OSLFFormula) : CheckResult :=
-  check (rewriteAt (engineBasePremises relEnv) lang fuel) I fuel p φ
+  check (MeTTaIL.ScopedReduction.reductsUsing relEnv lang fuel) I fuel p φ
 
 /-- Formula checker entrypoint bound to a `LanguageDef` (default env). -/
 def checkLang (lang : LanguageDef) (I : AtomCheck)
@@ -1769,27 +1805,35 @@ theorem check_sat_sound
   check_semEnv_sat_sound (F := fullFrame) (frameClosed_full R I_sem)
     (fun _ => trivial) h_atoms h_step h
 
-/-- Soundness of `checkLangUsing` with explicit relation env. -/
-theorem checkLangUsing_sat_sound
+/-- Soundness for all fixed-input languages, including rules whose premises bind
+a variable that the result uses under an additional binder. -/
+theorem checkLangUsing_scoped_sound
     {relEnv : RelationEnv} {lang : LanguageDef}
     {I_check : AtomCheck} {I_sem : EquationAtomSemUsing relEnv lang}
     (h_atoms : ∀ a p, I_check a p = true → (I_sem a).1 p)
     {fuel : Nat} {p : Pattern} {φ : OSLFFormula}
     (h : checkLangUsing relEnv lang I_check fuel p φ = .sat) :
-    langFormulaSemUsing relEnv lang I_sem φ p := by
-  apply (langFormulaSemUsing_apply relEnv lang I_sem φ p).2
-  exact check_semEnv_sat_sound
-    (R := langSemanticReducesUsing relEnv lang)
+    scopedLangFormulaSemUsing relEnv lang I_sem φ p :=
+  check_semEnv_sat_sound
+    (R := scopedSemanticReducesUsing relEnv lang)
     (F := equationFrameUsing relEnv lang)
-    (step := rewriteAt (engineBasePremises relEnv) lang fuel)
+    (step := MeTTaIL.ScopedReduction.reductsUsing relEnv lang fuel)
     (I_check := I_check) (I_sem := fun atom => (I_sem atom).1)
-    (frameClosed := frameClosed_equationFrameUsing relEnv lang I_sem)
+    (frameClosed := frameClosed_scoped relEnv lang I_sem)
     (emptyMem := equationInvariant_scopeEnv_empty relEnv lang)
-    (h_atoms := h_atoms)
-    (h_step := fun p q hq =>
-      langReducesUsing_to_semantic relEnv lang
-        (exec_to_langReducesUsing relEnv lang ⟨fuel, hq⟩))
-    (h := h)
+    (h_atoms := h_atoms) (h_step := fun _ _ hq => scoped_member hq) (h := h)
+
+/-- The older contextual graph also validates the answer on aligned presentations. -/
+theorem checkLangUsing_sat_sound
+    {relEnv : RelationEnv} {lang : LanguageDef}
+    (aligned : ReferenceProfile lang)
+    {I_check : AtomCheck} {I_sem : EquationAtomSemUsing relEnv lang}
+    (h_atoms : ∀ a p, I_check a p = true → (I_sem a).1 p)
+    {fuel : Nat} {p : Pattern} {φ : OSLFFormula}
+    (h : checkLangUsing relEnv lang I_check fuel p φ = .sat) :
+    langFormulaSemUsing relEnv lang I_sem φ p := by
+  rw [← scopedLangFormulaSemUsing_eq_of_aligned relEnv aligned I_sem φ]
+  exact checkLangUsing_scoped_sound h_atoms h
 
 /-- Proc-fiber corollary for checker soundness on `rhoCalc`.
 
@@ -1798,6 +1842,7 @@ state `p`, any representable arrow whose semantic action yields `p` is a member
 of the corresponding executable `Pattern → Prop`-induced Proc fiber. -/
 theorem checkLangUsing_sat_sound_sort_fiber
     {relEnv : RelationEnv} {lang : LanguageDef}
+    (aligned : ReferenceProfile lang)
     {I_check : AtomCheck} {I_sem : EquationAtomSemUsing relEnv lang}
     (h_atoms : ∀ a p, I_check a p = true → (I_sem a).1 p)
     {fuel : Nat} {p : Pattern} {φf : OSLFFormula}
@@ -1817,7 +1862,7 @@ theorem checkLangUsing_sat_sound_sort_fiber
         lang s
         seed (langFormulaSemUsing relEnv lang I_sem φf).1 hNat).obj X := by
   have hsem : langFormulaSemUsing relEnv lang I_sem φf p :=
-    checkLangUsing_sat_sound (relEnv := relEnv) (lang := lang)
+    checkLangUsing_sat_sound (relEnv := relEnv) (lang := lang) aligned
       (I_check := I_check) (I_sem := I_sem) h_atoms hSat
   change langFormulaSemUsing relEnv lang I_sem φf
       (Mettapedia.OSLF.Framework.ConstructorCategory.pathSem lang hArrow seed)
@@ -1827,6 +1872,7 @@ theorem checkLangUsing_sat_sound_sort_fiber
 `languageSortFiber_ofPatternPred` membership equivalence. -/
 theorem checkLangUsing_sat_sound_sort_fiber_mem_iff
     {relEnv : RelationEnv} {lang : LanguageDef}
+    (aligned : ReferenceProfile lang)
     (procSort : String := "Proc")
     {I_check : AtomCheck} {I_sem : EquationAtomSemUsing relEnv lang}
     (h_atoms : ∀ a p, I_check a p = true → (I_sem a).1 p)
@@ -1850,7 +1896,7 @@ theorem checkLangUsing_sat_sound_sort_fiber_mem_iff
         (Mettapedia.OSLF.Framework.CategoryBridge.languageSortFiber_ofPatternPred
           lang s
           seed (langFormulaSemUsing relEnv lang I_sem φf).1 hNat).obj X :=
-    checkLangUsing_sat_sound_sort_fiber
+    checkLangUsing_sat_sound_sort_fiber aligned
       (relEnv := relEnv) (lang := lang)
       (I_check := I_check) (I_sem := I_sem)
       h_atoms hSat s seed hNat hArrow hp
@@ -1884,7 +1930,7 @@ theorem checkLangUsing_sat_sound_proc_fiber
         rhoCalc Mettapedia.OSLF.Framework.ConstructorCategory.rhoProc
         seed (langFormulaSemUsing relEnv rhoCalc I_sem φf).1 hNat).obj X := by
   simpa using
-    (checkLangUsing_sat_sound_sort_fiber
+    (checkLangUsing_sat_sound_sort_fiber (List.all_eq_true.mp (by decide +kernel))
       (relEnv := relEnv) (lang := rhoCalc)
       (I_check := I_check) (I_sem := I_sem)
       h_atoms hSat
@@ -1923,6 +1969,7 @@ internal reduction edge witness in the presheaf graph semantics. -/
 theorem checkLangUsing_sat_sound_graph
     (C : Type _) [CategoryTheory.Category C]
     {relEnv : RelationEnv} {lang : LanguageDef}
+    (aligned : ReferenceProfile lang)
     {I_check : AtomCheck} {I_sem : EquationAtomSemUsing relEnv lang}
     (h_atoms : ∀ a p, I_check a p = true → (I_sem a).1 p)
     {fuel : Nat} {p : Pattern} {φ : OSLFFormula} {X : Opposite C}
@@ -1935,7 +1982,7 @@ theorem checkLangUsing_sat_sound_graph
         (((Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
           (C := C) relEnv lang).target.app X e).down) := by
   have hsem : langFormulaSemUsing relEnv lang I_sem (.dia φ) p :=
-    checkLangUsing_sat_sound (relEnv := relEnv) (lang := lang)
+    checkLangUsing_sat_sound (relEnv := relEnv) (lang := lang) aligned
       (I_check := I_check) (I_sem := I_sem) h_atoms h
   have hgraph :
       (fun p =>
@@ -1957,6 +2004,7 @@ reduction edge into `p` has source satisfying `φ`. -/
 theorem checkLangUsing_sat_sound_graph_box
     (C : Type _) [CategoryTheory.Category C]
     {relEnv : RelationEnv} {lang : LanguageDef}
+    (aligned : ReferenceProfile lang)
     {I_check : AtomCheck} {I_sem : EquationAtomSemUsing relEnv lang}
     (h_atoms : ∀ a p, I_check a p = true → (I_sem a).1 p)
     {fuel : Nat} {p : Pattern} {φ : OSLFFormula} {X : Opposite C}
@@ -1969,7 +2017,7 @@ theorem checkLangUsing_sat_sound_graph_box
         (((Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
           (C := C) relEnv lang).source.app X e).down) := by
   have hsem : langFormulaSemUsing relEnv lang I_sem (.box φ) p :=
-    checkLangUsing_sat_sound (relEnv := relEnv) (lang := lang)
+    checkLangUsing_sat_sound (relEnv := relEnv) (lang := lang) aligned
       (I_check := I_check) (I_sem := I_sem) h_atoms h
   have hgraph :
       (fun p =>
@@ -1987,13 +2035,14 @@ theorem checkLangUsing_sat_sound_graph_box
 /-- Soundness of `checkLang` (default env). -/
 theorem checkLang_sat_sound
     {lang : LanguageDef}
+    (aligned : ReferenceProfile lang)
     {I_check : AtomCheck} {I_sem : EquationAtomSem lang}
     (h_atoms : ∀ a p, I_check a p = true → (I_sem a).1 p)
     {fuel : Nat} {p : Pattern} {φ : OSLFFormula}
     (h : checkLang lang I_check fuel p φ = .sat) :
     langFormulaSem lang I_sem φ p := by
   exact
-    (checkLangUsing_sat_sound (relEnv := RelationEnv.empty)
+    (checkLangUsing_sat_sound aligned (relEnv := RelationEnv.empty)
       (lang := lang) (I_check := I_check) (I_sem := I_sem) h_atoms h)
 
 /-! ## Enhanced Checker with Bounded Box
@@ -2245,7 +2294,7 @@ modulo-equations language semantics, enabling a non-trivial `.box` path. -/
 def checkLangUsingWithPred (relEnv : RelationEnv) (lang : LanguageDef)
     (pred : Pattern → List Pattern)
     (I : AtomCheck) (fuel : Nat) (p : Pattern) (φ : OSLFFormula) : CheckResult :=
-  checkWithPred (rewriteAt (engineBasePremises relEnv) lang fuel ·) pred I fuel p φ
+  checkWithPred (MeTTaIL.ScopedReduction.reductsUsing relEnv lang fuel) pred I fuel p φ
 
 /-- Default-env predecessor-aware checker. -/
 def checkLangWithPred (lang : LanguageDef)
@@ -2253,9 +2302,30 @@ def checkLangWithPred (lang : LanguageDef)
     (I : AtomCheck) (fuel : Nat) (p : Pattern) (φ : OSLFFormula) : CheckResult :=
   checkLangUsingWithPred RelationEnv.empty lang pred I fuel p φ
 
-/-- Soundness of predecessor-aware checker at language level. -/
+/-- Scoped soundness with a complete predecessor enumeration. -/
+theorem checkLangUsingWithPred_scoped_sound
+    {relEnv : RelationEnv} {lang : LanguageDef}
+    {pred : Pattern → List Pattern}
+    {I_check : AtomCheck} {I_sem : EquationAtomSemUsing relEnv lang}
+    (h_atoms : ∀ a p, I_check a p = true → (I_sem a).1 p)
+    (h_pred_complete :
+      ∀ p q, scopedSemanticReducesUsing relEnv lang q p → q ∈ pred p)
+    {fuel : Nat} {p : Pattern} {φ : OSLFFormula}
+    (h : checkLangUsingWithPred relEnv lang pred I_check fuel p φ = .sat) :
+    scopedLangFormulaSemUsing relEnv lang I_sem φ p :=
+  checkWithPred_semEnv_sat_sound
+    (R := scopedSemanticReducesUsing relEnv lang)
+    (F := equationFrameUsing relEnv lang)
+    (step := MeTTaIL.ScopedReduction.reductsUsing relEnv lang fuel)
+    (pred := pred) (I_check := I_check) (I_sem := fun atom => (I_sem atom).1)
+    (frameClosed := frameClosed_scoped relEnv lang I_sem)
+    (emptyMem := equationInvariant_scopeEnv_empty relEnv lang)
+    (h_atoms := h_atoms) (h_step := fun _ _ hq => scoped_member hq) (h_pred := h_pred_complete) (h := h)
+
+/-- On aligned languages a predecessor enumeration for the contextual graph suffices. -/
 theorem checkLangUsingWithPred_sat_sound
     {relEnv : RelationEnv} {lang : LanguageDef}
+    (aligned : ReferenceProfile lang)
     {pred : Pattern → List Pattern}
     {I_check : AtomCheck} {I_sem : EquationAtomSemUsing relEnv lang}
     (h_atoms : ∀ a p, I_check a p = true → (I_sem a).1 p)
@@ -2264,22 +2334,9 @@ theorem checkLangUsingWithPred_sat_sound
     {fuel : Nat} {p : Pattern} {φ : OSLFFormula}
     (h : checkLangUsingWithPred relEnv lang pred I_check fuel p φ = .sat) :
     langFormulaSemUsing relEnv lang I_sem φ p := by
-  apply (langFormulaSemUsing_apply relEnv lang I_sem φ p).2
-  simpa [checkLangUsingWithPred, langSemUsing] using
-    (checkWithPred_semEnv_sat_sound
-      (R := langSemanticReducesUsing relEnv lang)
-      (F := equationFrameUsing relEnv lang)
-      (step := rewriteAt (engineBasePremises relEnv) lang fuel)
-      (pred := pred)
-      (I_check := I_check) (I_sem := fun atom => (I_sem atom).1)
-      (frameClosed := frameClosed_equationFrameUsing relEnv lang I_sem)
-      (emptyMem := equationInvariant_scopeEnv_empty relEnv lang)
-      (h_atoms := h_atoms)
-      (h_step := fun p q hq =>
-        langReducesUsing_to_semantic relEnv lang
-          (exec_to_langReducesUsing relEnv lang ⟨fuel, hq⟩))
-      (h_pred := h_pred_complete)
-      (h := h))
+  rw [← scopedLangFormulaSemUsing_eq_of_aligned relEnv aligned I_sem φ]
+  rw [← scopedSemanticReducesUsing_eq_of_aligned relEnv aligned] at h_pred_complete
+  exact checkLangUsingWithPred_scoped_sound h_atoms h_pred_complete h
 
 /-- Checker graph-soundness for executable `.box` via predecessor semantics.
 
@@ -2288,6 +2345,7 @@ when `pred` is complete for one-step predecessors. -/
 theorem checkLangUsingWithPred_sat_sound_graph_box
     (C : Type _) [CategoryTheory.Category C]
     {relEnv : RelationEnv} {lang : LanguageDef}
+    (aligned : ReferenceProfile lang)
     {pred : Pattern → List Pattern}
     {I_check : AtomCheck} {I_sem : EquationAtomSemUsing relEnv lang}
     (h_atoms : ∀ a p, I_check a p = true → (I_sem a).1 p)
@@ -2303,7 +2361,7 @@ theorem checkLangUsingWithPred_sat_sound_graph_box
         (((Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
           (C := C) relEnv lang).source.app X e).down) := by
   have hsem : langFormulaSemUsing relEnv lang I_sem (.box φ) p :=
-    checkLangUsingWithPred_sat_sound
+    checkLangUsingWithPred_sat_sound aligned
       (relEnv := relEnv) (lang := lang)
       (pred := pred)
       (I_check := I_check) (I_sem := I_sem)
@@ -2328,6 +2386,7 @@ This keeps the checker-facing existence witness in the reusable
 theorem checkLangUsingWithPred_sat_sound_graphObj_dia
     (C : Type _) [CategoryTheory.Category C]
     {relEnv : RelationEnv} {lang : LanguageDef}
+    (aligned : ReferenceProfile lang)
     {pred : Pattern → List Pattern}
     {I_check : AtomCheck} {I_sem : EquationAtomSemUsing relEnv lang}
     (G : Mettapedia.OSLF.Framework.ToposReduction.ReductionGraphObj C relEnv lang)
@@ -2340,7 +2399,7 @@ theorem checkLangUsingWithPred_sat_sound_graphObj_dia
       (G.source.app X e).down = p ∧
       (langFormulaSemUsing relEnv lang I_sem φ).1 ((G.target.app X e).down) := by
   have hsem : langFormulaSemUsing relEnv lang I_sem (.dia φ) p :=
-    checkLangUsingWithPred_sat_sound
+    checkLangUsingWithPred_sat_sound aligned
       (relEnv := relEnv) (lang := lang)
       (pred := pred)
       (I_check := I_check) (I_sem := I_sem)
@@ -2361,6 +2420,7 @@ consumes any `ReductionGraphObj` carrying the endpoint law. -/
 theorem checkLangUsingWithPred_sat_sound_graphObj_box
     (C : Type _) [CategoryTheory.Category C]
     {relEnv : RelationEnv} {lang : LanguageDef}
+    (aligned : ReferenceProfile lang)
     {pred : Pattern → List Pattern}
     {I_check : AtomCheck} {I_sem : EquationAtomSemUsing relEnv lang}
     (G : Mettapedia.OSLF.Framework.ToposReduction.ReductionGraphObj C relEnv lang)
@@ -2374,7 +2434,7 @@ theorem checkLangUsingWithPred_sat_sound_graphObj_box
       (langFormulaSemUsing relEnv lang I_sem φ).1
         ((G.source.app X e).down) := by
   have hsem : langFormulaSemUsing relEnv lang I_sem (.box φ) p :=
-    checkLangUsingWithPred_sat_sound
+    checkLangUsingWithPred_sat_sound aligned
       (relEnv := relEnv) (lang := lang)
       (pred := pred)
       (I_check := I_check) (I_sem := I_sem)
@@ -2391,6 +2451,7 @@ theorem checkLangUsingWithPred_sat_sound_graphObj_box
 /-- Default-env predecessor-aware checker soundness. -/
 theorem checkLangWithPred_sat_sound
     {lang : LanguageDef}
+    (aligned : ReferenceProfile lang)
     {pred : Pattern → List Pattern}
     {I_check : AtomCheck} {I_sem : EquationAtomSem lang}
     (h_atoms : ∀ a p, I_check a p = true → (I_sem a).1 p)
@@ -2399,7 +2460,7 @@ theorem checkLangWithPred_sat_sound
     (h : checkLangWithPred lang pred I_check fuel p φ = .sat) :
     langFormulaSem lang I_sem φ p := by
   exact
-    (checkLangUsingWithPred_sat_sound
+    (checkLangUsingWithPred_sat_sound aligned
       (relEnv := RelationEnv.empty) (lang := lang)
       (pred := pred) (I_check := I_check) (I_sem := I_sem)
       h_atoms h_pred_complete h)

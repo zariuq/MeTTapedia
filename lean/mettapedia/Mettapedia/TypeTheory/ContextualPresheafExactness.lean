@@ -1,6 +1,7 @@
 module
 
 public import Mettapedia.TypeTheory.ContextualImageFactorization
+public import Mettapedia.TypeTheory.ContextualSmallFamilyUniverse
 public import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerClassifier
 
 /-!
@@ -9,6 +10,9 @@ public import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerCla
 Every restriction-stable family of equivalence relations has its actual
 pointwise quotient, quotient projection and effective kernel. Quotient
 elimination constructs every compatible natural factor and proves uniqueness.
+For a family indexed by the quotient, the same construction identifies its
+sections with compatible sections over the original contexts. Fibre values
+are compared after transport, without selecting representatives.
 
 Stable predicates admit inverse image, existential image and universal
 image. Universal image quantifies over all future worlds and actual arrows,
@@ -159,6 +163,304 @@ theorem relationToKernel_second : (relationToKernel A relation).comp
   apply NaturalHom.ext
   intro _ _
   rfl
+
+section Dependent
+
+open ContextualSmallFamilyUniverse (elementMap)
+
+variable (B : (quotient A relation).Elements ⥤ Type w)
+
+/-- The family seen by a program that still has the original argument. -/
+abbrev onSource :=
+  Mettapedia.GSLT.Topos.ConstructivePresheaf.restrict (elementMap (projection A relation)) B
+
+def restrictSection (s : B.sections) : (onSource A relation B).sections :=
+  ⟨fun p => s.val ((elementMap (projection A relation)).obj p),
+    fun step => s.property ((elementMap (projection A relation)).map step)⟩
+
+/-- The fibres may be different expressions. The equivalence relation
+identifies their indices, and a section must respect this identification. -/
+def respectsSection (s : (onSource A relation B).sections) : Prop :=
+  ∀ world {x y : A.obj world}, (relation.relation world).r x y →
+    HEq (s.val (A.elementsMk world x)) (s.val (A.elementsMk world y))
+
+theorem respectsSection_iff (s : (onSource A relation B).sections) :
+    respectsSection A relation B s ↔
+      ∀ world {x y : A.obj world} (h : (relation.relation world).r x y),
+        cast (congrArg (fun q => B.obj ((quotient A relation).elementsMk world q))
+          ((effective_kernel A relation world x y).mpr h)) (s.val (A.elementsMk world x)) =
+            s.val (A.elementsMk world y) := by
+  constructor
+  · intro respect world x y h
+    exact eq_of_heq ((cast_heq _ _).trans (respect world h))
+  · intro transport world x y h
+    exact (cast_heq _ _).symm.trans (heq_of_eq (transport world h))
+
+theorem restrict_respects (s : B.sections) :
+    respectsSection A relation B (restrictSection A relation B s) := by
+  intro world x y h
+  have compare (q r : (quotient A relation).obj world) (same : q = r) :
+      HEq (s.val ((quotient A relation).elementsMk world q))
+        (s.val ((quotient A relation).elementsMk world r)) := by
+    cases same
+    rfl
+  exact compare _ _ ((effective_kernel A relation world x y).mpr h)
+
+/-- Quotient elimination constructs the whole natural section. The
+restriction equation uses the given section at the actual source arrow. -/
+def descendSection (s : (onSource A relation B).sections)
+    (h : respectsSection A relation B s) : B.sections :=
+  ⟨fun p => Quotient.hrecOn'
+      (φ := fun q : Quotient (relation.relation p.obj) =>
+        B.obj ((quotient A relation).elementsMk p.obj q))
+      p.val (fun x => s.val (A.elementsMk p.obj x)) (fun _ _ same => h p.obj same), by
+    rintro @⟨d, a⟩ @⟨e, b⟩ ⟨step, same⟩
+    change d ⟶ e at step
+    change (quotient A relation).map step a = b at same
+    subst b
+    obtain ⟨x, rfl⟩ := projection_surjective A relation d a
+    exact s.property (Functor.Elements.homMk (x := A.elementsMk d x)
+      (y := A.elementsMk e (A.map step x)) step rfl)⟩
+
+theorem descendSection_beta (s : (onSource A relation B).sections)
+    (h : respectsSection A relation B s) :
+    restrictSection A relation B (descendSection A relation B s h) = s := by
+  apply Subtype.ext
+  funext p
+  cases p
+  rfl
+
+theorem restrictSection_injective : Function.Injective (restrictSection A relation B) := by
+  intro s t same
+  apply Subtype.ext
+  funext p
+  rcases p with @⟨d, q⟩
+  obtain ⟨x, rfl⟩ := projection_surjective A relation d q
+  exact congrArg (fun u => u.val (A.elementsMk d x)) same
+
+def sectionEquiv :
+    B.sections ≃ {s : (onSource A relation B).sections // respectsSection A relation B s} where
+  toFun s := ⟨restrictSection A relation B s, restrict_respects A relation B s⟩
+  invFun s := descendSection A relation B s.val s.property
+  left_inv _ := restrictSection_injective A relation B (descendSection_beta A relation B _ _)
+  right_inv _ := Subtype.ext (descendSection_beta A relation B _ _)
+
+theorem dependent_iff (s : (onSource A relation B).sections) :
+    (∃! t, restrictSection A relation B t = s) ↔ respectsSection A relation B s := by
+  constructor
+  · rintro ⟨t, rfl, _⟩
+    exact restrict_respects A relation B t
+  · intro h
+    have beta := descendSection_beta A relation B s h
+    exact ⟨_, beta, fun _ same => restrictSection_injective A relation B (same.trans beta.symm)⟩
+
+/-- A squash into a family of propositions needs no extra equality data. -/
+theorem dependent_mere (unique : ∀ p, Subsingleton (B.obj p))
+    (s : (onSource A relation B).sections) :
+    ∃! t, restrictSection A relation B t = s := by
+  rw [dependent_iff, respectsSection_iff]
+  intro world x y h
+  exact (unique _).elim _ _
+
+section Substitution
+
+variable {X : D ⥤ Type z} (R : StableEquivalence X) (f : NaturalHom X A)
+  (preserves : ∀ world {x y : X.obj world}, (R.relation world).r x y →
+    (relation.relation world).r (f.app world x) (f.app world y))
+
+/-- Substituting representatives induces a substitution of classes. -/
+def mapClasses : NaturalHom (quotient X R) (quotient A relation) :=
+  descend X R (f.comp (projection A relation))
+    (fun world _ _ h => (effective_kernel A relation world _ _).mpr (preserves world h))
+
+abbrev substituteFamily :=
+  Mettapedia.GSLT.Topos.ConstructivePresheaf.restrict (elementMap (mapClasses A relation R f preserves)) B
+
+def substituteSection (s : (onSource A relation B).sections) :
+    (onSource X R (substituteFamily A relation B R f preserves)).sections :=
+  ⟨fun p => s.val ((elementMap f).obj p), fun step => s.property ((elementMap f).map step)⟩
+
+theorem substitute_respects (s : (onSource A relation B).sections)
+    (h : respectsSection A relation B s) :
+    respectsSection X R (substituteFamily A relation B R f preserves)
+      (substituteSection A relation B R f preserves s) :=
+  fun world _ _ same => h world (preserves world same)
+
+/-- Descent commutes with every relation-preserving substitution,
+including those that introduce new identifications. -/
+theorem descend_substitute (s : (onSource A relation B).sections)
+    (h : respectsSection A relation B s) :
+    descendSection X R (substituteFamily A relation B R f preserves)
+        (substituteSection A relation B R f preserves s)
+        (substitute_respects A relation B R f preserves s h) =
+      ⟨fun p => (descendSection A relation B s h).val
+        ((elementMap (mapClasses A relation R f preserves)).obj p),
+       fun step => (descendSection A relation B s h).property
+        ((elementMap (mapClasses A relation R f preserves)).map step)⟩ := by
+  apply restrictSection_injective
+  rw [descendSection_beta]
+  apply Subtype.ext
+  funext p
+  cases p
+  rfl
+
+end Substitution
+
+end Dependent
+
+/-! ## Choosing representatives over a fixed vocabulary
+
+A list of candidates need only meet each class. It may have repetitions
+and the vocabulary itself can be infinite. A test at each world suffices
+for making choices within that world. A natural choice requires the
+answers to agree along every change of world. -/
+
+structure Representatives where
+  pick : NaturalHom (quotient A relation) A
+  right : ∀ i y, (projection A relation).app i (pick.app i y) = y
+
+theorem Representatives.equal_iff (s : Representatives A relation)
+    (i : D) (x y : A.obj i) :
+    s.pick.app i ((projection A relation).app i x) =
+        s.pick.app i ((projection A relation).app i y) ↔ (relation.relation i).r x y := by
+  rw [← effective_kernel]
+  constructor
+  · intro h
+    simpa only [s.right] using congrArg ((projection A relation).app i) h
+  exact congrArg (s.pick.app i)
+
+namespace Fixed
+
+/-- The names stay fixed while their equivalence relation changes.
+Write the functor laws explicitly to keep the choice audit constructive. -/
+abbrev names (D : Type u) [Category.{u} D] (X : Type v) : D ⥤ Type v where
+  obj _ := X
+  map _ := TypeCat.ofHom id
+  map_id _ := rfl
+  map_comp _ _ := rfl
+
+variable {X : Type v} {R : StableEquivalence (names D X)}
+
+structure Test (R : StableEquivalence (names D X)) where
+  ask : D → X → X → Bool
+  correct : ∀ i x y, ask i x y = true ↔ (R.relation i).r x y
+  natural : ∀ {i j : D} (_ : i ⟶ j) (x y : X), ask i x y = ask j x y
+
+def fromSection [DecidableEq X] (s : Representatives _ R) : Test R where
+  ask i x y := decide ((s.pick.app i ((projection _ R).app i x) : X) =
+    s.pick.app i ((projection _ R).app i y))
+  correct i x y := by rw [decide_eq_true_iff]; exact s.equal_iff _ _ i x y
+  natural {i j} e x y := by
+    have move (t : X) : s.pick.app i ((projection _ R).app i t) =
+        s.pick.app j ((projection _ R).app j t) :=
+      s.pick.naturality e ((projection _ R).app i t)
+    rw [move x,move y]
+
+def Meets (R : StableEquivalence (names D X)) (xs : List X) : Prop :=
+  ∀ i (x : X), ∃ y ∈ xs, (R.relation i).r x y
+
+variable (t : Test R) (xs : List X) (enough : Meets R xs)
+
+def select : NaturalHom (names D X) (names D X) where
+  app i x := (xs.find? (t.ask i x)).getD x
+  naturality {i j} e x := by
+    change (xs.find? (t.ask i x)).getD x = (xs.find? (t.ask j x)).getD x
+    rw [funext (t.natural e x)]
+
+include enough in
+theorem selected (i : D) (x : X) :
+    ∃ y, xs.find? (t.ask i x) = some y ∧ (R.relation i).r x y := by
+  cases yes : xs.find? (t.ask i x) with
+  | none =>
+    obtain ⟨y,mem,rel⟩ := enough i x
+    exact False.elim (List.find?_eq_none.mp yes y mem ((t.correct i x y).mpr rel))
+  | some y => exact ⟨y,rfl,(t.correct i x y).mp (List.find?_some yes)⟩
+
+include enough in
+theorem select_respects : respects _ R (select t xs) := by
+  intro i x y related
+  have same : t.ask i x = t.ask i y := by
+    funext z
+    apply Bool.eq_iff_iff.mpr
+    rw [t.correct,t.correct]
+    exact ⟨(R.relation i).trans ((R.relation i).symm related), (R.relation i).trans related⟩
+  obtain ⟨z,found,_⟩ := selected t xs enough i y
+  change (xs.find? (t.ask i x)).getD x = (xs.find? (t.ask i y)).getD y
+  rw [same,found]
+  rfl
+
+def representatives (covered : Meets R xs) : Representatives _ R where
+  pick := descend _ R (select t xs) (select_respects t xs covered)
+  right i value := by
+    obtain ⟨x,rfl⟩ := projection_surjective _ R i value
+    obtain ⟨y,found,rel⟩ := selected t xs covered i x
+    apply (effective_kernel _ R i _ x).mpr
+    change (R.relation i).r ((xs.find? (t.ask i x)).getD x) x
+    rw [found]
+    exact (R.relation i).symm rel
+
+include enough in
+theorem splits_iff [DecidableEq X] :
+    Nonempty (Representatives _ R) ↔ Nonempty (Test R) :=
+  ⟨fun ⟨s⟩ => ⟨fromSection s⟩, fun ⟨test⟩ => ⟨representatives test xs enough⟩⟩
+
+/-- Identify two generators once a stable proposition holds. The
+quotient is formed at every world, including those before a change. -/
+def identify (P : D → Prop) (stable : ∀ {i j : D}, (i ⟶ j) → P i → P j) :
+    StableEquivalence (names D Bool) where
+  relation i :=
+    { r := fun x y => x = y ∨ P i
+      iseqv :=
+        { refl := fun _ => .inl rfl
+          symm := fun h => h.imp Eq.symm id
+          trans := by
+            rintro x y z (rfl | h) hz
+            · exact hz
+            · exact .inr h } }
+  restricted := by
+    intro i j e x y h
+    exact Or.imp id (stable e) h
+
+/-- Choice of representatives for this one quotient is equivalent
+to a decision for P that survives every arrow, with no global choice
+or classical logic needed in either construction. -/
+theorem identify_iff (P : D → Prop) (stable : ∀ {i j : D}, (i ⟶ j) → P i → P j) :
+    Nonempty (Representatives _ (identify P stable)) ↔
+      ∃ verdict : D → Bool, (∀ i, verdict i = true ↔ P i) ∧
+        ∀ {i j : D}, (i ⟶ j) → verdict i = verdict j := by
+  have covers : Meets (identify P stable) [false,true] := by
+    intro i x
+    exact ⟨x,by cases x <;> simp,.inl rfl⟩
+  rw [splits_iff _ covers]
+  constructor
+  · rintro ⟨t⟩
+    refine ⟨fun i => t.ask i false true,fun i => ?_,fun e => t.natural e false true⟩
+    rw [t.correct]
+    exact or_iff_right (by decide : ¬ false = true)
+  · rintro ⟨v,h,stableV⟩
+    refine ⟨⟨fun i x y => decide (x = y) || v i,?_,?_⟩⟩
+    · intro i x y
+      rw [Bool.or_eq_true,decide_eq_true_iff,h]
+      rfl
+    · intro i j e x y
+      rw [stableV e]
+
+/-- At each separate world a local decision gives a section, even
+if the decisions cannot form a natural transformation. -/
+def localPick (P : D → Prop) (stable : ∀ {i j : D}, (i ⟶ j) → P i → P j)
+    (i : D) (test : Decidable (P i)) : (quotient _ (identify P stable)).obj i → Bool :=
+  if known : P i then fun _ => false
+  else Quotient.lift (fun x => x) (by intro x y h; exact Or.resolve_right h known)
+
+theorem localPick_right (P : D → Prop) (stable : ∀ {i j : D}, (i ⟶ j) → P i → P j)
+    (i : D) (test : Decidable (P i)) (y : (quotient _ (identify P stable)).obj i) :
+    (projection _ (identify P stable)).app i (localPick P stable i test y) = y := by
+  obtain ⟨x,rfl⟩ := projection_surjective _ (identify P stable) i y
+  cases test with
+  | isTrue yes => exact (effective_kernel _ (identify P stable) i false x).mpr (.inr yes)
+  | isFalse _ => rfl
+
+end Fixed
 
 end StableEquivalence
 

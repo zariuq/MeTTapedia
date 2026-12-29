@@ -100,18 +100,21 @@ theorem shape : RootShape (rules l) roles where
 def levels : LevelModel (rules l) Nat :=
   { TowerNumbersModel.levels l.number (fun _ => 0) with }
 
-def setting : Setting Tower.Head Nat where
+def settingAt (E : GenericEquality Tower.Head) : Setting Tower.Head Nat where
   R := rules l
   roles := roles
-  E := declarative (rules l)
+  E := E
   levels := levels l
   shape := shape l
   constructors := constructors
 
+def setting : Setting Tower.Head Nat := settingAt l (declarative (rules l))
+
 theorem laws : (setting l).E.Laws (rules l) roles :=
   declarative_laws roles (levels l)
 
-theorem identity : DeclaresEliminator (setting l) J (.sort l.carrier) (.sort l.motive) where
+theorem identityAt (E : GenericEquality Tower.Head) :
+    DeclaresEliminator (settingAt l E) J (.sort l.carrier) (.sort l.motive) where
   role := identity_role
   declared := by rfl
   rule := fun {_ a x f d y z} => .inr ⟨a,x,f,d,y,z,rfl,rfl⟩
@@ -119,12 +122,16 @@ theorem identity : DeclaresEliminator (setting l) J (.sort l.carrier) (.sort l.m
   hv := .sort _
   typed := (TowerEliminatorModel.declares J l.carrier l.motive (fun _ => 0)).typed
 
+theorem identity : DeclaresEliminator (setting l) J (.sort l.carrier) (.sort l.motive) :=
+  identityAt l _
+
 private theorem previous : DeclaresInductive (TowerNumbersModel.setting l.number (fun _ => 0))
     (constantFreeRules (TowerNumbersModel.rules l.number)) TowerNumbersModel.rules₁
     TowerNumbersModel.rules₂ num u ctors numRec (.sort l.number) :=
   TowerNumbersModel.declares l.number (fun _ => 0)
 
-theorem natural : DeclaresInductive (setting l) (constantFreeRules (rules l))
+theorem naturalAt (E : GenericEquality Tower.Head) :
+    DeclaresInductive (settingAt l E) (constantFreeRules (rules l))
     TowerNumbersModel.rules₁ TowerNumbersModel.rules₂ num u ctors numRec (.sort l.number) where
   role := numbers_role
   recRole := recursion_role
@@ -143,6 +150,10 @@ theorem natural : DeclaresInductive (setting l) (constantFreeRules (rules l))
   ctorTyped := (previous l).ctorTyped
   recTyped := (previous l).recTyped
   iota a b c d := .inl ((previous l).iota a b c d)
+
+theorem natural : DeclaresInductive (setting l) (constantFreeRules (rules l))
+    TowerNumbersModel.rules₁ TowerNumbersModel.rules₂ num u ctors numRec (.sort l.number) :=
+  naturalAt l _
 
 theorem formed : DeclaredTypesFormed (rules l) := by
   intro name type known
@@ -165,41 +176,44 @@ theorem formed : DeclaredTypesFormed (rules l) := by
 
 /-- Both computation heads have their semantic interpretation
 in the same setting, including the dependent motive at J. -/
-theorem constants : SemanticConstants (setting l) := by
+theorem constantsAt {E : GenericEquality Tower.Head} (model : E.Laws (rules l) roles) :
+    SemanticConstants (settingAt l E) := by
   intro name type level declared _ _
   change (if name = J then some _ else TowerNumbersModel.constantType _ _) = _ at declared
   split at declared
   · rename_i h
     subst name
     cases declared
-    exact (identity l).semantic (laws l)
-  have D := natural l
+    exact (identityAt l E).semantic model
+  have D := naturalAt l E
   unfold TowerNumbersModel.constantType at declared
   split at declared
   · rename_i h
     subst name
     cases declared
     intro m Δ formed P r
-    exact D.type_semantic (laws l) formed r
+    exact D.type_semantic model formed r
   split at declared
   · rename_i h
     subst name
     cases declared
     intro m Δ formed P r
-    exact D.ctor_semantic (laws l) TowerNumbersModel.mem_zero formed r
+    exact D.ctor_semantic model TowerNumbersModel.mem_zero formed r
   split at declared
   · rename_i h
     subst name
     cases declared
     intro m Δ formed P r
-    exact D.ctor_semantic (laws l) TowerNumbersModel.mem_succ formed r
+    exact D.ctor_semantic model TowerNumbersModel.mem_succ formed r
   split at declared
   · rename_i h
     subst name
     cases declared
     intro m Δ formed P r
-    exact D.rec_semantic (laws l) formed r
+    exact D.rec_semantic model formed r
   contradiction
+
+theorem constants : SemanticConstants (setting l) := constantsAt l (laws l)
 
 theorem facts : FormFacts (rules l) roles :=
   .ofSemantic (S := setting l) (laws l) (constants l)

@@ -1,6 +1,7 @@
 module
 
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalRegions
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LexCanonical
 public import Mettapedia.OSLF.NativeTypes.Instances.Rho.TypedEquations
 public import Mettapedia.OSLF.NativeTypes.Instances.Rho.Canonical
 
@@ -16,14 +17,14 @@ semantic substitution (`reading`). In this reading:
   sort, which a process determines (`invariant`), and under ρ's steps (`stepsAdmitted`).
 - **Canonicalization gives canonical forms on the carrier** (`canonical`): every admitted process is equivalent to its
   canonical form through sealed processes, and equivalent terms have one canonical form.
-- **The forms are coherent for plain steps at fuel one** (`coherentPlain`): a step from any process equivalent to a
+- **The forms are coherent for plain steps at all positive fuels** (`coherentPlainAt`): a step from any process equivalent to a
   canonical one is matched, up to canonical form, by a communication at the top of the canonical bag. This is the
   completeness of ρ's canonical stepper.
 
 So the front door decides ρ's behavioural formulas over closed canonical regions (`forms`), and its verdicts are
-about ρ's own semantics. The forms compute canonical forms with an insertion sort of bag elements
-(`canonicalizeSorted`), equal to ρ's canonicalization (`canonicalizeSorted_eq`), so that the kernel can evaluate the
-front door's verdicts.
+about ρ's own semantics. The executable orders parallel components by their prefix-free serializations
+(`lexCanon`). This keeps the same equivalence classes as the library's numeric encoding (`lexCanon_eq_iff`) and the
+same typed, sealed domain (`admitted_lexCanon`).
 -/
 
 
@@ -547,10 +548,26 @@ theorem canonical (relEnv : RelationEnv) : Canonical relEnv rhoCalc canonicalize
   closed admitted := by
     rw [closed_of_admitted admitted, closed_of_admitted (admitted_canonicalize admitted)]
 
-/-- **The forms are coherent for plain steps at fuel one**: a step from any process equivalent to a canonical
+open Mettapedia.OSLF.MeTTaIL.ContextualStep (premisesUsing_mono_reduction BasePremiseEvaluator)
+open Mettapedia.OSLF.MeTTaIL.InterpretedContextualStep (RuleInterpretation rewriteAt applyRuleUsing)
+
+/-- Every depth-one interpreted derivation remains present at any positive depth.
+The only recursive calls it may have used at depth zero came from the empty relation. -/
+theorem interpreted_root_subset (interpretation : RuleInterpretation) (base : BasePremiseEvaluator)
+    (language : LanguageDef) (extra : ℕ) (source : Pattern) :
+    rewriteAt interpretation base language 1 source ⊆
+      rewriteAt interpretation base language (extra + 1) source := by
+  intro target member
+  simp only [rewriteAt, List.mem_flatMap, applyRuleUsing, List.mem_map] at member ⊢
+  obtain ⟨rule, available, initial, matched, final, premises, rfl⟩ := member
+  refine ⟨rule, available, initial, matched, final, ?_, rfl⟩
+  exact premisesUsing_mono_reduction (first := rewriteAt interpretation base language 0)
+    (fun _ => by simp [rewriteAt]) _ _ premises
+
+/-- **The forms are coherent for plain steps at all positive fuels**: a step from any process equivalent to a canonical
 admitted one is matched, up to canonical form, by a communication at the top of the canonical bag. -/
-theorem coherentPlain (relEnv : RelationEnv) :
-    CoherentPlain relEnv rhoCalc 1 canonicalize domain List.singleton reading := by
+theorem coherentPlainAt (relEnv : RelationEnv) (extra : ℕ) :
+    CoherentPlain relEnv rhoCalc (extra + 1) canonicalize domain List.singleton reading := by
   intro state redex witness contractum _ stateAdmitted canonState _ before _ valid
   have redexAdmitted := process_of_rhoStep (invariant stateAdmitted before) valid.2
   have sameCanon : canonicalize redex = state :=
@@ -563,108 +580,149 @@ theorem coherentPlain (relEnv : RelationEnv) :
   refine ⟨(.base [], target), ?_, canonTarget⟩
   simp only [listedAt, List.singleton, List.flatMap_cons, List.flatMap_nil, List.append_nil, ruleSteps, reading]
   exact List.mem_map.mpr
-    ⟨target, Mettapedia.OSLF.MeTTaIL.InterpretedContextualStep.mem_rewriteAt_iff_stepAt.mpr topStep, rfl⟩
+    ⟨target, interpreted_root_subset _ _ _ extra _
+      (Mettapedia.OSLF.MeTTaIL.InterpretedContextualStep.mem_rewriteAt_iff_stepAt.mpr topStep), rfl⟩
 
-/-! ## Canonical forms the kernel evaluates -/
+theorem coherentPlain (relEnv : RelationEnv) :
+    CoherentPlain relEnv rhoCalc 1 canonicalize domain List.singleton reading :=
+  coherentPlainAt relEnv 0
 
-open Mettapedia.Languages.ProcessCalculi.RhoCalculus.Canonical
-  (canonicalizeList normalizeQuote collapseBag bagContents patternCode sortPatterns canonicalizeList_eq_map
-    patternCode_injective normalizeBagElements_eq_sort_bagContents canonicalize_apply_general
-    canonicalize_collection_general)
+/-! ## Executable canonical forms -/
 
-/-- **Sorting by pattern code, by insertion.** -/
-def sortByInsertion (patterns : List Pattern) : List Pattern :=
-  patterns.insertionSort fun first second => patternCode first ≤ patternCode second
+open Mettapedia.Languages.ProcessCalculi.RhoCalculus.LexCanonical
+open Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefTypingAgreement
 
-/-- **It is ρ's sort**, the order being total, transitive and antisymmetric. -/
-theorem sortByInsertion_eq (patterns : List Pattern) : sortByInsertion patterns = sortPatterns patterns := by
-  let relation : Pattern → Pattern → Prop := fun first second => patternCode first ≤ patternCode second
-  let : Std.Total relation := ⟨fun first second => Nat.le_total (patternCode first) (patternCode second)⟩
-  let : IsTrans Pattern relation := ⟨fun _ _ _ firstLe secondLe => Nat.le_trans firstLe secondLe⟩
-  let : Std.Antisymm relation :=
-    ⟨fun first second firstLe secondLe => patternCode_injective (Nat.le_antisymm firstLe secondLe)⟩
-  have same := List.mergeSort_eq_insertionSort relation patterns
-  simpa [sortPatterns, sortByInsertion, relation] using same.symm
+open Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution (matchingPresentationForRule? presentationNamed?)
+open Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical (canonicalEquivalent matchPatternForRuleUsing)
+open Mettapedia.OSLF.MeTTaIL.Match (matchPattern matchPatternWith)
 
-mutual
-  /-- **ρ's canonicalization with an insertion sort of bag elements.** -/
-  def canonicalizeSorted : Pattern → Pattern
-    | .bvar index => .bvar index
-    | .fvar name => .fvar name
-    | .apply "NQuote" [argument] => normalizeQuote (canonicalizeSorted argument)
-    | .apply constructor arguments => .apply constructor (canonicalizeSortedList arguments)
-    | .lambda binderName body => .lambda binderName (canonicalizeSorted body)
-    | .multiLambda arity binderNames body => .multiLambda arity binderNames (canonicalizeSorted body)
-    | .subst body replacement => .subst (canonicalizeSorted body) (canonicalizeSorted replacement)
-    | .collection .hashBag elements none =>
-        collapseBag (sortByInsertion (bagContents (canonicalizeSortedList elements)))
-    | .collection collectionType elements rest =>
-        .collection collectionType (canonicalizeSortedList elements) rest
+/-- Normalize names lexicographically as well. A quotation can itself
+contain a large parallel composition. -/
+def sameName (first second : Pattern) : Bool := decide (lexCanon first = lexCanon second)
 
-  def canonicalizeSortedList : List Pattern → List Pattern
-    | [] => []
-    | pattern :: patterns => canonicalizeSorted pattern :: canonicalizeSortedList patterns
-end
+theorem sameName_eq :
+    sameName = canonicalEquivalent rhoReflectivePresentation.toReflectivePresentationDecl := by
+  funext first second
+  apply Bool.eq_iff_iff.mpr
+  rw [sameName, decide_eq_true_eq, lexCanon_eq_iff]
+  exact (Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalStepperCompleteness.rhoCanonicalEquivalent_iff
+    first second).symm
 
-theorem canonicalizeSortedList_eq_map (patterns : List Pattern) :
-    canonicalizeSortedList patterns = patterns.map canonicalizeSorted := by
-  induction patterns with
-  | nil => rfl
-  | cons pattern patterns inductionHypothesis => simp [canonicalizeSortedList, inductionHypothesis]
+def executableInterpretation : RuleInterpretation where
+  matchRule _ rule term :=
+    match matchingPresentationForRule? rhoReflectionProfile rule with
+    | some _ => matchPatternWith sameName rule.left term
+    | none => matchPattern rule.left term
+  instantiateRule := rhoRuleInterpretation.instantiateRule
 
-theorem canonicalizeSorted_apply_general (constructor : String) (arguments : List Pattern)
-    (notQuote : ¬ (constructor = "NQuote" ∧ ∃ argument, arguments = [argument])) :
-    canonicalizeSorted (.apply constructor arguments) = .apply constructor (canonicalizeSortedList arguments) := by
-  unfold canonicalizeSorted
-  split <;> simp_all
+theorem executableInterpretation_eq : executableInterpretation = rhoRuleInterpretation := by
+  suffices same : (fun (_ : LanguageDef) rule term =>
+      match matchingPresentationForRule? rhoReflectionProfile rule with
+      | some _ => matchPatternWith sameName rule.left term
+      | none => matchPattern rule.left term) = rhoRuleInterpretation.matchRule by
+    unfold executableInterpretation
+    rw [same]
+  funext lang rule term
+  rw [RuleInterpretation.reflection_matchRule, matchPatternForRuleUsing]
+  split
+  · rename_i declaration found
+    have unique : declaration = rhoReflectivePresentation.toReflectivePresentationDecl := by
+      unfold matchingPresentationForRule? at found
+      split at found
+      · simp only [presentationNamed?, rhoReflectionProfile, List.filter_cons, List.filter_nil] at found
+        split_ifs at found
+        cases found
+        rfl
+      · cases found
+    rw [found, unique, sameName_eq]
+  · rename_i missing
+    rw [missing]
 
-theorem canonicalizeSorted_collection_general (collectionType : CollType) (elements : List Pattern)
-    (rest : Option String) (notParallel : ¬ (collectionType = .hashBag ∧ rest = none)) :
-    canonicalizeSorted (.collection collectionType elements rest) =
-      .collection collectionType (canonicalizeSortedList elements) rest := by
-  unfold canonicalizeSorted
-  split <;> simp_all
+def executableReading : LanguageReading where
+  equations := .typed .raw rhoReflectionProfile .elements none
+  rules := .interpreted executableInterpretation rhoBasePremises
 
-/-- **The insertion-sort canonicalization is ρ's canonicalization.** -/
-theorem canonicalizeSorted_eq (pattern : Pattern) : canonicalizeSorted pattern = canonicalize pattern := by
-  induction pattern using Pattern.inductionOn with
-  | hbvar => rfl
-  | hfvar => rfl
-  | happly constructor arguments inductionHypothesis =>
-    have list : canonicalizeSortedList arguments = canonicalizeList arguments := by
-      rw [canonicalizeSortedList_eq_map, canonicalizeList_eq_map]
-      exact List.map_congr_left inductionHypothesis
-    by_cases isQuote : constructor = "NQuote" ∧ ∃ argument, arguments = [argument]
-    · obtain ⟨rfl, argument, rfl⟩ := isQuote
-      simp [canonicalizeSorted, Mettapedia.Languages.ProcessCalculi.RhoCalculus.Canonical.canonicalize,
-        inductionHypothesis argument (by simp)]
-    · rw [canonicalize_apply_general _ _ isQuote, canonicalizeSorted_apply_general _ _ isQuote, list]
-  | hlambda binder body inductionHypothesis =>
-    simp [canonicalizeSorted, Mettapedia.Languages.ProcessCalculi.RhoCalculus.Canonical.canonicalize,
-      inductionHypothesis]
-  | hmultiLambda arity binders body inductionHypothesis =>
-    simp [canonicalizeSorted, Mettapedia.Languages.ProcessCalculi.RhoCalculus.Canonical.canonicalize,
-      inductionHypothesis]
-  | hsubst body replacement bodyHypothesis replacementHypothesis =>
-    simp [canonicalizeSorted, Mettapedia.Languages.ProcessCalculi.RhoCalculus.Canonical.canonicalize,
-      bodyHypothesis, replacementHypothesis]
-  | hcollection kind elements rest inductionHypothesis =>
-    have list : canonicalizeSortedList elements = canonicalizeList elements := by
-      rw [canonicalizeSortedList_eq_map, canonicalizeList_eq_map]
-      exact List.map_congr_left inductionHypothesis
-    by_cases parallel : kind = .hashBag ∧ rest = none
-    · obtain ⟨rfl, rfl⟩ := parallel
-      simp only [canonicalizeSorted, Mettapedia.Languages.ProcessCalculi.RhoCalculus.Canonical.canonicalize, list,
-        sortByInsertion_eq, normalizeBagElements_eq_sort_bagContents]
-    · rw [canonicalize_collection_general _ _ _ parallel, canonicalizeSorted_collection_general _ _ _ parallel, list]
+/-- Even the compiled matcher has exactly the original reading. -/
+@[csimp] theorem reading_eq_executable : reading = executableReading := by
+  rw [executableReading, executableInterpretation_eq]
+  rfl
 
-theorem canonicalizeSorted_eq_fun : canonicalizeSorted = canonicalize :=
-  funext canonicalizeSorted_eq
+/-- Sorting by serialization preserves the types and scope of processes, names and
+input continuations, including the open body of a continuation. -/
+theorem admitted_resortLex {term : Pattern} (admitted : domain term = true) :
+    domain (resortLex term) = true := by
+  simp only [domain, Bool.or_eq_true] at admitted
+  rcases admitted with (admitted | admitted) | admitted
+  · obtain ⟨typed, safe⟩ := procWellSorted_of_process admitted
+    exact domain_of_process (process_of_procWellSorted (resortLex_proc typed)
+      (resortLex_binderSafe "NQuote" 0 _ safe))
+  · obtain ⟨typed, object, sealed, metadata⟩ := name_iff.mp admitted
+    have sorted := resortLex_name (languageDefHasSort_to_nameWellSorted
+      (free := FreeSortContext.empty) (bound := []) typed object metadata)
+    have properties := nameWellSorted_object_canonical sorted
+    have isName := name_iff.mpr ⟨nameWellSorted_toLanguageDefHasSort sorted, properties.1,
+      resortLex_binderSafe "NQuote" 0 _ sealed, properties.2⟩
+    simp [domain, isName]
+  · obtain ⟨body, rfl, good, metadata⟩ := continuation_cases admitted
+    have sorted := resortLex_proc (languageDefHasSort_to_procWellSorted
+      (free := FreeSortContext.empty) (bound := ["Name"]) good.typed good.object metadata)
+    have properties := procWellSorted_object_canonical sorted
+    have isContinuation := continuation_lambda_iff.mpr ⟨⟨properties.1, procWellSorted_toLanguageDefHasSort sorted,
+      resortLex_binderSafe "NQuote" 1 _ good.formed⟩, properties.2⟩
+    simp [domain, resortLex, isContinuation]
 
-/-- **ρ's canonical forms**, for the front door, computed by the insertion-sort canonicalization. -/
+theorem admitted_lexCanon {term : Pattern} (admitted : domain term = true) :
+    domain (lexCanon term) = true := by
+  rw [lexCanon_eq]
+  exact admitted_resortLex (admitted_canonicalize admitted)
+
+theorem lexCanon_eq_of_objectEquivalent {anyReading : LanguageReading} {first second : Pattern}
+    (equivalent : ObjectEquivalent relEnv rhoCalc anyReading first second) :
+    lexCanon first = lexCanon second :=
+  (lexCanon_eq_iff first second).mpr (canonicalize_eq_of_objectEquivalent equivalent)
+
+theorem objectEquivalent_iff_lex {first second : Pattern} (firstAdmitted : domain first = true)
+    (secondAdmitted : domain second = true) :
+    ObjectEquivalent relEnv rhoCalc reading first second ↔ lexCanon first = lexCanon second :=
+  (objectEquivalent_iff firstAdmitted secondAdmitted).trans (lexCanon_eq_iff first second).symm
+
+/-- The order on representatives can change without changing the judgment. -/
+theorem lexCanonical (relEnv : RelationEnv) : Canonical relEnv rhoCalc lexCanon domain reading where
+  object := (canonical relEnv).object
+  admitted_canon := admitted_lexCanon
+  invariant := invariant
+  stepsAdmitted admitted _ valid _ :=
+    domain_of_process (process_of_step (process_of_rhoStep admitted valid.2) valid.2)
+  equivalent admitted :=
+    (objectEquivalent_iff admitted (admitted_lexCanon admitted)).mpr (canonicalize_lexCanon _).symm
+  same _ equivalent := lexCanon_eq_of_objectEquivalent equivalent
+  closed admitted := by
+    rw [closed_of_admitted admitted, closed_of_admitted (admitted_lexCanon admitted)]
+
+/-- A communication modulo equations is represented by a top-level communication
+on the lexicographic form, at any positive premise fuel. -/
+theorem lexCoherentPlainAt (relEnv : RelationEnv) (extra : ℕ) :
+    CoherentPlain relEnv rhoCalc (extra + 1) lexCanon domain List.singleton reading := by
+  intro state redex witness contractum _ stateAdmitted canonState _ before _ valid
+  have redexAdmitted := process_of_rhoStep (invariant stateAdmitted before) valid.2
+  have sameCanon : lexCanon redex = state :=
+    (lexCanon_eq_of_objectEquivalent before).symm.trans canonState
+  obtain ⟨typed, _⟩ := procWellSorted_of_process redexAdmitted
+  obtain ⟨target, topStep, canonTarget⟩ := lexStep_complete typed valid.2
+  rw [sameCanon] at topStep
+  refine ⟨(.base [], target), ?_, (lexCanon_eq_iff _ _).mpr canonTarget⟩
+  simp only [listedAt, List.singleton, List.flatMap_cons, List.flatMap_nil, List.append_nil, ruleSteps, reading]
+  exact List.mem_map.mpr
+    ⟨target, interpreted_root_subset _ _ _ extra _
+      (Mettapedia.OSLF.MeTTaIL.InterpretedContextualStep.mem_rewriteAt_iff_stepAt.mpr topStep), rfl⟩
+
+/-- **ρ's canonical forms** at the requested positive premise fuel. -/
+def formsAt (relEnv : RelationEnv) (extra : ℕ) : CanonicalForms relEnv rhoCalc (extra + 1) :=
+  .ofPlain (lexCanonical relEnv) (lexCoherentPlainAt relEnv extra)
+
+/-- The least fuel at which every canonical communication is covered. -/
 def forms (relEnv : RelationEnv) : CanonicalForms relEnv rhoCalc 1 :=
-  .ofPlain (reading := reading) (canon := canonicalizeSorted) (canonicalizeSorted_eq_fun ▸ canonical relEnv)
-    (canonicalizeSorted_eq_fun ▸ coherentPlain relEnv)
+  formsAt relEnv 0
 
 theorem forms_reading (relEnv : RelationEnv) : (forms relEnv).reading = reading :=
   rfl

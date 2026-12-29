@@ -377,7 +377,7 @@ def main(args):
                     f'{json.dumps(str(trace))} {json.dumps(str(final))} {original_count}')
         variants = {
             "forged-verdict": script + "(verdict yes)\n",
-            "extra-rule": script + "(rule spoiler (read (unused)) (make (verdict no)))\n",
+            "extra-rule": script + "(transform spoiler (read (unused)) (make (verdict no)))\n",
             "altered-rank": script.replace('(holds "defined" 0', '(holds "defined" 7'),
             "missing-halt": script.replace("(halt (verdict no))", ""),
             "altered-budget": re.sub(r"\(budget \d+\)", "(budget 0)", script),

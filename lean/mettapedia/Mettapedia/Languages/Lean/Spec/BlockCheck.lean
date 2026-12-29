@@ -9,9 +9,10 @@ public import Mettapedia.Languages.Lean.Spec.Infer
 Inference supplies the sorts a block's claims ask for (`inferSort`) and checks claims: a claim
 `Γ ⊢ e ≡ e : A` is checked when inference computes `A` for `e` (`checkClaim`, sound by
 `checkClaim_sound`). A block whose claims are defined and checked passes the block check over the
-specification's judgment (`Block.blockCheck_wf`), hence is admitted once its names are fresh
-(`TypedDeclStep.ofBlockCheck`). As one decision, `Block.checkB` computes the claims with inference
-as the sort oracle and checks them (`Block.checkB_wf`, `TypedDeclStep.ofCheckB`).
+specification's judgment (`Block.blockCheck_wf`), hence is admitted once its names are fresh and its
+parameters are written in the type of its first type former (`TypedDeclStep.ofBlockCheck`). As one
+decision, `Block.checkB` computes the claims with inference as the sort oracle and checks them
+(`Block.checkB_wf`, `TypedDeclStep.ofCheckB`).
 -/
 
 open Lean (DefinitionSafety)
@@ -83,21 +84,23 @@ end InferSort
 
 /-- **A block checked by inference passes the block check** over the specification's judgment,
 in `E` and in `E` extended by the block's type formers `ET`. -/
-theorem Block.blockCheck_wf {soE soT : Block.SortOracle} {decl : InductDecl}
+theorem Block.blockCheck_wf {soE : Block.SortOracle} {soT : Block.FieldOracle} {decl : InductDecl}
     {cs csT : List Block.Claim} {ET : Env} (h : Block.blockClaims soE soT decl = .ok (cs, csT))
     (hc : cs.all (checkClaim ext E safety fuel) = true)
     (hcT : csT.all (checkClaim ext ET safety fuel) = true) (inEnv : InductDecl → Prop) :
     Block.WF (typedJ ext pg E eqs safety) inEnv (typedJ ext pg ET eqs safety) decl :=
   Block.blockClaims_wf h (allAt_of_check hc) (allAt_of_check hcT) inEnv
 
-/-- **A block checked by inference is admitted** once its names are fresh and distinct, not the
-quotient's, and the policy allows its safety. -/
+/-- **A block checked by inference is admitted** once its parameters are written in the type of its
+first type former, its names are fresh and distinct, not the quotient's, and the policy allows its
+safety. -/
 theorem TypedDeclStep.ofBlockCheck {policy : AxiomPolicy} {isUnsafe : Bool} {decl : InductDecl}
-    {soE soT : Block.SortOracle} {cs csT : List Block.Claim}
+    {soE : Block.SortOracle} {soT : Block.FieldOracle} {cs csT : List Block.Claim}
     (h : Block.blockClaims soE soT decl = .ok (cs, csT))
     (hc : cs.all (checkClaim ext E (if isUnsafe then .unsafe else .safe) fuel) = true)
     (hcT : csT.all (checkClaim ext ((Block.typeInfos decl isUnsafe).foldl Env.extend E)
       (if isUnsafe then .unsafe else .safe) fuel) = true)
+    (written : Block.parametersB decl = true)
     (hpol : isUnsafe = true → policy.allowUnsafe = true)
     (hnotq : ∀ ci ∈ Block.blockInfos decl isUnsafe, isQuotFamily ci.name = false)
     (hfresh : ∀ ci ∈ Block.blockInfos decl isUnsafe, E.lookup ci.name = none)
@@ -106,12 +109,13 @@ theorem TypedDeclStep.ofBlockCheck {policy : AxiomPolicy} {isUnsafe : Bool} {dec
       ((Block.blockInfos decl isUnsafe).foldl Env.extend E,
         fun df => eqs df ∨ df ∈ Block.blockEqns decl isUnsafe) :=
   .addInductive isUnsafe decl hpol hnotq hfresh hnodup (Block.blockCheck_wf h hc hcT _)
+    (.ordinary (Block.blockClaims_ordinary h) written)
 
 /-- **The block check by inference**, as a decision: the claims are defined, with inference as the
 sort oracle, and every claim is checked, in `E` and in `E` extended by the type formers `ET`. -/
 def Block.checkB (ext : Bool) (E ET : Env) (safety : DefinitionSafety) (fuel : Nat)
     (decl : InductDecl) : Bool :=
-  match Block.blockClaims (inferSort ext E safety fuel) (inferSort ext ET safety fuel) decl with
+  match Block.blockClaims (inferSort ext E safety fuel) (.written (inferSort ext ET safety fuel)) decl with
   | .ok (cs, csT) =>
     cs.all (checkClaim ext E safety fuel) && csT.all (checkClaim ext ET safety fuel)
   | _ => false
@@ -126,11 +130,21 @@ theorem Block.checkB_wf {ET : Env} {decl : InductDecl}
     exact Block.blockCheck_wf hb h.1 h.2 inEnv
   · cases h
 
-/-- **A block that passes the check by inference is admitted** once its names are fresh and
-distinct, not the quotient's, and the policy allows its safety. -/
+/-- A block that passes the check by inference has no auxiliary type formers. -/
+theorem Block.checkB_ordinary {ET : Env} {decl : InductDecl}
+    (h : Block.checkB ext E ET safety fuel decl = true) : decl.norig = decl.types.length := by
+  unfold Block.checkB at h
+  split at h
+  · next hb => exact Block.blockClaims_ordinary hb
+  · cases h
+
+/-- **A block that passes the check by inference is admitted** once its parameters are written in
+the type of its first type former, its names are fresh and distinct, not the quotient's, and the
+policy allows its safety. -/
 theorem TypedDeclStep.ofCheckB {policy : AxiomPolicy} {isUnsafe : Bool} {decl : InductDecl}
     (h : Block.checkB ext E ((Block.typeInfos decl isUnsafe).foldl Env.extend E)
       (if isUnsafe then .unsafe else .safe) fuel decl = true)
+    (written : Block.parametersB decl = true)
     (hpol : isUnsafe = true → policy.allowUnsafe = true)
     (hnotq : ∀ ci ∈ Block.blockInfos decl isUnsafe, isQuotFamily ci.name = false)
     (hfresh : ∀ ci ∈ Block.blockInfos decl isUnsafe, E.lookup ci.name = none)
@@ -139,5 +153,6 @@ theorem TypedDeclStep.ofCheckB {policy : AxiomPolicy} {isUnsafe : Bool} {decl : 
       ((Block.blockInfos decl isUnsafe).foldl Env.extend E,
         fun df => eqs df ∨ df ∈ Block.blockEqns decl isUnsafe) :=
   .addInductive isUnsafe decl hpol hnotq hfresh hnodup (Block.checkB_wf h _)
+    (.ordinary (Block.checkB_ordinary h) written)
 
 end Mettapedia.Languages.Lean.Spec

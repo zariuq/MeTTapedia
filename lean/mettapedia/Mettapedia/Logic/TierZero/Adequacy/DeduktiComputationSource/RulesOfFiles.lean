@@ -19,9 +19,13 @@ these 56 claim is said about the terms of the λΠ-calculus (`RuleValues`), and 
   (`Computes`) and a variable that does not occur can be left out.
 * `Accepts.rulesPreserveTypes_iff`: the last condition cannot be spared. It holds exactly if the rules keep types.
 
-The kernel does not show that computing is confluent, and it does not say so. Without this nothing is claimed here.
+The kernel does not show that computing is confluent, and it does not say so. Without this a rule need not keep types,
+even if the kernel has accepted every entry and every rule of the file. An example is a file with two rules for one
+constant, `o --> arr n n` and `o --> arr m n`. The kernel takes `arr` as injective, because the file declares it without
+`def`, and yet `arr n n` and `arr m n` are the same there. So it accepts the rule `app a b (lam c d f) x --> f x`. For
+some variables `f` and `x` the term `app m n (lam n n f) x` has a type, and `f x` has none.
 
-It is not enough that the kernel has accepted a rule, if nobody has checked what stands before it. In the signature of
+Nor is it enough that computing is confluent, if nobody has checked what stands before the rule. In the signature of
 `UncheckedSignature` the type of `c` is defined as `(D → J) → (J → N) → N`, and `J` is not declared. Computing is
 confluent there and products are injective. The kernel accepts the rule `c x y --> y (x d)`, and yet it does not keep
 types: for some variables `v` and `w` the term `c v w` has the type `N`, and `w (v d)` has no type. This signature does

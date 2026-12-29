@@ -166,9 +166,18 @@ def endpoint (site : Site) (Γ : Context n) (t : Term n) : Option (Term n) := do
 /-- If neither endpoint contains an operator to determine its
 domain, use the shared type at the selected source reading. -/
 def projection (site : Site) (Γ : Context n) (t : Term n) : Option (Term n) := do
-  guard (n = 0)
   let current ← e.atPosition (some site.afterObjects)
   let m ← IndCompiler.Contextual.Ordinary.ordinary site
+  if let [(name,ty)] := m.context then
+    guard (m.premises.isEmpty && n == 1)
+    let other ← match m.left,m.right with
+      | .fvar x,p | p,.fvar x => if x == name then some p else none
+      | _,_ => none
+    let names : Names n := fun _ => none
+    guard (expression current names other = some t)
+    let s : Scope n := ⟨Γ,names,fun x => (types current x).map liftClosed,fun _ => 0⟩
+    return ← s.sort ty
+  guard (n = 0)
   guard (m.context.isEmpty && m.premises.isEmpty)
   let sorts := current.view.filterMap fun v =>
     if v.source.available && v.source.kind == .family && v.source.fields.isEmpty then

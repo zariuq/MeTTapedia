@@ -366,8 +366,10 @@ theorem suffix_sent (root : binderFree sites) (port : Nat) (bs : Bindings) (path
     | some a =>
       obtain ⟨_,v⟩ := a
       cases v <;> try rfl
+      · simp only [restContribution, forward root]
+        rfl
       rename_i actual ts rest
-      cases rest <;> simp only [sent]
+      cases rest <;> simp only [restContribution, sent]
       split <;> rfl
 
 theorem applied (k : CollType) (bs : Bindings) (ps : List Pattern) (tail : Option String) :

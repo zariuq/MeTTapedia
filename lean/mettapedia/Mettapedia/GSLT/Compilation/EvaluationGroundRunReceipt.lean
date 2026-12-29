@@ -25,8 +25,8 @@ def readMeter (forms : List Atom) (budget : Nat) : Except String Meter := do
   let .expression (.symbol "interpretation" :: fields) :: rest := forms
     | throw "expected a native interpretation"
   let flag := fun key value => Atom.expression [.symbol key,.symbol value]
-  let interpretation := [flag "version" "tcalc@0.1",flag "step" "every",flag "ask" "after-tells",
-    flag "store" "set",flag "region" "all",flag "matches" "symmetric",flag "solver" "mgu-first-order",
+  let interpretation := [flag "step" "every",flag "ask" "after-tells",
+    flag "space" "set",flag "region" "all",flag "matches" "symmetric",flag "solver" "mgu-first-order",
     flag "observe" "outcomes",.expression [.symbol "budget",.grounded (.int (.ofNat budget))],flag "backend" "c"]
   unless fields.Perm interpretation do throw "the native run changed its interpretation or work budget"
   let (outcome,metrics) ← match rest with

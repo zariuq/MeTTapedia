@@ -248,7 +248,8 @@ theorem premise_results (sites : Pattern) (bs : Bindings) (p : Premise)
     simp only [readPremise,inspect_results,Inspection.results,ScopedPatterns.Subject.offer,ScopedPatterns.NameOperand.read,presentedPremiseAt,isBase,ite_true,
       presentedBaseStep,observePresented,List.flatMap_map,Guard.read_fresh,Guard.fresh,
       Guard.subject,Guard.nameAt]
-    cases Engine.resolveFreshVarName bs condition.varName <;> rfl
+    cases Engine.resolveFreshVarName bs condition.varName <;>
+      simp only [Option.map_none, Option.map_some, NameApartness.permits_eq]
   | relationQuery name args => exact relation_results present env lang d bs name args sites k
   | congruence s t => exact child_results present env lang d lower sites bs (p := .congruence s t) rfl k
   | scopedStep step => exact child_results present env lang d lower sites bs (p := .scopedStep step) rfl k

@@ -216,7 +216,7 @@ theorem step_refines (store : Store Value) (reader : Reader) :
         atTime store reader.time reader.position := by simp [snapshot]
     have split := List.drop_eq_getElem_cons bound
     rw [row] at split
-    simp only [step, if_pos within]
+    simp only [step, ite_eq_left within]
     change slotReply (atTime store reader.time reader.position) =
         (referenceStep (remaining store reader)).1 ∧
       (snapshot store reader).drop (reader.position + 1) =

@@ -42,8 +42,8 @@ def summarize (next : X → Option (List X)) (read : X → Option A) (n : Nat) (
   let region := saturate g n {x}
   if covered next read region then
     let start : region := ⟨x,subset_saturate _ _ (Finset.mem_singleton_self x)⟩
-    let must := Must.inspect g (fun y => (read y).isSome) region start
-    some ⟨region.biUnion (fun y => (read y).toList.toFinset),must.verdict == .yes⟩
+    let must := Must.inspectVerdict g (fun y => (read y).isSome) region start
+    some ⟨region.biUnion (fun y => (read y).toList.toFinset),must == .yes⟩
   else none
 
 omit [DecidableEq A] in
@@ -165,7 +165,7 @@ theorem exact_summary {next : X → Option (List X)} {step : X → X → Prop}
   let region := saturate g n {x}
   have initial : x ∈ region := subset_saturate _ _ (Finset.mem_singleton_self _)
   let start : region := ⟨x,initial⟩
-  simp only [summarize] at ok
+  simp only [summarize,Must.inspectVerdict_eq] at ok
   split at ok
   next complete =>
     obtain ⟨ready,closed⟩ := of_decide_eq_true complete

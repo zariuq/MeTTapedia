@@ -470,14 +470,8 @@ private theorem matcher_mono_local : ∀ n : Nat,
         refine ⟨?_, hx.2⟩
         have hx1 := hx.1
         repeat'
-          first
-            | exact hx1
-            | exact absurd ‹_› ‹_›
-            | (split at hx1 <;> split <;>
-                first
-                  | exact hx1
-                  | exact absurd ‹_› ‹_›
-                  | skip)
+          split at hx1 <;> split <;>
+            try first | exact hx1 | exact absurd ‹_› ‹_›
         all_goals
           first
             | contradiction

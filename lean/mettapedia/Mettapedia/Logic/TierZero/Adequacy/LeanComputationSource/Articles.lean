@@ -4,7 +4,8 @@ public import Mettapedia.GSLT.Compilation.Correctness.CodedDerivations.PartsOfTe
 public import Mettapedia.GSLT.Compilation.Correctness.JudgmentsWithProofs.Articles
 public import Mettapedia.GSLT.Compilation.Correctness.JudgmentsWithProofs.DefinitionCheckers
 public import Mettapedia.GSLT.Compilation.Correctness.ReadingsWrittenOut
-public import Mettapedia.Logic.TierZero.Adequacy.LeanComputationSource.Logic
+public import Mettapedia.Logic.TierZero.Adequacy.LeanComputationSource.LogicRange
+public meta import Mettapedia.Logic.TierZero.Adequacy.LeanComputationSource.Text
 import all Init.Data.Repr
 
 /-!
@@ -85,24 +86,24 @@ variable (τ : Parameter [] → Ty H U)
 
 /-- The term for a policy. -/
 def policyAt : Policy → T F Γ policy
-  | .sealed => .op (.inl ⟨.declared ⟨.inl (27 : Fin 90), τ⟩, rfl⟩) .nil
-  | .open => .op (.inl ⟨.declared ⟨.inl (28 : Fin 90), τ⟩, rfl⟩) .nil
-  | .propext => .op (.inl ⟨.declared ⟨.inl (85 : Fin 90), τ⟩, rfl⟩) .nil
-  | .choose => .op (.inl ⟨.declared ⟨.inl (86 : Fin 90), τ⟩, rfl⟩) .nil
-  | .sound => .op (.inl ⟨.declared ⟨.inl (87 : Fin 90), τ⟩, rfl⟩) .nil
+  | .sealed => .op (.inl ⟨.declared ⟨.inl (27 : Fin 94), τ⟩, rfl⟩) .nil
+  | .open => .op (.inl ⟨.declared ⟨.inl (28 : Fin 94), τ⟩, rfl⟩) .nil
+  | .propext => .op (.inl ⟨.declared ⟨.inl (89 : Fin 94), τ⟩, rfl⟩) .nil
+  | .choose => .op (.inl ⟨.declared ⟨.inl (90 : Fin 94), τ⟩, rfl⟩) .nil
+  | .sound => .op (.inl ⟨.declared ⟨.inl (91 : Fin 94), τ⟩, rfl⟩) .nil
 
-def stopAt : T F Γ article := .op (.inl ⟨.declared ⟨.inl (29 : Fin 90), τ⟩, rfl⟩) .nil
+def stopAt : T F Γ article := .op (.inl ⟨.declared ⟨.inl (29 : Fin 94), τ⟩, rfl⟩) .nil
 def publishAt (S : T F Γ scheme) (rest : T F (name :: Γ) article) : T F Γ article :=
-  .op (.inl ⟨.declared ⟨.inl (30 : Fin 90), τ⟩, rfl⟩)
+  .op (.inl ⟨.declared ⟨.inl (30 : Fin 94), τ⟩, rfl⟩)
     (show Args (ParametricSource.ParameterTerms Terms F) [([], scheme), ([name], article)] Γ from
       .cons (bs := []) S (.cons rest .nil))
 def alsoAt (S : T F Γ scheme) (rest : T F Γ article) : T F Γ article :=
-  .op (.inl ⟨.declared ⟨.inl (89 : Fin 90), τ⟩, rfl⟩) (.cons S (.cons rest .nil))
+  .op (.inl ⟨.declared ⟨.inl (93 : Fin 94), τ⟩, rfl⟩) (.cons S (.cons rest .nil))
 def admittedAt (p : T F Γ policy) (S : T F Γ scheme) : J F Γ :=
-  ⟨⟨.inl (4 : Fin 65), τ⟩, .cons p (.cons S .nil)⟩
-def issuedAt (c : T F Γ name) (S : T F Γ scheme) : J F Γ := ⟨⟨.inl (5 : Fin 65), τ⟩, .cons c (.cons S .nil)⟩
+  ⟨⟨.inl (4 : Fin LogicRange.judgmentCount), τ⟩, .cons p (.cons S .nil)⟩
+def issuedAt (c : T F Γ name) (S : T F Γ scheme) : J F Γ := ⟨⟨.inl (5 : Fin LogicRange.judgmentCount), τ⟩, .cons c (.cons S .nil)⟩
 def checkedAt (p : T F Γ policy) (t : T F Γ article) : J F Γ :=
-  ⟨⟨.inl (8 : Fin 65), τ⟩, .cons p (.cons t .nil)⟩
+  ⟨⟨.inl (8 : Fin LogicRange.judgmentCount), τ⟩, .cons p (.cons t .nil)⟩
 end
 
 /-- The policy `p` as a term. -/
@@ -131,8 +132,9 @@ theorem policy_weaken {s : Ty H U} (p : Policy) :
 
 /-! ## The three inferences for `checked` -/
 
+open scoped Mettapedia.GSLT.Compilation.Correctness.CodedDerivations.Values in
 /-- The places of `EmptyArticle`, `Extend` and `Require` among the inferences of the logic. -/
-def places : List Nat := [34, 35, 264]
+def places : List Nat := evaluated% (["EmptyArticle", "Extend", "Require"].map names.idxOf)
 
 /-- The three inferences for `checked` as they are written. -/
 abbrev rules : List (Scheme H ParametricDecode.Rule) := part logicText.rules places

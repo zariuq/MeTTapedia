@@ -34,9 +34,9 @@ inductive Instruction : Atom → List Atom → Atom → Prop where
   | plan (xs) : Instruction (form "w-plan" xs) [] (form "w-plan" xs)
   | beta (xs) : Instruction (form "w-beta" xs) [] (form "w-beta" xs)
   | transfer (name : String) (reads : List Atom) (out : Atom) :
-      Instruction (form "rule" [.symbol name,form "read" reads,form "make" [out]]) reads out
+      Instruction (form "transform" [.symbol name,form "read" reads,form "make" [out]]) reads out
   | apart (name : String) (reads : List Atom) (out x y : Atom) (distinct : x ≠ y) :
-      Instruction (form "rule" [.symbol name,form "read" reads,form "check" [form "/=" [x,y]],form "make" [out]]) reads out
+      Instruction (form "transform" [.symbol name,form "read" reads,form "check" [form "/=" [x,y]],form "make" [out]]) reads out
 
 structure Firing (code : List Atom) where
   command : Atom

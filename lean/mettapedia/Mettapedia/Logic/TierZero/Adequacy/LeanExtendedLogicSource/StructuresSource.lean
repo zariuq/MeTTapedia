@@ -222,12 +222,12 @@ theorem pairs_fresh : ∀ ci ∈ Block.blockInfos sigmaDecl false, andEnv.lookup
 theorem pairs_admitted (pg : ProjGuardPolicy) (policy : AxiomPolicy) :
     TypedEnvExt true pg policy (Env.empty, fun _ => False) (pairsEnv, pairsEqs) :=
   .step (.step (.refl _) (admit_and true pg policy))
-    (.ofCheckB pairs_checked nofun sigma_not_quotient pairs_fresh sigma_distinct)
+    (.ofCheckB pairs_checked (by decide +kernel) nofun sigma_not_quotient pairs_fresh sigma_distinct)
 
 /-- **Their environment declares both structures.** -/
 theorem both_declared : And.DeclaredIn pairsEnv ∧ Sigma.DeclaredIn pairsEnv :=
   ⟨and_declared.mono (.foldl_extend pairs_fresh sigma_distinct), StructureDecl.declaredIn_block (d := 0)
     (Block.checkB_wf (pg := .strictNeverZero) (eqs := andEqs) pairs_checked fun _ => True) sigma_distinct
-    (pairs_admitted .strictNeverZero {}).envClosed_of_empty rfl (by decide) rfl rfl⟩
+    (pairs_admitted .strictNeverZero {}).envClosed_of_empty rfl (by decide) rfl⟩
 
 end Mettapedia.Logic.TierZero.Adequacy.LeanExtendedLogicSource.StructuresSource

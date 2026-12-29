@@ -43,16 +43,18 @@ structure Movement where
   producesEquation : Bool
   left : Pattern
   right : Pattern
+  localSorts : JudgmentTelescopes.LocalSorts := []
   deriving DecidableEq
 
 def Movement.ofSyntax (r : Movements.Movement) : Movement :=
-  ⟨r.label,r.context.map (Prod.map id Sum.inl),r.premises,r.producesEquation,r.left,r.right⟩
+  ⟨r.label,r.context.map (Prod.map id Sum.inl),r.premises,r.producesEquation,r.left,r.right,[]⟩
 
 def Movement.simpleField : String × (TypeExpr ⊕ InductiveSyntax.Term) → Option (String × TypeExpr)
   | (x,.inl a) => some (x,a)
   | (_, .inr _) => none
 
 def Movement.ordinary? (r : Movement) : Option Movements.Movement := do
+  guard r.localSorts.isEmpty
   let ctx ← r.context.mapM simpleField
   return ⟨r.label,ctx,r.premises,r.producesEquation,r.left,r.right⟩
 
@@ -141,9 +143,19 @@ def numbered (src : ParametricAssembly.Source Atom) (name : Option String) :
     ParametricAssembly.Source BlockAt :=
   ⟨choosing src.spine name,src.blocks.map fun (owner,items) => (owner,numberBlocks owner items)⟩
 
+/-- Select the source before numbering its blocks. Both the local and
+the imported-argument readings use this scope. The dependency table,
+the entry and its actual arguments remain those of the original file. -/
+def scopedSource (root : Atom) (name : Option String) : Decode (ParametricAssembly.Source Atom) := do
+  let original ← ParametricAssembly.headers root
+  let some (target,args) := (choosing original name).entry | throw "missing entry theory"
+  let retained ← TheorySelection.retain root target args
+  let visible ← ParametricAssembly.decompose retained
+  return {visible with spine := {original with theories := visible.spine.theories}}
+
 def selected (root : Atom) (name : Option String) :
     Decode (ParametricAssembly.Entry BlockAt) := do
-  ParametricAssembly.plan (numbered (← ParametricAssembly.decompose root) name)
+  ParametricAssembly.plan (numbered (← scopedSource root name) name)
 
 /-- Both a declaration reader and a pass collecting calls before resolving
 their variadic fields must see the same import history and block order. -/
@@ -184,6 +196,9 @@ def instanceOrder (library : Library) :
 
 def Origin.instanceKey (o : Origin) : InstanceKey := (o.imports,o.instanceIndex)
 
+/-- Every checked reading of one clause has the same written address. -/
+def Origin.written (o : Origin) : Origin := {o with reading := 0}
+
 def Statement.kind : Statement → Nat
   | .inference _ => 0
   | .movement m => if m.producesEquation then 1 else 2
@@ -191,7 +206,7 @@ def Statement.kind : Statement → Nat
 def sameStatement : Statement → Statement → Bool
   | .movement a,.movement b => decide (a = b)
   | .inference a,.inference b =>
-    decide (a.name = b.name ∧ a.arguments = b.arguments ∧
+    decide (a.name = b.name ∧ a.arguments = b.arguments ∧ a.localSorts = b.localSorts ∧
       a.premises = b.premises ∧ a.conclusion = b.conclusion)
   | _,_ => false
 
@@ -201,6 +216,7 @@ def distinctSites (sites : List Site) : Decode (List Site) := do
   let mut seen : List Site := []
   for s in sites do
     let prior := seen.find? fun t => t.statement.name == s.statement.name &&
+      t.origin.reading == s.origin.reading &&
       t.statement.kind == s.statement.kind &&
         (s.statement.kind == 0 || t.origin.instanceKey == s.origin.instanceKey)
     if let some t := prior then
@@ -223,7 +239,7 @@ def qualifiedSites (library : Library) (plan : ParametricAssembly.Entry BlockAt)
     (sites : List Site) : Decode (List Site) := do
   if (sites.map (·.statement.name)).Nodup then return sites
   let unique ← distinctSites sites
-  let names := unique.map (·.statement.name)
+  let names := (unique.filter (·.origin.reading == 0)).map (·.statement.name)
   if names.Nodup then return unique
   let mark := qualificationPrefix names
   let keys ← instanceOrder library (library.length + 1) [] plan

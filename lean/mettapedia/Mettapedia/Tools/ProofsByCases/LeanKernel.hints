@@ -180,3 +180,5 @@ set CodeCall : ending
 way CodeFunction : (app (lam 0 (1 x0)) 8) = (1 8)
 first CodeFunction : (does (1 8) (3 8) (4 8)) <- (called (app (lam 0 (1 x0)) 8) NoArgument)
 set BranchSecondTwo : ending
+way CastHere : (app 0 1) = (app 0 (15 (ConstructorOf (Member 13 14) First))) ; 21
+first CastHere : (eq 1 (15 (ConstructorOf (Member 13 14) First)) 10) <- (agree 20 11)

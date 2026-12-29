@@ -28,6 +28,8 @@ public import Mettapedia.OSLF.MeTTaIL.CollectionContextCoverage
 public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionContextExecution
 public import Mettapedia.OSLF.MeTTaIL.CollectionContextVariantsControls
 public import Mettapedia.OSLF.MeTTaIL.EquationalScopedMatchingNormalization
+public import Mettapedia.OSLF.MeTTaIL.EquationalScopedMatchingInstances
+public import Mettapedia.OSLF.MeTTaIL.ScopedCollectionRest
 public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPlanExecution
 public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionMatcherBackendExecution
 public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionContinuationExecution

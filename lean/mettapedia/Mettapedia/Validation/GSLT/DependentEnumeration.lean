@@ -36,9 +36,9 @@ open Listing (heads roots)
 def language : Decode Language := compile ["Signs"] [
   .judgments [⟨"has",[],[],.ordinary,none,false⟩,⟨"other",[],[],.ordinary,none,false⟩],
   .inferences [
-    ⟨"Issue",[],[],⟨"has",[]⟩,none⟩,
-    ⟨"Again",[],[],⟨"has",[]⟩,none⟩,
-    ⟨"Other",[],[],⟨"other",[]⟩,none⟩]]
+    ⟨"Issue",[],[],⟨"has",[]⟩,none,[]⟩,
+    ⟨"Again",[],[],⟨"has",[]⟩,none,[]⟩,
+    ⟨"Other",[],[],⟨"other",[]⟩,none,[]⟩]]
 
 def roles : Profile.Data :=
   { context := [],sort := .name "Type",first := "x",last := "y",moves := [⟨"has",[]⟩] }

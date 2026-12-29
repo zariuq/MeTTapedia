@@ -33,7 +33,7 @@ open CodedDerivations
 open FamilyFormation (Reading readings)
 open JudgmentsWithProofs (fits fitting)
 
-theorem families_begin : families = logicFamilies ++ families.drop 22 := by kernel_reflexivity
+theorem families_begin : families = logicFamilies ++ families.drop logicFamilies.length := by kernel_reflexivity
 
 theorem extends_logic : Extends H K :=
   ParametricImports.included (families_begin ▸ List.subset_append_left _ _) distinct
@@ -49,11 +49,11 @@ def logicCode (r : Reading logicText) : InferenceCode × Bool := (codeLogic form
 def logicPortion (k : Nat) : Bool :=
   codedFrom logicCode (0 + k * 5) ((((codes.take firstOwn).map (·, true)).drop (k * 5)).take 5)
 
-kernel_checks logicPortions : logicPortion below 53
+kernel_checks logicPortions : logicPortion below 62
 
 theorem logic_read : (readings logicText).isOk = true ∧
     (found logicText).map logicCode = (codes.take firstOwn).map (·, true) :=
-  found_of_coded (by kernel_reflexivity) (codedFrom_portions 5 53 (by decide +kernel) logicPortions)
+  found_of_coded (by kernel_reflexivity) (codedFrom_portions 5 62 (by decide +kernel) logicPortions)
 
 /-- **The logic is accepted, and the first of the `codes` are its inferences in numbers.** -/
 theorem logic_coded : (readings logicText).isOk = true ∧

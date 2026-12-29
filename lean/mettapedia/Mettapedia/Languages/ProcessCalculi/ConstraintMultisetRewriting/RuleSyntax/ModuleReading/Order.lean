@@ -93,14 +93,14 @@ def names : Names σ Label where
 
 /-- **The reading prints as the library's** `tcalc:module-text` of the same module. -/
 theorem reading_text : readingText names module [.thenLt, .thenEq, .thenGt, .lex] =
-    "(rule then-lt (read (demand (o:then (o:lt) $o))) (make (value (o:then (o:lt) $o) (o:lt))))\n" ++
-    "(rule then-eq (read (demand (o:then (o:eq) $o))) (make (value (o:then (o:eq) $o) $o)))\n" ++
-    "(rule then-gt (read (demand (o:then (o:gt) $o))) (make (value (o:then (o:gt) $o) (o:gt))))\n" ++
-    "(rule lex3/1.ask (read (demand (o:lex $o1 $o2 $o3))) (make (demand (o:then $o2 $o3))))\n" ++
-    "(rule lex3/1 (read (demand (o:lex $o1 $o2 $o3)) (value (o:then $o2 $o3) $r1)) (make (lex3/1 (o:lex $o1 $o2 $o3) $r1)))\n" ++
-    "(rule lex3/2.ask (read (lex3/1 (o:lex $o1 $o2 $o3) $r1)) (make (demand (o:then $o1 $r1))))\n" ++
-    "(rule lex3/2 (read (lex3/1 (o:lex $o1 $o2 $o3) $r1) (value (o:then $o1 $r1) $r2)) (make (lex3/2 (o:lex $o1 $o2 $o3) $r1 $r2)))\n" ++
-    "(rule lex3 (read (lex3/2 (o:lex $o1 $o2 $o3) $r1 $r2)) (make (value (o:lex $o1 $o2 $o3) $r2)))\n" := by
+    "(transform then-lt (read (demand (o:then (o:lt) $o))) (make (value (o:then (o:lt) $o) (o:lt))))\n" ++
+    "(transform then-eq (read (demand (o:then (o:eq) $o))) (make (value (o:then (o:eq) $o) $o)))\n" ++
+    "(transform then-gt (read (demand (o:then (o:gt) $o))) (make (value (o:then (o:gt) $o) (o:gt))))\n" ++
+    "(transform lex3/1.ask (read (demand (o:lex $o1 $o2 $o3))) (make (demand (o:then $o2 $o3))))\n" ++
+    "(transform lex3/1 (read (demand (o:lex $o1 $o2 $o3)) (value (o:then $o2 $o3) $r1)) (make (lex3/1 (o:lex $o1 $o2 $o3) $r1)))\n" ++
+    "(transform lex3/2.ask (read (lex3/1 (o:lex $o1 $o2 $o3) $r1)) (make (demand (o:then $o1 $r1))))\n" ++
+    "(transform lex3/2 (read (lex3/1 (o:lex $o1 $o2 $o3) $r1) (value (o:then $o1 $r1) $r2)) (make (lex3/2 (o:lex $o1 $o2 $o3) $r1 $r2)))\n" ++
+    "(transform lex3 (read (lex3/2 (o:lex $o1 $o2 $o3) $r1 $r2)) (make (value (o:lex $o1 $o2 $o3) $r2)))\n" := by
   decide +kernel
 
 /-! ## Terms -/

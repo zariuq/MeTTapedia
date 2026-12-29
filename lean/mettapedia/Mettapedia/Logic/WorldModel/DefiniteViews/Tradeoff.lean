@@ -8,10 +8,11 @@ public import Mettapedia.Logic.WorldModel.DefiniteViews.RandomPrice
 Without coins one agent attains the optimal total for the first `m` questions for all `m` at once
 (`ReflectedOrder.sum_prices`).  With coins this is impossible, already for one and two yes/no questions.
 
-* `one_and_two_questions`: let `V₁` and `V₂` be the average numbers of changes of the first answer and of the
-  first two answers that an agent has to expect.  Then `V₂ + 2 V₁ ≥ 9/4`.
+* `one_and_two_questions`: let `V₁` be the average number of changes of the first answer, and `V₂` that of the
+  pair of the first two answers, each on the source that is worst for the agent.  Then `V₁ + 2 V₂ ≥ 3`.
 * `not_best_for_one_and_two`: so no agent attains both optima, `H 2 - 1 = 1/2` and `H 4 - 1 = 13/12`.  Who
-  holds the first answer as steadily as possible has to expect at least `5/4` changes for two questions.
+  holds the first answer as steadily as possible has to expect at least `5/4` changes of the pair, and who is
+  best for the pair has to expect at least `5/6` changes of the first answer.
 
 The reason: as long as both answers to question 0 are possible, a steady agent gives them equal chances, also
 when one of them has only one continuation left.  So it sits behind that one too often.
@@ -205,142 +206,105 @@ theorem mem_withFirst {b : Bool} {p : Pair} : p ∈ withFirst b ↔ p 0 = b := b
     | true => exact Or.inl (funext fun i => by fin_cases i <;> simp [first, second])
     | false => exact Or.inr (funext fun i => by fin_cases i <;> simp [first, second])
 
-theorem chance_first (ways : List Pair) :
-    chance R ways (withFirst true) + chance R ways (withFirst false) = 1 := by
+theorem chance_first (b : Bool) (ways : List Pair) :
+    chance R ways (withFirst b) + chance R ways (withFirst !b) = 1 := by
   rw [← chance_union (Set.disjoint_left.mpr fun p yes no => by
     rw [mem_withFirst] at yes no
-    exact absurd (yes.symm.trans no) (by decide)), ← chance_univ (R := R) ways]
+    exact absurd (yes.symm.trans no) (by simp)), ← chance_univ (R := R) ways]
   congr 1
   ext p
   simp only [mem_union, mem_withFirst, mem_univ, iff_true]
-  cases p 0 <;> simp
+  cases p 0 <;> cases b <;> simp
+
+/-- Behind a first answer there are two ways; the agent holds one of them with at least half of the chance of
+that answer. -/
+theorem exists_heavier_withFirst (b : Bool) (ways : List Pair) : ∃ q q' : Pair, q 0 = b ∧ q' 0 = b ∧ q' ≠ q ∧
+    withFirst b = {q, q'} ∧ chance R ways (withFirst b) ≤ 2 * chance R ways {q} := by
+  have different : (![b, true] : Pair) ≠ ![b, false] := fun same => by simpa using congrFun same 1
+  obtain ⟨q, member, heavy⟩ := exists_heavier (R := R) ways different
+  rcases member with rfl | rfl
+  · exact ⟨_, _, rfl, rfl, different.symm, rfl, heavy⟩
+  · exact ⟨_, _, rfl, rfl, different, Set.pair_comm _ _, heavy⟩
 
 /-- **One question against two.**  For every agent with coins that never contradicts what it was told there
-are two satisfiable sources, fixed in advance, such that the average number of changes of the first two
-answers on the one, and twice the average number of changes of the first answer on the other, add up to at
-least `9/4`. -/
+are two satisfiable sources, fixed in advance, such that the average number of changes of the first answer on
+the one, and twice the average number of changes of the pair of the first two answers on the other, add up to
+at least `3`. -/
 theorem one_and_two_questions (honest : NeverContradicts Exclusion.Holds id 2 R) :
     ∃ L₁ L₂, Satisfiable Exclusion.Holds L₁ ∧ Satisfiable Exclusion.Holds L₂ ∧
-      ENNReal.ofReal (9 / 4) ≤ averageChanges R 2 L₂ + 2 * averageChanges R 1 L₁ := by
-  -- the heavier way `q` to begin with yes, and the other one
-  obtain ⟨q, hq, heavy⟩ := exists_heavier (R := R) [] (p := ![true, true]) (p' := ![true, false]) (by decide)
-  obtain ⟨q', other, yes⟩ : ∃ q', q' ≠ q ∧ withFirst true = {q, q'} := by
-    rcases hq with rfl | rfl
-    · exact ⟨![true, false], by decide, rfl⟩
-    · exact ⟨![true, true], by decide, Set.pair_comm _ _⟩
-  have first : q 0 = true := mem_withFirst.mp (yes ▸ Or.inl rfl)
-  have first' : q' 0 = true := mem_withFirst.mp (yes ▸ Or.inr rfl)
-  -- when yes is gone, the heavier way `r` to begin with no, and the other one
-  obtain ⟨r, hr, heavy'⟩ := exists_heavier (R := R) [q, q'] (p := ![false, true]) (p' := ![false, false]) (by decide)
-  obtain ⟨r', rest, no⟩ : ∃ r', r' ≠ r ∧ withFirst false = {r, r'} := by
-    rcases hr with rfl | rfl
-    · exact ⟨![false, false], by decide, rfl⟩
-    · exact ⟨![false, true], by decide, Set.pair_comm _ _⟩
-  have second : r 0 = false := mem_withFirst.mp (no ▸ Or.inl rfl)
-  have second' : r' 0 = false := mem_withFirst.mp (no ▸ Or.inr rfl)
-  have ne_of_first {p p' : Pair} (here : p 0 = true) (there : p' 0 = false) : p' ≠ p := fun same => by
+      3 ≤ averageChanges R 1 L₁ + 2 * averageChanges R 2 L₂ := by
+  -- the likelier first answer `b`, and the heavier way `q` to begin with it
+  obtain ⟨b, likely⟩ : ∃ b, 1 / 2 ≤ chance R [] (withFirst b) := by
+    by_contra none
+    push Not at none
+    have := chance_first (R := R) true []
+    linarith [none true, none !true]
+  obtain ⟨q, q', first, first', other, yes, heavy⟩ := exists_heavier_withFirst (R := R) b []
+  -- when `b` is gone, the heavier way `r` to begin with the other answer
+  obtain ⟨r, r', second, second', rest, no, heavy'⟩ := exists_heavier_withFirst (R := R) (!b) [q, q']
+  have ne_of_first {p p' : Pair} (here : p 0 = b) (there : p' 0 = !b) : p' ≠ p := fun same => by
     rw [same, here] at there
-    exact absurd there (by decide)
-  have whole (b : Bool) : (1 = 1 → ∀ p p' : Pair, p 0 = p' 0 → (p ∈ withFirst b ↔ p' ∈ withFirst b)) :=
+    exact absurd there (by simp)
+  have whole (c : Bool) : (1 = 1 → ∀ p p' : Pair, p 0 = p' 0 → (p ∈ withFirst c ↔ p' ∈ withFirst c)) :=
     fun _ p p' same => by rw [mem_withFirst, mem_withFirst, same]
-  -- three sources
-  let A₁ : List Pair := [q, q']
-  let A₂ : List Pair := [q, r, r']
+  -- the first source forces the answer `b`, the second one the other answer
+  let A : List Pair := [q, r, r']
   let B : List Pair := [q, q', r]
-  have s₁ : Satisfiable Exclusion.Holds (excluding A₁) := satisfiable_excluding (p := r) (by
-    simp [A₁, ne_of_first first second, ne_of_first first' second])
-  have s₂ : Satisfiable Exclusion.Holds (excluding A₂) := satisfiable_excluding (p := q') (by
-    simp [A₂, other, (ne_of_first first' second).symm, (ne_of_first first' second').symm])
-  have s₃ : Satisfiable Exclusion.Holds (excluding B) := satisfiable_excluding (p := r') (by
+  have s₁ : Satisfiable Exclusion.Holds (excluding A) := satisfiable_excluding (p := q') (by
+    simp [A, other, (ne_of_first first' second).symm, (ne_of_first first' second').symm])
+  have s₂ : Satisfiable Exclusion.Holds (excluding B) := satisfiable_excluding (p := r') (by
     simp [B, rest, ne_of_first first second', ne_of_first first' second'])
-  let a₀ : ℝ := chance R [] (withFirst true)
-  let a₁ : ℝ := chance R [q] (withFirst true)
-  have gone_yes : chance R [q, q'] (withFirst true) = 0 :=
-    chance_excluded honest (p := r) (by simp [ne_of_first first second, ne_of_first first' second]) (by
-      rw [yes]
-      rintro _ (rfl | rfl) <;> simp)
-  have gone_no : chance R [q, r, r'] (withFirst false) = 0 :=
-    chance_excluded honest (p := q')
-      (by simp [other, (ne_of_first first' second).symm, (ne_of_first first' second').symm]) (by
-        rw [no]
-        rintro _ (rfl | rfl) <;> simp)
   have step (ways : List Pair) {n m : ℕ} {S : Set Pair}
       (big : m = 1 → ∀ p p' : Pair, p 0 = p' 0 → (p ∈ S ↔ p' ∈ S)) (small : m = 1 ∨ m = 2) (le : n + 1 ≤ ways.length) :
       chance R (ways.take n) S - chance R (ways.take (n + 1)) S ≤ R.coins.real (changesAt R (excluding ways) m n) :=
     chance_sub_le_change big small (history_excluding ((Nat.le_succ n).trans le)) (history_excluding le)
-  have total₀ := chance_first (R := R) []
-  have total₁ := chance_first (R := R) [q]
-  have total₂ := chance_first (R := R) [q, q']
-  -- the first answer on the first two sources
-  have x₁ : max 0 (a₁ - a₀) + a₁ ≤ ∑ n ∈ Finset.range 2, R.coins.real (changesAt R (excluding A₁) 1 n) := by
-    have up := step A₁ (n := 0) (whole false) (Or.inl rfl) (by simp [A₁])
-    have down := step A₁ (n := 1) (whole true) (Or.inl rfl) (by simp [A₁])
-    have nonneg : 0 ≤ R.coins.real (changesAt R (excluding A₁) 1 0) := measureReal_nonneg
-    simp only [A₁, List.take_zero, List.take_succ_cons, List.take_nil, zero_add] at up down
-    rw [Finset.sum_range_succ, Finset.sum_range_one]
-    refine add_le_add (max_le nonneg ?_) ?_
-    · change chance R [q] (withFirst true) - chance R [] (withFirst true) ≤ _
-      linarith
-    · change chance R [q] (withFirst true) ≤ _
-      linarith
-  have x₂ : max 0 (a₁ - a₀) + (1 - a₁) ≤
-      ∑ n ∈ Finset.range 3, R.coins.real (changesAt R (excluding A₂) 1 n) := by
-    have up := step A₂ (n := 0) (whole false) (Or.inl rfl) (by simp [A₂])
-    have down := step A₂ (n := 1) (whole false) (Or.inl rfl) (by simp [A₂])
-    have down' := step A₂ (n := 2) (whole false) (Or.inl rfl) (by simp [A₂])
-    have nonneg : 0 ≤ R.coins.real (changesAt R (excluding A₂) 1 0) := measureReal_nonneg
-    simp only [A₂, List.take_zero, List.take_succ_cons, List.take_nil, zero_add] at up down down'
-    rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_one, add_assoc]
-    refine add_le_add (max_le nonneg ?_) ?_
-    · change chance R [q] (withFirst true) - chance R [] (withFirst true) ≤ _
-      linarith
-    · change 1 - chance R [q] (withFirst true) ≤ _
-      linarith
-  -- both answers on the third source
-  have x₃ : a₀ / 2 + a₁ + 1 / 2 ≤ ∑ n ∈ Finset.range 3, R.coins.real (changesAt R (excluding B) 2 n) := by
-    have one := step B (n := 0) (m := 2) (S := {q}) (fun h => absurd h (by decide)) (Or.inr rfl) (by simp [B])
-    have two := step B (n := 1) (m := 2) (S := {q'}) (fun h => absurd h (by decide)) (Or.inr rfl) (by simp [B])
-    have three := step B (n := 2) (m := 2) (S := {r}) (fun h => absurd h (by decide)) (Or.inr rfl) (by simp [B])
-    simp only [B, List.take_zero, List.take_succ_cons, List.take_nil, zero_add] at one two three
+  have total₁ := chance_first (R := R) b [q]
+  -- the first answer on the first source: down to what is left behind `b`, and then up to certainty
+  have one : (chance R [] (withFirst b) - chance R [q] (withFirst b)) + (1 - chance R [q] (withFirst b)) ≤
+      ∑ n ∈ Finset.range 3, R.coins.real (changesAt R (excluding A) 1 n) := by
+    have gone : chance R [q, r, r'] (withFirst !b) = 0 := chance_excluded honest (p := q')
+      (by simp [other, (ne_of_first first' second).symm, (ne_of_first first' second').symm]) (by
+        rw [no]
+        rintro _ (rfl | rfl) <;> simp)
+    have down := step A (n := 0) (whole b) (Or.inl rfl) (by simp [A])
+    have up := step A (n := 1) (whole !b) (Or.inl rfl) (by simp [A])
+    have up' := step A (n := 2) (whole !b) (Or.inl rfl) (by simp [A])
+    simp only [A, List.take_zero, List.take_succ_cons, zero_add] at down up up'
+    rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_one]
+    linarith
+  -- both answers on the second source
+  have two : chance R [] (withFirst b) / 2 + chance R [q] (withFirst b) + 1 / 2 ≤
+      ∑ n ∈ Finset.range 3, R.coins.real (changesAt R (excluding B) 2 n) := by
+    have gone_yes : chance R [q, q'] (withFirst b) = 0 := chance_excluded honest (p := r)
+      (by simp [ne_of_first first second, ne_of_first first' second]) (by
+        rw [yes]
+        rintro _ (rfl | rfl) <;> simp)
+    have total₂ := chance_first (R := R) b [q, q']
+    have zeroth := step B (n := 0) (m := 2) (S := {q}) (fun h => absurd h (by decide)) (Or.inr rfl) (by simp [B])
+    have next := step B (n := 1) (m := 2) (S := {q'}) (fun h => absurd h (by decide)) (Or.inr rfl) (by simp [B])
+    have last := step B (n := 2) (m := 2) (S := {r}) (fun h => absurd h (by decide)) (Or.inr rfl) (by simp [B])
+    simp only [B, List.take_zero, List.take_succ_cons, zero_add] at zeroth next last
     have gone₁ : chance R [q] {q} = 0 := chance_excluded honest (p := r)
       (by simp [ne_of_first first second]) (by simp)
     have gone₂ : chance R [q, q'] {q'} = 0 := chance_excluded honest (p := r)
       (by simp [ne_of_first first second, ne_of_first first' second]) (by simp)
     have gone₃ : chance R [q, q', r] {r} = 0 := chance_excluded honest (p := r')
       (by simp [rest, ne_of_first first second', ne_of_first first' second']) (by simp)
-    have split : chance R [q] (withFirst true) = chance R [q] {q} + chance R [q] {q'} := by
+    have split : chance R [q] (withFirst b) = chance R [q] {q} + chance R [q] {q'} := by
       rw [yes, Set.insert_eq]
       exact chance_union (by simpa using other.symm)
-    have half : chance R [] (withFirst true) ≤ 2 * chance R [] {q} := heavy
-    have half' : chance R [q, q'] (withFirst false) ≤ 2 * chance R [q, q'] {r} := heavy'
     rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_one]
-    change chance R [] (withFirst true) / 2 + chance R [q] (withFirst true) + 1 / 2 ≤ _
     linarith
-  -- put them together
-  have gap := le_max_left 0 (a₁ - a₀)
-  have gap' := le_max_right 0 (a₁ - a₀)
-  rcases le_total (∑ n ∈ Finset.range 2, R.coins.real (changesAt R (excluding A₁) 1 n))
-      (∑ n ∈ Finset.range 3, R.coins.real (changesAt R (excluding A₂) 1 n)) with less | less
-  · refine ⟨excluding A₂, excluding B, s₂, s₃, ?_⟩
-    calc ENNReal.ofReal (9 / 4)
-        ≤ ENNReal.ofReal (∑ n ∈ Finset.range 3, R.coins.real (changesAt R (excluding B) 2 n) +
-            2 * ∑ n ∈ Finset.range 3, R.coins.real (changesAt R (excluding A₂) 1 n)) :=
-          ENNReal.ofReal_le_ofReal (by linarith)
-      _ = _ := by
-          rw [ENNReal.ofReal_add (Finset.sum_nonneg fun _ _ => measureReal_nonneg)
-            (mul_nonneg zero_le_two (Finset.sum_nonneg fun _ _ => measureReal_nonneg)),
-            ENNReal.ofReal_mul zero_le_two, ENNReal.ofReal_ofNat]
-      _ ≤ _ := by gcongr <;> exact ofReal_sum_changesAt_le R _ _ _
-  · refine ⟨excluding A₁, excluding B, s₁, s₃, ?_⟩
-    calc ENNReal.ofReal (9 / 4)
-        ≤ ENNReal.ofReal (∑ n ∈ Finset.range 3, R.coins.real (changesAt R (excluding B) 2 n) +
-            2 * ∑ n ∈ Finset.range 2, R.coins.real (changesAt R (excluding A₁) 1 n)) :=
-          ENNReal.ofReal_le_ofReal (by linarith)
-      _ = _ := by
-          rw [ENNReal.ofReal_add (Finset.sum_nonneg fun _ _ => measureReal_nonneg)
-            (mul_nonneg zero_le_two (Finset.sum_nonneg fun _ _ => measureReal_nonneg)),
-            ENNReal.ofReal_mul zero_le_two, ENNReal.ofReal_ofNat]
-      _ ≤ _ := by gcongr <;> exact ofReal_sum_changesAt_le R _ _ _
+  refine ⟨excluding A, excluding B, s₁, s₂, ?_⟩
+  calc (3 : ℝ≥0∞) = ENNReal.ofReal 3 := by simp
+    _ ≤ ENNReal.ofReal (∑ n ∈ Finset.range 3, R.coins.real (changesAt R (excluding A) 1 n) +
+          2 * ∑ n ∈ Finset.range 3, R.coins.real (changesAt R (excluding B) 2 n)) :=
+        ENNReal.ofReal_le_ofReal (by linarith)
+    _ = _ := by
+        rw [ENNReal.ofReal_add (Finset.sum_nonneg fun _ _ => measureReal_nonneg)
+          (mul_nonneg zero_le_two (Finset.sum_nonneg fun _ _ => measureReal_nonneg)),
+          ENNReal.ofReal_mul zero_le_two, ENNReal.ofReal_ofNat]
+    _ ≤ _ := by gcongr <;> exact ofReal_sum_changesAt_le R _ _ _
 
 theorem harmonicSum_eq_ofReal (n : ℕ) :
     harmonicSum n = ENNReal.ofReal (∑ i ∈ Finset.range n, (((i + 1 : ℕ) : ℝ))⁻¹) := by
@@ -362,16 +326,17 @@ theorem not_best_for_one_and_two (honest : NeverContradicts Exclusion.Holds id 2
   have value₂ : harmonicSum (2 ^ 2) - 1 = ENNReal.ofReal (13 / 12) := by
     rw [harmonicSum_eq_ofReal, ← ENNReal.ofReal_one, ← ENNReal.ofReal_sub _ zero_le_one]
     norm_num [Finset.sum_range_succ]
-  have small : averageChanges R 2 L₂ + 2 * averageChanges R 1 L₁ ≤ ENNReal.ofReal (25 / 12) := by
-    calc _ ≤ ENNReal.ofReal (13 / 12) + 2 * ENNReal.ofReal (1 / 2) := by
+  have small : averageChanges R 1 L₁ + 2 * averageChanges R 2 L₂ ≤ ENNReal.ofReal (8 / 3) := by
+    calc _ ≤ ENNReal.ofReal (1 / 2) + 2 * ENNReal.ofReal (13 / 12) := by
           gcongr
-          · exact (best₂ L₂ s₂).trans value₂.le
           · exact (best₁ L₁ s₁).trans value₁.le
-      _ = ENNReal.ofReal (25 / 12) := by
-          rw [← ENNReal.ofReal_ofNat, ← ENNReal.ofReal_mul zero_le_two, ← ENNReal.ofReal_add (by norm_num) (by norm_num)]
+          · exact (best₂ L₂ s₂).trans value₂.le
+      _ = ENNReal.ofReal (8 / 3) := by
+          rw [← ENNReal.ofReal_ofNat, ← ENNReal.ofReal_mul zero_le_two,
+            ← ENNReal.ofReal_add (by norm_num) (by norm_num)]
           norm_num
   have := large.trans small
-  rw [ENNReal.ofReal_le_ofReal_iff (by norm_num)] at this
+  rw [← ENNReal.ofReal_ofNat, ENNReal.ofReal_le_ofReal_iff (by norm_num)] at this
   norm_num at this
 
 end TwoQuestions

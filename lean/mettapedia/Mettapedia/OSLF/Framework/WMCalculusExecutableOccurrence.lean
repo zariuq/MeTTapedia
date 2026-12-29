@@ -59,6 +59,7 @@ theorem contextEvent_executable_iff {s : WMSort}
   rw [langSemanticReduces_iff_langReduces_of_equation_free
     minimalVertexWithCong_isEquationFree]
   exact (occurrence_support_iff_langReduces contextualWMLanguage
+    (List.all_eq_true.mp (by decide +kernel))
     (encodeWM source) (encodeWM target)).symm
 
 def nestedSource : WMTerm .state :=

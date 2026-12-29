@@ -68,7 +68,15 @@ private theorem part23 : testedFrom signature plain 230 10 = true := by kernel_r
 private theorem part24 : testedFrom signature plain 240 10 = true := by kernel_reflexivity
 private theorem part25 : testedFrom signature plain 250 10 = true := by kernel_reflexivity
 
-private theorem parts : ∀ k < 26, testedFrom signature plain (k * 10) 10 = true
+private theorem part26 : testedFrom signature plain 260 10 = true := by kernel_reflexivity
+private theorem part27 : testedFrom signature plain 270 10 = true := by kernel_reflexivity
+private theorem part28 : testedFrom signature plain 280 10 = true := by kernel_reflexivity
+
+private theorem part29 : testedFrom signature plain 290 10 = true := by kernel_reflexivity
+
+private theorem part30 : testedFrom signature plain 300 10 = true := by kernel_reflexivity
+
+private theorem parts : ∀ k < 31, testedFrom signature plain (k * 10) 10 = true
   | 0, _ => part0
   | 1, _ => part1
   | 2, _ => part2
@@ -95,14 +103,19 @@ private theorem parts : ∀ k < 26, testedFrom signature plain (k * 10) 10 = tru
   | 23, _ => part23
   | 24, _ => part24
   | 25, _ => part25
-  | k + 26, impossible => absurd impossible (by omega)
+  | 26, _ => part26
+  | 27, _ => part27
+  | 28, _ => part28
+  | 29, _ => part29
+  | 30, _ => part30
+  | k + 31, impossible => absurd impossible (by omega)
 
-private theorem enough : signature.rules.length ≤ 26 * 10 :=
+private theorem enough : signature.rules.length ≤ 31 * 10 :=
   number_of_inferences.trans_le (by decide)
 
 /-- **Every inference of the page passes both.** -/
 theorem plain_everywhere : everyReading signature plain = true :=
-  (everyReading_iff_portions (d := signature) (test := plain) 10 26 enough).mpr parts
+  (everyReading_iff_portions (d := signature) (test := plain) 10 31 enough).mpr parts
 
 /-- **A checker can be computed from `Lean438()`.** -/
 theorem fits : JudgmentsWithProofs.fits signature = true :=

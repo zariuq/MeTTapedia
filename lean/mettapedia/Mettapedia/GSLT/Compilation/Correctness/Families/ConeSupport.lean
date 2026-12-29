@@ -91,9 +91,7 @@ theorem presents_acts {i j : plan.square.shape.graph.Index} {u : i ⟶ j}
     (Receiving.admitted_acts (Receiving.atRank_iff.mp read).1
       (D.source.readings.input i.name).stage.formed
       (D.source.readings.input j.name).stage.formed ?_ yes)
-  intro s m Γ hs σ q mem
-  rw [← agree]
-  exact paths s Γ hs σ q mem
+  exact paths.of_agreement agree
 
 abbrev summit := plan.square.shape.graph.point plan.square.tip
 

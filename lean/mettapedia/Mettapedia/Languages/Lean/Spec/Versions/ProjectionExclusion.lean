@@ -143,12 +143,12 @@ theorem Derives.permitted (history : t.Scoped) (localValues : t.locals Γ)
     have b := (ihb (localValues.ldecl v)).1
     exact ⟨Bool.and_eq_true_iff.mpr ⟨v,b⟩,inst_ok b v _⟩
   | natLitDF _ _ ih | strLitDF _ _ _ ih => exact ⟨rfl,(ih localValues).1⟩
-  | projDF grant _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ objects _ _ =>
+  | projDF grant _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ objects _ _ =>
     have obj := objects localValues
     exact ⟨Bool.and_eq_true_iff.mpr ⟨grant,obj.1⟩,Bool.and_eq_true_iff.mpr ⟨grant,obj.2⟩⟩
-  | projBeta _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ lhs rhs =>
+  | projBeta _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ lhs rhs =>
     exact ⟨(lhs localValues).1,(rhs localValues).1⟩
-  | structEta _ _ _ _ _ _ _ _ _ lhs rhs => exact ⟨(lhs localValues).1,(rhs localValues).1⟩
+  | structEta _ _ _ _ _ _ _ _ lhs rhs => exact ⟨(lhs localValues).1,(rhs localValues).1⟩
 
 theorem unavailable_projection (history : t.Scoped) (localValues : t.locals Γ)
     (disabled : t.allow Features.projections n = false) :

@@ -264,6 +264,8 @@ def compile (s : Selection) (services : List Service) (advice : Motion.Advice) :
   | .error msg => throw msg
   | .ok T => return ⟨s,T,by
       unfold Motion.compile at checked
+      split at checked
+      · contradiction
       repeat' first | contradiction | split at checked
       cases checked
       rfl,services⟩

@@ -101,7 +101,7 @@ theorem below_secures (k ends x y) (bs : List TypeExpr) (s : Scope m) (p : Branc
   induction bs generalizing m with
   | nil =>
     simp only [below,bind,pure,Option.bind_eq_some_iff,Option.some.injEq] at read
-    obtain ⟨_,_,_,_,g,_,eq⟩ := read
+    obtain ⟨g,_,eq⟩ := read
     rw [← eq]
     exact guard_secures g
   | cons a rest ih =>

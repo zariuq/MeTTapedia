@@ -2,6 +2,8 @@ module
 
 public import Mettapedia.GSLT.Compilation.Correctness.DependentMovementReading
 public import Mettapedia.GSLT.Compilation.Correctness.IndexedSchemes
+public import Mettapedia.GSLT.Compilation.Correctness.LocalSortReferences
+public import Mettapedia.GSLT.Compilation.Correctness.Interpretations.ParametricCarriers
 
 /-!
 # Formation of a dependent movement program
@@ -54,7 +56,8 @@ def collections (s : Selection) : List CollType :=
       (if r.context.any fun (x,_) => 0 < LocalReplies.level (outcome r) r.premises x
         then [.vec] else []) ++
       r.context.flatMap (fun (_,a) => Sum.elim typeExprKinds termKinds a) ++
-      r.premises.flatMap hypothesisKinds ++ patternKinds r.left ++ patternKinds r.right
+      r.premises.flatMap hypothesisKinds ++ patternKinds r.left ++ patternKinds r.right ++
+      r.localSorts.flatMap (fun a => termKinds a.2)
 
 abbrev Advice := Entry → Site → Suggestions
 
@@ -133,16 +136,16 @@ def Heads.call (h : Heads) (c : Judgments.Call) : Supply Judgments.Call := do
 /-- Traverse local hypotheses in the same scope as the source rule.
 The implicit arguments of an assumption precede those of its body. -/
 def Heads.openPremise {V : Type} (h : Heads) (name : V → String) :
-    Hypothesis (SortExpr V) → Supply (Hypothesis TypeExpr)
+    Hypothesis (SortExpr V) → Supply (Hypothesis LocalSortReferences.Annotation)
   | .call c => return .call (← h.call c)
   | .assuming c ps => return .assuming (← h.call c) (← ps.mapM (h.openPremise name))
   | .fresh x t ps => do
-    let a ← liftM (IndexedSchemes.annotation name t)
+    let a := LocalSortReferences.annotation name t
     return .fresh x a (← ps.mapM (h.openPremise name))
   | .proving k bs ends x y => do
-    let bs' ← liftM (bs.mapM (IndexedSchemes.annotation name))
-    let ends' ← liftM (ends.mapM fun (a,b) => do
-      return (← IndexedSchemes.annotation name a,← IndexedSchemes.annotation name b))
+    let asType := LocalSortReferences.annotation name
+    let bs' := bs.map asType
+    let ends' := ends.map (Prod.map asType asType)
     return .proving k bs' ends' (← IndexedSchemes.explicit h.ops x)
       (← IndexedSchemes.explicit h.ops y)
   | .absent x t => return .absent x (← IndexedSchemes.explicit h.ops t)
@@ -168,8 +171,13 @@ the sort telescope first under fresh names, and rename only the sort
 occurrences. A repeated premise consumes a new group at its own site. -/
 def specialize (d : ParametricDecode.Context) (w : ParametricDeclarations.Written ParametricDecode.Rule) :
     Decode MovementTelescopes.Statement := do
+  -- The sort solver reads a fixed group at its individual domains.
+  -- Elaboration keeps the original grouped abstraction and its names.
+  let view := ParametricInputs.forSorts d w.body
+  let context := w.body.context ++ (← ParametricRemainders.additions d {w with body := view})
+  let w := {w with body := ParametricInputs.resolve d {w.body with context}}
   let r ← ParametricDeclarations.check (ParametricDecode.heads d.families)
-    ParametricDeclarations.rule w
+    ParametricDeclarations.rule {w with body := {view with context}}
   let groups ← SortEvidence.ruleGroups d.signature r
   let bound := w.body.context.map Prod.fst ++ w.body.hypotheses.flatMap localBinders ++
     (ParametricReplacements.operands w.body).flatMap patternBinders
@@ -181,7 +189,11 @@ def specialize (d : ParametricDecode.Context) (w : ParametricDeclarations.Writte
   let args := ρ.map (formal ∘ Prod.snd) ++ w.body.context.map fun (x,t) =>
     Argument.mk x [] (sortTerm name t)
   let emit : Supply MovementTelescopes.Statement := do
-    let ps ← w.body.hypotheses.mapM (h.openPremise name)
+    let typed ← w.body.hypotheses.mapM (h.openPremise name)
+    let avoid := bound ++ args.map (·.name) ++ d.families.map (·.head.name) ++
+      d.signature.constructors.map (·.body.label) ++ d.signature.judgments.map (·.body.form.label) ++
+      (ParametricReplacements.operands w.body).flatMap Pattern.freeFvarNames
+    let (aliases,ps) ← liftM (LocalSortReferences.prepare avoid typed)
     match w.body.goal with
     | .judgment c =>
       let some j := d.signature.judgments.find? (·.body.form.label == c.head)
@@ -189,30 +201,44 @@ def specialize (d : ParametricDecode.Context) (w : ParametricDeclarations.Writte
       unless j.body.observation == .ordinary do throw "a computation cannot be supplied by an inference"
       let some pre := ps.mapM JudgmentFormation.restore
         | throw "a premise cannot be represented in the judgment telescope"
-      return .inference ⟨w.body.label,args,pre,← h.call c,none⟩
+      return .inference ⟨w.body.label,args,pre,← h.call c,none,aliases⟩
     | .rewriting x y | .equation x y =>
       let eq := match w.body.goal with | .equation .. => true | _ => false
       let ctx := args.map fun f => (f.name,Sum.inr f.result)
       return .movement ⟨w.body.label,ctx,ps,eq,← IndexedSchemes.explicit h.ops x,
-        ← IndexedSchemes.explicit h.ops y⟩
+        ← IndexedSchemes.explicit h.ops y,aliases⟩
   let (out,remaining) ← emit.run supply
   unless remaining.isEmpty do throw s!"unconsumed sort arguments at {w.body.label}"
   return out
 
-def schemeStatement (d : ParametricDecode.Context) (raw : Atom) :
-    Decode MovementTelescopes.Statement := do
-  specialize d (ParametricDeclarations.reading (ParametricAssembly.slots [d]) (← ParametricDecode.rule raw))
+def numbered (o : MovementTelescopes.Origin) (after : Nat)
+    (xs : List MovementTelescopes.Statement) : List Site :=
+  xs.zipIdx.map fun (s,i) => ⟨{o with reading := i},s,after⟩
+
+theorem numbered_origin (o : MovementTelescopes.Origin) (after : Nat)
+    (xs : List MovementTelescopes.Statement) (s : Site) (mem : s ∈ numbered o after xs) :
+    s.origin.written = o.written ∧ s.afterObjects = after ∧
+      xs[s.origin.reading]? = some s.statement := by
+  obtain ⟨⟨t,i⟩,atIndex,rfl⟩ := List.mem_map.mp mem
+  exact ⟨rfl,rfl,by simpa using List.mem_zipIdx_iff_getElem?.mp atIndex⟩
+
+def schemeStatements (d : ParametricDecode.Context) (scope : ParametricCarriers.Scope)
+    (o : MovementTelescopes.Origin) (raw : Atom) :
+    Decode (List MovementTelescopes.Statement) := do
+  let w := ParametricDeclarations.reading (ParametricAssembly.slots [d]) (← ParametricDecode.rule raw)
+  ParametricCarriers.formed scope o (specialize d) w
 
 /-- Each declaration stays at its original block and rule ordinal.
 Family operations have their full dependent telescope. -/
-def schemeSection (d : ParametricDecode.Context) (origin : MovementTelescopes.Origin) (b : Atom) :
+def schemeSection (d : ParametricDecode.Context) (scope : ParametricCarriers.Scope)
+    (origin : MovementTelescopes.Origin) (b : Atom) :
     Decode MovementTelescopes.Declarations := do
   match ← LbnfDecode.node b with
   | ("BTypes",[items]) =>
     let fs ← (← LbnfDecode.list items).mapM ParametricDecode.family
     let parts := fs.map fun f =>
       if f.names.isEmpty then JudgmentTelescopes.Section.objects (.types [f.head])
-      else .objects (.operations [IndexedSchemes.sortOperation f])
+      else .objects (.inductives [IndexedSchemes.familyHeader f])
     return {parts}
   | ("BTerms",[items]) =>
     let rows ← (← LbnfDecode.list items).filterM fun row =>
@@ -223,9 +249,10 @@ def schemeSection (d : ParametricDecode.Context) (origin : MovementTelescopes.Or
     if tag == "BInferences" || tag == "BRewrites" || tag == "BEquations" then
       let rows ← if tag == "BInferences" then Judgments.Notation.inferences items
                  else LbnfDecode.list items
-      let statements ← rows.mapM (schemeStatement d)
-      return {sites := statements.zipIdx.map fun (s,i) =>
-        ⟨{origin with position := i},s,0⟩}
+      let statements ← rows.zipIdx.mapM fun (row,i) =>
+        schemeStatements d scope {origin with position := i} row
+      return {sites := statements.zipIdx.flatMap fun (xs,i) =>
+        numbered {origin with position := i} 0 xs}
     MovementTelescopes.sectionAt origin b
   | _ => MovementTelescopes.sectionAt origin b
 
@@ -241,7 +268,8 @@ def writtenSites (library : JudgmentTelescopes.Library) (root : Atom) (name : Op
     let blocks ← MovementTelescopes.foldLayers (fun _ b => pure [b]) List.flatten library
       (library.length + 1) [] plan
     let .ok d := ParametricAssembly.merge [] blocks | throw msg
-    MovementTelescopes.selectUsing (schemeSection d) library root name
+    let scope ← ParametricCarriers.prepare d library plan
+    MovementTelescopes.selectUsing (schemeSection d scope) library root name
 
 end InferenceSchemes
 

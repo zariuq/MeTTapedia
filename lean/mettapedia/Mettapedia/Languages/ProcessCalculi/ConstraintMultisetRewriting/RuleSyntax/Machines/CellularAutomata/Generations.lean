@@ -7,7 +7,7 @@ public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Ru
 
 The program `r110_generations.tcalc` runs Rule 110 on a ring with the generation in every cell row:
 
-    (rule tick (read (cell $g $i $l) (cell $g $j $c) (cell $g $k $r) (right $i $j) (right $j $k)
+    (transform tick (read (cell $g $i $l) (cell $g $j $c) (cell $g $k $r) (right $i $j) (right $j $k)
                      (next $g $h) (r110 $l $c $r $v))
       (absent (cell $h $j $w))
       (make (cell $h $j $v)))

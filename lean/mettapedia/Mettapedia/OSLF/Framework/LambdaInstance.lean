@@ -129,10 +129,13 @@ theorem lambdaCalc_executionAdmissionErrors_eq_nil :
     lambdaCalc lambdaCalc_validate_eq_nil
       lambdaCalc_executionFlowErrors_eq_nil
 
+theorem lambdaCalc_aligned : MeTTaIL.ReferenceStep.ReferenceProfile lambdaCalc :=
+  List.all_eq_true.mp (by decide +kernel)
+
 /-- All root reductions of `lambdaCalc`.  Its sole rule has no contextual
 premise, so contextual depth one is exact. -/
 def lambdaReducts (term : Pattern) : List Pattern :=
-  rewriteAt (engineBasePremises RelationEnv.empty) lambdaCalc 1 term
+  MeTTaIL.ScopedReduction.reducts lambdaCalc 1 term
 
 /-! ## OSLF Pipeline Instantiation -/
 
@@ -191,7 +194,7 @@ private instance : ToString Pattern := ⟨termToString⟩
   let zero := Pattern.fvar "0"
   let inner := app (lam (.bvar 0)) zero
   let term := app (lam (.bvar 0)) inner
-  let nf := normalizeFirst lambdaCalc 1 100 term
+  let nf := MeTTaIL.ScopedReduction.normalizeFirst lambdaCalc 1 100 term
   IO.println s!"Demo 3: (λ.#0) ((λ.#0) 0)"
   IO.println s!"  normal form: {nf}"
 

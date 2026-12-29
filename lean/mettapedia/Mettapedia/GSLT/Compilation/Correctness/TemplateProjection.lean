@@ -1,5 +1,6 @@
 module
 
+public import Mettapedia.OSLF.MeTTaIL.RemainderProjection
 public import Mettapedia.GSLT.Compilation.Correctness.PassageProjection
 public import Mettapedia.GSLT.Compilation.Correctness.ScopedPatterns
 
@@ -74,17 +75,6 @@ theorem Writes.forms (h : Writes s w t v) (path : List Nat) (d i : Nat) :
 termination_by structural ps => ps
 end
 
-theorem elements {op op' : Capture}
-    (h : ∀ v, op'.read (eraseBinderMetadata v) = (op.read v).map eraseBinderMetadata)
-    (ts : List Pattern) :
-    (ts.map eraseBinderMetadata).mapM op'.read = (ts.mapM op.read).map (List.map eraseBinderMetadata) := by
-  induction ts with
-  | nil => rfl
-  | cons t ts ih =>
-    rw [List.map_cons,List.mapM_cons,List.mapM_cons,ih,h]
-    simp only [Option.bind_eq_bind,Option.bind_map,Option.map_bind,
-      Function.comp_def,Option.pure_def,Option.map_some,List.map_cons]
-
 theorem stored {op op' : Capture}
     (h : ∀ v, op'.read (eraseBinderMetadata v) = (op.read v).map eraseBinderMetadata)
     (bs : Bindings) (x : String) :
@@ -98,14 +88,15 @@ theorem stored {op op' : Capture}
   | some p =>
     obtain ⟨_,v⟩ := p
     refine ⟨h v,fun k => ?_⟩
-    cases v <;> simp only [Option.map_some,entry,eraseBinderMetadata,
-      Pattern.eraseBinderMetadataList_eq_map] <;> try rfl
-    rename_i xs rest
-    cases rest <;> try rfl
-    dsimp only
-    split
-    · simp only [elements h xs,Option.map_map,Function.comp_def,pieces]
-    · rfl
+    refine restContribution_map (eraseBinderMetadata) k x ?_ ?_ h v
+    · intro p
+      cases p <;> rfl
+    · intro p
+      cases p <;> try rfl
+      rename_i actual xs tail
+      cases tail <;> try rfl
+      simp only [closedElements, eraseBinderMetadata, Pattern.eraseBinderMetadataList_eq_map]
+      split <;> rfl
 
 theorem writesMoved (u : Pattern) (bs : Bindings) :
     Writes (moved u) (useBindings bs) (moved u.eraseBinderMetadata) (useBindings (project bs)) := by

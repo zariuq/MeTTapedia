@@ -22,10 +22,10 @@ Inferences {
 ```
 
 * **A judgment declaration** (`Declaration`) names a judgment form and the sorts of its places:
-  the inputs, then the outputs after `->`, `~>` or `==`. Which places are inputs is how a query
-  reads the judgment; the judgment is the relation over all its places. `j(A) ~> (B)` and
-  `j(A) == (B)` say the judgment observes a step or an equation between its two places
-  (`Observation`).
+  the inputs, then the outputs after `->`, `~>`, `~>*` or `==`. Which places are inputs is how a query
+  reads the judgment; the judgment is the relation over all its places. A computation can
+  observe one step (`~>`), reachability (`~>*`) or an equation (`==`) between its two
+  places (`Observation`).
 * **An inference** (`Inference`) has a name, a typed context of formals (a formal of sort `A -> B`
   is a metavariable over one bound variable, applied as `?b[x]`), premises, and a conclusion, a
   call of a declared judgment (`Call`).
@@ -36,7 +36,7 @@ Inferences {
   The premise `[A] l /= r` asks for structural apartness of two values at one sort.
 
 The grammar productions are those of the `.module` grammar's `Judgments` and `Inferences` blocks:
-`BJudgments`, `BInferences`, `JInputs`, `JOutputs`, `JStep`, `JEquation`, `IConclusion`,
+`BJudgments`, `BInferences`, `JInputs`, `JOutputs`, `JStep`, `JPath`, `JEquation`, `IConclusion`,
 `IConditional`, `JApply`, `JPCall`, `JPFresh`, `JPWith`, `JPEquation`, `JPApart`, `JPStep`, `JPStepBetween`,
 `JPPath`, `JPPathBetween`, and the pattern `PApplyFormal` (`?b[x]`). The application `?b[x]` is the existing application of an
 authored abstraction, `(subst b x)`.
@@ -61,6 +61,8 @@ inductive Observation where
   | step
   /-- `j(A) == (B);`: an equation between the inputs and the outputs. -/
   | equation
+  /-- `j(A) ~>* (B);`: reachability, including the empty path at one sort. -/
+  | path
   deriving DecidableEq, Repr
 
 /-- **A judgment declaration**: its name and the sorts of its places. -/

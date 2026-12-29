@@ -35,6 +35,8 @@ not open yet, or none.
 * `search_simulates_progress`: the search without names simulates the search under any naming that
   confuses none, for example by addresses in the tree.
 
+* `progressMachine_onward`: a search takes nothing back that it has shown.
+
 With `Simulates.comp` these are links of a chain from a stack that is run to the search tree. What
 the caller gets at its end is `same_answers`: the same answers in the same order and number, also
 from a search that never ends, and the same end.
@@ -136,6 +138,13 @@ theorem answers_last {T S : Type} (N : Naming T S) (rules : List α → Rules B 
     | answer a => exact List.IsPrefix.trans before (List.prefix_append _ _)
     | _ => exact before
 
+/-- So it does for somebody who does not see all of an answer. -/
+theorem answers_last_map {α' T S : Type} (N : Naming T S) (rules : List α → Rules B α ε)
+    (look : α → α') (xs : List α') :
+    ((progressMachine N rules).watch fun shown => (shown.1.map look, shown.2)).Lasting
+      fun shown => xs <+: shown.1 := fun x _ one before =>
+  List.IsPrefix.trans before ((answers_last N rules x.found one List.prefix_rfl).map look)
+
 /-- **What the caller gets from a machine that goes on for the search**: the same answers, in the
 same order and number, whether the search ends or not; and the same end, with the same error. -/
 theorem same_answers {X T S : Type} {F : Machine X (List α × Option ε)} {N : Naming T S}
@@ -145,6 +154,99 @@ theorem same_answers {X T S : Type} {F : Machine X (List α × Option ε)} {N : 
         (progressMachine N rules).Sees c fun shown => xs <+: shown.1) ∧
       ∀ shown, F.Ends x (· = shown) ↔ (progressMachine N rules).Ends c (· = shown) :=
   ⟨fun xs => goes.sees_iff (answers_last N rules xs), fun _ => goes.ends_iff⟩
+
+/-! ### What a search has shown -/
+
+section Shown
+
+variable {α' T S : Type} {N : Naming T S} {rules : List α → Rules B α ε} {m n : ℕ}
+  {x y z : Progress T α (B S) ε}
+
+theorem progressMachine_next (one : (progressMachine N rules).next x = some y) :
+    step N rules x = y := by
+  rcases shape : x.pending with _ | ⟨e, rest⟩
+  · simp [progressMachine, shape] at one
+  · simpa [progressMachine, shape] using one
+
+/-- Only an error changes the error that is shown, and then nothing waits any more. -/
+theorem step_raised (N : Naming T S) (rules : List α → Rules B α ε) (c : Progress T α (B S) ε) :
+    (step N rules c).pending = [] ∨ (step N rules c).raised = c.raised := by
+  obtain ⟨found, pending, raised⟩ := c
+  rcases pending with _ | ⟨⟨t, a | b⟩, rest⟩
+  · exact .inr rfl
+  · exact .inr rfl
+  · change (N.act found raised t rest (rules found S b)).pending = [] ∨
+      (N.act found raised t rest (rules found S b)).raised = raised
+    cases rules found S b with
+    | raise e => exact .inl rfl
+    | _ => exact .inr rfl
+
+theorem run_shown (ran : (progressMachine N rules).run n x = some y) :
+    x.found <+: y.found ∧ (y.pending = [] ∨ y.raised = x.raised) := by
+  induction n generalizing x with
+  | zero =>
+      cases ran
+      exact ⟨List.prefix_rfl, .inr rfl⟩
+  | succ n ih =>
+      obtain ⟨x₁, one, rest⟩ := Option.bind_eq_some_iff.mp ran
+      obtain ⟨found, pending, raised⟩ := x
+      rcases pending with _ | ⟨e, pending⟩
+      · cases one
+      · obtain rfl := Option.some.inj one
+        obtain ⟨more, last⟩ := ih rest
+        refine ⟨(step_grows N rules _).trans more, ?_⟩
+        rcases step_raised N rules ⟨found, e :: pending, raised⟩ with empty | same
+        · rcases n with _ | n
+          · cases rest
+            exact .inl empty
+          · have stopped : (progressMachine N rules).next
+                (step N rules ⟨found, e :: pending, raised⟩) = none := by
+              simp only [progressMachine, empty]
+            rw [Machine.run_stopped stopped] at rest
+            cases rest
+        · exact last.imp_right fun now => now.trans same
+
+/-- If no new answer has been shown at the end of a run, and no other error, then none between. -/
+theorem shown_between (first : (progressMachine N rules).run m x = some y)
+    (rest : (progressMachine N rules).run n y = some z) (short : z.found.length ≤ x.found.length)
+    (same : z.raised = x.raised) : y.found = x.found ∧ y.raised = x.raised := by
+  obtain ⟨before, last⟩ := run_shown first
+  obtain ⟨after, -⟩ := run_shown rest
+  refine ⟨(before.eq_of_length (le_antisymm before.length_le
+    (after.length_le.trans short))).symm, ?_⟩
+  rcases last with empty | now
+  · rcases n with _ | n
+    · cases rest
+      exact same
+    · have stopped : (progressMachine N rules).next y = none := by
+        simp only [progressMachine, empty]
+      rw [Machine.run_stopped stopped] at rest
+      cases rest
+  · exact now
+
+/-- **A search takes nothing back that it has shown.** -/
+theorem progressMachine_onward (N : Naming T S) (rules : List α → Rules B α ε) :
+    (progressMachine N rules).Onward := by
+  intro m n x y z first rest same
+  obtain ⟨found, raised⟩ := Prod.mk.inj same
+  obtain ⟨sameFound, sameRaised⟩ := shown_between first rest (by rw [found]) raised
+  exact Prod.ext sameFound sameRaised
+
+/-- Nor does it for somebody who does not see all of an answer. -/
+theorem progressMachine_onward_map (N : Naming T S) (rules : List α → Rules B α ε)
+    (look : α → α') :
+    ((progressMachine N rules).watch fun shown => (shown.1.map look, shown.2)).Onward := by
+  intro m n x y z first rest same
+  rw [Machine.watch_run] at first rest
+  obtain ⟨found, raised⟩ := Prod.mk.inj same
+  have lengths := congrArg List.length found
+  simp only [List.length_map] at lengths
+  obtain ⟨sameFound, sameRaised⟩ := shown_between first rest lengths.le raised
+  exact Prod.ext (congrArg (List.map look) sameFound) sameRaised
+
+end Shown
+
+/-! ### With names and without -/
 
 /-- The search without names makes the steps of the search under any naming that confuses none. -/
 theorem search_simulates_progress {T S : Type} {N : Naming T S} (lawful : N.Lawful)
@@ -172,8 +274,8 @@ theorem search_simulates_progress {T S : Type} {N : Naming T S} (lawful : N.Lawf
     · simp only [progressMachine, shape]
     · simp [searchMachine, Naming.view, shape, Naming.viewPending] at stopped
 
-/-- And the other way round: a search under a naming that confuses none makes the steps of the search
-without names. -/
+/-- And the other way round: a search under a naming that confuses none makes the steps of the
+search without names. -/
 theorem progress_simulates_search {T S : Type} {N : Naming T S} (lawful : N.Lawful)
     {rules : List α → Rules B α ε} (natural : ∀ found, (rules found).Natural)
     {Good : Progress T α (B S) ε → Prop} (keeps : N.Keeps rules Good) :
@@ -570,7 +672,8 @@ theorem Waits.of_reading {T S : Type} (r : Reading B B')
         have same : Cover.spread (rest.map fun _ => 1) ∘ N.cover t (rest.map Prod.fst) =
             N.cover t (rest.map Prod.fst) :=
           funext fun s => congrArg (Prod.mk (N.covers s t))
-            (spread_ones rest ((rest.map Prod.fst).map (N.covers s)) (by simp only [List.length_map]))
+            (spread_ones rest ((rest.map Prod.fst).map (N.covers s))
+              (by simp only [List.length_map]))
         rw [splitSeen_one, Scoped.rename_rename, same] at waits
         exact waits
 
@@ -770,7 +873,8 @@ omit [Scoped B'] in
 /-- The fast move is the move of the branch that the state stood for. -/
 theorem Move.Follows.same {stands : ∀ S : Type, B' S → List (α ⊕ B S) → Prop}
     {rules : List α → Rules B α ε} {found : List α} (natural : (rules found).Natural)
-    {move : Move B' α ε Cover} {b : B Cover} (matching : move.Matches stands (rules found Cover b)) :
+    {move : Move B' α ε Cover} {b : B Cover}
+    (matching : move.Matches stands (rules found Cover b)) :
     move.Follows stands rules found [.inr b] 1 := .steps matching (amountsTo_move natural b)
 
 /-- The credit of the branches in a list. -/

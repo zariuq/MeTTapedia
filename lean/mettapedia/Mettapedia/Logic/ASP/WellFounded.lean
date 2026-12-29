@@ -150,6 +150,356 @@ theorem wellFoundedModel_upper : P.glOp P.wellFoundedModel.lower = P.wellFounded
   rw [stableOp_fitting] at this
   exact this
 
+/-- A change of representation may introduce auxiliary atoms. If every
+reduct computes their values and agrees with the original reduct on
+extended inputs, both well-founded bounds have those same extensions.
+The range condition is on arbitrary inputs, including inconsistent
+guesses about the auxiliaries. -/
+theorem wellFoundedModel_extension {B : Type*} (Q : Program B)
+    (e : Set A ↪o Set B) (commute : ∀ M, Q.glOp (e M) = e (P.glOp M))
+    (cover : ∀ N, Q.glOp N ∈ Set.range e) :
+    Q.wellFoundedModel =
+      mk (e P.wellFoundedModel.lower) (e P.wellFoundedModel.upper) := by
+  apply le_antisymm
+  · apply OrderHom.lfp_le_fixed
+    rw [stableOp_fitting, upper_mk, lower_mk, commute, commute,
+      wellFoundedModel_lower, wellFoundedModel_upper]
+  · obtain ⟨L, hL⟩ := cover Q.wellFoundedModel.upper
+    obtain ⟨U, hU⟩ := cover Q.wellFoundedModel.lower
+    rw [wellFoundedModel_lower] at hL
+    rw [wellFoundedModel_upper] at hU
+    have lu : P.glOp U = L := e.injective (by rw [← commute, hU, hL, wellFoundedModel_lower])
+    have ul : P.glOp L = U := e.injective (by rw [← commute, hL, hU, wellFoundedModel_upper])
+    have h : P.wellFoundedModel ≤ mk L U := by
+      apply OrderHom.lfp_le_fixed
+      rw [stableOp_fitting, upper_mk, lower_mk, lu, ul]
+    rw [Approx.le_iff, lower_mk, upper_mk, ← hL, ← hU]
+    exact ⟨e.monotone h.1, e.monotone (show U ≤ P.wellFoundedModel.upper from h.2)⟩
+
+/-! ## Propagating certainty with a maintained support relation
+
+Only the certain atoms have to grow. Given those atoms, the possible
+ones are the least positive closure of the rules they have not defeated.
+Adding certainties can only disable those rules. -/
+
+/-- Take one positive step, allowing a negative premise only after
+the entire support for its atom has been ruled out. -/
+def supportedStep : Set A →o Set A where
+  toFun T := P.step T (P.glOp T)
+  monotone' _ _ h := P.step_mono h (P.glOp_anti h)
+
+/-- The least fixed point on this single set recovers both bounds. -/
+theorem supportedStep_lfp : P.supportedStep.lfp = P.wellFoundedModel.lower := by
+  apply le_antisymm
+  · apply OrderHom.lfp_le_fixed
+    change P.step P.wellFoundedModel.lower (P.glOp P.wellFoundedModel.lower) = _
+    rw [P.wellFoundedModel_upper, ← P.wellFoundedModel_lower]
+    exact P.glOp_fixed _
+  · let T := P.supportedStep.lfp
+    have bound : P.wellFoundedModel ≤ mk T (P.glOp T) := by
+      apply OrderHom.lfp_le
+      rw [stableOp_fitting]
+      refine ⟨?_, le_rfl⟩
+      change P.glOp (P.glOp T) ⊆ T
+      apply OrderHom.lfp_le_fixed
+      exact P.supportedStep.map_lfp
+    exact bound.1
+
+/-- Any batch of enabled positive consequences is sound. A delayed
+support update can overestimate the possible atoms without causing a
+wrong conclusion. At quiescence we must use the exact support. -/
+theorem supportedStep_batch {T U S : Set A} (safe : T ⊆ P.wellFoundedModel.lower)
+    (cover : P.glOp T ⊆ U) (enabled : S ⊆ P.step T U) :
+    T ∪ S ⊆ P.wellFoundedModel.lower ∧ P.glOp (T ∪ S) ⊆ U := by
+  refine ⟨Set.union_subset safe ?_, (P.glOp_anti Set.subset_union_left).trans cover⟩
+  rw [← P.supportedStep_lfp] at safe ⊢
+  exact enabled.trans ((P.step_mono (Set.Subset.refl _) cover).trans
+    (OrderHom.map_le_lfp P.supportedStep safe))
+
+/-- When no rule can add a new certainty and support has caught up,
+the remaining undecided atoms are exactly the well-founded gap. -/
+theorem supportedStep_complete {T : Set A} (safe : T ⊆ P.wellFoundedModel.lower)
+    (closed : P.step T (P.glOp T) ⊆ T) :
+    T = P.wellFoundedModel.lower ∧ P.glOp T = P.wellFoundedModel.upper := by
+  have eq : T = P.wellFoundedModel.lower := by
+    rw [← P.supportedStep_lfp] at safe ⊢
+    exact le_antisymm safe (OrderHom.lfp_le P.supportedStep closed)
+  exact ⟨eq, eq.symm ▸ P.wellFoundedModel_upper⟩
+
+/-! ## Completing a dependency-closed component
+
+A component can be observed before its callers finish just when their
+additional rules cannot alter the answers it reads. A sufficient
+syntactic test is closure under both positive and negative premises.
+The replacement theorem concerns the well-founded bounds, which carry
+less information than a family of stable models.
+-/
+
+section Splitting
+
+/-- All premises of rules defining members of the set stay in the set. -/
+def Splitting (C : Set A) : Prop :=
+  ∀ r ∈ P, r.head ∈ C → (∀ a ∈ r.pos, a ∈ C) ∧ (∀ a ∈ r.neg, a ∈ C)
+
+/-- Retain all definitions of the selected atoms. -/
+noncomputable def component (C : Set A) : Program A := by
+  classical
+  exact P.filter fun r => decide (r.head ∈ C)
+
+theorem component_step (C I N : Set A) :
+    (P.component C).step I N = P.step I N ∩ C := by
+  classical
+  ext a
+  simp only [component, step, Set.mem_ofPred, List.mem_filter, decide_eq_true_eq, Set.mem_inter_iff]
+  grind
+
+variable {P} {C : Set A}
+
+theorem Splitting.step (h : P.Splitting C) (I N : Set A) :
+    (P.component C).step (I ∩ C) (N ∩ C) = P.step I N ∩ C := by
+  rw [component_step]
+  ext a
+  constructor
+  · rintro ⟨⟨r, hr, rfl, pos, neg⟩, inside⟩
+    exact ⟨⟨r, hr, rfl, fun b hb => (pos b hb).1,
+      fun b hb hn => neg b hb ⟨hn, (h r hr inside).2 b hb⟩⟩, inside⟩
+  · rintro ⟨⟨r, hr, rfl, pos, neg⟩, inside⟩
+    exact ⟨⟨r, hr, rfl, fun b hb => ⟨pos b hb, (h r hr inside).1 b hb⟩,
+      fun b hb hn => neg b hb hn.1⟩, inside⟩
+
+private theorem lfp_inter (f g : Set A →o Set A)
+    (commute : ∀ X, g (X ∩ C) = f X ∩ C) : g.lfp = f.lfp ∩ C := by
+  refine le_antisymm (OrderHom.lfp_le_fixed _ (by rw [commute, OrderHom.map_lfp])) ?_
+  have subset : g.lfp ⊆ C := by
+    have pre : g C ⊆ C := by
+      simpa only [Set.univ_inter] using (commute Set.univ).subset.trans Set.inter_subset_right
+    exact OrderHom.lfp_le _ pre
+  have within : (g.lfp ∪ Cᶜ) ∩ C = g.lfp := by
+    rw [Set.union_inter_distrib_right, Set.inter_eq_self_of_subset_left subset,
+      Set.compl_inter_self, Set.union_empty]
+  have pre : f.lfp ⊆ g.lfp ∪ Cᶜ := by
+    apply OrderHom.lfp_le
+    intro a ha
+    by_cases hc : a ∈ C
+    · left
+      have inside : a ∈ f (g.lfp ∪ Cᶜ) ∩ C := ⟨ha, hc⟩
+      rwa [← commute, within, OrderHom.map_lfp] at inside
+    · exact Or.inr hc
+  exact fun _ h => (pre h.1).resolve_right (fun out => out h.2)
+
+theorem Splitting.glOp (h : P.Splitting C) (N : Set A) :
+    (P.component C).glOp (N ∩ C) = P.glOp N ∩ C :=
+  lfp_inter (P.reductOp N) ((P.component C).reductOp (N ∩ C)) (fun I => h.step I N)
+
+theorem Splitting.wellFounded (h : P.Splitting C) :
+    (P.component C).wellFoundedModel =
+      mk (P.wellFoundedModel.lower ∩ C) (P.wellFoundedModel.upper ∩ C) := by
+  have commute : ∀ X, (P.component C).supportedStep (X ∩ C) = P.supportedStep X ∩ C := by
+    intro X
+    change (P.component C).step (X ∩ C) ((P.component C).glOp (X ∩ C)) = _
+    rw [h.glOp, h.step]
+    rfl
+  have lower := lfp_inter P.supportedStep (P.component C).supportedStep commute
+  rw [supportedStep_lfp, supportedStep_lfp] at lower
+  refine Approx.ext lower ?_
+  rw [upper_mk, ← wellFoundedModel_upper, lower, h.glOp, wellFoundedModel_upper]
+
+variable {Q : Program A}
+
+/-- If two reducts agree inside the closed component and their rules
+agree outside it, least support for the second is bounded by the first. -/
+private theorem glOp_le_of_component (h : Q.Splitting C) (N : Set A)
+    (outside : ∀ I, Q.step I N \ C ⊆ P.step I N \ C)
+    (inside : P.glOp N ∩ C = Q.glOp N ∩ C) :
+    Q.glOp N ⊆ P.glOp N := by
+  apply OrderHom.lfp_le
+  intro a ha
+  by_cases hc : a ∈ C
+  · have mem : a ∈ Q.step (P.glOp N) N ∩ C := ⟨ha, hc⟩
+    rw [← h.step, inside, h.step, Q.glOp_fixed, ← inside] at mem
+    exact mem.1
+  · have mem := (outside _ ⟨ha, hc⟩).1
+    rwa [P.glOp_fixed] at mem
+
+private theorem glOp_eq_of_component (h : P.Splitting C) (h' : Q.Splitting C)
+    (outside : ∀ I N, P.step I N \ C = Q.step I N \ C)
+    (N : Set A) (inside : P.glOp N ∩ C = Q.glOp N ∩ C) :
+    P.glOp N = Q.glOp N :=
+  Set.Subset.antisymm
+    (glOp_le_of_component h N (fun I => (outside I N).subset) inside.symm)
+    (glOp_le_of_component h' N (fun I => (outside I N).symm.subset) inside)
+
+private theorem wellFounded_le_of_component (h : P.Splitting C) (h' : Q.Splitting C)
+    (outside : ∀ I N, P.step I N \ C = Q.step I N \ C)
+    (same : (P.component C).wellFoundedModel = (Q.component C).wellFoundedModel) :
+    P.wellFoundedModel ≤ Q.wellFoundedModel := by
+  rw [h.wellFounded, h'.wellFounded] at same
+  have lo : P.wellFoundedModel.lower ∩ C = Q.wellFoundedModel.lower ∩ C :=
+    congrArg Approx.lower same
+  have hi : P.wellFoundedModel.upper ∩ C = Q.wellFoundedModel.upper ∩ C :=
+    congrArg Approx.upper same
+  have fromLo := glOp_eq_of_component h h' outside Q.wellFoundedModel.lower (by
+    rw [← h.glOp, ← lo, h.glOp, P.wellFoundedModel_upper, Q.wellFoundedModel_upper, hi])
+  have fromHi := glOp_eq_of_component h h' outside Q.wellFoundedModel.upper (by
+    rw [← h.glOp, ← hi, h.glOp, P.wellFoundedModel_lower, Q.wellFoundedModel_lower, lo])
+  apply OrderHom.lfp_le_fixed
+  rw [stableOp_fitting, fromLo, fromHi, Q.wellFoundedModel_lower, Q.wellFoundedModel_upper]
+  rfl
+
+/-- A caller observing well-founded truth can replace a closed component
+by any other closed definition with the same two bounds. This includes
+callers that use both positive and negative premises. -/
+theorem Splitting.replace (h : P.Splitting C) (h' : Q.Splitting C)
+    (outside : ∀ I N, P.step I N \ C = Q.step I N \ C)
+    (same : (P.component C).wellFoundedModel = (Q.component C).wellFoundedModel) :
+    P.wellFoundedModel = Q.wellFoundedModel :=
+  le_antisymm (wellFounded_le_of_component h h' outside same)
+    (wellFounded_le_of_component h' h (fun I N => (outside I N).symm) same.symm)
+
+end Splitting
+
+/-! ## Passing the undecided program to a stable model search
+
+Keep rules whose heads are not yet certain and whose bodies are still
+possible. Remove certain positive premises and impossible negative ones.
+The translation commutes with the least model of each remaining reduct,
+including when positive recursion has no external support.
+-/
+
+section Residual
+
+/-- Eliminate decided literals, retaining the order of the remaining rules
+and premises. -/
+noncomputable def residual (T U : Set A) : Program A := by
+  classical
+  exact (P.filter fun r => decide (r.head ∉ T ∧ r.Holds U T)).map fun r =>
+    { head := r.head, pos := r.pos.filter fun a => decide (a ∉ T),
+      neg := r.neg.filter fun a => decide (a ∈ U) }
+
+variable {T U : Set A}
+
+/-- A rule retained by specialization can derive only an open atom when
+the possible atoms are closed under the possible rules. -/
+theorem residual_headSet (closed : P.step U T ⊆ U) :
+    (P.residual T U).headSet ⊆ U \ T := by
+  classical
+  rintro a ⟨r, hr, rfl⟩
+  simp only [residual, List.mem_map, List.mem_filter, decide_eq_true_eq] at hr
+  obtain ⟨s, ⟨hs, notTrue, holds⟩, rfl⟩ := hr
+  exact ⟨closed ⟨s, hs, rfl, holds⟩, notTrue⟩
+
+/-- Specializing a rule and then checking it gives precisely the open
+consequences of checking it with the certain facts restored. -/
+theorem residual_step (consistent : T ⊆ U) {I N : Set A} (pos : I ⊆ U) (neg : N ⊆ U) :
+    (P.residual T U).step I N = P.step (T ∪ I) (T ∪ N) \ T := by
+  classical
+  ext a
+  simp only [step, residual, List.mem_map, List.mem_filter, decide_eq_true_eq,
+    Set.mem_sdiff]
+  constructor
+  · rintro ⟨_, ⟨r, ⟨hr, notTrue, _, hn⟩, rfl⟩, rfl, hpos, hneg⟩
+    refine ⟨⟨r, hr, rfl, ?_, ?_⟩, notTrue⟩
+    · intro b hb
+      by_cases h : b ∈ T
+      · exact Or.inl h
+      · exact Or.inr (hpos b (List.mem_filter.mpr ⟨hb, decide_eq_true h⟩))
+    · rintro b hb (ht | hu)
+      · exact hn b hb ht
+      · exact hneg b (List.mem_filter.mpr ⟨hb, decide_eq_true (neg hu)⟩) hu
+  · rintro ⟨⟨r, hr, rfl, holds⟩, notTrue⟩
+    refine ⟨_, ⟨r, ⟨hr, notTrue, holds.mono (Set.union_subset consistent pos)
+      Set.subset_union_left⟩, rfl⟩, rfl, ?_, ?_⟩
+    · intro b hb
+      obtain ⟨mem, outside⟩ := List.mem_filter.mp hb
+      exact (holds.1 b mem).resolve_left (of_decide_eq_true outside)
+    · intro b hb hn
+      exact holds.2 b (List.mem_filter.mp hb).1 (Or.inr hn)
+
+/-- For any consistent pair of mutually revising bounds, a reduct can be
+solved exactly on the gap between them. The two inclusions use leastness,
+not just the equations for a supported model. -/
+theorem residual_glOp (consistent : T ⊆ U) (lower : P.glOp U = T) (upper : P.glOp T = U)
+    {N : Set A} (possible : N ⊆ U) :
+    (P.residual T U).glOp N = P.glOp (T ∪ N) \ T := by
+  have above : T ⊆ P.glOp (T ∪ N) :=
+    lower.ge.trans (P.glOp_anti (Set.union_subset consistent possible))
+  have below : P.glOp (T ∪ N) ⊆ U := by
+    exact (P.glOp_anti (show T ⊆ T ∪ N from Set.subset_union_left)).trans upper.le
+  have left : (P.residual T U).glOp N ⊆ P.glOp (T ∪ N) \ T := by
+    apply OrderHom.lfp_le
+    rw [reductOp_apply, P.residual_step consistent (Set.sdiff_subset.trans below) possible,
+      Set.union_sdiff_cancel above, P.glOp_fixed]
+  have sub : (P.residual T U).glOp N ⊆ U := (left.trans Set.sdiff_subset).trans below
+  have right : P.glOp (T ∪ N) ⊆ T ∪ (P.residual T U).glOp N := by
+    apply OrderHom.lfp_le
+    have eq := P.residual_step consistent sub possible
+    rw [glOp_fixed] at eq
+    intro a ha
+    by_cases h : a ∈ T
+    · exact Or.inl h
+    · exact Or.inr (eq.symm.subset ⟨ha, h⟩)
+  exact Set.Subset.antisymm left fun _ h => (right h.1).resolve_left h.2
+
+/-- What is left after propagating well-founded consequences. -/
+noncomputable def undecided : Program A :=
+  P.residual P.wellFoundedModel.lower P.wellFoundedModel.upper
+
+theorem undecided_headSet :
+    P.undecided.headSet ⊆ P.wellFoundedModel.upper \ P.wellFoundedModel.lower := by
+  apply P.residual_headSet
+  exact (congrArg (fun U => P.step U P.wellFoundedModel.lower)
+    P.wellFoundedModel_upper.symm).trans
+      ((P.glOp_fixed _).trans P.wellFoundedModel_upper) |>.le
+
+theorem undecided_glOp {N : Set A} (possible : N ⊆ P.wellFoundedModel.upper) :
+    P.undecided.glOp N =
+      P.glOp (P.wellFoundedModel.lower ∪ N) \ P.wellFoundedModel.lower :=
+  P.residual_glOp P.wellFoundedModel_consistent P.wellFoundedModel_lower
+    P.wellFoundedModel_upper possible
+
+/-- Stable models correspond in both directions. Even a program with
+no stable models can have some settled atoms. -/
+theorem stable_iff_undecided (M : Set A) :
+    P.Stable M ↔ ∃ N, P.undecided.Stable N ∧ M = P.wellFoundedModel.lower ∪ N := by
+  constructor
+  · intro h
+    obtain ⟨lo, hi⟩ := P.wellFoundedModel_approximates h
+    refine ⟨M \ P.wellFoundedModel.lower, ?_, (Set.union_sdiff_cancel lo).symm⟩
+    rw [Stable, P.undecided_glOp (Set.sdiff_subset.trans hi), Set.union_sdiff_cancel lo, ← h]
+  · rintro ⟨N, h, rfl⟩
+    have sub := (Stable.subset_headSet _ h).trans P.undecided_headSet
+    have hi := sub.trans Set.sdiff_subset
+    have bound := P.glOp_anti (Set.union_subset P.wellFoundedModel_consistent hi)
+    rw [P.wellFoundedModel_lower] at bound
+    rw [Stable, P.undecided_glOp hi] at h
+    exact (congrArg (fun S => P.wellFoundedModel.lower ∪ S) h).trans
+      (Set.union_sdiff_cancel bound)
+
+/-- Repeating the well-founded analysis on the residual settles no further
+atom in the gap. -/
+theorem undecided_bounds :
+    P.undecided.wellFoundedModel.lower = ∅ ∧
+    P.undecided.wellFoundedModel.upper =
+      P.wellFoundedModel.upper \ P.wellFoundedModel.lower := by
+  have upper := P.undecided_glOp (Set.empty_subset _)
+  rw [Set.union_empty, P.wellFoundedModel_upper] at upper
+  have lower := P.undecided_glOp (show P.wellFoundedModel.upper \ P.wellFoundedModel.lower
+    ⊆ P.wellFoundedModel.upper from Set.sdiff_subset)
+  rw [Set.union_sdiff_cancel P.wellFoundedModel_consistent, P.wellFoundedModel_lower,
+      Set.sdiff_self] at lower
+  have none : P.undecided.wellFoundedModel.lower = ∅ := by
+    rw [← supportedStep_lfp]
+    apply Set.eq_empty_of_subset_empty
+    apply OrderHom.lfp_le
+    change P.undecided.step ∅ (P.undecided.glOp ∅) ⊆ ∅
+    rw [upper]
+    have fixed := P.undecided.glOp_fixed (P.wellFoundedModel.upper \ P.wellFoundedModel.lower)
+    rw [lower] at fixed
+    exact fixed.le
+  exact ⟨none, by rw [← wellFoundedModel_upper, none, upper]⟩
+
+end Residual
+
 /-! ## Unfounded sets and the operator of Van Gelder, Ross and Schlipf -/
 
 /-- The body of `r` is true in the partial interpretation `(T, F)`. -/
@@ -319,6 +669,28 @@ variable [DecidableEq A]
 
 /-- Pairs of finite sets (certainly true, possibly true), ordered by precision. -/
 abbrev FinApprox (A : Type u) := Finset A × (Finset A)ᵒᵈ
+
+/-- The single-set iteration needs at most one strict increase per
+distinct head. The last positive closure supplies the possible atoms. -/
+theorem supportedStep_fin :
+    let T := (fun I => P.stepFin I (P.lfpFin I))^[P.heads.card] ∅
+    (↑T : Set A) = P.wellFoundedModel.lower ∧
+      (↑(P.lfpFin T) : Set A) = P.wellFoundedModel.upper := by
+  let f := fun I => P.stepFin I (P.lfpFin I)
+  have comm (I : Finset A) : (↑(f I) : Set A) = P.supportedStep ↑I := by
+    change (↑(P.stepFin I (P.lfpFin I)) : Set A) = P.step ↑I (P.glOp ↑I)
+    rw [coe_stepFin, coe_lfpFin]
+  have mono : Monotone f := by
+    intro I J h
+    rw [← Finset.coe_subset, comm, comm]
+    exact P.supportedStep.monotone (Finset.coe_subset.mpr h)
+  have fixed := Finset.iterate_card_fixed mono P.heads (fun I => P.stepFin_subset_heads I _)
+  have lower := iterate_eq_lfp f P.supportedStep (fun I : Finset A => (↑I : Set A))
+    comm (by simp) _ fixed
+  rw [P.supportedStep_lfp] at lower
+  change (↑(f^[P.heads.card] ∅) : Set A) = _ ∧ _
+  refine ⟨lower, ?_⟩
+  rw [coe_lfpFin, lower, P.wellFoundedModel_upper]
 
 /-- The pair of sets of a finite pair. -/
 def FinApprox.toApprox (q : FinApprox A) : Approx (Set A) := mk ↑q.1 ↑(ofDual q.2)

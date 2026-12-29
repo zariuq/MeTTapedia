@@ -2292,7 +2292,9 @@ theorem encodeModelAtoms_applyTypeValuation
         (encodeModelAtom_applyTypeValuation valuation atom)
         (encodeModelAtoms_applyTypeValuation valuation atoms)
 termination_by 2 * sizeOf atoms + 1
-decreasing_by all_goals simp_wf <;> omega
+decreasing_by
+  all_goals simp_wf
+  omega
 
 end
 
@@ -2365,7 +2367,9 @@ theorem decodeModelAtoms_applyClassSolution
         (decodeModelAtom_applyClassSolution valuation atom)
         (decodeModelAtoms_applyClassSolution valuation atoms)
 termination_by 2 * sizeOf atoms + 1
-decreasing_by all_goals simp_wf <;> omega
+decreasing_by
+  all_goals simp_wf
+  omega
 
 end
 

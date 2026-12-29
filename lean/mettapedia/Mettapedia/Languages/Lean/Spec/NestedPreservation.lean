@@ -1,5 +1,6 @@
 module
 
+public import Mettapedia.Languages.Lean.Spec.NestedKeys
 public import Mettapedia.Languages.Lean.Spec.NestedSoundness
 public import Mettapedia.Languages.Lean.Spec.SafeFragment
 
@@ -9,6 +10,10 @@ public import Mettapedia.Languages.Lean.Spec.SafeFragment
 Installing the restored public records preserves old judgments and
 the environment invariants of ordinary blocks. All the displayed
 constants and rules are usable at arbitrary well-scoped levels.
+
+The public block is laid out as Lean's kernel asks (`Checked.laidOut`):
+the condition on the layout refuses no block that is computed from a
+source declaration.
 -/
 
 @[expose] public section
@@ -57,14 +62,14 @@ theorem lookup {ci : ConstInfo} (member : ci ∈ blockInfos d false) :
 particular those needed when this block is used as a container later. -/
 theorem installed (eqs : Equation → Prop) :
     InEnvOf (published E d) (equations eqs d) .safe d := by
-  constructor
-  · intro c member
-    obtain ⟨ci,hi,name,arity,type⟩ := blockInfos_cover d false c member
-    exact ⟨ci,name ▸ fresh.lookup hi,blockInfos_allowed d false ci hi,arity,type⟩
-  · intro df member
-    have mem : { df with isUnsafe := false } ∈ blockEqns d false :=
-      List.mem_map.mpr ⟨df,List.mem_append_left _ member,rfl⟩
-    exact ⟨false,Or.inr mem,blockEqns_allowed d false _ mem⟩
+  rw [published_eq]
+  exact inEnvOf_installed eqs fresh.distinct
+
+/-- Every safe type former still belongs to a block that is present. -/
+theorem blocksInstalled (old : BlocksInstalled E eqs) :
+    BlocksInstalled (published E d) (equations eqs d) := by
+  rw [published_eq]
+  exact old.addBlock fresh.unused fresh.distinct
 
 theorem constructors (listed : CtorsListed E) (present : CtorsPresent E) :
     CtorsListed (published E d) ∧ CtorsPresent (published E d) := by
@@ -108,6 +113,59 @@ theorem records_safe (old : SafeClosed E eqs) : SafeClosed (published E d) eqs :
 
 end Fresh
 
+/-! ## The public block is laid out -/
+
+/-- The containers of the public block are the saved applications, in the order of the copies. -/
+theorem restored_containers (p : Expansion) (few : p.copies.length ≤ p.auxiliary.ntypes) :
+    ((restore p).types.drop (restore p).norig).map (·.container) =
+      p.copies.map fun c => some c.container := by
+  have total : p.originals + p.copies.length = p.auxiliary.types.length :=
+    Nat.sub_add_cancel few
+  apply List.ext_getElem?
+  intro i
+  rw [List.getElem?_map, List.getElem?_drop, originals, type_at, List.getElem?_map, Option.map_map]
+  by_cases inside : i < p.copies.length
+  · have there : p.originals + i < p.auxiliary.types.length := by omega
+    rw [List.getElem?_eq_getElem there, List.getElem?_eq_getElem inside]
+    simp [restoreType, Expansion.containerAt, Expansion.copyAt, List.getElem?_eq_getElem inside,
+      Nat.not_lt_of_ge (Nat.le_add_right _ _)]
+  · rw [List.getElem?_eq_none (by omega : p.auxiliary.types.length ≤ p.originals + i),
+      List.getElem?_eq_none (Nat.le_of_not_lt inside)]
+    rfl
+
+/-- The type formers of the source declaration are the declared ones of the public block. -/
+theorem Shape.typeNames (h : Shape src p) : (restore p).typeNames = src.typeNames := by
+  have names := congrArg (List.map Prod.fst) h.declared
+  rw [List.map_map, List.map_map] at names
+  change (p.auxiliary.types.take src.ntypes).map InductiveType.name =
+    src.types.map InductiveType.name at names
+  have cut : p.originals = src.ntypes := h.originals
+  have every : src.types.take src.norig = src.types := by
+    rw [h.source.1]
+    exact List.take_length
+  rw [public_names, publicNames, cut, names, InductDecl.typeNames, every]
+
+/-- Groups of applications to installed type formers are groups of containers, one for each block
+that is present. -/
+private theorem groups_present {inEnv : InductDecl → Prop} :
+    ∀ {gs : List (Container × List Name)},
+      (∀ g ∈ gs, ∃ c, inEnv c ∧ c.uvars = g.1.levels.length ∧ c.nparams = g.1.args.length ∧
+        c.typeNames = g.2) →
+      ∃ hs : List (InductDecl × List VLevel × List Expr),
+        (∀ h ∈ hs, inEnv h.1 ∧ h.2.1.length = h.1.uvars ∧ h.2.2.length = h.1.nparams) ∧
+          (gs.flatMap fun g => family g.1 g.2).map some = hs.flatMap groupContainers
+  | [], _ => ⟨[], fun _ h => (nomatch h), rfl⟩
+  | g :: gs, all => by
+    obtain ⟨c, present, levels, args, names⟩ := all g List.mem_cons_self
+    obtain ⟨hs, sound, same⟩ := groups_present fun g hg => all g (List.mem_cons_of_mem _ hg)
+    refine ⟨(c, g.1.levels, g.1.args) :: hs, ?_, ?_⟩
+    · intro h member
+      rcases List.mem_cons.mp member with rfl | later
+      · exact ⟨present, levels.symm, args.symm⟩
+      · exact sound h later
+    · rw [List.flatMap_cons, List.map_append, same, List.flatMap_cons, ← names]
+      simp [family, groupContainers, InductDecl.typeNames, Function.comp_def]
+
 namespace Checked
 
 variable (h : Checked ext pg E eqs fuel src p)
@@ -133,6 +191,78 @@ theorem closed (old : EnvClosed E eqs) :
   have recs := old.foldl_extend (scope.blockInfos_closed false) (blockInfos_noDelta _ _)
   exact ⟨recs.type_closed,recs.value_closed,fun {df} rule =>
     Or.elim rule (fun e => old.eqn_closed e) (scope.blockEqns_closed false df)⟩
+
+/-- **The public block of a nested declaration is laid out as Lean's kernel asks**: the parameters
+are written in the type of the first type former, and the copies come in whole groups, none twice,
+each with a type of the declaration among its arguments. The condition on the environment holds in
+every environment that is admitted from the empty one (`TypedEnvExt.blocksInstalled_of_empty`) and
+after every public nested declaration (`Fresh.blocksInstalled`). -/
+theorem laidOut (installed : BlocksInstalled E eqs) :
+    LaidOut (InEnvOf E eqs .safe) (restore p) := by
+  have copied := restored_containers p (Nat.le_of_lt h.shape.positive)
+  have saved : (p.copies.map fun c => some c.container) =
+      (p.copies.map Copy.container).map some := by
+    rw [List.map_map]
+    rfl
+  obtain ⟨eqL, -, generated⟩ := h.generated
+  obtain ⟨distinct, -, active⟩ := expand_keys generated
+  obtain ⟨gs, known, grouped⟩ := expand_groups generated
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · obtain ⟨t, ht, Δ, B, hmatch, written⟩ := parametersB_iff.mp h.written
+    refine ⟨restoreType p 0 t, ?_, Δ, B, hmatch, written⟩
+    rw [Option.mem_def, List.head?_eq_getElem?] at ht ⊢
+    rw [type_at, ht]
+    rfl
+  · have present : ∀ g ∈ gs, ∃ c, InEnvOf E eqs .safe c ∧ c.uvars = g.1.levels.length ∧
+        c.nparams = g.1.args.length ∧ c.typeNames = g.2 := by
+      intro g hg
+      obtain ⟨here, n, U, T, np, ni, nn, ctors, recFlag, reflFlag, unsafeFlag, look⟩ := known g hg
+      -- the application of the group is one of the copies
+      have member : g.1 ∈ p.copies.map Copy.container := by
+        rw [grouped]
+        exact List.mem_flatMap.mpr ⟨g, hg, List.mem_map.mpr ⟨g.1.name, here, rfl⟩⟩
+      -- its numbers of levels and arguments are those of the installed record
+      obtain ⟨c, hc, same⟩ := List.mem_map.mp member
+      obtain ⟨rs, ds, trace⟩ := expand_trace generated
+      rw [trace.copies] at hc
+      obtain ⟨d, hd, rfl⟩ := List.mem_map.mp hc
+      obtain ⟨T', nn', all', recFlag', reflFlag', unsafeFlag', look', -⟩ :=
+        (trace.installed d hd).header
+      rw [same, look] at look'
+      simp only [Option.some.injEq, ConstInfo.inductInfo.injEq] at look'
+      obtain ⟨-, rfl, -, rfl, -⟩ := look'
+      -- the record is safe, as the container of a checked type former
+      have auxiliary : some g.1 ∈ ((restore p).types.drop (restore p).norig).map (·.container) := by
+        rw [copied, saved]
+        exact List.mem_map_of_mem member
+      obtain ⟨t, ht, applied⟩ := List.mem_map.mp auxiliary
+      have checked := (h.staged.applied t ht).2.2.2
+      rw [applied] at checked
+      obtain ⟨-, -, c, k, tk, inside, hk, at_k, name, -⟩ := checked
+      have declared : (tk.name, c.uvars, tk.type) ∈
+          c.typeConstants ++ c.ctorConstants ++ c.recConstants :=
+        List.mem_append_left _ (List.mem_append_left _ (List.mem_map_of_mem
+          (f := fun t : InductiveType => (t.name, c.uvars, t.type))
+          (List.mem_of_getElem? (i := k) (by rw [List.getElem?_take_of_lt hk]; exact at_k))))
+      obtain ⟨ci, found, allowed, -⟩ := inside.1 _ declared
+      change E.lookup tk.name = some ci at found
+      rw [name, look] at found
+      obtain rfl := Option.some.inj found
+      cases unsafeFlag with
+      | true => exact nomatch allowed.1 rfl
+      | false => exact installed look
+    obtain ⟨hs, sound, whole⟩ := groups_present present
+    exact ⟨hs, sound, by rw [copied, saved, grouped, whole]⟩
+  · rw [copied, saved]
+    exact List.Pairwise.map _ (fun _ _ ne eq => ne (Option.some.inj eq)) distinct
+  · intro t ht C hC
+    have member : some C ∈ ((restore p).types.drop (restore p).norig).map (·.container) :=
+      List.mem_map.mpr ⟨t, ht, hC⟩
+    rw [copied] at member
+    obtain ⟨c, hc, same⟩ := List.mem_map.mp member
+    obtain rfl := Option.some.inj same
+    rw [h.shape.typeNames]
+    exact List.any_eq_true.mpr (active c hc)
 
 /-- Safety of the new equations is obtained from the two independent
 typing derivations in the intermediate environment. -/
@@ -178,6 +308,7 @@ end Checked
 #print axioms Fresh.installed
 #print axioms Fresh.constructors
 #print axioms Fresh.quotient
+#print axioms Checked.laidOut
 #print axioms Checked.closed
 #print axioms Checked.safe
 #print axioms Checked.preserves

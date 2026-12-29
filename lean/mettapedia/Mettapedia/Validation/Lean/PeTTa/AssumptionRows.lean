@@ -1,6 +1,7 @@
 module
 
 public import Mettapedia.Validation.Lean.PeTTa.Ground
+public import Mettapedia.Languages.MeTTa.PeTTa.Serial.Constructors
 
 /-!
 # Reading the final assumptions
@@ -42,7 +43,7 @@ def idsAt (s : State) : List Atom :=
 
 structure ResponseCode (p : Program) : Prop where
   ground : GroundCode p
-  endClause : Clause p "kernel:answer" [.symbol "End"] endReply
+  endClause : Clause p "kernel:answer" [.symbol "End",.var "_policy"] endReply
   constructor : Serial.callable p "Assuming" = false
 
 variable {p : Program} {s t : State} {ans : Atom} {n : Nat}
@@ -63,16 +64,43 @@ theorem idsAt_of_rows (s : State) (ids : List Atom)
     change x :: _ = _
     rw [ih]
 
-theorem collect_ids (p : Program) (s : State) :
-    Returns p s [] readAssumptions s [.expression (idsAt s)] :=
-  Returns.query (rows := rowsAt s assumptionSlot) (Returns.symbol _ _ _ "&kernel:assumptions")
-    rfl (fun b => applySubst b (.var "c")) (fun _ env _ => Returns.variable p s env "c")
+
+/-- Reading the rows keeps the same names in every binding
+environment that leaves the result variable fresh. -/
+theorem row_at {b : Subst} (free : b.lookup "c" = none) (row : Atom) :
+    (matchValue b assumptionPattern row).map (fun env => applySubst env (.var "c")) =
+      (matchValue [] assumptionPattern row).map (fun env => applySubst env (.var "c")) := by
+  by_cases shape : ∃ c, row = assumption c
+  · obtain ⟨c,rfl⟩ := shape
+    have result {e : Subst} (fresh : e.lookup "c" = none) :
+        matchValue e assumptionPattern (assumption c) = some (("c",c)::e) := by
+      rw [assumptionPattern,assumption,assumption,Serial.match_tuple (by decide)]
+      simp only [matchValue.matchValues,Serial.match_fresh fresh,bind,Option.bind]
+    rw [result free,result rfl]
+    rfl
+  · have absent (e : Subst) : matchValue e assumptionPattern row = none := by
+      cases h : matchValue e assumptionPattern row with
+      | none => rfl
+      | some found =>
+        obtain ⟨c,eq,_⟩ := Serial.capture_form (by decide) h
+        exact (shape ⟨c,eq⟩).elim
+    rw [absent,absent]
+
+theorem collect_ids (p : Program) (s : State) {b : Subst} (free : b.lookup "c" = none) :
+    Returns p s b readAssumptions s [.expression (idsAt s)] := by
+  have eq :
+      (fun row => (matchValue b assumptionPattern row).map (fun env => applySubst env (.var "c"))) =
+      (fun row => (matchValue [] assumptionPattern row).map (fun env => applySubst env (.var "c"))) :=
+    funext (row_at free)
+  rw [idsAt,← eq]
+  exact Returns.query (rows := rowsAt s assumptionSlot) (Returns.symbol _ _ _ "&kernel:assumptions")
+      rfl (fun e => applySubst e (.var "c")) (fun _ env _ => Returns.variable p s env "c")
 
 theorem ResponseCode.end_exact (code : ResponseCode p)
     (run : Invokes p s "kernel:hear" [.symbol "End"] t [ans]) :
     s.cells "&kernel:asked" = some (.symbol "Nothing") ∧
     ans = assuming (.expression (idsAt s)) ∧ t = s := by
-  have reached := code.endClause.invoked (b := []) (by with_unfolding_all rfl)
+  have reached := code.endClause.invoked (b := [("_policy",FileSyntax.mode)]) (by with_unfolding_all rfl)
     (code.ground.heard run).2
   obtain ⟨mid, value, env, read, bound, response⟩ := Gives.bind reached
   obtain ⟨cell, same⟩ := read.get
@@ -80,7 +108,7 @@ theorem ResponseCode.end_exact (code : ResponseCode p)
   obtain ⟨rfl, rfl⟩ := Serial.match_symbol bound
   subst mid
   obtain ⟨payload, obtained, answer⟩ := Gives.unary rfl code.constructor response
-  obtain ⟨unchanged, exactList⟩ := obtained.identify (collect_ids p s)
+  obtain ⟨unchanged, exactList⟩ := obtained.identify (collect_ids p s rfl)
   cases exactList
   exact ⟨cell, answer, unchanged⟩
 

@@ -1044,7 +1044,8 @@ theorem pruning_after_failure_loses_query_result :
 namespace AuthoredLayer
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
-open Mettapedia.OSLF.MeTTaIL.ContextualStep
+open Mettapedia.OSLF.MeTTaIL.ContextualStep (BasePremiseEvaluator engineBasePremises)
+open Mettapedia.OSLF.MeTTaIL.ScopedReduction (applyRuleUsing rewriteAt)
 
 def query : Pattern := .apply "Query" []
 def fault : Pattern := .apply "Fault" []
@@ -1075,6 +1076,13 @@ def strategy := Authored.queryEmission base language 0 failure
 theorem actual_engine_layer_and_remaining_evaluation :
     rewriteAt base language 1 query = [fault, work, work] ∧
       rewriteAt base language 1 work = [done] := by decide +kernel
+
+theorem authored_aligned : Mettapedia.OSLF.MeTTaIL.ReferenceStep.ReferenceProfile language :=
+  List.all_eq_true.mp (by decide +kernel)
+
+theorem legacy_order (depth : ℕ) (p : Pattern) :
+    rewriteAt base language depth p = Mettapedia.OSLF.MeTTaIL.ContextualStep.rewriteAt base language depth p :=
+  Mettapedia.OSLF.MeTTaIL.ScopedReduction.rewriteAt_eq_of_aligned _ _ authored_aligned _ _
 
 /-- Two authored rules emit the same non-normal RHS as two distinct occurrences. -/
 theorem actual_authored_query_terminals :

@@ -18,24 +18,44 @@ variable {src : InductDecl} {names : List Name} {so : Block.SortOracle}
   {whnf : List Expr → Expr → Check.Res Expr} {depth : Nat}
   {E : Env} {rs : List Request} {row : Row}
 
+/-- A nonrecursive result either was independent already, or admits
+a family-free representative while the written field uses no private
+name. The later field claims check the change of representative. -/
 theorem classify_nonrecursive {k : Nat} {Γ : List Expr} {A : Expr} :
-    classify src names whnf depth k Γ A = .ok .nonrecursive ↔ A.mentions names = false := by
-  constructor
-  · intro h
-    unfold classify at h
-    split at h
-    · cases hdw : deepWhnfField whnf depth Γ (consumeTypeAnnotations A) with
-      | out => simp [hdw] at h
-      | no => simp [hdw] at h
+    classify src names whnf depth k Γ A = .ok .nonrecursive ↔
+      A.mentions names = false ∨
+      (A.mentions (names.drop src.ntypes) = false ∧
+        ∃ xs body, Block.deepWhnfField whnf depth Γ (consumeTypeAnnotations A) = .ok (xs, body) ∧
+          (forallTel xs body).mentions names = false) := by
+  unfold classify
+  by_cases used : A.mentions names = true
+  · rw [ite_eq_left used]
+    constructor
+    · intro h
+      cases hdw : Block.deepWhnfField whnf depth Γ (consumeTypeAnnotations A) with
+      | out | no => simp [hdw] at h
       | ok p =>
+        obtain ⟨xs,body⟩ := p
         simp only [hdw] at h
         split at h
-        · split at h <;> cases h
-        · cases h
-    · next no => exact Bool.eq_false_iff.mpr no
-  · intro no
-    rw [classify, no]
-    rfl
+        · rename_i free
+          exact .inr ⟨free.1,xs,body,rfl,free.2⟩
+        · split at h
+          · split at h <;> cases h
+          · cases h
+    · rintro (free | ⟨original,xs,body,reduced,clear⟩)
+      · simp [used] at free
+      · rw [reduced]
+        exact ite_eq_left ⟨original,clear⟩
+  · rw [ite_eq_right used]
+    exact iff_of_true rfl (.inl (Bool.eq_false_iff.mpr used))
+
+theorem no_temporary_occurrence {k : Nat} {Γ : List Expr} {A : Expr}
+    (h : classify src names whnf depth k Γ A = .ok .nonrecursive) :
+    A.mentions (names.drop src.ntypes) = false := by
+  rcases classify_nonrecursive.mp h with free | reduced
+  · exact mentions_mono (fun _ m => List.mem_of_mem_drop m) free
+  · exact reduced.1
 
 /-- At each field the sort oracle and recursive-domain check saw exactly
 the preceding fields (with head type annotations stripped) in scope, plus the outer parameter context. -/

@@ -181,11 +181,9 @@ theorem plnSelector_lang_extBayes2 (pp qq ll : Pattern) :
     (initialBindings := bs0) (finalBindings := bs0) ?hr ?hmatch (.nil bs0) ?happly⟩
   · simp [plnSelectorLanguageDef]
   · simp [Mettapedia.OSLF.MeTTaIL.Reflection.ReflectionProfile.empty,
-      Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.matchingPresentationForRule?,
-      Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.reflectiveRuleForRule?,
       matchPatternForRule, bs0, ruleExtBayes2, pUpdate, pFuse,
       matchPattern, matchArgs, mergeBindings]
-  · simp [Mettapedia.OSLF.MeTTaIL.Match.applyRuleBindings, Mettapedia.OSLF.MeTTaIL.Match.binderFree, Mettapedia.OSLF.MeTTaIL.Match.binderFreeList, Mettapedia.OSLF.MeTTaIL.Reflection.ReflectionProfile.empty,
+  · simp [Mettapedia.OSLF.MeTTaIL.Match.applyRuleBindings, Mettapedia.OSLF.MeTTaIL.Reflection.ReflectionProfile.empty,
       Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.substitutionPresentationForRule?,
       Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.reflectiveRuleForRule?,
       Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.applyBindingsForRuleUsing,
@@ -202,11 +200,9 @@ theorem plnSelector_lang_extBayesFamily (xsp ll : Pattern) :
     (initialBindings := bs0) (finalBindings := bs0) ?hr ?hmatch (.nil bs0) ?happly⟩
   · simp [plnSelectorLanguageDef]
   · simp [Mettapedia.OSLF.MeTTaIL.Reflection.ReflectionProfile.empty,
-      Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.matchingPresentationForRule?,
-      Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.reflectiveRuleForRule?,
       matchPatternForRule, bs0, ruleExtBayesFamily, pUpdate,
       pFuseFamily, matchPattern, matchArgs, mergeBindings]
-  · simp [Mettapedia.OSLF.MeTTaIL.Match.applyRuleBindings, Mettapedia.OSLF.MeTTaIL.Match.binderFree, Mettapedia.OSLF.MeTTaIL.Match.binderFreeList, Mettapedia.OSLF.MeTTaIL.Reflection.ReflectionProfile.empty,
+  · simp [Mettapedia.OSLF.MeTTaIL.Match.applyRuleBindings, Mettapedia.OSLF.MeTTaIL.Reflection.ReflectionProfile.empty,
       Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.substitutionPresentationForRule?,
       Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.reflectiveRuleForRule?,
       Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.applyBindingsForRuleUsing,
@@ -221,11 +217,9 @@ theorem plnSelector_lang_normalize (ep : Pattern) :
     (initialBindings := bs0) (finalBindings := bs0) ?hr ?hmatch (.nil bs0) ?happly⟩
   · simp [plnSelectorLanguageDef]
   · simp [Mettapedia.OSLF.MeTTaIL.Reflection.ReflectionProfile.empty,
-      Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.matchingPresentationForRule?,
-      Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.reflectiveRuleForRule?,
       matchPatternForRule, bs0, ruleNormalizeStrength, pNormalizeNZ,
       matchPattern, matchArgs, mergeBindings]
-  · simp [Mettapedia.OSLF.MeTTaIL.Match.applyRuleBindings, Mettapedia.OSLF.MeTTaIL.Match.binderFree, Mettapedia.OSLF.MeTTaIL.Match.binderFreeList, Mettapedia.OSLF.MeTTaIL.Reflection.ReflectionProfile.empty,
+  · simp [Mettapedia.OSLF.MeTTaIL.Match.applyRuleBindings, Mettapedia.OSLF.MeTTaIL.Reflection.ReflectionProfile.empty,
       Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.substitutionPresentationForRule?,
       Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.reflectiveRuleForRule?,
       Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.applyBindingsForRuleUsing,
@@ -461,7 +455,7 @@ theorem langReduces_to_reduces_exists_of_normalizeFinite
   cases hStep with
   | @rule fuel source target r bs0 bs hr hbs0 hprem hq =>
   simp only [matchPatternForRule_eq_syntactic] at hbs0
-  simp only [Mettapedia.OSLF.MeTTaIL.Match.applyRuleBindings, Mettapedia.OSLF.MeTTaIL.Match.binderFree, Mettapedia.OSLF.MeTTaIL.Match.binderFreeList, applyBindingsForRule_eq_syntactic] at hq
+  simp only [Mettapedia.OSLF.MeTTaIL.Match.applyRuleBindings, applyBindingsForRule_eq_syntactic] at hq
   have hrCases :
       r = ruleExtBayes2 ∨ r = ruleExtBayesFamily ∨ r = ruleNormalizeStrength := by
     simpa [plnSelectorLanguageDef] using hr
@@ -481,7 +475,7 @@ theorem langReduces_to_reduces_exists_of_normalizeFinite
             have hq' :
                 q = pFuse (pUpdate (encodeExpr p) (encodeExpr l))
                   (pUpdate (encodeExpr q0) (encodeExpr l)) := by
-              simpa [Mettapedia.OSLF.MeTTaIL.Match.applyRuleBindings, Mettapedia.OSLF.MeTTaIL.Match.applyBindingsScoped_zero_of_binderFree, Mettapedia.OSLF.MeTTaIL.Match.binderFree, Mettapedia.OSLF.MeTTaIL.Match.binderFreeList, ruleExtBayes2, pFuse, pUpdate, applyBindings] using hq.symm
+              simpa [Mettapedia.OSLF.MeTTaIL.Match.applyRuleBindings, Mettapedia.OSLF.MeTTaIL.Match.applyBindingsScoped_zero_of_binderFree, ruleExtBayes2, pFuse, pUpdate, applyBindings] using hq.symm
             refine ⟨.fuse (.update p l) (.update q0 l), ?_, ?_⟩
             · exact PLNSelectorExpr.Reduces.extBayes2 p q0 l
             · simpa [hq'] using
@@ -525,7 +519,7 @@ theorem langReduces_to_reduces_exists_of_normalizeFinite
             subst bs0
             have hq' :
                 q = pFuseFamily (pFMapUpdate (encodeFamily xs) (encodeExpr l)) := by
-              simpa [Mettapedia.OSLF.MeTTaIL.Match.applyRuleBindings, Mettapedia.OSLF.MeTTaIL.Match.applyBindingsScoped_zero_of_binderFree, Mettapedia.OSLF.MeTTaIL.Match.binderFree, Mettapedia.OSLF.MeTTaIL.Match.binderFreeList, ruleExtBayesFamily, pFuseFamily, pFMapUpdate, applyBindings] using hq.symm
+              simpa [Mettapedia.OSLF.MeTTaIL.Match.applyRuleBindings, Mettapedia.OSLF.MeTTaIL.Match.applyBindingsScoped_zero_of_binderFree, ruleExtBayesFamily, pFuseFamily, pFMapUpdate, applyBindings] using hq.symm
             refine ⟨.fuseFamily (xs.map (fun e => .update e l)), ?_, ?_⟩
             · exact PLNSelectorExpr.Reduces.extBayesFamily xs l
             · simpa [hq'] using
@@ -565,7 +559,7 @@ theorem langReduces_to_reduces_exists_of_normalizeFinite
             pNormalizeNZ, pFuseFamily, matchPattern, matchArgs, mergeBindings] using hbs0
         subst bs0
         have hq' : q = encodeExpr e0 := by
-          simpa [Mettapedia.OSLF.MeTTaIL.Match.applyRuleBindings, Mettapedia.OSLF.MeTTaIL.Match.applyBindingsScoped_zero_of_binderFree, Mettapedia.OSLF.MeTTaIL.Match.binderFree, Mettapedia.OSLF.MeTTaIL.Match.binderFreeList, ruleNormalizeStrength, pNormalizeNZ, applyBindings] using hq.symm
+          simpa [Mettapedia.OSLF.MeTTaIL.Match.applyRuleBindings, Mettapedia.OSLF.MeTTaIL.Match.applyBindingsScoped_zero_of_binderFree, ruleNormalizeStrength, pNormalizeNZ, applyBindings] using hq.symm
         refine ⟨e0, PLNSelectorExpr.Reduces.normalizeStrength t ht htop e0, ?_⟩
         simpa [hq'] using encodeExpr_encodes e0
     | atom _ =>
@@ -683,12 +677,15 @@ theorem selectorAtom_sound :
     simpa [selectorAtomSem, ha] using hp
   · simp [ha] at h
 
+theorem plnSelectorLanguageDef_aligned : MeTTaIL.ReferenceStep.ReferenceProfile plnSelectorLanguageDef :=
+  List.all_eq_true.mp (by decide +kernel)
+
 theorem plnSelector_checkLangUsing_sat_sound
     {relEnv : RelationEnv} {fuel : Nat} {p : Pattern} {φ : OSLFFormula}
     (hSat : checkLangUsing relEnv plnSelectorLanguageDef selectorAtomCheck fuel p φ = .sat) :
     langFormulaSemUsing relEnv plnSelectorLanguageDef
       (selectorEquationAtomSem relEnv) φ p := by
-  exact checkLangUsing_sat_sound
+  exact checkLangUsing_sat_sound plnSelectorLanguageDef_aligned
     (relEnv := relEnv) (lang := plnSelectorLanguageDef)
     (I_check := selectorAtomCheck) (I_sem := selectorEquationAtomSem relEnv)
     (h_atoms := fun a p holds =>
@@ -711,7 +708,7 @@ theorem plnSelector_checkLangUsing_sat_sound_graph
         (selectorEquationAtomSem relEnv) φ).1
         (((Mettapedia.OSLF.Framework.ToposReduction.reductionGraphUsing
           (C := C) relEnv plnSelectorLanguageDef).target.app X e).down) := by
-  exact checkLangUsing_sat_sound_graph
+  exact checkLangUsing_sat_sound_graph (aligned := plnSelectorLanguageDef_aligned)
     (C := C) (relEnv := relEnv) (lang := plnSelectorLanguageDef)
     (I_check := selectorAtomCheck) (I_sem := selectorEquationAtomSem relEnv)
     (h_atoms := fun a p holds =>

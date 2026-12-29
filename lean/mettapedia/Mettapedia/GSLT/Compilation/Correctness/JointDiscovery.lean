@@ -24,6 +24,7 @@ open IndexedOperational IndexedOperational.OperationalColimits
 open AuthoredCompilation ModuleGrammar ModuleGrammar.Notation
 open RelationReads (Use extend)
 open ConversionReads (Supply)
+open ResidualQueries.Scoped (program)
 
 variable {Context Judgment Instance Label : Type}
 variable {G : System Context Judgment Instance Label}
@@ -42,20 +43,55 @@ def run {k} (l : LanguageDef) (lib : PathsModulo.Library k)
   | .reach => boundedEndpoints edges n s
   | .modulo => (boundedEndpoints edges n s).flatMap (convert n)
 
+
+private def representatives (env : Engine.RelationEnv) (l : LanguageDef) (s : Pattern) :=
+  ConditionalSearch.presentations (program env l) [s] (CollectionSearch.instances l)
+
+private theorem converted (env : Engine.RelationEnv) (l : LanguageDef) (s x : Pattern) :
+    Enumerates (fun n => representatives env l s n x) ((equivalentSetoid env l).r x) := by
+  have found := ConditionalSearch.presentations_exact (program env l) [s] _
+    (CollectionSearch.covers l) x
+  rw [ResidualQueries.Scoped.conversion_eq] at found
+  exact ⟨fun n y h => (ConditionalExecution.conversion_iff env l .schematic x y).mp (found.sound n y h),
+    fun y h => found.complete y ((ConditionalExecution.conversion_iff env l .schematic x y).mpr h)⟩
+
+private def edges (env : Engine.RelationEnv) (l : LanguageDef) (s : Pattern) (i : Nat) (x : Pattern) :=
+  let showAt := representatives env l s
+  (showAt i x).flatMap fun a =>
+    (ScopedSearch.endpointsWith (program env l).image showAt [s] i a).flatMap (showAt i)
+
+private theorem edges_exact (env : Engine.RelationEnv) (l : LanguageDef) (s x : Pattern) :
+    Enumerates (fun n => edges env l s n x) ((ScopedContexts.source env l .equational).Step x) := by
+  have roots (a : Pattern) :
+      Enumerates (fun n => ScopedSearch.endpointsWith (program env l).image
+        (representatives env l s) [s] n a) (StepWith (declaredBoundaryPolicy env l) env l a) := by
+    have hits := ScopedSearch.endpointsWith_enumerate (converted env l s)
+      (ResidualQueries.Scoped.translate env l) [s] a
+    have eq (b : Pattern) :
+        (∃ w, ScopedContexts.converted (equivalentSetoid env l)
+          (ResidualQueries.Scoped.translate env l) a w b) ↔ StepWith (declaredBoundaryPolicy env l) env l a b := by
+      rw [ResidualQueries.Scoped.converted_eq]
+      exact CallConversion.returns_iff_step_at _ env l .schematic a b
+    exact ⟨fun n b h => (eq b).mp (hits.sound n b h), fun b h => hits.complete b ((eq b).mpr h)⟩
+  constructor
+  · intro n y h
+    obtain ⟨a,ma,cont⟩ := List.mem_flatMap.mp h
+    obtain ⟨b,mb,post⟩ := List.mem_flatMap.mp cont
+    exact ⟨a,b,(converted env l s x).sound n a ma,(roots a).sound n b mb,(converted env l s b).sound n y post⟩
+  · rintro y ⟨a,b,pre,fire,post⟩
+    obtain ⟨i,u⟩ := (converted env l s x).complete a pre
+    obtain ⟨j,v⟩ := (roots a).complete b fire
+    obtain ⟨k,w⟩ := (converted env l s b).complete y post
+    exact ⟨max (max i j) k,fun n le => List.mem_flatMap.mpr ⟨a,u n (by omega),
+      List.mem_flatMap.mpr ⟨b,v n (by omega),w n (by omega)⟩⟩⟩
+
 theorem exact_at (env : Engine.RelationEnv) (l : LanguageDef) (s : Pattern) (what : Test) :
-    Enumerates (run l (ScopedContexts.compile env l) s what)
+    Enumerates (run l (program env l) s what)
       (fun z => what.holds (ScopedContexts.source env l .equational) s z) := by
   let S := ScopedContexts.source env l .equational
-  cases what with
-  | same =>
-    exact ⟨fun _ _ h => (List.mem_singleton.mp h).symm,
-      fun _ h => ⟨0,fun _ _ => List.mem_singleton.mpr (Eq.symm h)⟩⟩
-  | equivalent => exact ConditionalSearch.representatives_exact [s] env l s
-  | contraction => exact ConditionalSearch.steps_exact [s] env l .equational s
-  | reach =>
-    have e := endpoints_enumerate (step := S.Step)
-      (next := ConditionalSearch.steps [s] env l .equational)
-      (ConditionalSearch.steps_exact [s] env l .equational) s
+  have e := endpoints_enumerate (step := S.Step) (next := edges env l s)
+    (edges_exact env l s) s
+  have reach : Enumerates (fun n => boundedEndpoints (edges env l s) n s) (S.MultiStep s) := by
     constructor
     · intro n u h
       have p := e.sound n u h
@@ -68,7 +104,22 @@ theorem exact_at (env : Engine.RelationEnv) (l : LanguageDef) (s : Pattern) (wha
       exact GSLT.MultiStep.rec (S := S)
         (motive := fun a b _ => Relation.ReflTransGen S.Step a b)
         (fun _ => .refl) (fun edge _ ih => .head edge ih) h
-  | modulo => exact ConditionalSearch.paths_exact [s] env l .equational s
+  cases what with
+  | same =>
+    exact ⟨fun _ _ h => (List.mem_singleton.mp h).symm,
+      fun _ h => ⟨0,fun _ _ => List.mem_singleton.mpr (Eq.symm h)⟩⟩
+  | equivalent => exact converted env l s s
+  | contraction => exact edges_exact env l s s
+  | reach => exact reach
+  | modulo =>
+    constructor
+    · intro n y found
+      obtain ⟨a,ma,rest⟩ := List.mem_flatMap.mp found
+      exact ⟨a,reach.sound n a ma,(converted env l s a).sound n y rest⟩
+    · rintro y ⟨a,p,post⟩
+      obtain ⟨i,u⟩ := reach.complete a p
+      obtain ⟨j,v⟩ := (converted env l s a).complete y post
+      exact ⟨max i j,fun n le => List.mem_flatMap.mpr ⟨a,u n (by omega),v n (by omega)⟩⟩
 
 variable [DecidableEq Judgment]
 variable (L : Search.Presentation G) (γ : Context)
@@ -82,7 +133,7 @@ def answers (n : Nat) : Option (List (Translation × List Use × Pattern)) :=
     ts.flatMap fun t =>
       if t.entry.language = G.language γ then
         (Search.round L n).tables.flatMap fun m =>
-          (run t.entry.language (Reply.load t.program (m γ)) s what n).map
+          (run t.entry.language (Reply.load t.entry.language t.program (m γ)) s what n).map
             fun z => (t,m γ,z)
       else []
 
@@ -94,12 +145,12 @@ theorem seen_at (t : Translation) (rows : List Use) (z : Pattern) (n : Nat) :
       (∃ ts, compileAt (G.ambient γ) text files pick n = some ts ∧ t ∈ ts) ∧
       t.entry.language = G.language γ ∧
       (∃ m ∈ (Search.round L n).tables, m γ = rows) ∧
-      z ∈ run (G.language γ) (ScopedContexts.compile (extend (G.ambient γ) rows) (G.language γ)) s what n := by
+      z ∈ run (G.language γ) (program (extend (G.ambient γ) rows) (G.language γ)) s what n := by
   have reindex (t : Translation) (ok : Issued (G.ambient γ) text files pick t)
       (eq : t.entry.language = G.language γ) (us : List Use) :
-      run t.entry.language (Reply.load t.program us) s what n =
-        run (G.language γ) (ScopedContexts.compile (extend (G.ambient γ) us) (G.language γ)) s what n := by
-    rw [((issued_iff _ _ _ _ _).mp ok).2, Reply.load_compile, eq]
+      run t.entry.language (Reply.load t.entry.language t.program us) s what n =
+        run (G.language γ) (program (extend (G.ambient γ) us) (G.language γ)) s what n := by
+    rw [program_of_issued _ _ _ _ ok, Reply.load_compile, eq]
   constructor
   · rintro ⟨output, done, present⟩
     obtain ⟨ts,atLevel,rfl⟩ := Option.map_eq_some_iff.mp done
@@ -123,7 +174,7 @@ theorem seen_at (t : Translation) (rows : List Use) (z : Pattern) (n : Nat) :
 theorem table_sound {z : Pattern} {n : Nat} {m : Search.Table Context}
     (mem : m ∈ (Search.round L n).tables)
     (found : z ∈ run (G.language γ)
-      (ScopedContexts.compile (Search.provider G m γ) (G.language γ)) s what n) :
+      (program (Search.provider G m γ) (G.language γ)) s what n) :
     ∃ rs : List (Reply G γ), Reply.rows rs = m γ ∧
         what.holds (Reply.batch rs).stage.source s z := by
   have good := Search.invariant L (D := G.established) G.valid_closed.source n
@@ -162,7 +213,7 @@ include cover
 
 theorem table_complete {z : Pattern} (valid : what.holds (G.source γ) s z) :
     ∃ m : Search.Table Context, ∃ k, ∀ n ≥ k, m ∈ (Search.round L n).tables ∧
-      z ∈ run (G.language γ) (ScopedContexts.compile (Search.provider G m γ) (G.language γ)) s what n := by
+      z ∈ run (G.language γ) (program (Search.provider G m γ) (G.language γ)) s what n := by
   have same : G.established = Search.Seen L := by
     funext j
     apply propext
@@ -201,5 +252,8 @@ theorem authored (e : Resolution) (z : Pattern) :
     obtain ⟨t,issued,rfl⟩ := (issued_entry (G.ambient γ) text files pick e).mpr read
     obtain ⟨us,k,found⟩ := complete γ text files pick s what cover issued lang h
     exact ⟨t,us,k,rfl,found k le_rfl⟩
+
+#print axioms exact_at
+#print axioms authored
 
 end Mettapedia.GSLT.Compilation.Correctness.JointDerivation.Discovery

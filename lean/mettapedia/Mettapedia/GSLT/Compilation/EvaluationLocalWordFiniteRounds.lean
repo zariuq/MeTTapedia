@@ -113,11 +113,11 @@ private theorem ground_made {cmd rs out} (step : Instruction cmd rs out) (valid 
   cases step with
   | plan | beta => exact valid
   | transfer name _ _ =>
-    change isGroundAtom (Publication.form "rule" [.symbol name,Publication.form "read" rs,Publication.form "make" [out]]) = true at valid
+    change isGroundAtom (Publication.form "transform" [.symbol name,Publication.form "read" rs,Publication.form "make" [out]]) = true at valid
     simp [Publication.form,isGroundAtom,isGroundAtom.isGroundList] at valid
     exact valid.2
   | apart name _ _ x z _ =>
-    change isGroundAtom (Publication.form "rule" [.symbol name,Publication.form "read" rs,
+    change isGroundAtom (Publication.form "transform" [.symbol name,Publication.form "read" rs,
       Publication.form "check" [Publication.form "/=" [x,z]],Publication.form "make" [out]]) = true at valid
     simp [Publication.form,isGroundAtom,isGroundAtom.isGroundList] at valid
     exact valid.2.2

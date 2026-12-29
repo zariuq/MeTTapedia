@@ -82,56 +82,6 @@ namespace AuthoredCompilation
 
 open ContextualReduction
 
-variable {env : RelationEnv} {specification : String} {input : Files String}
-  {pick : ApplicationPolicy} {t : Translation}
-
-/-- An unchanged body uses the emitted instruction itself. Resolving
-an implicit constructor specializes only that visit, by the very same
-compilation of schematic requests. -/
-def formed (t : Translation) (r : Reading t.entry.language) :
-    TypedFirings.Program t.entry.language.rewrites.length :=
-  let S := ResolvedCollections.sites t.entry.source.literals r
-  TypedFirings.Program.mk t.program.image.query S.Site S.index S.formation fun i =>
-    if S.rule i = t.entry.language.rewrites.get (S.index i) then
-      t.program.image.rules.get (S.index i)
-    else ScopedPremiseCorrespondence.RequestInputs.encode .schematic (S.rule i)
-
-theorem body_eq (issued : Issued env specification input pick t)
-    (r : Reading t.entry.language) :
-    (formed t r).code =
-      (compile env (ResolvedCollections.sites t.entry.source.literals r)).code := by
-  funext i
-  unfold formed
-  dsimp only
-  split
-  · rename_i h
-    rw [(sites _ _ _ _ issued).1]
-    exact congrArg (ScopedPremiseCorrespondence.RequestInputs.encode .schematic) h.symm
-  · rfl
-
-theorem formed_eq (issued : Issued env specification input pick t)
-    (r : Reading t.entry.language) :
-    formed t r = compile env (ResolvedCollections.sites t.entry.source.literals r) := by
-  have body := body_eq issued r
-  change TypedFirings.Program.mk _ _ _ _ (formed t r).code = _
-  rw [body,((issued_iff _ _ _ _ _).mp issued).2]
-  rfl
-
-theorem formed_iff (issued : Issued env specification input pick t)
-    (r : Reading t.entry.language) (j : Judgment) (s : Pattern) (w : Witness) (u : Pattern)
-    (data : List (ResolvedCollections.Offer t.entry.source.literals r)) :
-    (∃ ys : List (ResolvedCollections.Visit t.entry.source.literals r),
-      Fires (formed t r) (typing t.entry.language j.free) j.ambient j.input j.output s w u ys ∧
-      ys.map ResolvedCollections.Visit.offer = data) ↔
-    ∃ k, (ResolvedCollections.verify t.entry.source.literals r env
-      (OpenTypingSearch.typed t.entry.language j.free) j.ambient j.input j.output
-      s w u data).run k = true := by
-  change (∃ ys : List (ResolvedCollections.Visit t.entry.source.literals r),
-    Fires (TypedFirings.Program.mk _ _ _ _ (formed t r).code) (typing t.entry.language j.free)
-      j.ambient j.input j.output s w u ys ∧ ys.map ResolvedCollections.Visit.offer = data) ↔ _
-  rw [body_eq issued,((issued_iff _ _ _ _ _).mp issued).2]
-  exact (ResolvedCollections.verify_iff _ _ env (OpenTypingSearch.typed t.entry.language j.free) ..).symm
-
 /-- The selected theory provides one signature and one source ordinal
 per rule. Resolution of a use can depend on the chosen operation even
 when there is no single binding analysis of the unqualified body. -/
@@ -274,7 +224,6 @@ theorem typed_from_source (env : RelationEnv) (specification : String)
 #print axioms Family.rewrite_operation
 #print axioms Family.origins
 #print axioms Family.replay_iff
-#print axioms formed_iff
 #print axioms typed_from_source
 
 end AuthoredCompilation

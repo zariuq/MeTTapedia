@@ -9,12 +9,14 @@ public import Mettapedia.GSLT.Corpus.CCS
 `recognize` reads a language definition and either accepts it as a soup presentation (`Shape`) or refuses it
 with a reason (`Refusal`). It reads only the presentation.
 
-* **The bag.** Exactly one constructor is a bag of its own sort that flattens and has a unit (`bagOf?`): parallel
-  composition. Its sort is the soup sort.
+* **The bag.** Exactly one constructor is a bag of its own sort, written as a plain collection, that flattens and has a
+  unit (`bagOf?`): parallel composition. Its sort is the soup sort. No other constructor of this sort is a plain bag or
+  has laws of its own (`Refusal.otherCollection`).
 * **The rewrites.** Each rewrite is the bag's congruence (`if S ~> T then {S, ...rest} ~> {T, ...rest}`), which
   the step absorbs as the frame of a firing, or a reaction: premise-free, its left side a bag of members with a
-  rest that its right side keeps (`{m₁, …, mₖ, ...rest} ~> {n₁, …, ...rest}`). A premise-free rewrite of one
-  member at the soup sort is a reaction with one member when the bag's congruence is present.
+  rest that its right side keeps (`{m₁, …, mₖ, ...rest} ~> {n₁, …, ...rest}`). The rest is only handed on: no member
+  mentions it (`Refusal.readsRest`). A premise-free rewrite of one member at the soup sort is a reaction with one
+  member when the bag's congruence is present.
 * **The members are patterns** (`walkMember`): unknowns, bound variables, and formers of the presentation, an
   abstraction where the former binds. A member that matches inside a collection, modulo that collection's laws,
   is refused (`Refusal.matchedInside`).
@@ -22,13 +24,18 @@ with a reason (`Refusal`). It reads only the presentation.
   (`Refusal.takesNonMember`). No instance of it is a member of a soup, so the reaction never fires in the soup
   semantics and the presentation without it has the same meaning; its compiled rule fires at an unheated bag or at
   the unit, and with the rule a presentation can fail to be hosted (`Witness.takesUnit_not_hosted`,
-  `Witness.takesEmptyBag_not_hosted`).
+  `Witness.takesEmptyBag_not_hosted`). A bare unknown is refused too (`Refusal.takesUnknown`): in the definition it
+  also takes a whole composition, and none, while a soup holds members only.
+* **No equation makes or removes a composition** (`betweenAtoms`, `Refusal.composes`): at the soup sort both sides of an
+  equation begin with a constructor other than the unit. An equation such as `!P = {P | !P}` is refused.
 * **Every equation that is not a bag law has principal matching.** No former inside a member has the sort of an
   equation (`Refusal.notPrincipal`): at that sort every member has an unknown or a bound variable, which the
   knowledge solves by the atom's own subterm. An unknown shared by two members is outside binders, at a sort whose
   equality the knowledge decides: a sort of an equation (closed terms modulo the equations), or a sort whose terms
   hold no bag (`Refusal.sharedUndecided`). The criterion is sufficient: it reads sorts, not the equations' shapes.
 * **Twins** (`retraction?`): an equation `quote (drop N) = N` pairs a quote and a drop.
+
+With these checks the soup semantics is the semantics of the definition itself (`OwnSteps`).
 
 **Controls.**
 * The paper's reflective calculus (`Corpus.rho`) is accepted (`rho_accepted`).
@@ -79,6 +86,14 @@ inductive Refusal where
   | sharedUndecided (rule unknown : String)
   /-- A member a reaction takes is headed by the bag or by its unit: no instance of it is a member of a soup. -/
   | takesNonMember (rule head : String)
+  /-- A reaction takes a bare unknown, which in the definition also stands for a whole composition, and for none. -/
+  | takesUnknown (rule unknown : String)
+  /-- A member of a reaction mentions the rest, which a reaction only hands on. -/
+  | readsRest (rule rest : String)
+  /-- Another constructor of the soup sort is a plain bag, or a collection with laws of its own. -/
+  | otherCollection (label : String)
+  /-- An equation at the soup sort makes or removes a composition, or has a side that is a bare unknown. -/
+  | composes (equation : String)
 deriving DecidableEq, Repr
 
 /-- A reaction: the members it takes and makes, and the rest it keeps (`none` for a rewrite of one member). -/
@@ -148,15 +163,23 @@ variable (L : LanguageDef)
 /-- The constructor with a label. -/
 def ctor? (label : String) : Option GrammarRule := L.terms.find? fun g => g.label == label
 
-/-- A constructor that is a bag of its own sort, flattening, with a nullary unit of that sort:
-`(sort, bag, unit)`. -/
+/-- A constructor that is a bag of its own sort, written as a plain collection, flattening, with a nullary unit of that
+sort: `(sort, bag, unit)`. -/
 def bagOf? (g : GrammarRule) : Option (String × String × String) :=
-  match g.params, g.algebra? with
-  | [.simple _ (.collection .hashBag (.base s))], some ⟨true, some u⟩ =>
+  match g.params, g.algebra?, g.collectionRepresentation with
+  | [.simple _ (.collection .hashBag (.base s))], some ⟨true, some u⟩, .bare =>
       if s == g.category && L.terms.any (fun h => h.label == u && h.category == s && h.params.isEmpty) then
         some (s, g.label, u)
       else none
-  | _, _ => none
+  | _, _, _ => none
+
+/-- **Another collection of the soup sort**: a constructor of this sort, other than the bag, that is a plain bag or has
+laws of its own. -/
+def otherCollection? (soupSort bag unit : String) : Option String :=
+  (L.terms.find? fun g => g.category == soupSort && bagOf? L g != some (soupSort, bag, unit) &&
+    (g.algebra?.isSome || match g.bareParams with
+      | [.simple _ (.collection .hashBag _)] => true
+      | _ => false)).map (·.label)
 
 variable (bag rule : String)
 
@@ -217,7 +240,7 @@ def classify (r : RewriteRule) : RewriteKind :=
   match r.premises, r.left, r.right with
   | [.congruence (.fvar a) (.fvar b)], .collection .hashBag [.fvar a'] (some x),
       .collection .hashBag [.fvar b'] (some y) =>
-      if a == a' && b == b' && x == y && a != b then .congruence else .other
+      if a == a' && b == b' && x == y && a != b && a != x && b != x then .congruence else .other
   | [], .collection .hashBag take (some x), .collection .hashBag make (some y) =>
       if x == y && !take.isEmpty then .reaction take make (some x) else .other
   | [], .apply c args, right =>
@@ -232,9 +255,10 @@ def firstError : List (Except Refusal Unit) → Except Refusal Unit
 
 /-- **A taken member is not headed by the bag or its unit.** The bag and the unit are never members of a soup, so
 a reaction that takes one never fires in the soup semantics, while its compiled rule fires at the occurrence of an
-unheated bag or of the unit. -/
+unheated bag or of the unit. Nor is it a bare unknown, which stands for a composition as well. -/
 def takenHead (bag unit rule : String) : Pattern → Except Refusal Unit
   | .apply c _ => if c == bag || c == unit then .error (.takesNonMember rule c) else .ok ()
+  | .fvar x => .error (.takesUnknown rule x)
   | _ => .ok ()
 
 /-- The occurrences of a reaction's members, or why one is not a member. -/
@@ -252,6 +276,10 @@ def unknownsOf (occurrences : List Occurrence) : List String :=
     | .unknown x _ _ => some x
     | .former _ _ => none
 
+/-- The rest, if a member mentions it. -/
+def restRead? (take make : List Pattern) (rest : Option String) : Option String :=
+  rest.filter fun x => (take ++ make).any fun p => p.freeFvarNames.contains x
+
 /-- **Read a rewrite as a reaction**, with the occurrences of its members. -/
 def reactionOf (bag unit : String) (congruent : Bool) (r : RewriteRule) :
     Except Refusal (Option (ReactionShape × List Occurrence)) :=
@@ -261,13 +289,15 @@ def reactionOf (bag unit : String) (congruent : Bool) (r : RewriteRule) :
   | .reaction take make rest =>
       if rest.isNone && !congruent then .error (.rootWithoutCongruence r.name)
       else
-        match memberOccurrences L soupSort bag unit r.name take with
-        | .error e => .error e
-        | .ok occurrences =>
-            match (make.flatMap Pattern.freeFvarNames).find? fun x =>
-                !(unknownsOf occurrences).contains x && rest != some x with
-            | some x => .error (.unboundMade r.name x)
-            | none => .ok (some (⟨r.name, take, make, rest⟩, occurrences))
+        match restRead? take make rest with
+        | some x => .error (.readsRest r.name x)
+        | none =>
+            match memberOccurrences L soupSort bag unit r.name take with
+            | .error e => .error e
+            | .ok occurrences =>
+                match (make.flatMap Pattern.freeFvarNames).find? fun x => !(unknownsOf occurrences).contains x with
+                | some x => .error (.unboundMade r.name x)
+                | none => .ok (some (⟨r.name, take, make, rest⟩, occurrences))
 
 end Rewrites
 
@@ -286,6 +316,22 @@ def equationSort (e : Equation) : Option String :=
       | some (.base s) => some s
       | _ => none
   | _ => none
+
+/-- **A side of an equation is an atom, or it stands at another sort**: it begins with a constructor other than the
+unit, or it is a variable of another sort, or a collection that no constructor of the sort takes as it is. -/
+def atomic (sort unit : String) (e : Equation) : Pattern → Bool
+  | .apply label _ => label != unit
+  | .fvar name => e.typeContext.all fun entry => entry.1 != name || entry.2 != .base sort
+  | .collection kind _ _ => L.terms.all fun g => g.category != sort || match g.bareParams with
+      | [.simple _ (.collection other _)] => other != kind
+      | _ => true
+  | .subst _ _ => false
+  | _ => true
+
+/-- **An equation between atoms, or at another sort.** It may have conditions, rests of collections, variables that move
+across binders, and variables on one side only. -/
+def betweenAtoms (sort unit : String) (e : Equation) : Bool :=
+  atomic L sort unit e e.left && atomic L sort unit e e.right
 
 /-- An equation `quote (drop N) = N` pairs a quote and a drop. -/
 def retraction? (e : Equation) : Option TwinPair :=
@@ -327,33 +373,39 @@ def recognize (L : LanguageDef) : Except Refusal Shape :=
   match L.terms.filterMap (bagOf? L) with
   | [] => .error .noBag
   | [(soupSort, bag, unit)] =>
-      let congruent := L.rewrites.any fun r => classify L soupSort r == .congruence
-      match L.rewrites.mapM (reactionOf L soupSort bag unit congruent) with
-      | .error e => .error e
-      | .ok read =>
-          let reactions := read.filterMap id
-          let congruences := (L.rewrites.filter fun r => classify L soupSort r == .congruence).map (·.name)
-          let sorted := L.equations.map fun e => (e, equationSort L e)
-          match sorted.find? (fun p => p.2.isNone) with
-          | some (e, _) => .error (.unsorted e.name)
-          | none =>
-              let equations := sorted.filterMap fun p => p.2.map (p.1.name, ·)
-              let equationSorts := equations.map (·.2)
-              let principal := equations.flatMap fun (name, s) => reactions.map fun (r, occurrences) =>
-                if occurrences.any (fun | .former _ s' => s' == s | .unknown _ _ _ => false) then
-                  (.error (.notPrincipal name r.rule) : Except Refusal Unit)
-                else .ok ()
-              let shared := reactions.flatMap fun (r, occurrences) =>
-                (unknownsOf occurrences).map fun x =>
-                  if (unknownsOf occurrences).count x ≥ 2 &&
-                      !decided L soupSort equationSorts occurrences x then
-                    (.error (.sharedUndecided r.rule x) : Except Refusal Unit)
-                  else .ok ()
-              match firstError (principal ++ shared) with
-              | .error e => .error e
-              | .ok () =>
-                  .ok ⟨soupSort, bag, unit, reactions.map (·.1), congruences, equations,
-                    L.equations.filterMap (retraction? L)⟩
+      match otherCollection? L soupSort bag unit with
+      | some label => .error (.otherCollection label)
+      | none =>
+          let congruent := L.rewrites.any fun r => classify L soupSort r == .congruence
+          match L.rewrites.mapM (reactionOf L soupSort bag unit congruent) with
+          | .error e => .error e
+          | .ok read =>
+              let reactions := read.filterMap id
+              let congruences := (L.rewrites.filter fun r => classify L soupSort r == .congruence).map (·.name)
+              let sorted := L.equations.map fun e => (e, equationSort L e)
+              match sorted.find? (fun p => p.2.isNone) with
+              | some (e, _) => .error (.unsorted e.name)
+              | none =>
+                  match L.equations.find? fun e => !betweenAtoms L soupSort unit e with
+                  | some e => .error (.composes e.name)
+                  | none =>
+                      let equations := sorted.filterMap fun p => p.2.map (p.1.name, ·)
+                      let equationSorts := equations.map (·.2)
+                      let principal := equations.flatMap fun (name, s) => reactions.map fun (r, occurrences) =>
+                        if occurrences.any (fun | .former _ s' => s' == s | .unknown _ _ _ => false) then
+                          (.error (.notPrincipal name r.rule) : Except Refusal Unit)
+                        else .ok ()
+                      let shared := reactions.flatMap fun (r, occurrences) =>
+                        (unknownsOf occurrences).map fun x =>
+                          if (unknownsOf occurrences).count x ≥ 2 &&
+                              !decided L soupSort equationSorts occurrences x then
+                            (.error (.sharedUndecided r.rule x) : Except Refusal Unit)
+                          else .ok ()
+                      match firstError (principal ++ shared) with
+                      | .error e => .error e
+                      | .ok () =>
+                          .ok ⟨soupSort, bag, unit, reactions.map (·.1), congruences, equations,
+                            L.equations.filterMap (retraction? L)⟩
   | bags => .error (.severalBags (bags.map (·.2.1)))
 
 /-- The verdict on a presentation. -/

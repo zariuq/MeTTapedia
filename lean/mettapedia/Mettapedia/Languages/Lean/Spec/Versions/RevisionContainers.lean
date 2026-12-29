@@ -67,7 +67,7 @@ def stages (t : Theory) (headers : Theory) (eqL : List Equation)
     (s : DefinitionSafety) (prior : List Request) (fuel : Nat) (d : InductDecl) : Bool :=
   match Nested.stagedClaims (present t eqL s prior) (prior.map Request.d)
       (sortOf false t.guard t.visible eqL s fuel)
-      (sortOf false headers.guard headers.visible eqL s fuel) d with
+      (fieldOracle false headers.guard headers.visible eqL s fuel) d with
   | .ok (xs,ys) =>
     xs.all (Check.checkClaim false t.guard t.visible eqL s fuel) &&
     ys.all (Check.checkClaim false headers.guard headers.visible eqL s fuel)

@@ -1,6 +1,7 @@
 module
 
 public import Mettapedia.OSLF.Framework.ObserverExtension
+public import Mettapedia.OSLF.MeTTaIL.ScopedReductionClosedSubsystem
 public import Mettapedia.OSLF.Framework.KSUnificationSketch
 
 /-!
@@ -41,14 +42,15 @@ namespace Mettapedia.OSLF.Framework.ObserverBisimilarity
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Engine
-open Mettapedia.OSLF.MeTTaIL.ContextualStep
+open Mettapedia.OSLF.MeTTaIL.ContextualStep (CallsWithin HasOperationHead BasePremiseEvaluator engineBasePremises)
+open Mettapedia.OSLF.MeTTaIL.ScopedReduction (rewriteAt)
 open Mettapedia.OSLF.Formula
 open Mettapedia.OSLF.Framework.ObserverExtension
 open Mettapedia.OSLF.Framework.KSUnificationSketch
 
 /-! ## The setting -/
 
-/-- Everything `rewriteAt_eq_of_authored_head` asks for, bundled: a
+/-- Everything `scoped_rewriteAt_eq_of_authored_head` asks for, bundled: a
 presentation, an instrument set, the authored vocabulary the fragment is headed
 by, and the two conditions — the instruments' administrative vocabulary is
 fresh, and the authored rules call only within the vocabulary. -/
@@ -86,6 +88,31 @@ def instrumentedStep (setting : Setting) (base : BasePremiseEvaluator) (fuel : N
 
 /-! ## The relations agree -/
 
+/-- Every adjoined rule is matched by capture on its left side. The
+authored rules may still have nontrivial scope declarations. -/
+theorem instrument_left_by_capture {declaration : GrammarRule} {cut : CollType} {rule : RewriteRule}
+    (member : rule ∈ instrumentRules cut declaration) :
+    MeTTaIL.ReferenceStep.leftByCapture rule = true := by
+  rcases instrumentRules_cases cut member with rfl | rfl | ⟨_,_,rfl⟩ <;>
+    apply MeTTaIL.ReferenceStep.leftByCapture_of_binderFree rfl <;>
+    simp [openingRule, buildRule, projectionRule, MeTTaIL.Match.binderFree,
+      MeTTaIL.Match.binderFreeList, binderFreeList_argPatterns]
+
+/-- Adding instruments cannot change the ordered scoped alternatives of a
+call in the closed authored fragment. -/
+theorem scoped_rewriteAt_eq_of_authored_head (setting : Setting)
+    (base₁ base₂ : BasePremiseEvaluator) (fuel : Nat)
+    {source : Pattern} (head : HasOperationHead setting.names source) :
+    rewriteAt base₁ setting.lang fuel source =
+      rewriteAt base₂ (observerExtension setting.lang setting.cut setting.opened) fuel source := by
+  refine MeTTaIL.ScopedReduction.rewriteAt_closed_extension setting.names _ _
+    ((openedRules setting.lang setting.opened).flatMap (instrumentRules setting.cut))
+    base₁ base₂ rfl setting.callsWithin ?_ fuel source head
+  intro term headed rule member
+  obtain ⟨_,_,inside⟩ := List.mem_flatMap.mp member
+  rw [MeTTaIL.ReferenceStep.matchRule_eq_matchPattern (instrument_left_by_capture inside)]
+  exact matchPattern_adjoined_eq_nil _ _ _ setting.namesAuthored setting.fresh headed member
+
 /-- **The two step relations are the same relation on authored-headed terms.**
 Not an inclusion in one direction: the successor lists are equal, so the
 relations are. -/
@@ -94,8 +121,7 @@ theorem steps_agree (setting : Setting) (base₁ base₂ : BasePremiseEvaluator)
     authoredStep setting base₁ fuel source target ↔
       instrumentedStep setting base₂ fuel source target := by
   unfold authoredStep instrumentedStep computedStep
-  rw [rewriteAt_eq_of_authored_head setting.lang setting.cut setting.opened
-    setting.namesAuthored setting.fresh setting.callsWithin base₁ base₂ fuel head]
+  rw [scoped_rewriteAt_eq_of_authored_head setting base₁ base₂ fuel head]
 
 /-! ## A fragment on which two relations agree
 

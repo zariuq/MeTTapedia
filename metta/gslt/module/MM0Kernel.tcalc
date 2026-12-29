@@ -54,7 +54,7 @@
 ; command reaches a full monotone fixpoint without self-re-triggering.
 ; =============================================================================
 
-(store set)
+(space set)
 (native-binder lam)
 (prefix "mm0p_")
 

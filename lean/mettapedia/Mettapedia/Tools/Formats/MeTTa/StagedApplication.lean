@@ -19,7 +19,7 @@ open Mettapedia.Validation.MeTTa.Relay.StagedApplication
 open NaturalTerms NativeSyntax
 
 def source (fuel : Nat) (t : J) : Option Closed := do
-  decode 0 (← readTerm fuel t)
+  decode 0 (← readTerm .literal fuel t)
 
 def readPlan : Nat → J → Option (Plan Tower.Head 0 × J)
   | 0,_ => none

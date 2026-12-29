@@ -1,6 +1,7 @@
 module
 
 public import Mettapedia.Logic.TierZero.Certification.Systems.LeanConversion.Spine
+public import Mettapedia.Languages.Lean.Spec.Versions.DependentSpine
 public import Mettapedia.Languages.Lean.Spec.Versions.RevisionK
 public import Mettapedia.Languages.Lean.Spec.Versions.RecursorObservation
 public import Mettapedia.Languages.Lean.Spec.Versions.ConversionReuse
@@ -49,11 +50,8 @@ local notation "D" => Revision.Derives t U s
 Changing a type along the spine requires revised evidence as well. -/
 theorem application {A T f g : Expr} {xs ys : List Expr}
     (fn : D Γ f g A) (args : ApplicationSpine (D Γ) A xs ys T) :
-    D Γ (f.appN xs) (g.appN ys) T := by
-  induction args generalizing f g with
-  | nil => exact fn
-  | arg a _ ih => exact ih (.appDF fn a)
-  | convert c _ ih => exact ih (.defeqDF c fn)
+    D Γ (f.appN xs) (g.appN ys) T :=
+  fn.spine args
 
 /-- A proposal of the common checker, or component comparisons with
 their original contexts and dependent types. -/
@@ -120,13 +118,12 @@ theorem head {b : Bool} {x y A : Expr} (h : Head t U s Γ b x y A) : D Γ x y A 
 /-- The expanded term has to type at the same family, including its
 parameters. Only a declared eta family permits the operation. -/
 inductive Record : Expr → Expr → Expr → Prop where
-  | expand {tn indU nP nN allNms isRefl uInd ctorNm ctorU nF uCtor e} {ls : List VLevel} {params : List Expr}
-      {ΓT ΔC : List Expr} {lT : VLevel} {BC : Expr} :
+  | expand {tn indU T nP nN allNms isRefl uInd ctorNm ctorU nF uCtor e} {ls : List VLevel} {params : List Expr}
+      {ΔC : List Expr} {BC : Expr} :
       t.allow Features.eta tn →
-      t.visible.lookup tn = some (.inductInfo tn indU (Expr.forallTel ΓT (.sort lT)) nP 0 nN allNms
-        [ctorNm] false isRefl uInd) →
+      t.visible.lookup tn = some (.inductInfo tn indU T nP 0 nN allNms [ctorNm] false isRefl uInd) →
       t.visible.lookup ctorNm = some (.ctorInfo ctorNm ctorU (Expr.forallTel ΔC BC) tn 0 nP nF uCtor) →
-      ΓT.length = nP → ΔC.length = nP + nF → ls.length = indU → params.length = nP →
+      ΔC.length = nP + nF → ls.length = indU → params.length = nP →
       D Γ e e ((Expr.const tn ls).appN params) →
       D Γ ((Expr.const ctorNm ls).appN (params ++ (List.range nF).map (fun j => Expr.proj tn j e)))
           ((Expr.const ctorNm ls).appN (params ++ (List.range nF).map (fun j => Expr.proj tn j e)))
@@ -150,7 +147,7 @@ theorem legal : Laws (operations t U s Γ) where
   record := by
     intro x y T h
     cases h with
-    | expand a b c d e f g h i => exact .structEta a b c d e f g h i
+    | expand a b c d e f g h => exact .structEta a b c d e f g h
   head := head t U s Γ
   change := by
     rintro x y a b (rfl | ⟨u,h⟩) eq

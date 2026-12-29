@@ -1,6 +1,6 @@
 module
 
-public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBinding
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualContinuation
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFreshening
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameControls
 public import Mettapedia.OSLF.Syntax.BindingSignatureABT
@@ -41,6 +41,35 @@ def gCall {Γ : Ctx base} (first second : Term extended Γ ()) : Term extended �
 
 def body : Term extended [(), ()] () :=
   pair (.var .zero) (gCall (.var (.succ .zero)) (.var .zero))
+
+/-- The active field and the continuation use the same unresolved g,
+in opposite orders. Solving for f leaves precisely the equation on g. -/
+theorem shared_continuation :
+    ContextualResidual.Reduction
+      [(observe (pair (generator declaration gId) (generator declaration fId)),
+        observe (pair (.var .zero) body))]
+      (answer fId body)
+      [(observe (generator declaration gId),
+        observe (.var .zero : Term extended [(), ()] ()))] :=
+  ContextualContinuation.separate (d := declaration) (p := ()) (r := ()) fId .pair rfl
+    (generator declaration gId) (.var .zero) body (by decide) (by decide) (by decide) .here
+
+/-- Under two binders the first field alone accepts the inner variable.
+Requiring that same slot to denote the outer one as well has no solution. -/
+theorem repeated_continuation :
+    let inner : Term extended [(), ()] () := .var .zero
+    let outer : Term extended [(), ()] () := .var (.succ .zero)
+    let k := generator declaration fId
+    ContextualResidual.Models (answer fId inner)
+      [(observe k, observe inner)] ∧
+    ∀ {U : Type} {t : U → MetaArity base} (ρ : Assignment declaration t),
+      ¬ ContextualResidual.Models ρ
+        [(observe (pair k k), observe (pair inner outer))] := by
+  refine ContextualContinuation.repeated (d := declaration) (r := ()) fId .pair rfl
+    (.var .zero) (.var (.succ .zero)) (by decide) ?_
+  intro U t ρ same
+  simp only [instantiate] at same
+  cases Term.var.inj same
 
 theorem binding_with_unresolved_hole_is_principal :
     (ContextualFamilies.action declaration [(), ()] ()).Principal

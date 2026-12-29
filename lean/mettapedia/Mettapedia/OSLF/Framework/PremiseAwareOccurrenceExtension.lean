@@ -23,7 +23,8 @@ namespace Mettapedia.OSLF.Framework.PremiseAwareOccurrenceExtension
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Engine
-open Mettapedia.OSLF.MeTTaIL.ContextualStep
+open Mettapedia.OSLF.MeTTaIL.ContextualStep (BasePremiseEvaluator engineBasePremises)
+open Mettapedia.OSLF.MeTTaIL.ScopedReduction (applyRuleUsing rewriteAt)
 open Mettapedia.OSLF.Framework.WeightedOccurrence
 open Mettapedia.OSLF.Framework.PremiseAwareOccurrence
 

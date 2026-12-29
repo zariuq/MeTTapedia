@@ -236,6 +236,67 @@ The statements have limits.
   about the number of steps. For a single action see
   [StepQuestions](Families/StepQuestions.lean).
 
+## What is proved for each kind of question
+
+Besides a derivation one can ask for a path, for a single step, whether two
+points are equal or different, whether anything else can happen, for a modal
+formula, and whether two points behave alike. For each of them the tables give
+the theorem, what it assumes, and what the compiler accepts although it does
+not meet the assumption. There the compiler leaves the question open.
+
+**One definition.** The theorems compare the definition with the runs of its
+compiled program.
+
+| Question | Theorem | Assumes | Accepted, but not covered |
+| --- | --- | --- | --- |
+| A step, a run of steps, an equation | `Program.observed`, `Program.verifies` in [ContextualObservations](ContextualObservations.lean) | Nothing | Nothing |
+| A path | `Program.reaches_iff`, `Program.joins_iff` in [PathSearch](Interpretations/PathSearch.lean) | Nothing | Nothing |
+| These are all steps from a point, or there is none | `step_listed`, `no_step` in [ConstructorLaws/Definitions](../../LanguageDef/ConstructorLaws/Definitions.lean) for the steps of the definition itself. `Program.coverage_of_finished` in [FinishedSearch](Execution/FinishedSearch.lean) for the claims of its program. | Each equation says that one constructor cancels another, the collections have the declared laws, and a condition asks for a step of what stands inside the left side (`Laws.check`). Then a finite list has all steps: put the term in its canonical form, and try each rewrite at the whole term and at the parts of a collection that it needs (`Laws.steps`). For the program: a search that has come to its end. | Other equations. If they make a term equal to finitely many others, the lists of all of them are complete (`class_listed`). If to infinitely many, a search that stops has shown nothing (`late` in [EndlessClasses](../../LanguageDef/ConstructorLaws/EndlessClasses.lean)), and for some definitions no algorithm decides it (`stepModulo_not_decidable` in [UndecidableEquivalence](../../../Languages/PartrecMachine/UndecidableEquivalence.lean)). A point whose steps have infinitely many different ends has no finite list (`finite_iff` in [FiniteCoverage](Observations/FiniteCoverage.lean)). |
+| Two points are different | `Program.different_of_finished` in [FinishedSearch](Execution/FinishedSearch.lean), `ContextualInvariant.no_equiv` in [SuccessorCoverage](Observations/SuccessorCoverage.lean), `canonical_of_equal` in [ConstructorLaws/Definitions](../../LanguageDef/ConstructorLaws/Definitions.lean) | A search that has come to its end, or a set of points that no equation leaves, or, if each equation only cancels a constructor, two different canonical forms | Two points for which none of these is found |
+| A modal formula | `Program.modalities` in [ContextualObservationReceipts](ContextualObservationReceipts.lean), `Modal.Question.meaning` in [ModalQuestions](Families/ModalQuestions.lean) | Nothing | For the meaning nothing. Evidence for both answers to every formula exists exactly if the steps from each point have finitely many ends up to the equations (`Tests.signed_iff`). |
+| Behaviour | `Program.behavior` in [ContextualObservationReceipts](ContextualObservationReceipts.lean) | Nothing | Nothing |
+| All of these with `not J(a)` | `Program.run_graph`, `Program.observed_with_not` in [StepsWithNot](Observations/StepsWithNot.lean) | No name leads back to itself through `not` | Nothing. A definition with such a circle is refused. |
+
+**A growing family.** Each accepted arrow has an image for every inference and
+every rewrite. It sends a step to a path, which can be empty.
+
+| Question | Theorem | Assumes | Accepted, but not covered |
+| --- | --- | --- | --- |
+| A path, an equation | `Family.common_stage` in [FamilyMovements](Observations/FamilyMovements.lean), `discover_iff` and `execute_paths` in [FamilySearch](Observations/FamilySearch.lean) | Nothing | Nothing |
+| A step | `Family.common_stage`, `execute_at_once` | Each arrow sends a step to a step. | An arrow that replaces a rewrite by nothing or by several steps. The step can be lost (`obstruction_erased_step` and `obstruction_expanded_step` in [DeclaredModalTransport](Observations/DeclaredModalTransport.lean)). |
+| These are all steps from a point | `answers_iff`, `coveredAt_of_arrows` in [LaterStages](Observations/LaterStages.lean) | No later stage adds a step from this point, up to equations that may come later still. This is also necessary. | An arrow that adds a rewrite or an equation (`PointControls.new_result` in [OperationalColimitPoints](../../Core/OperationalColimitPoints.lean)) |
+| Two points are different | `distinct_iff` in [LaterStages](Observations/LaterStages.lean) | No later stage identifies them. This is also necessary. | An arrow that identifies two constants or adds an equation (`PointControls.late_equal` in [OperationalColimitPoints](../../Core/OperationalColimitPoints.lean)) |
+| A modal formula | `modal_at`, `boxes_iff` in [LaterStages](Observations/LaterStages.lean) | For `◇` the same as for a step, for `□` and a negated `◇` as for all steps, for a negated point as for two different points. Only the points count that the formula visits. | As in these three lines |
+| A modal formula without negation and `□`, with `◇` for "some path leads to" | `Family.possible_by_paths` in [LaterStages](Observations/LaterStages.lean) | Nothing | Nothing |
+| Behaviour | `behaviour_at` in [LaterStages](Observations/LaterStages.lean) | A region that no step leaves and to which no later stage adds a step | As for all steps |
+| Two points that behave alike keep doing so along an arrow | `keeps_iff`, `keeps_of_covers` in [AlikeAlongArrows](Observations/AlikeAlongArrows.lean) | Each new step from the image of one of them is answered by a step from the image of the other, and the ends behave alike. This is also necessary. An arrow that covers the steps has no new ones. If the constructor of a point decides how it behaves, a finite test of the constructors decides it (`Interpretation.check_iff` in [BehavioralFamilies](BehavioralFamilies.lean)). | In general no test decides it (`no_test`). The same arrow can keep it into one receiver and not into another one (`Controls.same_arrow`). |
+| All of these at a last stage | `tests_at_tip`, `formulas_at_tip`, `behaviour_at_tip` in [LaterStages](Observations/LaterStages.lean) | The cone has a tip and no arrow leaves it. For single steps, each arrow sends a step to a step. | A family without a last stage |
+| All of these with `not J(a)` | `common_stage_with_not` in [StepsWithNot](Observations/StepsWithNot.lean) | The arrows also carry the claims `not J(a)` that hold. | Nothing. The compiler leaves each arrow out of a definition with `not` open. |
+
+**Two ways to a proof at the receiver.**
+
+| | Theorem | Assumes |
+| --- | --- | --- |
+| Carry a given proof | `accepts_carried` and `has_images_iff` in [GivenProofs](Execution/GivenProofs.lean), `Projection.given_evidence` there for steps, runs and equations. For a table that grows see [ProofTransport](Execution/ProofTransport.lean). | Each inference that this proof uses has an image, at the claims where it is used. The lines keep their order. Images for other inferences are not needed. |
+| Find a new proof | `carry` in [ContextualInd](ContextualInd.lean) and in [TransportPrograms](Families/TransportPrograms.lean), `Change.discover` in [FamilyReindexing](Observations/FamilyReindexing.lean) | Every inference has an image, as for each accepted arrow. This says nothing about the given proof. |
+
+If a given proof cannot be carried, the claim can still have another proof
+(`Controls.other_proof`).
+
+**A recorded answer to a modal question** names the steps, the differences and
+the lists of steps on which it rests. It arrives at the receiver exactly when
+each of them holds there (`arrives_iff` in
+[RecordedAnswers](Observations/RecordedAnswers.lean)). The question itself can
+be asked again at the receiver, and its answer there does not depend on the
+record.
+
+| What the map does | The record arrives | The question at the receiver |
+| --- | --- | --- |
+| It identifies the ends of a step. | Exactly if the receiver has a step from this point to itself (`erased_iff`) | `◇ φ` is open. The record shows `φ` at the point itself. |
+| It replaces a step by a path of several steps. | Exactly if the receiver also has the direct step | `◇ ⊤` stays true (`some_step`). `φ` holds after the whole path (`after_steps`), and `◇ φ` is open. |
+| It identifies two points that a formula or an inference tells apart. | Never (`difference_lost`, `condition_lost`) | Open |
+| The receiver has further steps. | Exactly if each of them ends at the image of a recorded one | `□ φ` holds exactly if `φ` holds after the further steps (`box_remaining`), when the record shows it after the others. `□ ⊤` stays true. |
+
 ## What can travel along a route
 
 The two arrows in CeTTa's `tests/tcalc/equivalent_routes.module`
@@ -334,6 +395,46 @@ hold for every collection in the place of `r`.
 The test can miss a difference. If an unknown rest occurs in the argument of an
 operator with a law that does not splice, the operator is not opened. A
 collection that ends in an applied variable is told apart from nothing.
+
+## Conditions
+
+An inference can have the premises `[S] a == b`, `[S] a /= b` and `not J(a)`.
+A rewrite or an equation asks such a condition through a judgment of its own,
+whose only inference has this premise. It is the same as to write the condition
+where it is asked (`WithTests.meaning_byName` in
+[AbsentPremises](../../Core/AbsentPremises.lean)).
+
+`not J(a)` holds when no claim `J(a, b)` does, in the same context and under
+the same hypotheses ([DeniedJudgments](Interpretations/DeniedJudgments.lean)).
+What this means for the whole module is not clear at once, because what has no
+derivation depends on what has one. With `p` if `not p` there is no meaning,
+and with `p` if `not q` and `q` if `not p` there are two.
+
+| Result | Meaning |
+| --- | --- |
+| `Program.existsUnique_of_written` | A module has exactly one meaning if none of the names written in it leads back to itself through `not`. |
+| `execution_iff_with_not` | Finitely many questions hold in the limit of a family exactly when one installation at a later stage answers all of them in one run, from finitely many claims `not J(a)` that hold there. |
+| `Family.compile_iff` | A search finds exactly what holds, if the claims `not J(a)` that hold can be recognized from evidence. |
+| `Family.carry_iff` | A map of families carries what holds exactly when it carries the claims `not J(a)` that hold. |
+
+The first is in [AskedNames](Interpretations/AskedNames.lean), the others are in
+[AbsentPremisesInFamilies](AbsentPremisesInFamilies.lean). The arrows of a family
+have to carry the claims `not J(a)` as well. They do so where nothing is added to the inferences for `J` and for
+what they ask (`Layered.same_inside`). In
+[AbsentAnswers](../Hosting/Premises/AbsentAnswers.lean) the evidence is a table
+of answers that has come to its end.
+
+* **Below a binder** a condition is asked for a name. `x /= c` and
+  `not built(x)` can hold for the name and fail for a term in its place. So a
+  step below a binder that rests on them is a step for the name. An open
+  derivation that keeps its conditions as inputs can be used at each instance
+  at which they hold
+  ([OpenConditions](Interpretations/OpenConditions.lean)). To discharge a
+  condition for all instances it has to hold at all of them
+  ([StableGuards](Interpretations/StableGuards.lean)).
+* **A rest in an inference** stands for a collection. An inference about
+  `{P,...rest}` applies to a bag for each way to take an instance of `P` out of
+  it ([RestsInInferences](Interpretations/RestsInInferences.lean)).
 
 ## Finding related results
 

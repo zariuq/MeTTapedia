@@ -458,7 +458,7 @@ theorem admit_bool (ext : Bool) (pg : ProjGuardPolicy) (policy : AxiomPolicy) :
     TypedDeclStep ext pg policy (Env.empty, fun _ => False) (boolEnv, boolEqs) :=
   .addInductive false boolDecl (fun h => nomatch h) bool_notQuot (fun _ _ => rfl)
     (by rw [twoCtor_names]; exact bool_names_nodup)
-    (twoCtorDecl_typedWF ext pg Env.empty (fun _ => False) _ _ _ false)
+    (twoCtorDecl_typedWF ext pg Env.empty (fun _ => False) _ _ _ false) (.ordinary rfl rfl)
 
 /-! ## 5. Refusals: open equations, forged records, dropped equations -/
 
@@ -532,8 +532,8 @@ theorem forged_derives_true_eq_false :
       rfl, rfl⟩
     rw [forgedBoolInfos, bool_tail]; simp
   obtain ⟨ci, hl, hty, huv, hs, hp⟩ := hT
-  exact TypedDefEq.structEta (ls := []) (params := []) (ΓT := []) (lT := .succ .zero) (ΔC := [])
-    (BC := .const `Bool []) rfl hI hF rfl rfl rfl rfl
+  exact TypedDefEq.structEta (ls := []) (params := []) (ΔC := [])
+    (BC := .const `Bool []) rfl hI hF rfl rfl rfl
     (forged_typed hl hty huv hs hp) (forged_typed hF rfl rfl rfl rfl)
 
 

@@ -145,6 +145,9 @@ theorem mettaMinimalGalois :
 /-- The `State` process sort in the constructor-category view of `mettaMinimal`. -/
 def mettaState : LangSort mettaMinimal := ⟨"State", by decide⟩
 
+theorem mettaMinimal_aligned : MeTTaIL.ReferenceStep.ReferenceProfile mettaMinimal :=
+  List.all_eq_true.mp (by decide +kernel)
+
 /-- Example state constructor for executable smoke checks. -/
 private def mkState (instr x y : Pattern) : Pattern :=
   .apply "State" [instr, x, y]
@@ -183,14 +186,14 @@ private def mettaMinimalRelEnv : RelationEnv where
 #eval! do
   let a : Pattern := Pattern.apply "ATrue" []
   let s := mkState (iEval a) (Pattern.apply "AFalse" []) a
-  let reducts := rewriteAt (engineBasePremises RelationEnv.empty) mettaMinimal 1 s
+  let reducts := MeTTaIL.ScopedReduction.reductsUsing RelationEnv.empty mettaMinimal 1 s
   IO.println s!"MeTTaMinimal demo (eval): reduct count = {reducts.length}"
 
 -- Smoke check 2: unify(a,a) state has at least one reduct (hit branch).
 #eval! do
   let a : Pattern := Pattern.apply "ATrue" []
   let s := mkState (iUnify a a) (Pattern.apply "AFalse" []) a
-  let reducts := rewriteAt (engineBasePremises RelationEnv.empty) mettaMinimal 1 s
+  let reducts := MeTTaIL.ScopedReduction.reductsUsing RelationEnv.empty mettaMinimal 1 s
   IO.println s!"MeTTaMinimal demo (unify hit): reduct count = {reducts.length}"
 
 -- Smoke check 3: unify(true,false) miss branch via external `neq` relation env.
@@ -198,7 +201,7 @@ private def mettaMinimalRelEnv : RelationEnv where
   let t : Pattern := Pattern.apply "ATrue" []
   let f : Pattern := Pattern.apply "AFalse" []
   let s := mkState (iUnify t f) f t
-  let reducts := rewriteAt (engineBasePremises mettaMinimalRelEnv) mettaMinimal 1 s
+  let reducts := MeTTaIL.ScopedReduction.reductsUsing mettaMinimalRelEnv mettaMinimal 1 s
   IO.println s!"MeTTaMinimal demo (unify miss via env): reduct count = {reducts.length}"
 
 -- Smoke check 4: chain(src, tmpl) via external chain relation.
@@ -206,21 +209,21 @@ private def mettaMinimalRelEnv : RelationEnv where
   let t : Pattern := Pattern.apply "ATrue" []
   let f : Pattern := Pattern.apply "AFalse" []
   let s := mkState (iChain t f) f t
-  let reducts := rewriteAt (engineBasePremises mettaMinimalRelEnv) mettaMinimal 1 s
+  let reducts := MeTTaIL.ScopedReduction.reductsUsing mettaMinimalRelEnv mettaMinimal 1 s
   IO.println s!"MeTTaMinimal demo (chain via env): reduct count = {reducts.length}"
 
 -- Smoke check 5: collapse-bind(src) via external collapse relation.
 #eval! do
   let t : Pattern := Pattern.apply "ATrue" []
   let s := mkState (iCollapseBind t) t t
-  let reducts := rewriteAt (engineBasePremises mettaMinimalRelEnv) mettaMinimal 1 s
+  let reducts := MeTTaIL.ScopedReduction.reductsUsing mettaMinimalRelEnv mettaMinimal 1 s
   IO.println s!"MeTTaMinimal demo (collapse-bind via env): reduct count = {reducts.length}"
 
 -- Smoke check 6: superpose-bind(packed) via external superpose relation.
 #eval! do
   let f : Pattern := Pattern.apply "AFalse" []
   let s := mkState (iSuperposeBind f) f f
-  let reducts := rewriteAt (engineBasePremises mettaMinimalRelEnv) mettaMinimal 1 s
+  let reducts := MeTTaIL.ScopedReduction.reductsUsing mettaMinimalRelEnv mettaMinimal 1 s
   IO.println s!"MeTTaMinimal demo (superpose-bind via env): reduct count = {reducts.length}"
 
 -- Verify instance and theorem are available.
@@ -307,7 +310,7 @@ theorem mettaMinimal_checker_sat_to_pathSemClosed_commDi_bc_graph
   CheckerPathObservation.satisfies_readout (lang := mettaMinimal) (p := p) mettaState seed q
     hPkg (equationInvariant_langGSLTUsing_of_equation_free relEnv (lang := mettaMinimal) (by rfl) _)
     pi1 pi2 f g hpb hf hpi2 hArrow
-    (checkLangUsing_sat_sound_sort_fiber_mem_iff mettaState.val h_atoms hSat mettaState seed hNat hArrow hp)
+    (checkLangUsing_sat_sound_sort_fiber_mem_iff mettaMinimal_aligned mettaState.val h_atoms hSat mettaState seed hNat hArrow hp)
 
 /-- MeTTaMinimal concrete package constructor from a named `liftEq` theorem. -/
 theorem mettaMinimal_commDiPathSemLiftPkg_of_liftEq
@@ -472,7 +475,7 @@ theorem mettaMinimal_checker_sat_to_pathSemClosed_commDi_bc_graph_auto
     (hpb := hpb) (hf := hf) (hpi2 := hpi2)
     (X := X) (hArrow := hArrow) (hp := hp)
 
-attribute [deprecated mettaMinimal_checker_sat_to_pathSemClosed_commDi_bc_graph_auto
+attribute [deprecated "Use mettaMinimal_checker_sat_to_pathSemClosed_commDi_bc_graph_auto for the internal path order"
   (since := "2026-02-13")] mettaMinimal_checker_sat_to_pathSemClosed_commDi_bc_graph_autoPkg
 
 /-- Spec-facing atom checker for MeTTaMinimal machine states. -/
@@ -514,7 +517,7 @@ theorem mettaMinimal_checkLangUsing_sat_sound_specAtoms
     {fuel : Nat} {p : Pattern} {φ : OSLFFormula}
     (hSat : checkLangUsing relEnv mettaMinimal mettaSpecAtomCheck fuel p φ = .sat) :
     langFormulaSemUsing relEnv mettaMinimal (mettaSpecAtomSem relEnv) φ p := by
-  exact checkLangUsing_sat_sound
+  exact checkLangUsing_sat_sound mettaMinimal_aligned
     (relEnv := relEnv) (lang := mettaMinimal)
     (I_check := mettaSpecAtomCheck) (I_sem := mettaSpecAtomSem relEnv)
     (mettaSpecAtomCheck_sound relEnv) hSat

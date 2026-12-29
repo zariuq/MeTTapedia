@@ -221,6 +221,49 @@ theorem binder_in_a_step :
 
 def bag (xs : String) : Pattern := .apply "Bag" [.collection .hashBag [] (some xs)]
 
+/-- The test on the members of a bag in the scope of `b`, after
+resolution of the names in its premises. -/
+def readMembers (ctx : List (String × TypeExpr)) (premises : List (ParametricDecode.Hypothesis TypeExpr)) :=
+  let m : Movements.Movement :=
+    ⟨"Go",("xs",.collection .hashBag term) :: ctx,premises,false,lam "b" (bag "xs"),ok⟩
+  (Captures.read language m).toOption.map (·.premises)
+
+/-- A tested parameter has a closed value for each member. It does
+not receive the binder of the bag as an argument. -/
+theorem tested_parameter :
+    let test := ParametricDecode.Hypothesis.each "xs" "x" (.absent "b" (.fvar "x"))
+    readMembers [("b",name)] [test] =
+      some [.fresh (DependentJudgments.scopeSlot 0) name [test]] := by
+  dsimp only
+  kernel_reflexivity
+
+/-- The declared parameter shadows the binder. A free name other than
+the binder stays free. Only the third reading opens the binder. -/
+theorem name_in_member :
+    let body : Place := {name := "xs", names := [some "b"], sorts := some [name]}
+    let test := fun n => ParametricDecode.Hypothesis.absent (S := TypeExpr) n (.fvar "x")
+    Captures.resolveNames [] ["b", "x"] [] body (test "b") = test "b" ∧
+    Captures.resolveNames [] ["x"] [] body (test "n") = test "n" ∧
+    Captures.resolveNames [] ["x"] [] body (test "b") = test (Captures.binderName "xs" "b") := by
+  refine ⟨?_,?_,?_⟩ <;> kernel_reflexivity
+
+/-- An undeclared name that refers to the binder instead uses its slot. -/
+theorem tested_binder :
+    Captures.premise [] (Captures.slotted [some "b"])
+        (.absent (Captures.binderName "xs" "b") (.fvar "x")) =
+      .ok (.absent (DependentJudgments.scopeSlot 0) (.fvar "x")) := by
+  rw [Captures.premise, Captures.binder_name]
+  kernel_reflexivity
+
+/-- An answer computed at each member has to keep the binder of
+the test, even when an exclusion tries to remove that binder. -/
+theorem excluded_reply :
+    readMembers [("y",term)] [.each "xs" "x" (step (.fvar "x") (.fvar "y")),
+      .absent (Captures.binderName "" "b") (.fvar "y")] = none := by
+  simp only [readMembers,Captures.read,List.filterMap_cons,List.filter_cons,
+    Captures.own,Captures.binder_name]
+  kernel_reflexivity
+
 /-- Each member of the bag `xs` moves to each member of the bag `ys`. -/
 def pairwise (left : Pattern) : Movements.Movement :=
   ⟨"Rule",[("xs",.collection .hashBag term),("ys",.collection .hashBag term)],
@@ -275,7 +318,15 @@ theorem bare_sides :
 theorem bare_equation :
     readings ⟨"Rule",[],[],true,.fvar "x",.fvar "y"⟩ = [] ∧
     readings ⟨"Rule",[],[],true,.fvar "x",.fvar "x"⟩ = [[("x",name)],[("x",term)]] := by
-  decide +kernel
+  constructor
+  · have one : Ordinary.openings language ⟨"Rule",[],[],true,.fvar "x",.fvar "y"⟩ =
+        [⟨"Rule",[],[],true,.fvar "x",.fvar "y"⟩] := by kernel_reflexivity
+    simp only [readings, one, List.filterMap_cons, List.filterMap_nil, Ordinary.fill,
+      ParametricInputs.ordinary, ParametricReplacements.operands, ite_true,
+      ParametricReplacements.results, Option.toList_none, List.flatMap_nil, List.nil_append,
+      List.append_nil, List.any_cons, List.any_nil, ParametricInputs.applied]
+    decide +kernel
+  · decide +kernel
 
 def absent (p : Pattern) : ParametricDecode.Hypothesis TypeExpr := .absent "n" p
 
@@ -289,7 +340,11 @@ def sorts (m : Movements.Movement) (declared : List LogicRelationDecl := []) :
 premises, so its equations are used first. -/
 local macro "read_sorts" : tactic => `(tactic| (
   simp only [sorts,Ordinary.fill,ModuleGrammar.Movements.missing,List.flatMap_cons,List.flatMap_nil,
-    ModuleGrammar.Movements.inPremise,rule,step,absent]
+    ModuleGrammar.Movements.inPremise,rule,step,absent,ok,var,pair,lam,
+    ParametricInputs.ordinary, ParametricReplacements.operands, ParametricReplacements.terms,
+    ParametricReplacements.results, ite_true, Bool.false_eq_true, ite_false, Option.toList_none, List.nil_append,
+    List.cons_append, List.append_nil, List.any_cons, List.any_nil,
+    ParametricInputs.applied]
   decide +kernel))
 
 /-- The term of an exclusion has sorted fields like every other term. An

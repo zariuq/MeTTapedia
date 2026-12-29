@@ -1926,8 +1926,7 @@ mutual
             (by simp only [boundShape, List.cons_append])
             assignment bodyTyped bodySupported
         convert HasType.lambda (binder := binder) substituted using 1
-        all_goals
-          simp [ReflectiveContextSupport.substituteAt, List.length_cons]
+        simp [ReflectiveContextSupport.substituteAt, List.length_cons]
     | @multiLambda bound arity binders body domain codomain bodyTyped =>
         have bodySupported : bodyTyped.RespectsReflectiveSupportAt
             profile (List.replicate arity domain ++ available) support := by
@@ -1967,8 +1966,7 @@ mutual
             (available := available) (sealed := sealed)
             boundShape assignment replacementTyped replacementSupported
         convert HasType.subst substitutedBody substitutedReplacement using 1
-        all_goals
-          simp [ReflectiveContextSupport.substituteAt, List.length_cons]
+        simp [ReflectiveContextSupport.substituteAt, List.length_cons]
     | @collection bound collectionType elements rest elementType elementsTyped =>
         have elementsSupported : ∀ name occurrenceSupport,
             ReflectiveElementsFreeVariableOccursAt profile elementsTyped
@@ -2156,8 +2154,7 @@ mutual
           (available := domain :: available) (sealed := sealed)
           (by simp only [boundShape, List.cons_append]) assignment
         convert HasType.lambda (binder := binder) substituted using 1
-        all_goals
-          simp [ReflectiveContextSupport.substituteAt, List.length_cons]
+        simp [ReflectiveContextSupport.substituteAt, List.length_cons]
     | @multiLambda bound arity binders body domain codomain bodyTyped available
         _binderImage bodySafe =>
         have substituted := bodySafe.substitute
@@ -2176,8 +2173,7 @@ mutual
         have substitutedReplacement := replacementSafe.substitute
           (available := available) (sealed := sealed) boundShape assignment
         convert HasType.subst substitutedBody substitutedReplacement using 1
-        all_goals
-          simp [ReflectiveContextSupport.substituteAt, List.length_cons]
+        simp [ReflectiveContextSupport.substituteAt, List.length_cons]
     | @collection bound collectionType elements rest elementType elementsTyped
         available _binderImage elementsSafe =>
         simpa only [ReflectiveContextSupport.substituteAt] using

@@ -144,7 +144,7 @@ def readModesAndClauses (paper : String) : Except String (List Mode × List Fami
       clauses := clauses.push ⟨label,premises,mode,arguments⟩
     | .list [.atom "native-binder", .atom "lam"] => pure ()
     | .list (.atom header :: _) =>
-      unless ["store","prefix","host-rel","signature"].contains header do
+      unless ["space","prefix","host-rel","signature"].contains header do
         throw s!"{header}: declaration outside the private evaluator's inference fragment"
     | _ => throw "expected a private evaluator declaration"
   unless (modes.toList.map (·.name)).Nodup do throw "duplicate judgment in private evaluator"

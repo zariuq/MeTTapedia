@@ -72,6 +72,24 @@ theorem data_only :
       (Text.field (Text.mk input (.bvar 0))) input bytes :=
   text_seen.octets
 
+/-- The proof projection can be used without string eta. -/
+theorem retained :
+    Derives (sample false false) 0 .safe localProofs
+      (Text.evidence (Text.mk input (.bvar 0))) (Text.evidence (Text.mk input (.bvar 0)))
+      (valid input) :=
+  (reads_iff.mp projection_only.2.1).reuse text_seen.typed text_seen.octets
+
+/-- String eta alone suffices when the actual byte field is retained. -/
+theorem retained_pair :
+    Derives (sample false true) 0 .safe localProofs (Text.mk input (.bvar 0))
+      (Text.mk input (Text.evidence (Text.mk input (.bvar 0)))) typeOf := by
+  have yes := independent.1
+  have checked := reads_iff.mp (Bool.and_eq_true_iff.mp yes).1
+  have dataOK : payload (sample false true) ctors = true := by decide +kernel
+  have seen : Text.Observed (sample false true) ctors localProofs accented (Text.mk input (.bvar 0)) input :=
+    checked.realize dataOK (.bvar .zeroC)
+  exact as_pair yes seen.typed seen.octets
+
 theorem compare_proofs :
     Derives (sample true true) 0 .safe localProofs (Text.mk input (.bvar 0))
       (Text.mk input (.bvar 1)) typeOf := by

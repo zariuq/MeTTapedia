@@ -50,18 +50,18 @@ theorem TypedDefEq.append {ext : Bool} {pg : ProjGuardPolicy} {E : Env}
   | zeta enabled _ _ value body => exact .zeta enabled value body
   | natLitDF enabled nat _ build => exact .natLitDF enabled nat build
   | strLitDF enabled string _ build => exact .strLitDF enabled string build
-  | projDF enabled structureInfo ctor formerLength ctorLength field params indices levels
+  | projDF enabled structureInfo ctor formerLength _ ctorLength field params indices levels
       ctorLevels scope ctorScope _ _ typesCount domCount bodyCount initial steps next _ last _
-      allowed sort structureEq dependencies fieldSort =>
-    exact .projDF enabled structureInfo ctor formerLength ctorLength field params indices levels
+      allowed ihT sort structureEq dependencies fieldSort =>
+    exact .projDF enabled structureInfo ctor formerLength ihT ctorLength field params indices levels
       ctorLevels scope ctorScope sort structureEq typesCount domCount bodyCount initial steps next
       dependencies last fieldSort allowed
-  | projBeta enabled structureInfo ctor formerLength ctorLength levels field count value
+  | projBeta enabled structureInfo ctor ctorLength levels field count value
       typesCount domCount bodyCount initial steps next _ _ _ arguments proj term =>
-    exact .projBeta enabled structureInfo ctor formerLength ctorLength levels field count value
+    exact .projBeta enabled structureInfo ctor ctorLength levels field count value
       typesCount domCount bodyCount initial steps next arguments proj term
-  | structEta enabled structureInfo ctor formerLength ctorLength levels params _ _ subject build =>
-    exact .structEta enabled structureInfo ctor formerLength ctorLength levels params subject build
+  | structEta enabled structureInfo ctor ctorLength levels params _ _ subject build =>
+    exact .structEta enabled structureInfo ctor ctorLength levels params subject build
 
 /-- A proof at the empty telescope is usable in every local context. -/
 theorem TypedDefEq.inContext {ext : Bool} {pg : ProjGuardPolicy} {E : Env}

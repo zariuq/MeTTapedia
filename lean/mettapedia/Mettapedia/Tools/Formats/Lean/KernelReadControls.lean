@@ -147,15 +147,15 @@ def typeW : Expr := .sort (.succ (.param 0))
 def dflt : Expr := .const `d []
 
 theorem outParam_consumed :
-    consume (.app (.const ``outParam [.succ (.succ (.param 0))]) typeW) = typeW := by
+    Expr.consumeTypeAnnotations (.app (.const ``outParam [.succ (.succ (.param 0))]) typeW) = typeW := by
   decide +kernel
 
 theorem optParam_consumed :
-    consume (.app (.app (.const ``optParam [.succ (.succ (.param 0))]) typeW) dflt) = typeW := by
+    Expr.consumeTypeAnnotations (.app (.app (.const ``optParam [.succ (.succ (.param 0))]) typeW) dflt) = typeW := by
   decide +kernel
 
 theorem annotations_consumed :
-    consume (.app (.const ``outParam [.succ (.succ (.param 0))])
+    Expr.consumeTypeAnnotations (.app (.const ``outParam [.succ (.succ (.param 0))])
       (.app (.app (.const ``optParam [.succ (.succ (.param 0))]) typeW) dflt)) = typeW := by
   decide +kernel
 
@@ -177,21 +177,21 @@ theorem hxor_params_consumed :
 /-! ## Negative controls -/
 
 theorem outParam_two_args_kept :
-    consume (.app (.app (.const ``outParam [.succ .zero]) typeW) dflt) =
+    Expr.consumeTypeAnnotations (.app (.app (.const ``outParam [.succ .zero]) typeW) dflt) =
       .app (.app (.const ``outParam [.succ .zero]) typeW) dflt := by
   decide +kernel
 
 theorem optParam_one_arg_kept :
-    consume (.app (.const ``optParam [.succ .zero]) typeW) =
+    Expr.consumeTypeAnnotations (.app (.const ``optParam [.succ .zero]) typeW) =
       .app (.const ``optParam [.succ .zero]) typeW := by
   decide +kernel
 
-theorem other_head_kept : consume (.app (.const natSuccName []) typeW) =
+theorem other_head_kept : Expr.consumeTypeAnnotations (.app (.const natSuccName []) typeW) =
     .app (.const natSuccName []) typeW := by
   decide +kernel
 
 theorem annotation_under_binder_kept :
-    consume (.forallE (.app (.const ``outParam [.succ .zero]) typeW) typeW) =
+    Expr.consumeTypeAnnotations (.forallE (.app (.const ``outParam [.succ .zero]) typeW) typeW) =
       .forallE (.app (.const ``outParam [.succ .zero]) typeW) typeW := by
   decide +kernel
 

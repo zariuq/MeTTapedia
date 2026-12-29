@@ -4,6 +4,7 @@ public import Mettapedia.Languages.Lean.Spec.Expr
 public import Mettapedia.Languages.Lean.Spec.LevelControls
 public import Mettapedia.Languages.Lean.Spec.LevelEquality
 public import Mettapedia.Languages.Lean.Spec.LevelInferences
+public import Mettapedia.Languages.Lean.Spec.LevelJoins
 public import Mettapedia.Languages.Lean.Spec.KernelLevelControls
 public import Mettapedia.Languages.Lean.Spec.Telescope
 public import Mettapedia.Languages.Lean.Spec.Env
@@ -16,6 +17,31 @@ public import Mettapedia.Languages.Lean.Spec.Invariants
 public import Mettapedia.Languages.Lean.Spec.TelescopeBeta
 public import Mettapedia.Languages.Lean.Spec.LevelScope
 public import Mettapedia.Languages.Lean.Spec.ProjectionControls
+public import Mettapedia.Languages.Lean.Spec.ProjectionSupport
+public import Mettapedia.Languages.Lean.Spec.ProjectionWalkControls
+public import Mettapedia.Languages.Lean.Spec.ProjectionObligations
+public import Mettapedia.Languages.Lean.Spec.ProjectionPoint
+public import Mettapedia.Languages.Lean.Spec.OrdinaryHistory
+public import Mettapedia.Languages.Lean.Spec.OrdinaryProducts
+public import Mettapedia.Languages.Lean.Spec.PublicFormation
+public import Mettapedia.Languages.Lean.Spec.ConstructorEvidence
+public import Mettapedia.Languages.Lean.Spec.FamilyReconstruction
+public import Mettapedia.Languages.Lean.Spec.RecursorFormation
+public import Mettapedia.Languages.Lean.Spec.RecursorEquations
+public import Mettapedia.Languages.Lean.Spec.FamilyRecords
+public import Mettapedia.Languages.Lean.Spec.FeatureShape
+public import Mettapedia.Languages.Lean.Spec.DeclarationGrowth
+public import Mettapedia.Languages.Lean.Spec.LibraryMerge
+public import Mettapedia.Languages.Lean.Spec.BatchNames
+public import Mettapedia.Languages.Lean.Spec.DependentAgreement
+public import Mettapedia.Languages.Lean.Spec.PublicRoles
+public import Mettapedia.Languages.Lean.Spec.DisplayedRecursor
+public import Mettapedia.Languages.Lean.Spec.SignatureSupport
+public import Mettapedia.Languages.Lean.Spec.FieldTransport
+public import Mettapedia.Languages.Lean.Spec.FieldAlignment
+public import Mettapedia.Languages.Lean.Spec.FieldVisibility
+public import Mettapedia.Languages.Lean.Spec.FieldDeclarations
+public import Mettapedia.Languages.Lean.Spec.ProjectionPair
 public import Mettapedia.Languages.Lean.Spec.Literals
 public import Mettapedia.Languages.Lean.Spec.NatLitArith
 public import Mettapedia.Languages.Lean.Spec.Admission
@@ -28,11 +54,13 @@ public import Mettapedia.Languages.Lean.Spec.Infer
 public import Mettapedia.Languages.Lean.Spec.InferControls
 public import Mettapedia.Languages.Lean.Spec.Res
 public import Mettapedia.Languages.Lean.Spec.BlockClaims
+public import Mettapedia.Languages.Lean.Spec.FieldReduction
 public import Mettapedia.Languages.Lean.Spec.BlockCheck
 public import Mettapedia.Languages.Lean.Spec.BlockCheckControls
 public import Mettapedia.Languages.Lean.Spec.VecControls
 public import Mettapedia.Languages.Lean.Spec.Check
 public import Mettapedia.Languages.Lean.Spec.CheckControls
+public import Mettapedia.Languages.Lean.Spec.FieldReductionControls
 public import Mettapedia.Languages.Lean.Spec.ProofComparison
 public import Mettapedia.Languages.Lean.Spec.CheckDecl
 public import Mettapedia.Languages.Lean.Spec.CheckDeclControls
@@ -46,11 +74,41 @@ public import Mettapedia.Languages.Lean.Spec.ContainersControls
 public import Mettapedia.Languages.Lean.Spec.LiteralAdmission
 public import Mettapedia.Languages.Lean.Spec.LiteralAdmissionControls
 public import Mettapedia.Languages.Lean.Spec.LiteralIterationControls
+public import Mettapedia.Languages.Lean.Spec.IteratedAddition
+public import Mettapedia.Languages.Lean.Spec.RepeatedLet
+public import Mettapedia.Languages.Lean.Spec.LiteralComparison
+public import Mettapedia.Languages.Lean.Spec.TelescopeObservation
+public import Mettapedia.Languages.Lean.Spec.UniverseScope
+public import Mettapedia.Languages.Lean.Spec.Versions.ContextAction
+public import Mettapedia.Languages.Lean.Spec.Versions.LiteralFunctions
+public import Mettapedia.Languages.Lean.Spec.Versions.LiteralAuthorizations
+public import Mettapedia.Languages.Lean.Spec.Versions.BinaryDigits
+public import Mettapedia.Languages.Lean.Spec.Versions.RecursiveLevels
+public import Mettapedia.Languages.Lean.Spec.Versions.FamilyTerms
+public import Mettapedia.Languages.Lean.Spec.Versions.FamilyPositions
+public import Mettapedia.Languages.Lean.Spec.Versions.ConstructorTelescopes
+public import Mettapedia.Languages.Lean.Spec.Versions.CanonicalRecursion
+public import Mettapedia.Languages.Lean.Spec.Versions.BlockNames
+public import Mettapedia.Languages.Lean.Spec.Versions.MotiveSpecialization
+public import Mettapedia.Languages.Lean.Spec.Versions.ContainerAuthority
+public import Mettapedia.Languages.Lean.Spec.Versions.ContainerParameters
+public import Mettapedia.Languages.Lean.Spec.IdentityObservation
+public import Mettapedia.Languages.Lean.Spec.RecursorBinders
+public import Mettapedia.Languages.Lean.Spec.RecursorProducts
+public import Mettapedia.Languages.Lean.Spec.RecursiveApplication
+public import Mettapedia.Languages.Lean.Spec.FieldPrefix
+public import Mettapedia.Languages.Lean.Spec.ConstructorEquation
+public import Mettapedia.Languages.Lean.Spec.ConstructorOrder
+public import Mettapedia.Languages.Lean.Spec.RecursorQuestions
+public import Mettapedia.Languages.Lean.Spec.RecursorPrefix
+public import Mettapedia.Languages.Lean.Spec.Versions.Independent
 public import Mettapedia.Languages.Lean.Spec.NestedKeys
 public import Mettapedia.Languages.Lean.Spec.NestedRefusals
 public import Mettapedia.Languages.Lean.Spec.NestedSeparation
 public import Mettapedia.Languages.Lean.Spec.NestedRealizationControls
 public import Mettapedia.Languages.Lean.Spec.NestedListPolynomial
+public import Mettapedia.Languages.Lean.Spec.Versions.BlockLayoutControls
+public import Mettapedia.Languages.Lean.Spec.Versions.MinorSelection
 
 /-!
 # Lean's typed specification
@@ -89,7 +147,11 @@ two representations of the extension.
   erased back by `InductDecl.toV`), and the parts no construction reads (`InductDecl.strip`).
 * `Spec.Inductive`: the block check over a judgment (`Block.WF`), on the specification's blocks,
   its behavior under the embedding (`Block.wf_ofV_iff`), and the records and
-  equations a block generates (`Block.blockInfos`, `Block.blockEqns`).
+  equations a block generates (`Block.blockInfos`, `Block.blockEqns`). What Lean's kernel asks of a
+  declaration beside its typing (`Block.LaidOut`): the parameters are written in the type of the
+  first type former, and types that were declared together are copied together, in their order.
+  `Spec.Versions.BlockLayoutControls`: declarations refused for each of the two, and a hidden index
+  and a hidden sort, which are accepted.
 * `Spec.TypedDefEq`: the judgment `TypedDefEq` (lean4lean's thirteen rules, unfoldings,
   equations, among them the quotient's computation rule once declared, and Lean's `let`,
   literals, projections and structure eta), its erasure to lean4lean, and the admission of
@@ -101,8 +163,24 @@ two representations of the extension.
   lean4lean's, and level-equivalent instantiation in well-formed environments.
 * `Spec.Invariants`: monotonicity in the environment, and invariants about projections, safety
   and formation, with structure-eta controls.
+* `Spec.ProjectionSupport` characterizes the assignments under which
+  a record or field is a proof. One assignment per receiver suffices
+  to test every field in a bounded telescope. A sparse comparison gives
+  the same answers as guarded level equality.
+* `Spec.ProjectionWalk` and `Spec.ProjectionBeta` use the same dependent
+  selection for congruence and computation. The constructor consumes its
+  parameters and earlier fields in order. The projection permission is
+  stable under specialization of the universes.
+* `Spec.ProjectionObligations` identifies the domains needed by a
+  dependent selection. `Spec.ProjectionPoint` admits a family whose
+  field is also its index, with one parameter at a variable universe.
+* `Spec.ProjectionFormation` constructs typed earlier projections
+  by substitution. `Spec.ProjectionPair` computes the second field of
+  a dependent pair after converting its type along the first projection.
 * `Spec.ProjectionControls`: what the projection rule refuses: a field whose type is not formed,
-  and a structure whose constructor's universe parameters differ in number from its type's.
+  a structure whose constructor's universe parameters differ in number from its type's, and a
+  constructor whose type is hidden behind a definition. The type of the structure itself may be
+  hidden: the rule asks what it is equal to.
 * `Spec.Literals`: the Prelude hypothesis under which literals are typed, and its necessity.
 * `Spec.NatLitArith`: arithmetic on natural-number literals as a derived rule: an operation the
   Prelude defines by structural recursion, whose defining equations are derivable, has the
@@ -112,9 +190,11 @@ two representations of the extension.
   installation of blocks and the refusal of forged records, iota equations read off recursor
   rules, the block check under erasure, the lean4lean erasure kept by
   admission, the quotient's declaration included, and the quotient's computation in every admitted
-  environment that declares it; `Spec.AdmissionControls`: admitted declarations, among them the
-  quotient after `Eq`, `propext` under the whitelist of the standard axioms, and blocks after
-  definitions with no lean4lean erasure.
+  environment that declares it. In every environment that is reached from the empty one, the
+  parameters are written in the type of the first type former of each block
+  (`TypedEnvExt.parametersWritten_of_empty`). `Spec.AdmissionControls`: admitted declarations,
+  among them the quotient after `Eq`, `propext` under the whitelist of the standard axioms, and
+  blocks after definitions with no lean4lean erasure.
 * `Spec.BlockImage`: literals in a block: where no construction reads them they pass the core
   check and change nothing the block installs; where the block installs them the core check
   refuses them; and a constructor type the kernel accepts with a literal in an index.
@@ -134,7 +214,8 @@ two representations of the extension.
   refusals at every fuel, refused and forged blocks, and `Vec` admitted.
 * `Spec.CheckDecl`: a declaration (axiom, definition, theorem, opaque, the quotient, an inductive
   block, a block of mutual `partial` or `unsafe` definitions) checked, and admitted when the
-  check accepts it (`checkDecl_sound`); a list of declarations checked in order, which extends
+  check accepts it and, for a block, the parameters are written in its first type
+  (`checkDecl_sound`); a list of declarations checked in order, both tests included, which extends
   the environment (`checkDecls_sound`); `Spec.CheckDeclControls`: two small preludes admitted,
   the standard axioms among them, and a refusal of each kind.
 * `Spec.SafeFragment`: what a safe declaration derives depends only on the safe part of the
@@ -158,6 +239,7 @@ two representations of the extension.
 * `Spec.NestedAdmission` computes a nested declaration's ordinary mutual block from the
   source and the previously checked containers. It checks the public applications,
   restores the names and recursors and determines the ordered computation equations.
+  The public block is always laid out as `Block.LaidOut` asks (`Nested.Checked.laidOut`).
   `Spec.ContainersControls`, `Spec.NestedKeys`, `Spec.NestedRefusals` and
   `Spec.NestedSeparation` address container identity, scope and nonuniform parameters.
 * `Spec.NestedPolynomial` tracks recursive positions through restoration.

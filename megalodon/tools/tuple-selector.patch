@@ -1,0 +1,8 @@
+--- a/src/interpret.ml
++++ b/src/interpret.ml
+@@ -649,4 +649,4 @@
+-	  Lam(Ar(ltp,ntp),mtupleconstrap l (DB(0)))
++	  Lam(ltp,mtupleconstrap l (DB(0)))
+       in
+       let r = List.fold_left (fun r m -> Ap(r,m)) (mtupleconstr l) (n::ml) in
+       (r,Ar(ltp,ntp))

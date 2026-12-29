@@ -96,7 +96,7 @@ private theorem data_guard (a : Access t) (f : VLevel) :
 
 theorem Access.first (a : Access t) (h : J e e typeOf) :
     J (field e) (field e) bytes := by
-  exact .projDF (ΓT := []) (ΔC := [bytes,valid (.bvar 0)]) (lT := .succ .zero)
+  exact .projLiteral (ΓT := []) (ΔC := [bytes,valid (.bvar 0)]) (lT := .succ .zero)
     (ls := []) (params := []) (indices := []) (BC := typeOf)
     (fieldLvl := .succ .zero) (rTys := [.forallE bytes body])
     (stepDoms := []) (stepBodies := []) (finalBody := body)
@@ -107,7 +107,7 @@ theorem Access.first (a : Access t) (h : J e e typeOf) :
 
 theorem Access.second (a : Access t) (h : J e e typeOf) :
     J (evidence e) (evidence e) (valid (field e)) := by
-  refine .projDF (ΓT := []) (ΔC := [bytes,valid (.bvar 0)]) (lT := .succ .zero)
+  refine .projLiteral (ΓT := []) (ΔC := [bytes,valid (.bvar 0)]) (lT := .succ .zero)
     (ls := []) (params := []) (indices := []) (BC := typeOf)
     (fieldLvl := .zero) (rTys := [.forallE bytes body,.forallE (valid (field e)) typeOf])
     (stepDoms := [bytes]) (stepBodies := [body]) (finalBody := typeOf)
@@ -125,6 +125,29 @@ theorem Access.second (a : Access t) (h : J e e typeOf) :
       rw [Theory.guard,a.revision]
       exact fun z => nomatch VLevel.equiv_def.mp z []))
 
+private theorem assemble (a : Access t) (eta : t.allow Features.eta stringName)
+    (typed : J e e typeOf) (bytesEqual : J (field e) b bytes)
+    (same : J (evidence e) p (valid (field e))) : J e (mk b p) typeOf := by
+  have rewrap := construct a bytesEqual same
+  refine .trans ?_ rewrap
+  exact .structEta (ΔC := [bytes,valid (.bvar 0)]) (BC := typeOf)
+    (ls := []) (params := []) eta a.header a.builder rfl rfl rfl
+    typed (.trans rewrap (.symm rewrap))
+
+/-- The two projections suffice to transport the original evidence
+to the new domain. There is no need to expand the entire string. -/
+theorem Access.reuse (a : Access t) (typed : J e e typeOf)
+    (data : J (field e) b bytes) : J (evidence e) (evidence e) (valid b) :=
+  .defeqDF (pred a data) (a.second typed)
+
+/-- Keep the proof in its original domain for dependent application.
+This case uses no comparison of distinct proofs. -/
+theorem as_pair (yes : compareString t) (typed : J e e typeOf)
+    (data : J (field e) b bytes) : J e (mk b (evidence e)) typeOf := by
+  obtain ⟨read,eta⟩ := Bool.and_eq_true_iff.mp yes
+  have a := reads_iff.mp read
+  exact assemble a eta typed data (a.second typed)
+
 /-- The caller supplies a proof of validity of the candidate byte
 sequence. Equality of the byte fields transports it into the domain
 of the projection before proof irrelevance is used. -/
@@ -135,11 +158,7 @@ theorem to_constructor (yes : compareString t) (typed : J e e typeOf)
   have a := reads_iff.mp read
   have transported := Derives.defeqDF (pred a (.symm bytesEqual)) proof
   have same := Derives.proofIrrel (pred a (a.first typed)) (a.second typed) transported
-  have rewrap := construct a bytesEqual same
-  refine .trans ?_ rewrap
-  exact .structEta (ΓT := []) (ΔC := [bytes,valid (.bvar 0)]) (lT := .succ .zero) (BC := typeOf)
-    (ls := []) (params := []) eta a.header a.builder rfl rfl rfl rfl
-    typed (.trans rewrap (.symm rewrap))
+  exact assemble a eta typed bytesEqual same
 
 structure Observed (t : Theory) (k : Constructors) (Γ : List LocalDecl)
     (s : String) (e b : Expr) : Prop where
@@ -155,11 +174,11 @@ theorem Access.realize (a : Access t) (read : payload t k)
   have made := construct a seen.typed proof
   have either : ∀ j : Fin 2, j = 0 ∨ j = 1 := by decide
   refine ⟨made,?_,seen⟩
-  refine .projBeta (ΓT := []) (ΔC := [bytes,valid (.bvar 0)]) (lT := .succ .zero)
+  refine .projBeta (ΔC := [bytes,valid (.bvar 0)])
     (ls := []) (BC := typeOf) (args := [xs,p])
     (aTys := [.forallE bytes body,.forallE (valid xs) typeOf,typeOf])
     (aDoms := [bytes,valid xs]) (aBodies := [body,typeOf])
-    a.project a.header a.builder rfl rfl rfl (by decide) rfl rfl rfl rfl rfl rfl
+    a.project a.header a.builder rfl rfl (by decide) rfl rfl rfl rfl rfl rfl
     ?_ ?_ ?_ (a.first made) seen.typed
   · intro j
     rcases either j with rfl | rfl <;> rfl

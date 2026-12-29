@@ -110,12 +110,12 @@ theorem derivable_of_typedDefEq (closed : EnvClosed E eqs) {Γ : List LocalDecl}
   | strLitDF _ found _ ih =>
     obtain ⟨ci, found, allowed⟩ := found
     exact derives_added (.strLiteral found allowed) (List.forall_mem_singleton.mpr ih)
-  | @projDF Γ tn indU nP nI nN allNms isRec isRefl uInd ctorNm ctorU nF uCtor i ls params indices s s' l F ΓT ΔC lT BC
-      types domains bodies rest _ former ctor signature telescope inside hp hi hl hl' wf' wf _ _ hTypes hDomains hBodies
-      start step next _ last _ allowed ihType ihElement ihEarlier ihField =>
-    let S : StructureDecl := ⟨tn, indU, nP, nI, ΓT, lT, isRec, ctorNm, ctorU, nF, ΔC, BC⟩
+  | @projDF Γ tn indU T nP nI nN allNms isRec isRefl uInd ctorNm ctorU nF uCtor i ls params indices s s' l F ΓT ΔC lT vT
+      BC types domains bodies rest _ former ctor stands _ telescope inside hp hi hl hl' wf' wf _ _ hTypes hDomains
+      hBodies start step next _ last _ allowed ihUnfolded ihType ihElement ihEarlier ihField =>
+    let S : StructureDecl := ⟨tn, indU, nP, nI, ΓT, lT, isRec, ctorNm, ctorU, nF, ΔC, BC, T⟩
     have declared : S.DeclaredIn E :=
-      ⟨⟨_, _, _, _, former⟩, ⟨_, ctor⟩, signature, telescope, closed.type_closed ctor⟩
+      ⟨⟨_, _, _, _, former⟩, ⟨_, ctor⟩, telescope, closed.type_closed former, closed.type_closed ctor⟩
     have walk : Walk ls ΔC BC (params ++ S.projections s i) (nP + i) types domains bodies :=
       ⟨hTypes, hDomains, hBodies, start, step, next⟩
     have inArgs : nP + i ≤ (params ++ S.projections s i).length := by
@@ -123,12 +123,17 @@ theorem derivable_of_typedDefEq (closed : EnvClosed E eqs) {Γ : List LocalDecl}
     obtain rfl : F = S.fieldType ls params s i :=
       (walk.final (by omega) inArgs last).trans (StructureDecl.fieldType_eq (S := S) hp le_rfl).symm
     have common : ∀ p ∈ [typed (S.app ls (params ++ indices)) (.sort (S.sort.inst ls)),
-        s ≡ s' : S.app ls (params ++ indices), typed (S.fieldType ls params s i) (.sort l)],
+        s ≡ s' : S.app ls (params ++ indices), typed (S.fieldType ls params s i) (.sort l)] ++ S.unfolded ls vT,
         Derives pg E eqs U safety Γ.length (hyps Γ) p :=
-      List.forall_mem_cons.mpr ⟨ihType, List.forall_mem_cons.mpr ⟨ihElement, List.forall_mem_singleton.mpr ihField⟩⟩
+      List.forall_mem_append.mpr
+        ⟨List.forall_mem_cons.mpr ⟨ihType, List.forall_mem_cons.mpr ⟨ihElement, List.forall_mem_singleton.mpr ihField⟩⟩,
+          fun p member => by
+            obtain ⟨hidden, rfl⟩ := StructureDecl.mem_unfolded.mp member
+            exact ihUnfolded hidden⟩
     by_cases never : projStructNeverProp pg (lT.inst ls)
-    · exact derives_added (.field (S := S) declared wf inside hp hi hl hl' wf' never) common
-    · refine derives_added (.proofField (S := S) declared wf inside hp hi hl hl' wf' (allowed.resolve_left never))
+    · exact derives_added (.field (S := S) declared stands wf inside hp hi hl hl' wf' never) common
+    · refine derives_added
+        (.proofField (S := S) declared stands wf inside hp hi hl hl' wf' (allowed.resolve_left never))
         (List.forall_mem_append.mpr ⟨common, fun p member => ?_⟩)
       obtain ⟨k, listed, rfl⟩ := List.mem_map.mp member
       obtain ⟨small, mentioned⟩ := StructureDecl.mem_mentionedBefore.mp listed
@@ -137,12 +142,12 @@ theorem derivable_of_typedDefEq (closed : EnvClosed E eqs) {Γ : List LocalDecl}
         (by rw [body, bodyAt_depends]; exact mentioned)
       rw [domain, ← StructureDecl.fieldType_eq (S := S) hp small.le] at earlier
       exact earlier
-  | @projBeta Γ tn indU nP nI nN allNms isRec isRefl uInd ctorNm ctorU nF uCtor i ls args F a ΓT ΔC lT BC
-      types domains bodies _ former ctor signature telescope hl inside length here hTypes hDomains hBodies start step
+  | @projBeta Γ tn indU T nP nI nN allNms isRec isRefl uInd ctorNm ctorU nF uCtor i ls args F a ΔC BC
+      types domains bodies _ former ctor telescope hl inside length here hTypes hDomains hBodies start step
       next _ _ _ ihArgs ihProjection ihArgument =>
-    let S : StructureDecl := ⟨tn, indU, nP, nI, ΓT, lT, isRec, ctorNm, ctorU, nF, ΔC, BC⟩
+    let S : StructureDecl := ⟨tn, indU, nP, nI, [], .zero, isRec, ctorNm, ctorU, nF, ΔC, BC, T⟩
     have declared : S.DeclaredIn E :=
-      ⟨⟨_, _, _, _, former⟩, ⟨_, ctor⟩, signature, telescope, closed.type_closed ctor⟩
+      ⟨⟨_, _, _, _, former⟩, ⟨_, ctor⟩, telescope, closed.type_closed former, closed.type_closed ctor⟩
     have walk : Walk ls ΔC BC args (nP + nF) types domains bodies := ⟨hTypes, hDomains, hBodies, start, step, next⟩
     refine derives_added (.constructed (S := S) declared inside length here hl)
       (List.forall_mem_append.mpr ⟨List.forall_mem_cons.mpr ⟨ihProjection, List.forall_mem_singleton.mpr ihArgument⟩,
@@ -153,11 +158,11 @@ theorem derivable_of_typedDefEq (closed : EnvClosed E eqs) {Γ : List LocalDecl}
       show args.getD k (.sort .zero) = args[k] by
         rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem small, Option.getD_some]] at argument
     exact argument
-  | @structEta Γ tn indU nP nN allNms isRefl uInd ctorNm ctorU nF uCtor ls params e ΓT ΔC lT BC _ former ctor signature
-      telescope hl hp _ _ ih ih' =>
-    let S : StructureDecl := ⟨tn, indU, nP, 0, ΓT, lT, false, ctorNm, ctorU, nF, ΔC, BC⟩
+  | @structEta Γ tn indU T nP nN allNms isRefl uInd ctorNm ctorU nF uCtor ls params e ΔC BC _ former ctor telescope hl
+      hp _ _ ih ih' =>
+    let S : StructureDecl := ⟨tn, indU, nP, 0, [], .zero, false, ctorNm, ctorU, nF, ΔC, BC, T⟩
     have declared : S.DeclaredIn E :=
-      ⟨⟨_, _, _, _, former⟩, ⟨_, ctor⟩, signature, telescope, closed.type_closed ctor⟩
+      ⟨⟨_, _, _, _, former⟩, ⟨_, ctor⟩, telescope, closed.type_closed former, closed.type_closed ctor⟩
     exact derives_added (.eta (S := S) declared rfl rfl hp hl)
       (List.forall_mem_cons.mpr ⟨ih, List.forall_mem_singleton.mpr ih'⟩)
 

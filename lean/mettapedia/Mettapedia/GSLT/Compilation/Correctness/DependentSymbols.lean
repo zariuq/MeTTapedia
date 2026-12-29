@@ -133,7 +133,8 @@ def sectionKinds : Section → List CollType
   | .objects _                  => []
   | .judgments js               => js.flatMap (fun h => h.fields.flatMap argKinds)
   | .inferences rs              => rs.flatMap fun r =>
-      r.arguments.flatMap argKinds ++ premisesKinds r.premises ++ patternsKinds r.conclusion.args
+      r.arguments.flatMap argKinds ++ premisesKinds r.premises ++ patternsKinds r.conclusion.args ++
+        r.localSorts.flatMap (fun a => termKinds a.2)
 
 def collectionProfiles (parts : List Section) (additional : List CollType := []) :
     DependentFormation.Table Tower.Head :=

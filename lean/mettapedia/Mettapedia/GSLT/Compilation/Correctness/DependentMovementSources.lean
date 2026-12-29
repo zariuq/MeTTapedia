@@ -39,12 +39,51 @@ def infer : Advice := fun e _ => synthesize e (allowance e)
 open LbnfDecode (Decode)
 open MovementTelescopes (Selection)
 
+/-- A concrete constructor introduces its result category. References
+in its arguments can only add the built-in token sorts. This is the
+same vocabulary used by the ordinary language definition. Indexed
+signatures and lexical replacements have their own scope pass. -/
+def resultSorts (src : Selection) : List Mettapedia.OSLF.MeTTaIL.Syntax.TypeDecl :=
+  if src.parts.any (fun
+    | .objects (.types _) | .objects (.terms ..) | .judgments _ | .inferences _ => false
+    | _ => true) then []
+  else SortVocabulary.inferred (IndCompiler.Contextual.Ordinary.grammar src src.parts.length)
+
+theorem resultSorts_present {src : Selection} {x : String}
+    (added : x ∈ (resultSorts src).map (·.name)) :
+    let l := IndCompiler.Contextual.Ordinary.grammar src src.parts.length
+    (x ∈ l.terms.map (·.category) ∨ x ∈ SortVocabulary.references l.terms ∧ x ∈ tokenCategories)
+      ∧ x ∉ l.typeNames := by
+  unfold resultSorts at added
+  split at added
+  · contradiction
+  · simpa only [SortVocabulary.inferred,SortVocabulary.names,SortVocabulary.introduced_iff,
+      List.not_mem_nil,false_or] using added
+
+def supplyResults (src : Selection) : Selection :=
+  let more := resultSorts src
+  if more.isEmpty then src else
+    let parts := JudgmentTelescopes.locate 0 (.objects (.types more) :: src.parts)
+    {parts := parts, sites := src.sites.map (MovementTelescopes.shift 1),
+     target := src.target, distinct := by simp only [List.map_map]; exact src.distinct}
+
+theorem supplyResults_origins (src : Selection) :
+    (supplyResults src).sites.map MovementTelescopes.Site.origin =
+      src.sites.map MovementTelescopes.Site.origin := by
+  simp only [supplyResults]
+  split
+  · rfl
+  · simp only [List.map_map]; rfl
+
 /-- Bare collection syntax can admit several distinct instantiations
 at the same position. Preserve all of them when reading both movement
 and judgment clauses. Structural module actions resolve names first. -/
-def resolveSelection (library : JudgmentTelescopes.Library) (root : Atom) (name : Option String)
+def resolveRaw (library : JudgmentTelescopes.Library) (root : Atom) (name : Option String)
     (src : Selection) (advice : Advice) : Decode Selection := do
+  if src.parts.any (fun | .objects (.inductives _) => true | _ => false) then
+    DependentFormation.Inherited.check library root name
   if let some profile := ProfileMessages.expand src then return profile
+  let src := supplyResults src
   let structural := src.parts.any fun
     | .objects (.presentation _) | .objects (.replacements _) | .objects (.exports _) => true
     | _ => false
@@ -56,10 +95,10 @@ def resolveSelection (library : JudgmentTelescopes.Library) (root : Atom) (name 
 
 /-- Both root execution and contextual permissions refer to the same
 elaboration of each file, before any choice of query or proof search. -/
-def selectSites (library : JudgmentTelescopes.Library) (root : Atom) (name : Option String) :
+def selectRaw (library : JudgmentTelescopes.Library) (root : Atom) (name : Option String) :
     Decode Selection := do
   match writtenSites library root name with
-  | .ok src => resolveSelection library root name src infer
+  | .ok src => resolveRaw library root name src infer
   | .error first =>
     if let .ok selected := TheoryArguments.closed library root name then
       if let some formed ← IndCompiler.Contextual.Formation.annotated selected infer then
@@ -68,7 +107,7 @@ def selectSites (library : JudgmentTelescopes.Library) (root : Atom) (name : Opt
       if let some formed ← IndCompiler.Contextual.Formation.annotated applied infer then
         return formed
       if let .ok src := applied.read MovementTelescopes.sectionAt then
-        if let .ok linked := resolveSelection library root name src infer then return linked
+        if let .ok linked := resolveRaw library root name src infer then return linked
     match IndCompiler.Contextual.Joined.select library root name with
     | .ok src => pure src
     | .error next =>
@@ -76,10 +115,55 @@ def selectSites (library : JudgmentTelescopes.Library) (root : Atom) (name : Opt
       | .ok src => pure src
       | .error err => throw s!"{first} (joined reading: {next}) (application: {err})"
 
+/-- A judgment naming the step or conversion relation reads that
+relation. An inference can use it, but cannot independently add a
+pair to it. Check the assembled signature, including inherited rows. -/
+def ordinaryConclusions (s : Selection) : Bool :=
+  let headers := JudgmentTelescopes.headers s.parts
+  s.sites.all fun site =>
+    match site.statement with
+    | .movement _ => true
+    | .inference r => headers.all fun h =>
+      h.name != r.conclusion.head || h.observation == .ordinary
+
+def admitConclusions (s : Selection) : Decode Selection :=
+  if ordinaryConclusions s then .ok s
+  else .error "a computed judgment is defined by its declared computation"
+
+def resolveSelection (library : JudgmentTelescopes.Library) (root : Atom) (name : Option String)
+    (src : Selection) (advice : Advice) : Decode Selection :=
+  resolveRaw library root name src advice >>= admitConclusions
+
+def selectSites (library : JudgmentTelescopes.Library) (root : Atom) (name : Option String) :
+    Decode Selection :=
+  selectRaw library root name >>= admitConclusions
+
+theorem ordinary_conclusion {s : Selection} {library root name}
+    (ok : selectSites library root name = .ok s) (site : MovementTelescopes.Site)
+    (present : site ∈ s.sites)
+    {r : JudgmentTelescopes.Rule} (rule : site.statement = .inference r)
+    (h : JudgmentTelescopes.Header) (declared : h ∈ JudgmentTelescopes.headers s.parts)
+    (same : h.name = r.conclusion.head) : h.observation = .ordinary := by
+  have all : ordinaryConclusions s := by
+    unfold selectSites at ok
+    cases read : selectRaw library root name with
+    | error err => simp [read,bind,Except.bind] at ok
+    | ok picked =>
+      cases test : ordinaryConclusions picked with
+      | false => simp [read,admitConclusions,test,bind,Except.bind] at ok
+      | true =>
+        have same : picked = s := by simpa [read,admitConclusions,test,bind,Except.bind] using ok
+        exact same ▸ test
+  have hit := List.all_eq_true.mp all site present
+  rw [rule] at hit
+  simpa [same] using (List.all_eq_true.mp hit h declared)
+
+#print axioms ordinary_conclusion
+
 theorem selectSites_before {library root name s}
     (selected : MovementTelescopes.select library root name = .ok s) :
     selectSites library root name = resolveSelection library root name s infer := by
-  simp [selectSites,writtenSites,selected]
+  simp [selectSites,selectRaw,resolveSelection,writtenSites,selected]
   rfl
 
 def read (library : JudgmentTelescopes.Library) (root : Atom) (name : Option String)
@@ -94,6 +178,8 @@ theorem read_before {library root name s} (advice : Advice)
       (do compile (← resolveSelection library root name s infer) advice) := by
   rw [read,selectSites_before selected]
 
+#print axioms resultSorts_present
+#print axioms supplyResults_origins
 #print axioms read_before
 
 def refuted (T : Theory) := T.declarations.any (incompatible T.entry)
@@ -125,12 +211,9 @@ theorem same_source {s T} (selected : compile s advice = .ok T) : T.source = s :
   unfold compile at selected
   split at selected
   · contradiction
-  · split at selected
-    · contradiction
-    · split at selected
-      · contradiction
-      · cases selected
-        rfl
+  repeat' first | contradiction | split at selected
+  cases selected
+  rfl
 
 theorem load_iff (docs : Files Atom) (T : Theory) :
     load selection advice docs = some T ↔ Provides selection advice docs T := by

@@ -357,7 +357,9 @@ end StructInfoRecord
 when the type former's declared type is literally a telescope of `nP + nI` binders ending in a
 sort and the constructor's is literally a telescope of `nP + nF` binders. A former or constructor
 whose type only unfolds to such a telescope gives no record, hence no `structInfo` and no
-`structEtaInfo` fact (a known decline, as for the specification's projection rules). -/
+`structEtaInfo` fact. For a former this is a gap of this logic: the specification types and reduces
+its projections (`TypedDefEq.projDF`). A constructor whose type only unfolds to a telescope is
+admitted by no kernel. -/
 def extractStructInfos (infos : List Spec.ConstInfo) : List StructInfoRecord :=
   infos.filterMap fun
     | .inductInfo tn indU indTy nP nI _ _ [ctor] isRec _ _ =>
@@ -989,7 +991,9 @@ def admitProjInductBlocksAux {mode : LitMode} (fuel : Nat)
           match elaborateInductBlock5a (Spec.Check.envOf rcis quotInit) eqL fuel srcV with
           | .declined reason => .error (.declined reason)
           | .ok v =>
-              match Spec.Check.verdict true .strictNeverZero arenaAxiomPolicy
+              if !Spec.Block.parametersB (.ofV v) then
+                .error (.rejected s!"the type of '{b.primaryName}' is not written with its parameters")
+              else match Spec.Check.verdict true .strictNeverZero arenaAxiomPolicy
                   (Spec.Check.envOf rcis quotInit) eqL [] fuel (.inductDecl false (.ofV v)) with
               | .out => .error (.declined s!"inductive admission fuel exhausted on '{b.primaryName}'")
               | .no =>

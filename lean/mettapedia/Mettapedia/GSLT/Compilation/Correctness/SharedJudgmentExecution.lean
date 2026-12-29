@@ -36,7 +36,7 @@ variable {files : Files Atom} {r : Reading files} {γ : r.Caller}
 
 def runWith :=
   ResolvedEquations.search r.entry.literals p.reading fun B =>
-    JointDerivation.Discovery.run B.language (ScopedContexts.compile (v.provider env) B.language) s what
+    JointDerivation.Discovery.run B.language (ResidualQueries.Scoped.program (v.provider env) B.language) s what
 
 theorem exhaustive : Enumerates (p.runWith env v s what)
     (fun z => ∃ B : p.LawTable, what.holds (B.stage (v.provider env)).source s z) := by

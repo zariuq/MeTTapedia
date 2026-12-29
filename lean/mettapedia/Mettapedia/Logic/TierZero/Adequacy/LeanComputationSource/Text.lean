@@ -13,13 +13,15 @@ import all Init.Data.Repr
 
 `LeanFiles.module` and the texts that it imports are the logic of Lean (`logicText`): the judgments about terms and
 universe levels, the declarations that are admitted, literals with their arithmetic, and the steps of a file.
-`LeanComputation.module` extends it by a computing kernel: arithmetic with digits, universe levels, types, conversion,
-programs that run, and the forms of terms. `LeanMeanings.module` imports the kernel and says what its further judgments
-mean. The last two are read as one text here, and its inferences are written out in numbers (`codes`). They stand in
-this order.
+`LeanComputation.module` extends it by a computing kernel. `LeanMeanings.module` imports the kernel and says what its
+further judgments mean. `sourceText` is the unmodified reading. The certified text asks for two additional arithmetic
+premises at `BoundPower` and `BoundShift`. These give the computed value and the additive difference, which need
+not exist on an arbitrary open string of digits. All other inferences are unchanged. The inferences of the
+certified text are written out in numbers (`codes`). They stand in this order.
 
 * The inferences of the logic.
-* The inferences of the kernel, from the place `firstOwn` on.
+* The inferences of the kernel, from the place `firstOwn` on. They include observations of a supplied body
+  at a specific typed argument when a conversion is in doubt.
 * What the further judgments mean, from the place `firstFact` on: the inferences by which each of them holds, and facts
   about them. The names of the facts begin with `Fact` or `Lemma`. They are no inferences of the logic, and nothing in
   this file says that they hold.
@@ -63,8 +65,57 @@ def families : List ParametricDecode.Family := read_page% Meanings.block
 
 abbrev K : Sorts := ParametricDecode.heads families
 
-/-- The logic, the kernel, and what its judgments mean, in one text. -/
-def text : Declarations K := read_page% Meanings.block
+/-- The logic, the kernel and its meanings, as written. -/
+def sourceText : Declarations K := read_page% Meanings.block
+
+namespace BoundEvidence
+
+/-- The operations whose results may be too large to construct during comparison. -/
+def operation : String → Option String
+  | "BoundPower" => some "Pow"
+  | "BoundShift" => some "ShiftLeft"
+  | _ => none
+
+/-- Expose the two existential arithmetic witnesses in the proof judgment.
+The numerical rule is applied to `j` and `n`, and the bound is `m`. -/
+def supply {S : Type} (r : ParametricDecode.Rule S) : ParametricDecode.Rule S :=
+  match operation r.label, r.context.lookup "m" with
+  | some op, some digits =>
+    { r with
+      context := r.context ++ [("result", digits), ("gap", digits)]
+      hypotheses := r.hypotheses ++ [
+        .call ⟨"gives", [.fvar op, .fvar "j", .fvar "n", .fvar "result"]⟩,
+        .call ⟨"sum", [.fvar "m", .fvar "gap", .fvar "result"]⟩] }
+  | _, _ => r
+
+theorem preserves_goal {S : Type} (r : ParametricDecode.Rule S) : (supply r).goal = r.goal := by
+  unfold supply
+  split <;> rfl
+
+theorem preserves_premises {S : Type} (r : ParametricDecode.Rule S) :
+    r.hypotheses <+: (supply r).hypotheses := by
+  unfold supply
+  split
+  · exact ⟨_, rfl⟩
+  · exact List.prefix_refl _
+
+theorem unchanged {S : Type} (r : ParametricDecode.Rule S) (other : operation r.label = none) :
+    supply r = r := by simp [supply, other]
+
+def onRule {H : Sorts} (s : Scheme H ParametricDecode.Rule) : Scheme H ParametricDecode.Rule :=
+  { s with body := supply s.body }
+
+end BoundEvidence
+
+/-- The page on which every numerical bound comes with its arithmetic evidence. -/
+def text : Declarations K := { sourceText with rules := sourceText.rules.map BoundEvidence.onRule }
+
+theorem same_number_of_rules : text.rules.length = sourceText.rules.length :=
+  List.length_map BoundEvidence.onRule
+
+theorem witnessed_rules :
+    (sourceText.rules.filterMap fun r => BoundEvidence.operation r.body.label) =
+      ["Pow", "ShiftLeft"] := by decide +kernel
 
 /-- The sort formers of the logic. -/
 def logicFamilies : List ParametricDecode.Family := read_page% Files.block

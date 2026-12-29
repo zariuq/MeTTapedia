@@ -55,6 +55,8 @@ def checkSuffix (i : Input) (d : InductDecl) (fuel : Nat := 160) : Except String
       | .induct b => do
         let next ← source E eqL fuel (← declaredSource b)
         unless agrees b next do throw s!"suffix records disagree for {b.primaryName}"
+        unless Block.parametersB next do
+          throw s!"parameters are not written in the type of {b.primaryName}"
         pure (Check.Decl.inductDecl false next)
       | .thm t => pure (theoremDecl t)
       | _ => throw s!"unsupported suffix declaration {item.name}"

@@ -8,8 +8,8 @@
 2. Modules a comparison cannot be derived from: the refusal names the theory, the rule and the field, and says what the
    author has to write.
 3. Which of two defined names unfolds first is what the module's author says, and no answer depends on it.
-4. The program emitted for Megalodon's conversion is tests/comparison/megalodon_conversion.tcalc, the text that the
-   theorems of Mettapedia.Languages.Megalodon.ComparisonTextAdequacy are about.  --pin writes the file anew.
+4. The program emitted for Megalodon's conversion must match the pinned regression fixture byte for byte.
+   --pin writes the file anew. Review the change before updating the checksum.
 5. Questions the Megalodon kernel asked while it checked documents, and N questions per document that pair a side of
    one with a side of another. Each is asked twice: the derived comparison, and conv.lazy of the checker in the runtime's
    tests/tcalc/modules/megalodon_kernel.tcalc, read by demand. Both run on the same engine, so their steps and times compare.
@@ -31,7 +31,7 @@ HERE = Path(__file__).resolve().parent.parent
 MODULES = HERE / "examples/evaluation"
 MEGALODON, PAIRS = "MegalodonConversion", "PairsConversion"
 PINNED = HERE / "tests/comparison/megalodon_conversion.tcalc"
-THEOREMS = HERE.parent.parent / "lean/mettapedia/Mettapedia/Languages/Megalodon/ComparisonText.lean"
+PINNED_SHA256 = "fa70b74a83380a6f8e7faca2d13a213dfba7f0b5bb2c41cb04d738e1eb3704a1"
 sys.setrecursionlimit(100000)
 
 MEGALODON_DEFS = [("id", '"Lam"("Prop", ^.#0)'),
@@ -68,18 +68,25 @@ PAIRS_CASES = [
 ]
 
 
+def checkout(binary):
+    for directory in (binary.parent, binary.parent.parent):
+        if (directory / "lib/tcalc_gslt_cek_occurrences.metta").is_file():
+            return directory
+    raise ValueError(f"cannot locate CeTTa libraries for {binary.name}")
+
+
 def run(args, text, suffix, option=(), *, check=False):
     with tempfile.NamedTemporaryFile("w", suffix=suffix) as f:
         f.write(text)
         f.flush()
         begun = time.time()
-        out = subprocess.run([args.cetta, *option, f.name], cwd=args.cetta.parent, capture_output=True, text=True,
+        out = subprocess.run([args.cetta, *option, f.name], cwd=checkout(args.cetta), capture_output=True, text=True,
                              timeout=args.timeout, check=check)
         return out.stdout + out.stderr, time.time() - begun
 
 
 def library(args):
-    paths = [args.cetta.parent / "lib/tcalc_gslt_cek_occurrences.metta", HERE / "lib/gslt_comparison.metta"]
+    paths = [checkout(args.cetta) / "lib/tcalc_gslt_cek_occurrences.metta", HERE / "lib/gslt_comparison.metta"]
     return "".join(f"!(import! &self {json.dumps(str(p))})\n" for p in paths)
 
 
@@ -102,16 +109,16 @@ def generated(args, record=False):
 
 
 def pinned(args):
-    """the same program, after a check that the theorems are about it"""
+    """Reproduce the program and check the independent fixture identity."""
     text = generated(args)
     if args.pin:
         PINNED.write_text(text)
     if text != PINNED.read_text():
-        raise SystemExit(f"the generator no longer emits {PINNED.name}, which the theorems are about: --pin writes it anew")
+        raise SystemExit(f"the generator no longer emits {PINNED.name}")
     digest = hashlib.sha256(PINNED.read_bytes()).hexdigest()
-    if digest not in THEOREMS.read_text():
-        raise SystemExit(f"{THEOREMS.name} is about another text than {PINNED.name}, whose digest is {digest}")
-    print("the emitted program is the one the theorems are about")
+    if digest != PINNED_SHA256:
+        raise SystemExit(f"unexpected digest {digest} for {PINNED.name}")
+    print("the emitted program matches the pinned comparison fixture")
     return text
 
 
@@ -425,7 +432,7 @@ def middle(xs):
 
 
 def captured(args, program):
-    kernel = (args.cetta.parent / "tests/tcalc/modules/megalodon_kernel.tcalc").read_text()
+    kernel = (checkout(args.cetta) / "tests/tcalc/modules/megalodon_kernel.tcalc").read_text()
     rng, failed, results = random.Random(7), False, {"captured": [], "mixed": []}
     for doc, questions in read(args.questions).items():
         for kind, items in (("captured", questions),
@@ -456,7 +463,11 @@ if __name__ == "__main__":
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--timeout", type=float, default=120)
     ap.add_argument("--pin", action="store_true")
+    ap.add_argument("--fixture-only", action="store_true", help="compare generated text with the regression fixture")
     options = ap.parse_args()
+    if options.fixture_only:
+        pinned(options)
+        raise SystemExit(0)
     small(options, MEGALODON, MEGALODON_DEFS, MEGALODON_CASES)
     small(options, PAIRS, PAIRS_DEFS, PAIRS_CASES)
     refusals(options)

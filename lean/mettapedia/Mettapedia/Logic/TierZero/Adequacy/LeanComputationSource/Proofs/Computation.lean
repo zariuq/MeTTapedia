@@ -28,7 +28,10 @@ open Mettapedia.GSLT.Compilation.Correctness.CodedDerivations
 /-- The proofs of the inferences about computation and conversion, each with the place of its inference. -/
 noncomputable def computationProofs : List (Nat × Reasoning.Proof) := read_proofs% ["
 TypeOfNumber: (DefType (Number #0))
+TypeOfEncoding: (DefType (Encoding #0))
 TypeOfText: (DefType (Sequence #0))
+NearCharacters: (DefNear (Trans 1= 2 (LiteralValue 0= FromShape (first #0 (cases 3 #4)) EarlierRepresentation)
+ (Symm (first #2 (cases 3 (#4 (Symm (first #1 (cases 6 #7)))))))))
 NearLiteral: (DefNear (first #0 (cases 1 #2)))
 OpeningFunction: DefOpening
 OpeningField: DefOpening
@@ -55,6 +58,15 @@ Helper: (DefHelper #1)
 Comparison: (DefComparison #1)
 EqualityTest: (DefEquality #1)
 Element: (DefElement (first #1 (cases 2 (#3 (first #0 (cases 5 #6))))))
+RepeatedTranslation: DefDoublingStep
+Translate: (DefTranslated (IteratedTranslation 0= 3 2= 8 3= 5 4= 6 5= 7 8= 9 9= 10 10= 11 11= 15
+ #1 (first #8 (cases 13 #14)) (first #6 (cases 13 #14))
+ (first #4 (cases 13 (#14 (first #2 (cases 16 #17)))))
+ (first #5 (cases 13 (#14 (first #3 (cases 16 #17)))))
+ (first (#9 (DefDeclared (Var #13))) (cases 14 #15))
+ (first (#10 (DefDeclared (Var #13)) (DefDeclared (Var #14))) (cases 15 #16))
+ #11 #12))
+OpenedTranslation: (DefOpened (first #0 (cases 1 #2)))
 OpenedResidue: (DefOpened (Trans 1= (app (app (Const (Declared 0)) (app (app (Const (Declared 1)) (lit (Number 6 8)))
  (lit (Number 6 9)))) (lit (Number 6 7))) (first #15 (cases 20 (#21 (App 4= 11 5= 11 (App 4= 11 5= (pi 11 11) (first
  #17 (cases 23 (#24 (first #16 (cases 26 #27))))) (Trans 1= (app (app (Const (Declared 1)) 4) 5) (first #6 (cases 23
@@ -183,6 +195,7 @@ OpenedApplication: (DefOpened (App 4= 4 5= (5 x0) (first (agree 3 (pi 4 (5 x0)))
 BuiltZero: (DefBuilt (Trans (first #2 (cases 3 (#4 (first #0 (cases 6 #7))))) (NumberZero #1)))
 BuiltNext: (DefBuilt (Trans 1= (lit (Number 1 2)) (first #3 (cases 4 (#5 (first #0 (cases 7 #8))))) (NumberNext #2
  (first #1 (cases 4 #5)))))
+BuiltProof: (DefBuilt (first #1 (cases 3 #4)))
 BuiltHead: (DefBuilt (first #0 (cases 2 #3)))
 FoundLast: (DefFound (first #2 (cases 3 (#4 (first #1 (cases 6 #7))))))
 FoundBelow: (DefFound (first #1 (cases 2 #3)))
@@ -231,12 +244,17 @@ HalvesByLoop: (Halves 2= 2 3= 6 4= 7 5= 8 6= 9 7= 4 8= 5 18= 20 21= (24 x0 x1) 2
  (#26 (DefDeclared (Var #28)) (DefDeclared (Var #29)) (DefDeclared (Var #30)) (DefDeclared (Var #31))) (cases 32
  #33)))) (first (#27 (DefDeclared (Var #28)) (DefDeclared (Var #29)) (DefDeclared (Var #30)) (DefDeclared (Var #31)))
  (cases 32 #33)))
-TextsWithSample: (DeclareTexts 5= 5 6= 6 13= 14 #0 (first #3 (cases 13 (#14 (first #1 (cases 16 #17))))) (first #4
+TextsWithSample: (DeclareTexts 6= 6 7= 7 14= 15 #0 (first #3 (cases 13 (#14 (first #1 (cases 16 #17))))) (first #4
  (cases 13 #14)) (first #6 (cases 13 (#14 (first #5 (cases 16 #17))))) (first (#7 (DefDeclared (Var #13))) (cases 14
  #15)) (first #9 (cases 13 (#14 (first #8 (cases 16 #17))))) (first #12 (cases 13 (#14 (first #11 (cases 16 #17))))))
-BuiltText: (DefBuilt (Trans 1= (app (app 9 10) 11) (Trans 1= (lit (Written 1 2)) (first #0 (cases 9 #10)) (first #2
- (cases 9 (#10 (SequenceValue #1 #3 (first #6 (cases 12 (#13 (first #5 (cases 15 #16)))))))))) (Symm (first #8 (cases
- 9 (#10 (Symm (first #7 (cases 12 #13)))))))))
+EncodingWithSample: (DeclareEncoding 12= 12 #0 (first (#1 (DefDeclared (Var #7))) (cases 8 #9)) (first #3 (cases 7 (#8
+ (first #2 (cases 10 #11))))) (first #6 (cases 7 (#8 (first #5 (cases 10 #11))))))
+RenderedEncoding: (DefRendered (EncodingRepresentation #0 (first #3 (cases 4 (#5 (first #2 (cases 7 #8)))))))
+RenderedText: (DefRendered (SequenceRepresentation #0 #1 (first #4 (cases 5 (#6 (first #3 (cases 8 #9)))))))
+OpenedData: (DefOpened (LiteralData 1= 3 (first #2 (cases 4 (#5 (first #0 (cases 7 #8))))) (first #1 (cases 4 #5))
+ #3))
+BuiltLiteral: (DefBuilt (Trans 1= 5 (Trans 1= 2 (first #0 (cases 6 #7)) (first #3 (cases 6 (#7 (LiteralValue (first #1
+ (cases 9 #10)) #2))))) (Symm (first #5 (cases 6 (#7 (Symm (first #4 (cases 9 #10)))))))))
 Natural: (DefNatural #0 (FactSuccessor #0))
 NeutralNext: (DefNeutral (Trans 1= (app 5 (lit (Number 0 2))) (NumberNext 4= 4 (first #1 (cases 3 #4)) (first #0
  (cases 3 #4))) (App 4= 3 5= 3 (FactSuccessor 0= 0 2= 4 (first #1 (cases 3 #4))) (first #2 (cases 3 #4)))))
@@ -244,18 +262,18 @@ NextNeutral: (DefNeutral (Trans 1= (app 5 (lit (Number 0 2))) (App 4= 3 5= 3 (Fa
  3 #4))) (first #2 (cases 3 #4))) (Symm (NumberNext 4= 4 (first #1 (cases 3 #4)) (first #0 (cases 3 #4))))))
 NeutralZero: (DefNeutral (NumberZero #0))
 ZeroNeutral: (DefNeutral (Symm (NumberZero #0)))
-TypeOfField: (DefType (FieldOf (Conv 0= 4 2= 10 (first #1 (cases 4 #5)) (first #0 (cases 4 #5))) #2 #3))
+TypeOfField: (DefType (FieldOf (Conv 0= 4 2= 8 (first #1 (cases 3 #4)) (first #0 (cases 3 #4))) #2))
 ConstructedHere: DefConstructed
 ConstructedBefore: DefConstructed
-NearPart: (DefNear (Trans 1= 12 (first #9 (cases 12 (#13 (Trans (Symm (FieldOf (Conv 0= 7 2= 16 (first #5 (cases 15
- #16)) (first #4 (cases 15 (#16 (Symm (first #0 (cases 18 #19))))))) #6 #8)) (FieldComputation (Conv 0= 7 2= 16 (first
- #5 (cases 15 #16)) (first #4 (cases 15 (#16 (Trans 1= 3 (Symm (first #0 (cases 18 #19))) (Symm (Symm (first #0 (cases
- 18 #19))))))))) #6 #7 #8))))) (Symm (first #11 (cases 12 (#13 (Symm (first #10 (cases 15 #16)))))))))
+NearPart: (DefNear (Trans 1= 10 (first #8 (cases 11 (#12 (Trans (Symm (FieldOf (Conv 0= 7 2= 14 (first #5 (cases 14
+ #15)) (first #4 (cases 14 (#15 (Symm (first #0 (cases 17 #18))))))) #6)) (FieldComputation (Conv 0= 7 2= 14 (first
+ #5 (cases 14 #15)) (first #4 (cases 14 (#15 (Trans 1= 3 (Symm (first #0 (cases 17 #18))) (Symm (Symm (first #0
+ (cases 17 #18))))))))) #6 #7))))) (Symm (first #10 (cases 11 (#12 (Symm (first #9 (cases 14 #15)))))))))
 NearField: (DefNear (first #0 (cases 1 #2)))
-OpenedPart: (DefOpened (first #9 (cases 12 (#13 (Trans (Symm (FieldOf (Conv 0= 7 2= 15 (first #5 (cases 15 #16))
- (first #4 (cases 15 (#16 (Symm (first #0 (cases 18 #19))))))) #6 #8)) (FieldComputation (Conv 0= 7 2= 15 (first #5
- (cases 15 #16)) (first #4 (cases 15 (#16 (Trans 1= 3 (Symm (first #0 (cases 18 #19))) (Symm (Symm (first #0 (cases 18
- #19))))))))) #6 #7 #8))))))
+OpenedPart: (DefOpened (first #8 (cases 11 (#12 (Trans (Symm (FieldOf (Conv 0= 7 2= 13 (first #5 (cases 14 #15))
+ (first #4 (cases 14 (#15 (Symm (first #0 (cases 17 #18))))))) #6)) (FieldComputation (Conv 0= 7 2= 13 (first #5
+ (cases 14 #15)) (first #4 (cases 14 (#15 (Trans 1= 3 (Symm (first #0 (cases 17 #18))) (Symm (Symm (first #0 (cases
+ 17 #18))))))))) #6 #7))))))
 CloserBuilt: (DefCloser (first #2 (cases 5 #6)) (first #4 (cases 5 (#6 (first #3 (cases 8 #9))))))
 CloserSame: (DefCloser (Trans 1= 1 (first #0 (cases 1 #2)) (Symm (first #0 (cases 1 #2)))) (Symm (first #0 (cases 1
  #2))))
@@ -266,10 +284,10 @@ CloserSecond: (DefCloser (first #5 (cases 6 (#7 (first #4 (cases 9 #10))))) (Tra
 CloserBoth: (DefCloser (Trans 1= 3 (first #3 (cases 8 #9)) (Symm (first #6 (cases 8 (#9 (Symm (first #5 (cases 11
  #12)))))))) (Trans 1= 4 (first #6 (cases 8 (#9 (first #7 (cases 11 (#13 (first #4 (cases 14 #15)))))))) (Symm (first
  #6 (cases 8 (#9 (Symm (first #5 (cases 11 #13)))))))))
-NeutralField: (DefNeutral (FieldOf (Trans 1= 7 (Trans 1= 5 (Conv 0= 10 2= 16 (first #5 (cases 8 #9)) (first #3 (cases
- 8 (#9 (first #0 (cases 11 #12)))))) (Conv 0= 10 2= 16 (first #5 (cases 8 #9)) (first #2 (cases 8 #9)))) (Symm (Trans
- 1= 6 (Conv 0= 10 2= 16 (first #5 (cases 8 #9)) (first #4 (cases 8 (#9 (first #1 (cases 11 #12)))))) (Conv 0= 10 2= 16
- (first #5 (cases 8 #9)) (first #2 (cases 8 #10)))))) #6 #7))
+NeutralField: (DefNeutral (FieldOf (Trans 1= 7 (Trans 1= 5 (Conv 0= 10 2= 14 (first #5 (cases 7 #8)) (first #3
+ (cases 7 (#8 (first #0 (cases 10 #11)))))) (Conv 0= 10 2= 14 (first #5 (cases 7 #8)) (first #2 (cases 7 #8))))
+ (Symm (Trans 1= 6 (Conv 0= 10 2= 14 (first #5 (cases 7 #8)) (first #4 (cases 7 (#8 (first #1 (cases 10 #11))))))
+ (Conv 0= 10 2= 14 (first #5 (cases 7 #8)) (first #2 (cases 7 #9)))))) #6))
 RankOfField: DefRank
 RankOfApplication: DefRank
 RankOfOther: DefRank
@@ -285,10 +303,10 @@ AtConstructor: (DefDiffer (Trans (Trans 1= 7 (first #4 (cases 10 (#11 (first #2 
 BesideConstructor: (DefDiffer (Trans 1= 8 (Trans (Symm (Extensionality (first #6 (cases 10 (#11 (first #5 (cases 13
  #14))))) #1 #7)) (first #9 (cases 10 (#11 (first #8 (cases 13 #14)))))) (Symm (first #4 (cases 10 (#11 (first #2
  (cases 13 #14))))))))
-TurnStart: DefTurn
-TurnArgument: DefTurn
-TurnIndex: DefTurn
-EquationStart: (DefEquation (Computation #0 #1 #2) #3 #4)
+TurnStart: (DefTurnStart 2= 2 4= 4 5= 5 6= 6 8= 8 #0 #1 #2)
+TurnArgument: (DefTurnArgument 2= 2 3= (3 x0) 4= (4 x0) #0)
+TurnIndex: (DefTurnIndex 4= 4 5= (5 x0) #0)
+EquationStart: (DefEquation (Computation #0 #1 #2 #3 #4) #5 #6)
 EquationArgument: (DefEquation (Trans 1= (app (lam 3 (4 x0)) 1) (Symm (Beta 2= (6 x0) (first (suits (4 9) (6 9) 8)
  (first (lambdas (lam 3 (4 x0)) (pi 3 (6 x0)) (Next 8)) (first (suits (lam 3 (4 x0)) (pi 3 (6 x0)) (Next 8)) (first #0
  (cases 4 #6)) (cases 4 #6)) (cases 4 (#6 (Var #3)))) (cases 4 #5)) (first #2 (cases 3 (#4 (first #1 (cases 6
@@ -316,10 +334,39 @@ FilledField: (DefFilled (Trans 1= (app (lam 3 (4 x0)) 1) (Symm (Beta 2= (6 x0) (
  (cases 9 #10)))))))))
 FamilyStart: DefFamily
 FamilyIndex: DefFamily
+NonzeroSuccessor: DefCanBeData
+NonzeroVariable: DefCanBeData
+NonzeroFirst: DefCanBeData
+NonzeroSecond: DefCanBeData
+NonzeroBody: DefCanBeData
+InspectEarlier: DefInspect
+InspectConstructor: DefInspect
+InspectData: DefInspect
+IndexLast: DefIndexAt
+IndexBefore: DefIndexAt
+IndexUnder: DefIndexAt
+FromIndex: DefFromIndices
+FromEnd: DefFromIndices
+EarlierAtLevel: DefEarlierProof
+ProposalHere: DefProposal
+ProposalAt: DefProposal
+SuggestedHere: (DefSuggestedMaker DefCandidate)
+SuggestedEarlier: (DefSuggestedMaker DefCandidate)
+CandidateFromPremise: DefCandidate
+CandidateEarlier: DefCandidate
+CandidateExposed: DefCandidate
+CandidateIndices: DefCandidate
+CandidateClass: DefCandidate
+ByProof: (DefByProof (ProofIrrel (Conv 0= (sort 4) 2= (succ 4) (SortEq (first #2 (cases 6 #7))) (Trans 1= 2 (Symm
+ (first #1 (cases 6 #7))) (Symm (Symm (first #1 (cases 6 #7)))))) (Conv 0= 2 2= 4 (first #1 (cases 6 #7)) (first #0
+ (cases 6 #7))) (first #5 (cases 6 (#7 (first #4 (cases 9 #10)))))))
+ClassByProof: (DefClassHead (first #0 (cases 1 #2)))
+ClassByHead: (DefClassHead (first #0 (cases 1 #2)))
 ShownByK: (DefShown (ProofIrrel (Conv 0= (sort 4) 2= (succ 4) (SortEq (first #4 (cases 8 #9))) (Trans 1= 2 (Symm
  (first #1 (cases 8 #9))) (Symm (Symm (first #1 (cases 8 #9)))))) (Conv 0= 2 2= 4 (first #1 (cases 8 #9)) (first #0
  (cases 8 #9))) (first #6 (cases 8 (#9 (first #5 (cases 11 #12)))))) (first #7 (cases 8 #9)))
-ShownByHead: (DefShown (first #0 (cases 2 #3)) (first #1 (cases 2 #3)))
+ShownByProof: (DefShown (first #0 (cases 2 #3)) (first #1 (cases 2 #3)))
+ShownByHead: (DefShown (first #1 (cases 3 #4)) (first #2 (cases 3 #4)))
 ShownByEta: (DefShown (Symm (Extensionality (Conv 0= 2 2= 4 (first #1 (cases 5 #6)) (first #0 (cases 5 #6))) #2 #3))
  (first #4 (cases 5 #6)))
 NearRecursor: (DefNear (Trans 1= (app 5 11) (App 4= 3 5= (4 x0) (first (agree 2 (pi 3 (4 x0))) (first #2 (cases 10
@@ -341,10 +388,10 @@ NearApplication: (DefNear (App 4= 4 5= (5 x0) (first (agree 3 (pi 4 (5 x0))) (fi
 /-- Whether the entries of one portion prove the inferences that they name. -/
 noncomputable def computationPortion (k : Nat) : Bool := showsPortion computationProofs 6 k
 
-kernel_checks computationPortions : computationPortion below 22
+kernel_checks computationPortions : computationPortion below 28
 
 /-- **Every entry proves the inference that it names.** -/
 theorem computationProofs_right : ∀ e ∈ computationProofs, reasoning.shows rules limitAt e = true :=
-  Reasoning.shown_of_portions 6 22 (by decide +kernel) computationPortions
+  Reasoning.shown_of_portions 6 28 (by decide +kernel) computationPortions
 
 end Mettapedia.Logic.TierZero.Adequacy.LeanComputationSource

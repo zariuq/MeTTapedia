@@ -132,14 +132,14 @@ theorem TypedDefEq.namesIn (H : TypedDefEq ext pg E eqs u safety Γ x y T)
   | natLitDF _ _ _ ctor | strLitDF _ _ _ ctor =>
     intro h
     exact ⟨trivial,(ctor h).1,(ctor h).2.2⟩
-  | projDF _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ receiver _ field =>
+  | projDF _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ receiver _ field =>
     intro h
     obtain ⟨l,r,ty⟩ := receiver h
     exact ⟨⟨ty.fn,l⟩,⟨ty.fn,r⟩,(field h).1⟩
-  | projBeta _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ proj field =>
+  | projBeta _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ proj field =>
     intro h
     exact ⟨(proj h).1,(field h).1,(field h).2.2⟩
-  | structEta _ _ _ _ _ _ _ _ _ obj fields =>
+  | structEta _ _ _ _ _ _ _ _ obj fields =>
     intro h
     exact ⟨(obj h).1,(fields h).1,(obj h).2.2⟩
 

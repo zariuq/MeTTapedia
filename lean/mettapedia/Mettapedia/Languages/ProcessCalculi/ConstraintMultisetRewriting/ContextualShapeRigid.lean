@@ -100,7 +100,9 @@ theorem terms_models (images : ShapeAssignment S V Next) :
           exact fields.mpr (eq_of_heq (Mettapedia.Logic.LP.Term.app.inj equality).2)
       · simp only [terms, dite_eq_right same, reduceCtorEq] at computed
 termination_by Γ sort left _right => 2 * termSize left
-decreasing_by all_goals simp_all only [termSize]; omega
+decreasing_by
+  simp_all only [termSize]
+  omega
 
 theorem arguments_models (images : ShapeAssignment S V Next) :
     ∀ {arities : List (MetaArity S)} {Γ : Ctx S} (left right : Args (signature S source) arities Γ)

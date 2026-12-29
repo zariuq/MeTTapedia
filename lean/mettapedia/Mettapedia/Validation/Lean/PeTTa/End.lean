@@ -6,8 +6,9 @@ public import Mettapedia.Languages.MeTTa.PeTTa.Serial.Cases
 /-!
 # Finishing a document
 
-Verification requires at least one declaration and a unique response to
-the driver's own end message. The displayed count comes from the driver.
+A nonempty record sequence requires at least one declaration. Every
+export requires a unique response to the driver's own end message.
+The displayed count comes from the driver.
 In the conditional form the listed names come from spelling out the
 assumptions returned by the kernel.
 -/
@@ -164,5 +165,51 @@ theorem EndCode.finish (code : EndCode p) (success : ReportsSuccess ans)
       exact code.present positive nonempty heard response
     · obtain ⟨_, rfl⟩ := Serial.select_single failed
       exact (success.other (by decide) rfl code.refusedData response).elim
+
+/-- A header can be the whole export. It has a separate closing
+question which demands a single reply with an empty assumption list. -/
+def EndSyntax.headerOnly (last : Atom) := casesOn EndSyntax.reply [
+  (singletonPattern (assuming (.expression [])), verified 0 none),
+  (last, EndSyntax.empty)]
+
+/-- A nonempty record sequence must reach a declaration. With no
+records, closure needs the same kernel end message and no assumptions. -/
+inductive DocumentEnd (p : Program) (s : State) : List Atom → Nat → State → Atom → Prop
+  | header {t : State} : Invokes p s "kernel:hear" [.symbol "End"] t [assuming (.expression [])] →
+      DocumentEnd p s [] 0 t (verified 0 none)
+  | declared {rs : List Atom} {n : Nat} {t : State} {a : Atom} :
+      Finished p s n t a → DocumentEnd p s rs n t a
+
+theorem DocumentEnd.count {rs : List Atom} {reported : Nat} {extra : Option Atom}
+    (h : DocumentEnd p s rs n t (verified reported extra)) :
+    reported = n ∧ (n = 0 → rs = [] ∧ extra = none) := by
+  generalize eq : verified reported extra = result at h
+  cases h with
+  | header =>
+    obtain ⟨rfl, rfl⟩ := verified_inj eq
+    exact ⟨rfl, fun _ => ⟨rfl, rfl⟩⟩
+  | declared done =>
+    subst result
+    obtain ⟨count, pos⟩ := done.count
+    exact ⟨count, fun zero => absurd zero (Nat.ne_of_gt pos)⟩
+
+theorem EndCode.header (code : EndCode p) {last : Atom}
+    (source : Definition p "check:empty-export" [] (EndSyntax.headerOnly last))
+    (success : ReportsSuccess ans)
+    (run : Invokes p s "check:empty-export" [] t [ans]) :
+    DocumentEnd p s [] 0 t ans := by
+  have body := source.invoked (b := []) (by simp [matchValue.matchValues]) run
+  obtain ⟨mid, values, bound, action, call, selected, response⟩ := Gives.collectCases body
+  rcases Serial.select_cons selected with ⟨one, rfl⟩ | ⟨_, failed⟩
+  · obtain ⟨reply, rfl, pattern⟩ := Serial.singleton_match one
+    obtain ⟨ids, rfl, emptyIds⟩ := Serial.capture_form (by decide) pattern
+    obtain ⟨rfl, rfl⟩ := Serial.match_empty emptyIds
+    obtain ⟨arg, _, argProof, heard⟩ := code.hear.unary_inv rfl call
+    obtain ⟨rfl, rfl⟩ := argProof.symbol
+    obtain ⟨_, eq, rfl⟩ := Gives.unary rfl code.verifiedData response
+    obtain ⟨rfl, rfl⟩ := eq.grounded
+    exact .header heard
+  · obtain ⟨_, rfl⟩ := Serial.select_single failed
+    exact (success.other (by decide) rfl code.refusedData response).elim
 
 end Mettapedia.Validation.Lean.PeTTa

@@ -62,10 +62,10 @@ variable (γ : Caller r.conditions) (s : Pattern) (what : Test)
 /-- Check the signature once for the reading, and run the actual
 declaration vector with the finite tables reached at this level. -/
 def results (n : Nat) : List (List Use × Pattern) :=
-  let compiled := ScopedContexts.compile env r.movement.language
+  let compiled := ResidualQueries.Scoped.program env r.movement.language
   (JointDerivation.Search.round (r.listCalls env) n).tables.flatMap fun m =>
     let rows := m γ
-    (JointDerivation.Discovery.run r.movement.language (Reply.load compiled rows) s what n).map
+    (JointDerivation.Discovery.run r.movement.language (Reply.load r.movement.language compiled rows) s what n).map
       fun out => (rows,out)
 
 theorem supported {us z n} (seen : (us,z) ∈ r.results env γ s what n) :

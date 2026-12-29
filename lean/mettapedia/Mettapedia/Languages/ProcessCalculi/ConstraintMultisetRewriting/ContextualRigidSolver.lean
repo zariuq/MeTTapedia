@@ -53,7 +53,7 @@ def terms [∀ sort, DecidableEq (S.Op sort)] : {Γ : Ctx S} → {sort : S.Srt} 
       if same : first = second then arguments left (same.symm ▸ right) else none
   | _, _, _, _ => none
 termination_by Γ sort first _second => 2 * termSize first
-decreasing_by all_goals simp_all only [termSize]; omega
+decreasing_by simp_all only [termSize]; omega
 
 def arguments [∀ sort, DecidableEq (S.Op sort)] : {arities : List (List S.Srt × S.Srt)} →
     {Γ : Ctx S} → Args (signature S source) arities Γ → Args (signature S source) arities Γ →
@@ -105,7 +105,7 @@ theorem models_terms [∀ sort, DecidableEq (S.Op sort)]
         intro equal
         exact same (Sum.inl.inj (Term.op.inj equal).1)
 termination_by Γ sort first _second => 2 * termSize first
-decreasing_by all_goals simp_all only [termSize]; omega
+decreasing_by simp_all only [termSize]; omega
 
 theorem models_arguments [∀ sort, DecidableEq (S.Op sort)]
     (assignment : Assignment source target) : ∀ {arities : List (List S.Srt × S.Srt)} {Γ : Ctx S}

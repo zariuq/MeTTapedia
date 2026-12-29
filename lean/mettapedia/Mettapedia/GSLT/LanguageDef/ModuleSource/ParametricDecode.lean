@@ -131,6 +131,7 @@ def sort (tree : Atom) : Decode (Scoped xs) := do
     let rest ← (← typeArguments more).mapM fun t => sort t.val
     head xs (← token c) ((← sort a) :: rest)
   | ("TyArrow", [a,b]) => return .arrow (← sort a) (← sort b)
+  | ("TyMultiArrow", [a,b]) => return .arrow (.multiBinder (← head xs (← token a) [])) (← sort b)
   | (tag, _) => throw s!"unexpected sort expression {tag}"
 termination_by sizeOf tree
 
@@ -142,16 +143,38 @@ def bindings (tree : Atom) : Decode (List (String × Scoped xs)) := do
   unless (ctx.map Prod.fst).Nodup do throw "duplicate term variable"
   return ctx
 
+/-- A fixed block introduces one local at each arrow. A variadic
+field keeps the entire abstraction as its argument until a use
+determines its width. -/
+def blockField (id : String) (names : List String) (t : Scoped xs) : Decode (Field (Scoped xs)) := do
+  unless names.Nodup do throw "duplicate binder name"
+  match t with
+  | .arrow (.multiBinder _) _ => return ⟨id,[],t⟩
+  | .con _ [] | .param _ => return ⟨id,[],.arrow (.multiBinder t) t⟩
+  | _ =>
+    if names.isEmpty then throw "a fixed block needs a binder"
+    let mut body := t
+    let mut locals := #[]
+    for x in names do
+      let .arrow a b := body | throw "a binding field has fewer domains than binders"
+      locals := locals.push (some x,a)
+      body := b
+    return ⟨id,locals.toList.reverse,body⟩
+
 def field (tree : Atom) : Decode (Field (Scoped xs)) := do
   match ← node tree with
   | ("TPSimple", [name,ty]) => return ⟨← token name, [], ← sort xs ty⟩
   | ("TPBinder", [binder,name,ty]) => abstraction (some (← token binder)) name ty
   | ("TPAnon", [name,ty]) => abstraction none name ty
+  | ("TPMulti", [binders,name,ty]) =>
+    blockField xs (← token name) (← (← list binders).mapM token) (← sort xs ty)
+  | ("TPMultiEmpty", [name,ty]) => blockField xs (← token name) [] (← sort xs ty)
   | (tag, _) => throw s!"unexpected term parameter {tag}"
 where
   abstraction (binder : Option String) (name ty : Atom) : Decode (Field (Scoped xs)) := do
     let id ← token name
     match ← node ty with
+    | ("TyMultiArrow", _) => blockField xs id binder.toList (← sort xs ty)
     | ("TyArrow", [a,b]) => return ⟨id, [(binder, ← sort xs a)], ← sort xs b⟩
     | _ =>
       let a ← sort xs ty
@@ -181,6 +204,9 @@ def constructor (tree : Atom) : Decode (Written Constructor) := do
   | ("TDecl", [name,params,items,c]) | ("TDeclCore", [name,params,items,c])
   | ("TDeclQuoted", [name,params,items,c]) =>
     read [] name params items (head [] (← token c) [])
+  | ("TDeclPolicy", [name,params,items,c,policy]) | ("TDeclCorePolicy", [name,params,items,c,policy]) =>
+    let _ ← LbnfDecode.evalPolicy policy
+    read [] name params items (head [] (← token c) [])
   | (tag, _) => throw s!"unexpected constructor {tag}"
 where
   read (vars : List String) (name params items : Atom) (result : Decode (Scoped vars)) :=
@@ -198,18 +224,20 @@ def named (atom : Atom) : Decode (String × String × List String × List Atom) 
   return (tag, ← token name, [], args)
 
 def judgment (tree : Atom) : Decode (Written Judgment) := do
-  let (tag, id, names, args) ← named tree
+  let (tag, id, names, args) ← named (← Judgments.Notation.signature tree)
   quantify names do
     let (ins, outs, mode) ← match tag, args with
       | "JInputs", [ins] => pure (ins, none, Judgments.Observation.ordinary)
       | "JOutputs", [ins,outs] => pure (ins, some outs, Judgments.Observation.ordinary)
       | "JStep", [ins,outs] => pure (ins, some outs, Judgments.Observation.step)
+      | "JPath", [ins,outs] => pure (ins, some outs, Judgments.Observation.path)
       | "JEquation", [ins,outs] => pure (ins, some outs, Judgments.Observation.equation)
       | _, _ => throw s!"unexpected judgment declaration {tag}"
-    let inputs ← (← list ins).mapM (sort names)
+    let argument := fun field => do sort names (← Judgments.Notation.argumentType field)
+    let inputs ← (← list ins).mapM argument
     let outputs ← match outs with
       | none => pure []
-      | some args => (← list args).mapM (sort names)
+      | some args => (← list args).mapM argument
     return ⟨⟨id, slots 0 inputs, slots inputs.length outputs⟩, mode⟩
 where
   slots {S : Type} (start : Nat) (sorts : List S) : List (Field S) :=
@@ -236,6 +264,7 @@ def readApplications (raw : Atom) :
       return rebuild tag [← readApplications replacement,index,b]
     | _, _ =>
       match production, args with
+      | "PRewrite", [_,_] => modify (·.add "~>" none)
       | "PCall", [head,_] | "PConst", [head] =>
         let label ← operator head
         modify (·.add label none)
@@ -259,10 +288,12 @@ def callAt (φ : CoreReduction.Applications) (atom : Atom) : Decode Judgments.Ca
   let ("JApply",[name,args]) ← node atom | throw "expected a judgment call"
   return ⟨← token name, ← LbnfDecode.patternAt.callArguments φ args⟩
 
+set_option maxHeartbeats 400000 in
 def hypothesis (φ : CoreReduction.Applications) (atom : Atom) : Decode (Hypothesis (Scoped xs)) := do
   let (tag,args) ← subterms atom
   match tag,args with
   | "JPCall",[fact] => return .call (← callAt φ fact)
+  | "JPAbsent",[word,fact] => return .call (← Judgments.Notation.absence word (← callAt φ fact))
   | "JPFresh",[word,name,ty,body] =>
     unless (← token word) = "fresh" do throw "expected fresh"
     let x ← token name
@@ -270,9 +301,9 @@ def hypothesis (φ : CoreReduction.Applications) (atom : Atom) : Decode (Hypothe
   | "JPWith",[word,fact,body] =>
     unless (← token word) = "with" do throw "expected with"
     return .assuming (← callAt φ fact) (← (← elements body).mapM fun p => hypothesis φ p.val)
-  | "JPApart",[s,l,r] => claim .apart [] s s l r
-  | "JPEquation",[s,l,r] | "JPStep",[s,l,r] | "JPPath",[s,l,r] =>
-    let mode := if tag == "JPEquation" then Judgments.Claim.holds .equation
+  | "JPApart",[s,l,r] | "PrApart",[s,l,r] => claim .apart [] s s l r
+  | "JPEquation",[s,l,r] | "PrEquation",[s,l,r] | "JPStep",[s,l,r] | "JPPath",[s,l,r] =>
+    let mode := if tag == "JPEquation" || tag == "PrEquation" then Judgments.Claim.holds .equation
       else if tag == "JPStep" then .holds .step else .path
     claim mode [] s s l r
   | "JPStepBetween",[a,b,l,r] | "JPPathBetween",[a,b,l,r] =>
@@ -288,6 +319,8 @@ def hypothesis (φ : CoreReduction.Applications) (atom : Atom) : Decode (Hypothe
     claim .path (← (← list bs).mapM (sort xs)) a b l r
   | "PrQuery",[name,args] | "PrNamedQuery",[name,args] =>
     return .call ⟨← token name, ← LbnfDecode.patternAt.callArguments φ args⟩
+  | "PrAbsent",[word,name,args] =>
+    return .call (← Judgments.Notation.absence word ⟨← token name, ← LbnfDecode.patternAt.callArguments φ args⟩)
   | "PrForAll",[xs,x,p] =>
     let variableName ← token x
     return .each (← token xs) variableName (← hypothesis (φ.shadow variableName) p)

@@ -145,9 +145,9 @@ private theorem independent (same : Visible e f) (p : Judgments.Premise) : Indep
     | holds relation =>
       cases relation <;>
         simp only [JudgmentFormation.premise,Motion.premise,List.reverse_nil,Motion.below,
-          Motion.comparison,expression,same.value]
+          Motion.comparePatterns,Motion.comparedTerm,Motion.comparison,same.value]
     | _ => simp only [JudgmentFormation.premise,Motion.premise,List.reverse_nil,Motion.below,
-          Motion.comparison,expression,same.value]
+          Motion.comparePatterns,Motion.comparedTerm,Motion.comparison,same.value]
 
 theorem Visible.premises (same : Visible e f) (ps : List Judgments.Premise)
     {n : Nat} (scope : Motion.Scope n) :

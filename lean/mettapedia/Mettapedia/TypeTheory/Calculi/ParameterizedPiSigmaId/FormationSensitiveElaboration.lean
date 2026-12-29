@@ -157,6 +157,14 @@ def check : Nat → {n : Nat} → Ctx Head n → Tm Head n → Tm Head n →
       | .refl subject, .id carrier _ _ => do
           let point ← check fuel context subject carrier
           align fuel context term (.id carrier subject subject) expected (.reflIntro carrier point)
+      | .app (.lam (.lam body)) argument, _ => do
+          -- A partial opening still returns an abstraction. It has no
+          -- synthesized type. Lift the expected type below the first
+          -- binder and check the whole function before applying it.
+          let inferred ← synth fuel context argument
+          let target := rename wk expected
+          let function ← check fuel context (.lam (.lam body)) (.pi inferred.type target)
+          return .appElim inferred.type target function inferred.evidence
       | _, _ => do
           let inferred ← synth fuel context term
           align fuel context term inferred.type expected inferred.evidence

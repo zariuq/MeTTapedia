@@ -44,11 +44,18 @@ theorem rest (k : CollType) (path : List Nat) (d : Nat) (tail : Option String) :
     | some a =>
       obtain ⟨_,p⟩ := a
       cases p with
+      | bvar i =>
+        simp only [restContribution,Frame.sending,Frame.forward,atUse,implicitFrame,Bool.false_eq_true,↓reduceIte]
+        cases captureDepth x 0 u with
+        | none => rfl
+        | some =>
+          simp only [Frame.resolveUse,Passage.act,index_moved]
+          rfl
       | collection z xs more =>
         cases more with
         | some => rfl
         | none =>
-          simp only [Frame.sending,Frame.forward,atUse,implicitFrame,Bool.false_eq_true,↓reduceIte]
+          simp only [restContribution,Frame.sending,Frame.forward,atUse,implicitFrame,Bool.false_eq_true,↓reduceIte]
           cases captureDepth x 0 u with
           | none => simp [Frame.resolveUse,keeping]
           | some => rfl

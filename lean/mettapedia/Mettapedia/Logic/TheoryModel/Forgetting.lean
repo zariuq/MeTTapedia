@@ -1,7 +1,7 @@
 module
 
 public import Mettapedia.Logic.TheoryModel.Universe
-public import Mathlib.Data.Setoid.Basic
+public import Mathlib.Order.Setoid.Basic
 
 /-!
 # Forgetting as weakening

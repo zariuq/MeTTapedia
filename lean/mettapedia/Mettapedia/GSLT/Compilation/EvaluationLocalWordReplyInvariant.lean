@@ -45,7 +45,7 @@ open Payload (publicObject)
 open Guest.Readback (helper)
 
 private def controller : Atom → Bool
-  | .expression (.symbol h :: xs) => if h = "rule" then
+  | .expression (.symbol h :: xs) => if h = "transform" then
       match xs with | .symbol id :: _ => id.startsWith "words." | _ => false
     else true
   | _ => false

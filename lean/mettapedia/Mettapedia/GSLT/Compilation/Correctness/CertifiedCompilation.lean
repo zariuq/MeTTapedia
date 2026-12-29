@@ -165,22 +165,25 @@ theorem declared_sites {t : DeclaredImage}
     (declarations offers) issued
   exact ⟨rs,t.entry.installation.chosen.counts.1,qs.trans t.entry.installation.chosen.counts.2⟩
 
-/-- When the typed installation is the resolution of this parse,
-the typed and ordinary readers return the same rule library. -/
+/-- Issuing the typed templates of the same resolved declarations
+returns the identical executable library, down to the query table. -/
 theorem direct {t : DeclaredImage}
     (issued : Compiled env specification input pick offers t)
     (a : Resolution) (origin : a.source = t.entry.source)
     (same : t.entry.language = a.language) :
     let plain := emit env (t.parse,a)
     Issued env specification input pick plain ∧
-      (⟨t.entry.language,t.program⟩ : Σ l : LanguageDef, PathsModulo.Library l.rewrites.length) =
+      (⟨t.entry.language,ResidualQueries.Scoped.issue (OrderedQueries.width t.entry.language)
+        t.program⟩ : Σ l : LanguageDef, PathsModulo.Library l.rewrites.length) =
         ⟨plain.entry.language,plain.program⟩ := by
   obtain ⟨valid,_,eq⟩ := (compiled_iff _ _ _ _ _ _).mp issued
   rw [← origin] at valid
   refine ⟨(issued_iff ..).mpr ⟨valid,rfl⟩,?_⟩
-  rw [eq]
+  rw [eq,ResidualQueries.Scoped.issue_eq]
+  dsimp only [emit]
+  rw [Mettapedia.GSLT.LanguageDef.NamedPresentation.compile_eq]
   exact congrArg (fun l : LanguageDef =>
-    (⟨l,ScopedContexts.compile env l⟩ : Σ l : LanguageDef, PathsModulo.Library l.rewrites.length)) same
+    (⟨l,ResidualQueries.Scoped.program env l⟩ : Σ l : LanguageDef, PathsModulo.Library l.rewrites.length)) same
 
 theorem declared_history (d : Declaration) (m : ScopedContexts.Reading) (select : Nat → Bool)
     (frames : FrameSet) (events : List Observation) (s : Pattern) (z : Tree) :

@@ -1305,7 +1305,7 @@ def read (declaration : ReflectivePresentationDecl) : Pattern → ReflectiveSubs
 private theorem read_unit_iff (declaration : ReflectivePresentationDecl) (pattern : Pattern) :
     read declaration pattern = .unit ↔
       pattern = .apply declaration.parallelUnitConstructor [] := by
-  cases pattern <;> try simp [read]
+  cases pattern <;> simp [read]
   case apply constructor arguments =>
     cases arguments with
     | nil => by_cases same : constructor = declaration.parallelUnitConstructor <;> simp [read, rigid, same]
@@ -1316,7 +1316,7 @@ private theorem read_unit_iff (declaration : ReflectivePresentationDecl) (patter
 
 private theorem read_index_iff (declaration : ReflectivePresentationDecl) (pattern : Pattern) (index : Nat) :
     read declaration pattern = .index index ↔ pattern = .bvar index := by
-  cases pattern <;> try simp [read]
+  cases pattern <;> simp [read]
   case apply constructor arguments =>
     cases arguments with
     | nil => by_cases unit : constructor = declaration.parallelUnitConstructor <;> simp [read, rigid, unit]
@@ -1336,7 +1336,7 @@ private theorem read_finish (declaration : ReflectivePresentationDecl)
     | cons next rest =>
       simp [finishNormalizeReflectiveApply, read, ReflectiveSubstitution.BinderHead.apply, rigid]
     | nil =>
-      cases arg <;> try simp [finishNormalizeReflectiveApply, read, ReflectiveSubstitution.BinderHead.apply]
+      cases arg <;> simp [finishNormalizeReflectiveApply, read, ReflectiveSubstitution.BinderHead.apply]
       case apply inner args =>
         cases args with
         | nil =>

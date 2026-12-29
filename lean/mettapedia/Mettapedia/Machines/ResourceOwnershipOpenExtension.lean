@@ -189,10 +189,10 @@ def put (h : Heap Address Value) (address : Address) (cell : Cell Address Value)
   closed := by
     intro a c found b reference
     by_cases same : a = address
-    · simp only [same, if_pos, Option.some.injEq] at found
+    · simp only [same, ite_eq_left, Option.some.injEq] at found
       subst c
       exact Finset.mem_insert.mpr (references b reference)
-    · simp only [if_neg same] at found
+    · simp only [ite_eq_right same] at found
       exact Finset.mem_insert_of_mem (h.closed a c found b reference)
 
 theorem extends_put_of_fresh (h : Heap Address Value) (address : Address)
@@ -203,7 +203,7 @@ theorem extends_put_of_fresh (h : Heap Address Value) (address : Address)
   have different : a ≠ address := by
     intro same
     exact fresh (same ▸ (h.allocated_iff a).mpr ⟨c, found⟩)
-  simp only [put, if_neg different, found]
+  simp only [put, ite_eq_right different, found]
 
 /-- Any current heap over natural addresses can allocate another cell. No
 fixed finite universe or maximum future allocation count is involved. -/

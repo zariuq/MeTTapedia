@@ -170,7 +170,7 @@ Module ErlangPrimitives {
         (ErIntegerCompare (ErNegative) left (ErNegative) right) ~> answer;
         IntegerCompareNonnegativeNegative : (ErIntegerCompare (ErNonnegative) left (ErNegative) right) ~> (R16OrderIs (R16Gt));
         IntegerCompareNegativeNonnegative : (ErIntegerCompare (ErNegative) left (ErNonnegative) right) ~> (R16OrderIs (R16Lt));
-        CompareData : if (ErRank left) ~> (R16CountIs a), (ErRank right) ~> (R16CountIs b), (R16CountCompare a b) ~> (R16OrderIs order),
+        CompareData : if (ErRank left) ~> (R16CountIs leftCount), (ErRank right) ~> (R16CountIs rightCount), (R16CountCompare leftCount rightCount) ~> (R16OrderIs order),
           (ErCompareRanked order left right) ~> answer then
         (ErCompareData left right) ~> answer;
         CompareRankedLt : (ErCompareRanked (R16Lt) left right) ~> (ErCompareIs (ErCompared (R16Lt)));
@@ -190,8 +190,8 @@ Module ErlangPrimitives {
         (ErCompareKind (ErClosure arity function captured) (ErClosure otherArity other environment)) ~> answer;
         CompareIdenticalYes : (ErCompareIdentical (ErYes) left right) ~> (ErCompareIs (ErCompared (R16Eq)));
         CompareIdenticalNo : (ErCompareIdentical (ErNo) left right) ~> (ErCompareIs (ErCompareProfileRequired left right));
-        CompareKindTuple : if (ErValuesLength fields) ~> (R16CountIs a), (ErValuesLength others) ~> (R16CountIs b),
-          (R16CountCompare a b) ~> (R16OrderIs order), (ErCompareTuples order fields others) ~> answer then
+        CompareKindTuple : if (ErValuesLength fields) ~> (R16CountIs leftCount), (ErValuesLength others) ~> (R16CountIs rightCount),
+          (R16CountCompare leftCount rightCount) ~> (R16OrderIs order), (ErCompareTuples order fields others) ~> answer then
         (ErCompareKind (ErTuple fields) (ErTuple others)) ~> answer;
         CompareTuplesEq : if (ErCompareFields fields others) ~> answer then (ErCompareTuples (R16Eq) fields others) ~> answer;
         CompareTuplesLt : (ErCompareTuples (R16Lt) fields others) ~> (ErCompareIs (ErCompared (R16Lt)));
@@ -214,7 +214,7 @@ Module ErlangPrimitives {
         CompareFieldsThenGt : (ErCompareFieldsThen (ErCompared (R16Gt)) tail rest) ~> (ErCompareIs (ErCompared (R16Gt)));
         CompareFieldsThenProfile : (ErCompareFieldsThen (ErCompareProfileRequired left right) tail rest)
         ~> (ErCompareIs (ErCompareProfileRequired left right));
-        SameData : if (ErRank left) ~> (R16CountIs a), (ErRank right) ~> (R16CountIs b), (R16CountCompare a b) ~> (R16OrderIs order),
+        SameData : if (ErRank left) ~> (R16CountIs leftCount), (ErRank right) ~> (R16CountIs rightCount), (R16CountCompare leftCount rightCount) ~> (R16OrderIs order),
           (ErSameRanked order left right) ~> answer then
         (ErSameData left right) ~> answer;
         SameRankedLt : (ErSameRanked (R16Lt) left right) ~> (ErSameIs (ErSameAs (ErNo)));
@@ -249,7 +249,7 @@ Module ErlangPrimitives {
         SameFieldsMore : if (ErSameData head first) ~> (ErSameIs result), (ErSameFields tail rest) ~> (ErSameIs other),
           (ErSameBoth result other) ~> answer then
         (ErSameFields (ErValuesCons head tail) (ErValuesCons first rest)) ~> answer;
-        Identical : if (ErRank left) ~> (R16CountIs a), (ErRank right) ~> (R16CountIs b), (R16CountCompare a b) ~> (R16OrderIs order),
+        Identical : if (ErRank left) ~> (R16CountIs leftCount), (ErRank right) ~> (R16CountIs rightCount), (R16CountCompare leftCount rightCount) ~> (R16OrderIs order),
           (ErIdenticalRanked order left right) ~> answer then
         (ErIdentical left right) ~> answer;
         IdenticalRankedLt : (ErIdenticalRanked (R16Lt) left right) ~> (ErDecisionIs (ErNo));
@@ -266,8 +266,8 @@ Module ErlangPrimitives {
           (ErDecisionBoth same other) ~> answer then
         (ErIdenticalKind (ErCons head tail) (ErCons first rest)) ~> answer;
         IdenticalKindTuple : if (ErIdenticalFields fields others) ~> answer then (ErIdenticalKind (ErTuple fields) (ErTuple others)) ~> answer;
-        IdenticalKindClosure : if (ErCountOf arity) ~> (R16CountIs a), (ErCountOf otherArity) ~> (R16CountIs b),
-          (R16CountCompare a b) ~> (R16OrderIs order), (ErIsEq order) ~> (ErDecisionIs same),
+        IdenticalKindClosure : if (ErCountOf arity) ~> (R16CountIs leftCount), (ErCountOf otherArity) ~> (R16CountIs rightCount),
+          (R16CountCompare leftCount rightCount) ~> (R16OrderIs order), (ErIsEq order) ~> (ErDecisionIs same),
           (ErIdenticalFunction function other) ~> (ErDecisionIs alike),
           (ErIdenticalEnvironment captured environment) ~> (ErDecisionIs kept),
           (ErDecisionBoth same alike) ~> (ErDecisionIs both), (ErDecisionBoth both kept) ~> answer then
@@ -275,8 +275,8 @@ Module ErlangPrimitives {
         IdenticalFunctionLambda : if (R16Lex digits other) ~> (R16OrderIs order), (ErIsEq order) ~> answer then
         (ErIdenticalFunction (ErLambdaFunction (ErCodeNumber digits)) (ErLambdaFunction (ErCodeNumber other))) ~> answer;
         IdenticalFunctionRecursive : if (R16Lex digits other) ~> (R16OrderIs order), (ErIsEq order) ~> (ErDecisionIs same),
-          (ErCountOf slot) ~> (R16CountIs a), (ErCountOf otherSlot) ~> (R16CountIs b),
-          (R16CountCompare a b) ~> (R16OrderIs slotOrder), (ErIsEq slotOrder) ~> (ErDecisionIs alike),
+          (ErCountOf slot) ~> (R16CountIs leftCount), (ErCountOf otherSlot) ~> (R16CountIs rightCount),
+          (R16CountCompare leftCount rightCount) ~> (R16OrderIs slotOrder), (ErIsEq slotOrder) ~> (ErDecisionIs alike),
           (ErDecisionBoth same alike) ~> answer then
         (ErIdenticalFunction (ErRecursiveFunction (ErCodeNumber digits) slot) (ErRecursiveFunction (ErCodeNumber other) otherSlot)) ~> answer;
         IdenticalFunctionLambdaRecursive : (ErIdenticalFunction (ErLambdaFunction code) (ErRecursiveFunction group slot)) ~> (ErDecisionIs (ErNo));

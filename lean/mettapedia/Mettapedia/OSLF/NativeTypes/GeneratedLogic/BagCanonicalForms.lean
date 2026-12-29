@@ -195,10 +195,17 @@ def bagCarrier (rule : GrammarRule) : Bool :=
 
 variable (language : LanguageDef)
 
+/-- The empty context and a homogeneous context for each declared sort.
+An external relation may introduce free names which are ordinary data
+at a declared sort. Each successful check supplies a witness of SortedAt. -/
+def nameContexts : List FreeTypeContext :=
+  FreeTypeContext.empty :: language.typeNames.map (fun sort _ => some (.base sort))
+
 /-- **A bag sorted at a bag carrier** of the language, by the well-sortedness checker. -/
 def sortedBag (bag : Pattern) : Bool :=
   language.terms.any fun rule =>
-    bagCarrier rule && checkOpenPatternWellSorted language FreeTypeContext.empty [] (.base rule.category) bag
+    bagCarrier rule && (nameContexts language).any fun free =>
+      checkOpenPatternWellSorted language free [] (.base rule.category) bag
 
 mutual
 /-- Every bag of a term is sorted at a bag carrier. -/
@@ -243,8 +250,9 @@ theorem sortedBag_sound {bag : Pattern} (sorted : sortedBag language bag = true)
     ∃ rule, CollectionCarrierRule language rule .hashBag ∧ SortedAt language bag rule.category := by
   obtain ⟨rule, member, checks⟩ := List.any_eq_true.mp sorted
   rw [Bool.and_eq_true] at checks
+  obtain ⟨free,_,typed⟩ := List.any_eq_true.mp checks.2
   exact ⟨rule, ⟨member, bagCarrier_sound checks.1⟩,
-    ⟨FreeTypeContext.empty, [], (checkOpenPatternWellSorted_sound checks.2).1⟩⟩
+    ⟨free, [], (checkOpenPatternWellSorted_sound typed).1⟩⟩
 
 /-! ## Canonical forms -/
 

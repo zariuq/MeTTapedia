@@ -139,12 +139,12 @@ def portWith (value : Atom → Option Tm) (p : List Clause) : Atom → Option Tm
   | _ => none
 
 def decoder (p : List Clause) : Atom → Option Transfer
-  | .expression [.symbol "rule",.symbol _,.expression (.symbol "read" :: reads),.expression [.symbol "make",out]] =>
+  | .expression [.symbol "transform",.symbol _,.expression (.symbol "read" :: reads),.expression [.symbol "make",out]] =>
     return ⟨← reads.mapM (portWith dataTerm p),[← portWith dataTerm p out]⟩
   | _ => none
 
 def helper : Atom → Bool
-  | .expression (.symbol "rule" :: .symbol label :: _) => !label.startsWith "words."
+  | .expression (.symbol "transform" :: .symbol label :: _) => !label.startsWith "words."
   | _ => false
 
 def read (n : Beta.Names) (rows : List Atom) : Option (List Transfer) :=

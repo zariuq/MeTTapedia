@@ -5,6 +5,14 @@ public import Mettapedia.GSLT.LanguageDef.GSLTILAuthoredFibre
 public import Mettapedia.GSLT.LanguageDef.GeneralPremiseNativeEvidence
 public import Mettapedia.GSLT.Core.LambdaTheoryCategory
 public import Mettapedia.GSLT.Core.EnumerablePaths
+public import Mettapedia.GSLT.Compilation.Correctness.Families.NegativeReadings
+public import Mettapedia.GSLT.Compilation.Correctness.Observations.ChoiceAndQuestions
+public import Mettapedia.GSLT.Compilation.Correctness.Interpretations.ConditionControls
+public import Mettapedia.GSLT.Compilation.Correctness.Interpretations.VariableBlockControls
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ClauseReadingControls
+public import Mettapedia.GSLT.Compilation.Correctness.Interpretations.ParametricInputControls
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.HandedControls
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.LayerSelectionControls
 public import Mettapedia.GSLT.Poly.CollectionInitial
 public import Mettapedia.GSLT.Poly.CollectionInitialControls
 public import Mettapedia.GSLT.Poly.ScopedCollectionActions
@@ -42,6 +50,8 @@ public import Mettapedia.GSLT.Core.Web
 public import Mettapedia.GSLT.Core.ChangeOfBase
 public import Mettapedia.GSLT.Core.Composition
 public import Mettapedia.GSLT.Core.InferenceColimitsControls
+public import Mettapedia.GSLT.Core.AbsentPremises
+public import Mettapedia.GSLT.Core.ClassIsomorphism
 public import Mettapedia.GSLT.Core.DefinitionalExtension
 public import Mettapedia.GSLT.Core.GSLTConstructions
 public import Mettapedia.GSLT.Core.CostedOperational
@@ -475,6 +485,9 @@ public import Mettapedia.GSLT.LanguageDef.BiformDependentIdentityCanary
 public import Mettapedia.GSLT.Coordination
 public import Mettapedia.GSLT.Timing
 public import Mettapedia.GSLT.LanguageDef.DecidableRelations
+public import Mettapedia.GSLT.LanguageDef.MeTTaILCore
+public import Mettapedia.GSLT.LanguageDef.MeTTaILLambdaSoundness
+public import Mettapedia.GSLT.LanguageDef.MeTTaILBoundaryRefinement
 
 /-!
 # Graph-Structured Lambda Theories (GSLT)

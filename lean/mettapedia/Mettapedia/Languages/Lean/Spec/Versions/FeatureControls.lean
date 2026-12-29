@@ -49,7 +49,7 @@ theorem admit_accessible (pg : ProjGuardPolicy) (policy : AxiomPolicy) :
        fun df => False ∨ df ∈ blockEqns accessible false) := by
   have names : (blockInfos accessible false).map ConstInfo.name =
       [`Acc,`Acc.intro,recName `Acc] := rfl
-  refine Check.admit_of_checkB (nil_eqs _) (accessible_checked pg)
+  refine Check.admit_of_checkB (nil_eqs _) (accessible_checked pg) rfl
     (fun h => nomatch h) ?_ (fun _ _ => rfl) ?_
   · intro ci h
     have mem := List.mem_map_of_mem (f := ConstInfo.name) h

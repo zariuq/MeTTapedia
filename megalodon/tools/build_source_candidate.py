@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a private Mathdata source-export candidate using upstream makeopt.
+"""Build a private source-export candidate using upstream makeopt.
 
 Accept the pinned 1.13 release or a tree already carrying the checked proof
 stream prerequisite. Patch private copies; the source tree, its objects and
@@ -26,6 +26,8 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--source-root", type=Path, default=Path(__file__).resolve().parents[1],
                         help="unpacked Megalodon source with makeopt (default: the local installation)")
+    parser.add_argument("--proof-stream-only", action="store_true",
+                        help="retain the release's Proofgold metadata checks during -sexprinfo export")
     args = parser.parse_args()
     root = args.source_root.resolve()
     out = args.output.resolve()
@@ -36,11 +38,16 @@ def main():
     out.mkdir(parents=True)
     tool_dir = Path(__file__).resolve().parent
     patch = tool_dir / "mathdata-export.patch"
-    prerequisite = tool_dir / "checked-proof-stream.patch"
-    sources = [root / "makeopt", patch, prerequisite, Path(__file__).resolve(),
+    prerequisites = {"proof_stream_basis": tool_dir / "checked-proof-stream.patch",
+                     "tuple_selector_basis": tool_dir / "tuple-selector.patch",
+                     "mathdata_substitution_basis": tool_dir / "mathdata-substitution.patch"}
+    controls = tool_dir / "test_mathdata_substitution.ml"
+    sources = [root / "makeopt", *prerequisites.values(), controls, Path(__file__).resolve(),
                *(root / "src").glob("*.ml"), *(root / "src").glob("*.mli"),
                root / "src/lexer.mll", root / "src/hashbtcstub.c",
                *(root / "secp256k1").rglob("*.h")]
+    if not args.proof_stream_only:
+        sources.append(patch)
     programs = {}
     for name in ("ocamlopt", "ocamlc", "ocamllex", "patch"):
         program = shutil.which(name)
@@ -50,6 +57,7 @@ def main():
     sources += list(programs.values())
     inputs = {str(path): digest(path) for path in sources}
     record = dict(built=False, status="running", semantic_qualification=False,
+                  mathdata_export=not args.proof_stream_only,
                   inputs=inputs, commands=[],
                   scope="Private compilation of the source producer; toolchain remains trusted")
 
@@ -70,22 +78,25 @@ def main():
     try:
         private = out / "inputs"
         (private / "src").mkdir(parents=True)
-        copied = {"src/megalodon.ml", "src/interpret.ml", "src/interpret.mli"}
+        copied = {"src/megalodon.ml", "src/interpret.ml", "src/interpret.mli",
+                  "src/mathdata.ml", "src/mathdata.mli"}
         for name in copied:
             shutil.copyfile(root / name, private / name)
-        basis = [programs["patch"], "-d", private, "-p1", "--fuzz=0", "-i", prerequisite]
-        forward = subprocess.run([*basis, "--forward", "--dry-run"], capture_output=True)
-        if forward.returncode == 0:
-            run([*basis, "--forward", "--batch"])
-            record["proof_stream_basis"] = "applied"
-        else:
-            # A mixed or unknown basis fails here. A reverse dry run does
-            # not modify the files or discard prior proof-stream support.
-            run([*basis, "--reverse", "--force", "--dry-run"])
-            record["proof_stream_basis"] = "already-present"
+        for field, prerequisite in prerequisites.items():
+            basis = [programs["patch"], "-d", private, "-p1", "--fuzz=0", "-i", prerequisite]
+            forward = subprocess.run([*basis, "--forward", "--dry-run"], capture_output=True)
+            if forward.returncode == 0:
+                run([*basis, "--forward", "--batch"])
+                record[field] = "applied"
+            else:
+                # Require the full reverse patch to match before accepting
+                # an already-patched source. Leave existing changes in place.
+                run([*basis, "--reverse", "--force", "--dry-run"])
+                record[field] = "already-present"
         main_source = private / "src/megalodon.ml"
-        run([programs["patch"], "--silent", "--batch", "--forward", "--fuzz=0", main_source],
-            input=patch.read_text())
+        if not args.proof_stream_only:
+            run([programs["patch"], "--silent", "--batch", "--forward", "--fuzz=0", main_source],
+                input=patch.read_text())
         run([programs["ocamllex"], "-o", out / "lexer.ml", "src/lexer.mll"])
         recipes = (root / "makeopt").read_text().splitlines()
         c_recipes = [shlex.split(line) for line in recipes if line.startswith("ocamlc -ccopt ")]
@@ -109,11 +120,26 @@ def main():
                     argument = str(private / argument)
                 command.append(argument)
             run(command)
+        # -sexprinfo does not call Mathdata.check_doc. Exercise that API
+        # separately against the same object linked into the executable.
+        shutil.copyfile(controls, out / controls.name)
+        # A test-local module can inspect every traversal case without
+        # changing the producer's public mathdata.mli interface.
+        internal = out / "internal_mathdata.ml"
+        shutil.copyfile(private / "src/mathdata.ml", internal)
+        check = out / "check_mathdata"
+        objects = ("hashbtcstub.o", "hashbtc.cmx", "ser.cmx", "hashaux.cmx", "hash.cmx", "mathdata.cmx")
+        run([programs["ocamlopt"], "-I", out, "-I", "+unix", "unix.cmxa",
+             *(out / obj for obj in objects), internal, out / controls.name, "-o", check])
+        run([check])
+        record["mathdata_substitution_checked"] = True
         if any(digest(Path(path)) != value for path, value in inputs.items()):
             raise RuntimeError("source or tool inputs changed during compilation")
         record.update(built=True, status="passed", binary=str(out / "megalodon"),
                       binary_sha256=digest(out / "megalodon"),
                       patched_source_sha256=digest(main_source),
+                      patched_interpreter_sha256=digest(private / "src/interpret.ml"),
+                      patched_mathdata_sha256=digest(private / "src/mathdata.ml"),
                       seconds=round(time.monotonic() - started, 6),
                       compiler_version=run([programs["ocamlopt"], "-version"]).stdout.strip())
         print(json.dumps({key: record[key] for key in

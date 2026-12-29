@@ -73,7 +73,7 @@ def joined : Header :=
 def sameSite (m : Mode) : MovementTelescopes.Site :=
   ⟨⟨[],0,"CellPaths",0,0,0⟩,
     .movement ⟨"Same",[("X",.inr (.name "Type")),("x",.inl (.base "X")),("y",.inl (.base "X"))],
-      [],m = .equations,.fvar "x",.fvar "y"⟩,1⟩
+      [],m = .equations,.fvar "x",.fvar "y",[]⟩,1⟩
 
 /-- `Join[X,Y] . x:X, y:Y | [X,Y] x ~>* y |- joined(x,y)`. -/
 def joinSite : MovementTelescopes.Site :=
@@ -81,7 +81,7 @@ def joinSite : MovementTelescopes.Site :=
     .inference ⟨"Join",[⟨"X",[],.name "Type"⟩,⟨"Y",[],.name "Type"⟩,⟨"x",[],.name "X"⟩,
         ⟨"y",[],.name "Y"⟩],
       [.proving .path (.base "X") (.base "Y") (.fvar "x") (.fvar "y")],
-      ⟨"joined",[.fvar "X",.fvar "Y",.fvar "x",.fvar "y"]⟩,none⟩,1⟩
+      ⟨"joined",[.fvar "X",.fvar "Y",.fvar "x",.fvar "y"]⟩,none,[]⟩,1⟩
 
 def selection (m : Mode) : MovementTelescopes.Selection where
   target := ["CellPaths"]
@@ -130,7 +130,7 @@ theorem same_read (m : Mode) : Motion.lower (entry m) sig (advice (entry m) (sam
 theorem join_clause : Motion.clause joinSite.statement = some
     ⟨[⟨"X",[],.name "Type"⟩,⟨"Y",[],.name "Type"⟩,⟨"x",[],.name "X"⟩,⟨"y",[],.name "Y"⟩],
       [.proving .path [] (some (.base "X",.base "Y")) (.fvar "x") (.fvar "y")],
-      .judgment ⟨"joined",[.fvar "X",.fvar "Y",.fvar "x",.fvar "y"]⟩⟩ := by
+      .judgment ⟨"joined",[.fvar "X",.fvar "Y",.fvar "x",.fvar "y"]⟩,[]⟩ := by
   simp [Motion.clause,joinSite,JudgmentFormation.premise]
 
 theorem join_read (m : Mode) : Motion.lower (entry m) sig (advice (entry m) joinSite) joinSite =

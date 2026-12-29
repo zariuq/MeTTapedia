@@ -34,6 +34,9 @@ abbrev mettaFullLegacyOSLF :=
 abbrev mettaFull : LanguageDef := mettaFullLegacy
 abbrev mettaFullOSLF := mettaFullLegacyOSLF
 
+theorem mettaFull_aligned : MeTTaIL.ReferenceStep.ReferenceProfile mettaFull :=
+  List.all_eq_true.mp (by decide +kernel)
+
 /-- Automatic modal Galois connection for the first full MeTTa slice. -/
 theorem mettaFullGalois :
     GaloisConnection (langDiamond mettaFull) (langBox mettaFull) :=
@@ -115,7 +118,7 @@ theorem mettaFull_checker_sat_to_pathSemClosed_commDi_bc_graph
   CheckerPathObservation.satisfies_readout (lang := mettaFull) (p := p) mettaState seed q
     hPkg (equationInvariant_langGSLTUsing_of_equation_free relEnv (lang := mettaFull) (by rfl) _)
     pi1 pi2 f g hpb hf hpi2 hArrow
-    (checkLangUsing_sat_sound_sort_fiber_mem_iff mettaState.val h_atoms hSat mettaState seed hNat hArrow hp)
+    (checkLangUsing_sat_sound_sort_fiber_mem_iff mettaFull_aligned mettaState.val h_atoms hSat mettaState seed hNat hArrow hp)
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Public no-package wrapper using the concrete `mettaFull_pathOrder` law. -/
@@ -203,7 +206,7 @@ theorem mettaFull_checkLangUsing_sat_sound_specAtoms
     {fuel : Nat} {p : Pattern} {φ : OSLFFormula}
     (hSat : checkLangUsing relEnv mettaFull mettaFullSpecAtomCheck fuel p φ = .sat) :
     langFormulaSemUsing relEnv mettaFull (mettaFullSpecAtomSem relEnv) φ p := by
-  exact checkLangUsing_sat_sound
+  exact checkLangUsing_sat_sound mettaFull_aligned
     (relEnv := relEnv) (lang := mettaFull)
     (I_check := mettaFullSpecAtomCheck) (I_sem := mettaFullSpecAtomSem relEnv)
     (mettaFullSpecAtomCheck_sound relEnv) hSat

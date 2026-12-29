@@ -103,7 +103,7 @@ def mutations(text):
         raise ValueError("the controller did not issue a guest demand")
     yield "controller supplies a beta answer", text.replace(query, wrong)
     yield "extra controller rule", text + "\n" + query.replace("words.ask", "words.other", 1)
-    yield "duplicate initialization", text + '\n(store set)'
+    yield "duplicate initialization", text + '\n(space set)'
 
 
 def check(args, work):

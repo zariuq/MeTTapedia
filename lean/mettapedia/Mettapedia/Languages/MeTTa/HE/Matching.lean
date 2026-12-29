@@ -402,12 +402,12 @@ theorem unfold_eval (depth : Nat) (request : MatchRequest) :
       conv_lhs => unfold evalMatch; unfold matchAtoms
       simp only [body, rawAtoms, map, run_map]
       split <;> try rfl
+      split
       all_goals split <;> try rfl
       all_goals split <;> try rfl
       all_goals split <;> try rfl
       all_goals split <;> try rfl
-      all_goals split <;> try rfl
-      all_goals split <;> rfl
+      split <;> rfl
   | lists lefts rights acc =>
       conv_lhs => unfold evalMatch; unfold matchAtomsList
       cases lefts <;> cases rights <;>
@@ -420,7 +420,7 @@ theorem unfold_eval (depth : Nat) (request : MatchRequest) :
       conv_lhs => unfold evalMatch; unfold addVarBinding
       simp only [body]
       split <;> try rfl
-      split <;> try rfl
+      split
       · split <;> try rfl
         simp [bind, read, flatTraverse, run_bind, run_flatTraverse, run, evalMatch]
       · simp [bind, read, flatTraverse, run_bind, run_flatTraverse, run, evalMatch]

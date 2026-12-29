@@ -268,8 +268,7 @@ theorem eraseProcessed_tick [NeZero count] [DecidableEq Node]
   | some given =>
       cases emitted : system.emit given <;>
         simp [Snapshot.tick, PortfolioSnapshot.tick, eraseProcessed,
-          selection, System.ofBranchingSystem, BranchingTemporal.eventFor, emitted] <;>
-        rfl
+          selection, System.ofBranchingSystem, BranchingTemporal.eventFor, emitted]
 
 /-- Every finite history-independent run commutes exactly with erasing the
 processed sequence.  This is an equality of event order, occurrence receipts,

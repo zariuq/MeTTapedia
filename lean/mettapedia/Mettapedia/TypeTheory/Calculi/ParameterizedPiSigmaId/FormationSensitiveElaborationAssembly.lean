@@ -48,6 +48,43 @@ theorem synth_lambda_application_of (fuel : Nat) {n : Nat} (context : Ctx Head n
   simp only [synth,argumentProduced,bodyProduced,formationProduced,
     Option.bind_eq_bind,Option.bind_some,Option.pure_def]
 
+/-- An application with a non-lambda function is checked by synthesis
+and alignment. A partial opening of two binders has its own equation. -/
+theorem check_application (fuel : Nat) {n : Nat} (context : Ctx Head n)
+    (function argument expected : Tm Head n) (notLambda : ∀ body, function ≠ .lam body) :
+    check R choices (fuel+1) context (.app function argument) expected =
+      (synth R choices fuel context (.app function argument)).bind fun inferred =>
+        align R choices fuel context (.app function argument) inferred.type expected inferred.evidence := by
+  cases function <;> try { exact False.elim (notLambda _ rfl) }
+  all_goals simp only [check,Option.bind_eq_bind]
+
+theorem check_application_of (fuel : Nat) {n : Nat} (context : Ctx Head n)
+    (function argument expected : Tm Head n) (notLambda : ∀ body, function ≠ .lam body)
+    (inferred : Inferred Head RootCode n) (result : Code Head RootCode n)
+    (produced : synth R choices fuel context (.app function argument) = some inferred)
+    (aligned : align R choices fuel context (.app function argument)
+      inferred.type expected inferred.evidence = some result) :
+    check R choices (fuel+1) context (.app function argument) expected = some result := by
+  rw [check_application R choices fuel context function argument expected notLambda, produced]
+  exact aligned
+
+theorem check_application_none (fuel : Nat) {n : Nat} (context : Ctx Head n)
+    (function argument expected : Tm Head n) (notLambda : ∀ body, function ≠ .lam body)
+    (failed : synth R choices fuel context (.app function argument) = none) :
+    check R choices (fuel+1) context (.app function argument) expected = none := by
+  rw [check_application R choices fuel context function argument expected notLambda, failed]
+  rfl
+
+theorem check_partial_opening_of (fuel : Nat) {n : Nat} (context : Ctx Head n)
+    (body : Tm Head (n+2)) (argument expected : Tm Head n)
+    (inferred : Inferred Head RootCode n) (function : Code Head RootCode n)
+    (argumentProduced : synth R choices fuel context argument = some inferred)
+    (checked : check R choices fuel context (.lam (.lam body)) (.pi inferred.type (rename wk expected)) =
+      some function) :
+    check R choices (fuel+1) context (.app (.lam (.lam body)) argument) expected =
+      some (.appElim inferred.type (rename wk expected) function inferred.evidence) := by
+  simp only [check,argumentProduced,checked,Option.bind_eq_bind,Option.bind_some,Option.pure_def]
+
 theorem check_lambda_of (fuel : Nat) {n : Nat} (context : Ctx Head n)
     (body : Tm Head (n+1)) (expected domain : Tm Head n) (codomain : Tm Head (n+1))
     (level : Head) (formation : Code Head RootCode n) (bodyCode : Code Head RootCode (n+1))

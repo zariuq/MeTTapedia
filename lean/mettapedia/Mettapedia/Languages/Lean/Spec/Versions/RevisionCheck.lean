@@ -76,6 +76,7 @@ def checkFamily (p : AxiomPolicy) (t : Theory) (eqL : List Equation)
   r.agrees .v438 && r.inheritedB t.index && r.known (r.extend t.index) && (!r.isUnsafe || p.allowUnsafe) &&
   r.records.all (fun ci => !quotNameB ci.name && (t.env.lookup ci.name).isNone) &&
   namesNodupB (r.records.map ConstInfo.name) &&
+  laidOutB (present t eqL r.safety prior) (prior.map Request.d) r.d &&
   stages t heads eqL r.safety prior fuel r.d &&
   r.recs.all fun ci => levelWFB ci.uvars ci.type &&
     (sortChecked false data.guard data.visible eqL [] ci.uvars r.safety fuel ci.type).isSome
@@ -84,7 +85,7 @@ theorem family_sound (laws : ∀ df ∈ eqL, t.equations df)
     (yes : checkFamily policy t eqL fuel r prior) : Family policy t r := by
   simp only [checkFamily,Bool.and_eq_true,Request.agrees_iff,Request.inherited_iff,Bool.or_eq_true,Bool.not_eq_true',
     List.all_eq_true,Option.isNone_iff_eq_none,Option.isSome_iff_exists,insert_eq] at yes
-  obtain ⟨⟨⟨⟨⟨⟨⟨shape,inherited⟩,known⟩,allowed⟩,names⟩,distinct⟩,wf⟩,recs⟩ := yes
+  obtain ⟨⟨⟨⟨⟨⟨⟨⟨shape,inherited⟩,known⟩,allowed⟩,names⟩,distinct⟩,laid⟩,wf⟩,recs⟩ := yes
   have fresh (ci) (m : ci ∈ r.records) := (names ci m).2
   have nd := nodup_of_namesNodupB distinct
   have extend {cs : List ConstInfo} (sub : cs.Sublist r.records) : Grows t (t.append cs) :=
@@ -95,7 +96,8 @@ theorem family_sound (laws : ∀ df ∈ eqL, t.equations df)
     rw [shape.1]
     exact List.sublist_append_left _ _
   refine ⟨shape,inherited,known,fun h => allowed.resolve_left (by simp [h]),fresh,nd,
-    fun ci m => (isQuotFamily_eq ci.name).trans (names ci m).1,?_,?_⟩
+    fun ci m => (isQuotFamily_eq ci.name).trans (names ci m).1,?_,
+    laidOut_of_B (present_sound laws) laid,?_⟩
   · have formed : Formation .v438 _ _ _ _ := stages_sound laws wf
     refine formed.mono (fun _ _ _ _ _ proof => lift proof) (fun _ => id) ?_
     intro U Γ x y T h

@@ -2070,7 +2070,7 @@ private theorem proj1_of_pair {Γ : List Spec.LocalDecl} {s₁ s₂ : Spec.Expr}
       s₁ s₂ (.const kProdNat [])) :
     Spec.TypedDefEq true .strictNeverZero natProdEnv (fun _ => False) 0 .safe Γ
       (.proj kProdNat 1 s₁) (.proj kProdNat 1 s₂) (.const Spec.natName []) := by
-  refine Spec.TypedDefEq.projDF (ls := []) (params := []) (indices := [])
+  refine Spec.TypedDefEq.projLiteral (ls := []) (params := []) (indices := [])
     (ΓT := []) (lT := .succ .zero) (ΔC := [.const Spec.natName [], .const Spec.natName []])
     (BC := .const kProdNat []) (fieldLvl := .succ .zero)
     (rTys := [prodNatMkTy, .forallE (.const Spec.natName []) (.const kProdNat [])])
@@ -2142,13 +2142,12 @@ theorem positive_control_let_proj_natLit :
   have hBeta : Spec.TypedDefEq true .strictNeverZero natProdEnv (fun _ => False) 0 .safe []
       exLetProjLitLowered (natLitSpecExpr 2) (.const Spec.natName []) := by
     refine .projBeta (ls := []) (args := [natLitSpecExpr 1, natLitSpecExpr 2])
-      (ΓT := []) (lT := .succ .zero) (ΔC := [.const Spec.natName [], .const Spec.natName []])
-      (BC := .const kProdNat [])
+      (ΔC := [.const Spec.natName [], .const Spec.natName []]) (BC := .const kProdNat [])
       (aTys := [prodNatMkTy, .forallE (.const Spec.natName []) (.const kProdNat []),
         .const kProdNat []])
       (aDoms := [.const Spec.natName [], .const Spec.natName []])
       (aBodies := [.forallE (.const Spec.natName []) (.const kProdNat []), .const kProdNat []])
-      rfl natProdEnv_lookup_prod natProdEnv_lookup_mk rfl rfl rfl (by decide) rfl rfl rfl rfl rfl
+      rfl natProdEnv_lookup_prod natProdEnv_lookup_mk rfl rfl (by decide) rfl rfl rfl rfl rfl
       rfl ?_ ?_ ?_ (proj1_of_pair hPairUn) h2.2
     · intro ⟨k, hk⟩
       match k, hk with

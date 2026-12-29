@@ -22,6 +22,7 @@ import all Mettapedia.GSLT.Parsing.ClassAwareParserPackReplay
 import all Mettapedia.GSLT.Parsing.LanguageDefSyntaxCompiler
 import all Mettapedia.GSLT.Parsing.PresentationExprSemantics
 import all Mettapedia.OSLF.Framework.GrammarDerives
+import all Init.Data.String.Pattern.Basic
 
 /-!
 # Replay the two proposed projection certificates

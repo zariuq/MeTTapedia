@@ -52,7 +52,7 @@ theorem fresh_argument {policy : AxiomPolicy}
   rw [fresh] at present
   contradiction
 
-theorem ordinary_claims_refuse (nested : d.norig < d.ntypes) (soE soT : SortOracle) :
+theorem ordinary_claims_refuse (nested : d.norig < d.ntypes) (soE : SortOracle) (soT : FieldOracle) :
     blockClaims soE soT d = .no := by
   rw [blockClaims,ite_eq_right (fun h => (Nat.ne_of_lt nested) h.2)]
 

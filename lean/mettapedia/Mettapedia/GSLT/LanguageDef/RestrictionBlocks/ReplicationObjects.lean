@@ -42,9 +42,7 @@ theorem matchesParameterRepresentation_closeTails (parameter : TermParam) (argum
     (represented : MatchesParameterRepresentation parameter argument) :
     MatchesParameterRepresentation parameter (closeTails argument) := by
   cases parameter <;> cases argument <;> simp_all [closeTails]
-  all_goals first
-    | trivial
-    | (rename_i binders _; cases binders <;> simp_all [MatchesParameterRepresentation])
+  all_goals trivial
 
 mutual
   /-- **Closing tails keeps typing**: the type of a collection does not read its tail. -/

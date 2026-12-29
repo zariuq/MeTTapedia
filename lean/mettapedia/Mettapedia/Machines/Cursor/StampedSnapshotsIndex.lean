@@ -111,12 +111,12 @@ theorem load_coverage (store : Store (Tuple Key)) (amount : Nat) (index : Index 
   | succ amount ih =>
       rw [load, ih _ (valid_loadStep store index valid)]
       by_cases pending : index.coverage < store.next
-      · simp only [loadStep, if_pos pending, extend, append]
+      · simp only [loadStep, ite_eq_left pending, extend, append]
         congr 1
         omega
       · have covered := valid.1
         have caughtUp : index.coverage = store.next := by omega
-        rw [loadStep, if_neg pending, caughtUp]
+        rw [loadStep, ite_eq_right pending, caughtUp]
         omega
 
 theorem load_all_covered (store : Store (Tuple Key)) :

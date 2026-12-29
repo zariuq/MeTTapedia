@@ -99,7 +99,8 @@ theorem checked_forget_named_occurrence (relEnv : RelationEnv)
       (wmExtVertexLanguageDef combinedVertex) 0
       ruleForgetOutside
       (pExtract (pForget scope world) query) (pExtract world query)
-      ruleMember (checked_forget_rule_result relEnv scope world query guard)
+      ruleMember (rule_result_of_aligned (List.all_eq_true.mp (by decide +kernel)) ruleMember
+        (checked_forget_rule_result relEnv scope world query guard))
   exact ⟨occurrence, member, target,
     by simpa [ruleForgetOutside] using ruleName⟩
 
@@ -296,7 +297,8 @@ theorem checked_forget_under_combine_left_occurs (relEnv : RelationEnv)
       (pCombine (pExtract (pForget scope world) query) other)
       (pCombine (pExtract world query) other)
       ruleMember
-      (checked_forget_combine_rule_result relEnv scope world query other guard)
+      (rule_result_of_aligned (List.all_eq_true.mp (by decide +kernel)) ruleMember
+        (checked_forget_combine_rule_result relEnv scope world query other guard))
   exact ⟨occurrence, member, target,
     by simpa [ruleCombineCongLeft] using ruleName⟩
 

@@ -1,13 +1,14 @@
 module
 
 public import Mettapedia.Languages.Megalodon.ComparisonTextAdequacy
+public import Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
 public import Mettapedia.GSLT.Compilation.ProgramTextStoreOrder
 
 @[expose] public section
 
 /-! # The complete comparison question, including its initial store
 
-A checked question contains the pinned rules, a representable positive work
+A checked question contains the comparison presentation, a representable positive work
 budget, the two verdict halts, and precisely the ground facts of the kernel
 question. Checking the rules alone would leave the initial store free to
 supply an unrelated definition or even an answer.
@@ -53,7 +54,7 @@ def checkRowsFor (pinned : List Atom) (expected : Finset Atom) (forms : List Ato
   guard (forms.take pinned.length == pinned)
   suffix expected (forms.drop pinned.length)
 
-abbrev checkRows := checkRowsFor source.program.facts
+abbrev checkRows := checkRowsFor comparisonForms
 
 /-- Read the same payload that the public observer passes on after its header. -/
 def readWith (pinned : List Atom) (expected : Finset Atom) (script : String) : Option Load := do
@@ -61,7 +62,7 @@ def readWith (pinned : List Atom) (expected : Finset Atom) (script : String) : O
   let forms ← (Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics.readSource ((script.drop header.length).toString)).toOption
   checkRowsFor pinned expected forms
 
-abbrev read := readWith source.program.facts
+abbrev read := readWith comparisonForms
 
 theorem suffix_iff {expected rows load} : suffix expected rows = some load ↔ ∃ n facts,
     rows = directives n ++ facts ∧ 0 < n ∧ n < 2^63 ∧ facts.all inputRow = true ∧
@@ -93,7 +94,7 @@ theorem checkRowsFor_iff {pinned expected rows load} : checkRowsFor pinned expec
   · rintro ⟨tail,rfl,h⟩; simpa [checkRowsFor] using h
 
 theorem checkRows_iff {expected rows load} : checkRows expected rows = some load ↔ ∃ tail,
-    rows = source.program.facts ++ tail ∧ suffix expected tail = some load := checkRowsFor_iff
+    rows = comparisonForms ++ tail ∧ suffix expected tail = some load := checkRowsFor_iff
 
 theorem loadedWith {pinned expected script q} (ok : readWith pinned expected script = some q) :
     q.initial.toFinset = expected ∧ ∀ x ∈ q.initial, isGroundAtom x = true := by
@@ -110,7 +111,7 @@ theorem loaded {expected script q} (ok : read expected script = some q) :
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 2000000 in
 set_option cbv.maxSteps 3000000 in
-/-- Each output and each test of every pinned rule is determined by its reads. -/
+/-- Each output and each test of every comparison transform is determined by its reads. -/
 theorem covered : text.rules.all ProgramText.Execution.covered = true := by
   have cmp : comparison.all ProgramText.Execution.covered = true := by decide_cbv
   have lib : (ProgramText.Scope.clauses id).all (fun c => c.rules.all ProgramText.Execution.covered) = true := by decide_cbv

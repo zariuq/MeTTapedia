@@ -1,4 +1,4 @@
-import Mettapedia.Tools.Formats.GSLT.SourceFiles
+import Mettapedia.Tools.Formats.GSLT.ClauseSources
 import Mettapedia.GSLT.Compilation.Correctness.Presentations.IndexedApplications
 import Mettapedia.GSLT.LanguageDef.ModuleSource.ContextualInputs
 import Mettapedia.GSLT.LanguageDef.ModuleSource.ContextualLexer
@@ -106,20 +106,23 @@ private def checkFile (guided : Bool) (forms : Option IndexedSource.Notation) (r
     (roots : List System.FilePath) (env : Atom) (path : String) : IO Unit := do
   try
     let file ← IO.FS.realPath path
-    let tree ← CheckJudgmentSources.readTree root file
+    let (page,tree) ← ClauseSources.read reader root file roots
     let theories ← IO.ofExcept (ContextualInputs.selectors tree)
     let choices := (none,0) :: theories.map fun (name,arity) => (some name,arity)
     let loaded : Except String _ ← try
-      pure (.ok (← SourceFiles.resolveImports root file tree roots))
+      pure (.ok (← ClauseSources.resolveImports reader root file tree roots))
     catch e => pure (.error e.toString)
     if let .error reason := loaded then
-      let localFile : Files String := ⟨[],← IO.FS.readFile file⟩
+      let localFile : Files String := ⟨[],page.text⟩
       let _ ← IO.ofExcept (ContextualInputs.Guided.check reader localFile ⟨[],tree⟩)
       for (pick,arity) in choices do report path pick arity "input" reason
       return
     let (input,raw) ← IO.ofExcept loaded
-    let parses := plans guided forms reader input raw
+    let parses := plans guided forms reader {input with main := page.text} raw
     for (pick,arity) in choices do
+      if let .error msg := page.accept pick then
+        report path pick arity "refused" msg
+        continue
       match parses with
       | .error msg => report path pick arity "parse" msg
       | .ok batch =>
@@ -159,9 +162,8 @@ without changing any existing body, attachment or module entry. -/
 private def inventory (r : Reader) (input : String) (raw : Atom) :
     LbnfDecode.Decode Lean.Json := do
   let (_,docs) ← ContextualInputs.Guided.check r ⟨[],input⟩ ⟨[],raw⟩
-  let moduleData := (← ParametricAssembly.decompose docs.main).spine
-  let (_,_,ts,_,_) ← LbnfDecode.checkedFields raw
-  let rows ← LbnfDecode.list ts
+  let moduleData ← ParametricAssembly.headers docs.main
+  let rows ← ContextualInputs.theoryRows raw
   let stop ← match rows.getLast? with
     | none => pure (0,0)
     | some (.expression [_,_,_,.expression [_,_,endA,_,endB],_]) =>
@@ -175,11 +177,28 @@ private def inventory (r : Reader) (input : String) (raw : Atom) :
     ("theories",.arr theories.toArray),
     ("entry",(moduleData.entry.map fun (f,args) => baseExpression (.apply f args)).getD .null)]
 
+/-- The application probes extend the original source. On a page with
+custom notation the core grammar's byte positions belong to the expanded
+text. Recover the original boundary by the complete trailing entry. -/
+private def beforeEntry (source : String) : LbnfDecode.Decode (Nat × Nat) := do
+  let page ← ClauseWords.page source
+  let mut tail := ""
+  for piece in (source.splitOn "}").reverse do
+    tail := piece ++ tail
+    if (ClauseWords.scan tail).toOption == some (page.entry ++ ["}"]) then
+      return (source.length - tail.length,source.utf8ByteSize - tail.utf8ByteSize)
+    tail := "}" ++ tail
+  throw "cannot locate the final source declaration"
+
 private def indexFiles (root : System.FilePath) (r : Reader) (paths : List String) : IO Unit := do
   for path in paths do
     let file ← IO.FS.realPath path
-    let raw ← CheckJudgmentSources.readTree root file
-    let doc ← IO.ofExcept (inventory r (← IO.FS.readFile file) raw)
+    let original ← IO.FS.readFile file
+    let (page,raw) ← ClauseSources.read r root file
+    let mut doc ← IO.ofExcept (inventory r page.text raw)
+    if page.text != original then
+      let coords ← IO.ofExcept (beforeEntry original)
+      doc := doc.setObjVal! "end" (Lean.toJson coords)
     IO.println doc.compress
     (← IO.getStdout).flush
 

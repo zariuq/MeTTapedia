@@ -35,6 +35,7 @@ public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommit
 public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.InterleavedPaths
 public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.RuleImages
 public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ProgramPaths
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ConditionValidity
 public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SearchAnswers
 public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.NestedRules
 public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.NamedValues
@@ -58,6 +59,7 @@ public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommit
 public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Equivalence.Gaps
 public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Equivalence.Restriction
 public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Equivalence.AgentLaws
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Equivalence.FirstAlternative
 public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Equivalence.RholangForms
 public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Equivalence.RholangSelectJoins
 public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Equivalence.LaneSpecialization
@@ -83,6 +85,7 @@ public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommit
 public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Liveness.FairRuns
 public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Liveness.OptimisticRetries
 public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Liveness.ParkedWakeups
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Liveness.FailedAttempts
 public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Liveness.PriorityRemedies
 public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Liveness.RematchingClaims
 public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.RegionPermissions
@@ -239,10 +242,12 @@ One store of located occurrences carries spaces and channels, and every firing i
   validation policies, reactive guards, name-scoped rights and extrusion, the commit protocol and
   its runs, sources compiled to commits, traces; what an answer of a program rests on: the
   composite of its path (`PathComposition`, by value `RuleImages`), replay, and firing among the
-  steps of others (`InterleavedPaths`, `ProgramPaths`), searches and alternatives in order
-  (`SearchAnswers`), rules that ask for rules (`NestedRules`), snapshots, named values and
-  revisions (`SnapshotReads`, `NamedValues`); `Liveness` (fairness, wakeups, retries, claims),
-  `Equivalence` (bisimulation and the Rholang forms), `Reflection` (names, rules and code as data).
+  steps of others (`InterleavedPaths`, `ProgramPaths`), which steps of others spoil the conditions
+  of a transform (`ConditionValidity`), searches and alternatives in order (`SearchAnswers`), rules
+  that ask for rules (`NestedRules`), snapshots, named values and revisions (`SnapshotReads`,
+  `NamedValues`); `Liveness` (fairness, wakeups, failed attempts, retries, claims),
+  `Equivalence` (bisimulation, `choose` and the first alternative, the Rholang forms), `Reflection`
+  (names, rules and code as data).
 * `InteractionTypes`: footprint types, facets checked at formation, sessions, spatial modalities,
   the observation comonad.
 * `LaneSpecializations`: store orders, unification and fast paths of the lanes.

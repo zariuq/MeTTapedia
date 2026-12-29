@@ -36,10 +36,10 @@ namespace GroundSyntax
 def ground : Atom := .symbol "Ground"
 def test (e : Atom) := form "kernel:do" [ground, e]
 def hearing := form "let" [Effects.boolean true, test (.var "message"),
-    form "kernel:answer" [.var "message"]]
+    form "kernel:answer" [.var "message",.var "policy"]]
 def recursion := form "kernel:every" [ground, .var "x"]
 def numberTest := form "==" [form "get-type" [.var "x"], .symbol "Number"]
-def testZero (wild : Atom) := casesOn (form "-" [.var "x", .var "x"])
+def testZero (wild : Atom) := casesOn (form "integer:xor" [.var "x", .var "x"])
     [(number 0, Effects.boolean true), (wild, Effects.boolean false)]
 def numberCheck (wild : Atom) := form "if" [numberTest, testZero wild, Effects.boolean true]
 def arms (wild other : Atom) : Cases := [
@@ -60,12 +60,14 @@ end GroundSyntax
 open GroundSyntax
 
 structure GroundCode (p : Program) : Prop where
-  hear : Definition p "kernel:hear" [.var "message"] hearing
-  answer : FunctionAt p "kernel:answer" 1
+  hear : Definition p "kernel:hear" [.var "message"]
+    (form "kernel:hear-with" [FileSyntax.mode,.var "message"])
+  withPolicy : Definition p "kernel:hear-with" [.var "policy",.var "message"] hearing
+  answer : FunctionAt p "kernel:answer" 2
   every : Definition p "kernel:every" [.var "test", .var "xs"] GroundSyntax.every
   check : ∃ wild other, Clause p "kernel:do" [ground, .var "x"] (body wild other)
 
-variable {p : Program} {s t : State} {x a test : Atom} {xs : List Atom} {b : Subst}
+variable {p : Program} {s t : State} {x a test policy : Atom} {xs : List Atom} {b : Subst}
 
 theorem GroundCode.action (code : GroundCode p) : FunctionAt p "kernel:do" 2 := by
   obtain ⟨_, _, check⟩ := code.check
@@ -208,17 +210,27 @@ theorem GroundCode.checked (code : GroundCode p)
 
 /-- No effect precedes the selected rule. The rule is given the entire
 original message and all its fields are ground. -/
-theorem GroundCode.heard (code : GroundCode p)
-    (run : Invokes p s "kernel:hear" [x] t [a]) :
-    isGroundAtom x = true ∧ Invokes p s "kernel:answer" [x] t [a] := by
-  obtain ⟨u, truth, env, checked, bound, forwarded⟩ := Gives.bind (code.hear.unary_var run)
+theorem GroundCode.under (code : GroundCode p)
+    (run : Invokes p s "kernel:hear-with" [policy,x] t [a]) :
+    isGroundAtom x = true ∧ Invokes p s "kernel:answer" [x,policy] t [a] := by
+  obtain ⟨u, truth, env, checked, bound, forwarded⟩ :=
+    Gives.bind (code.withPolicy.binary_vars (by decide) run)
   rw [SpaceSemantics.matchBinding_ordinary _ _ _ (by intro e h; cases h)] at bound
   obtain ⟨rfl, rfl⟩ := Serial.match_literal (.grounded _) bound
   obtain ⟨mid, tag, after, value, arg1, arg2, call⟩ := code.action.binary_inv rfl checked
   obtain ⟨rfl, rfl⟩ := arg1.symbol
   obtain ⟨rfl, rfl⟩ := arg2.lookup (v := x) rfl
   obtain ⟨grounded, rfl⟩ := code.checked call
-  exact ⟨grounded, Gives.argument forwarded code.answer rfl rfl⟩
+  exact ⟨grounded, Gives.arguments forwarded code.answer rfl rfl rfl⟩
+
+theorem GroundCode.heard (code : GroundCode p)
+    (run : Invokes p s "kernel:hear" [x] t [a]) :
+    isGroundAtom x = true ∧ Invokes p s "kernel:answer" [x,FileSyntax.mode] t [a] := by
+  have wrapper := code.hear.unary_var run
+  obtain ⟨_,_,_,_,arg1,arg2,call⟩ := code.withPolicy.dispatch.binary_inv rfl wrapper
+  obtain ⟨rfl,rfl⟩ := arg1.grounded
+  obtain ⟨rfl,rfl⟩ := arg2.lookup (v := x) rfl
+  exact code.under call
 
 theorem GroundCode.no_open (code : GroundCode p) (free : isGroundAtom x = false) :
     ¬ Invokes p s "kernel:hear" [x] t [a] := by
@@ -226,13 +238,13 @@ theorem GroundCode.no_open (code : GroundCode p) (free : isGroundAtom x = false)
   exact Bool.false_ne_true (free.symm.trans (code.heard run).1)
 
 theorem Settles.ground_witnesses {goal : Atom} (checked : GroundCode p)
-    (steps : Settles p s goal xs t) : ∀ a ∈ xs, isGroundAtom a = true := by
+    (steps : Settles p policy s goal xs t) : ∀ a ∈ xs, isGroundAtom a = true := by
   induction steps with
   | done => simp
-  | forward _ _ heard _ ih => exact List.forall_mem_cons.mpr ⟨(checked.heard heard).1, ih⟩
+  | forward _ _ heard _ ih => exact List.forall_mem_cons.mpr ⟨(checked.under heard).1, ih⟩
 
 theorem Reads.ground_inputs {rs ws : List Atom} {n : Nat}
-    (checked : GroundCode p) (run : Reads p s rs ws n t) :
+    (checked : GroundCode p) (run : Reads p policy s rs ws n t) :
     (∀ a ∈ rs, isGroundAtom a = true) ∧ (∀ a ∈ ws, isGroundAtom a = true) := by
   induction run with
   | endFile => simp

@@ -27,6 +27,7 @@ import all Mettapedia.GSLT.Parsing.ClassAwareParserPackReplay
 import all Mettapedia.GSLT.Parsing.LanguageDefSyntaxCompiler
 import all Mettapedia.GSLT.Parsing.PresentationExprSemantics
 import all Mettapedia.OSLF.Framework.GrammarDerives
+import all Init.Data.String.Pattern.Basic
 
 /-!
 # The panel as an extension by three explicit context declarations

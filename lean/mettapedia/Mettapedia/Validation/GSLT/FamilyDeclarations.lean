@@ -67,8 +67,17 @@ def rule (s : Scheme H Rule) : Json :=
 
 variable (owner : String) (source : ParametricAssembly.Export) (c : Context)
 
+/-- A negative premise uses the inputs of a local judgment. It introduces
+no request to an external provider. -/
+def denials (d : ParametricDecode.Declarations H) :=
+  NegativeCalls.additions (·.body.form.label) NegativeCalls.inputs d.judgments
+    (d.rules.flatMap fun r => r.body.hypotheses.flatMap NegativeCalls.asked)
+
+def localModes (d : ParametricDecode.Declarations H) :=
+  d.judgments ++ ((denials d).toOption.getD [])
+
 def judgments :=
-  let boundary := source.declarations.signature.judgments.length
+  let boundary := (localModes source.declarations.signature).length
   c.signature.judgments.mapIdx fun i s => judgment (decide (boundary ≤ i)) s
 
 def header : Json :=
@@ -101,7 +110,7 @@ theorem at_operator (i : Nat) :
 
 theorem at_judgment (i : Nat) :
     entry owner source c "judgments" i = c.signature.judgments[i]?.map
-      (judgment (decide (source.declarations.signature.judgments.length ≤ i))) := by
+      (judgment (decide ((localModes source.declarations.signature).length ≤ i))) := by
   exact (slot (judgments source c) i).trans List.getElem?_mapIdx
 
 theorem at_rule (i : Nat) :
@@ -123,26 +132,36 @@ theorem selection {B : Type} {library : ParametricAssembly.Library}
   cases result
   rfl
 
-/-- Preserve every selected declaration before appending just the
-checked provider signatures. -/
+/-- The selected declarations keep their positions. The local negative
+judgments precede the checked provider signatures. Only the latter are external. -/
 theorem supplied (ok : ParametricRelations.supply source.declarations = .ok c) :
-    ∃ ps js, ParametricRelations.infer source.declarations.signature = .ok ps ∧
+    ∃ ns ps js, denials source.declarations.signature = .ok ns ∧
+      ParametricRelations.infer {source.declarations.signature with
+        judgments := source.declarations.signature.judgments ++ ns} = .ok ps ∧
       ParametricDeclarations.checkProviders (heads source.declarations.families) ps = .ok js ∧
       (∀ i, entry owner source c "sorts" i = source.declarations.families[i]?.map family) ∧
       (∀ i, entry owner source c "operators" i =
         source.declarations.signature.constructors[i]?.map operator) ∧
       (∀ i, entry owner source c "rules" i = source.declarations.signature.rules[i]?.map rule) ∧
       (∀ i, entry owner source c "judgments" i =
-        (source.declarations.signature.judgments.map (judgment false) ++
+        ((source.declarations.signature.judgments ++ ns).map (judgment false) ++
           js.map (judgment true))[i]?) := by
   unfold ParametricRelations.supply at ok
-  obtain ⟨ps,found,installed⟩ := Except.bind_eq_ok ok
+  obtain ⟨ns,added,rest⟩ := Except.bind_eq_ok ok
+  change denials source.declarations.signature = .ok ns at added
+  obtain ⟨ps,found,installed⟩ := Except.bind_eq_ok rest
   obtain ⟨js,checked,rfl⟩ := ParametricDeclarations.provider_rules installed
-  refine ⟨ps,js,found,checked,at_sort _ _ _,at_operator _ _ _,at_rule _ _ _,?_⟩
+  refine ⟨ns,ps,js,added,found,checked,at_sort _ _ _,at_operator _ _ _,at_rule _ _ _,?_⟩
   intro i
   rw [at_judgment]
+  have local_eq : localModes source.declarations.signature =
+      source.declarations.signature.judgments ++ ns := by
+    rw [localModes, added]
+    rfl
+  rw [local_eq]
   dsimp only
-  by_cases before : i < source.declarations.signature.judgments.length
+  generalize source.declarations.signature.judgments ++ ns = localJs
+  by_cases before : i < localJs.length
   · rw [List.getElem?_append_left before,List.getElem?_append_left (by simpa using before),
       List.getElem?_map,decide_eq_false (not_le_of_gt before)]
   · have le := Nat.le_of_not_lt before
@@ -161,7 +180,8 @@ theorem position (ok : ParametricRelations.supply source.declarations = .ok c)
       (ParametricVisits.install i v.choice).judgments = c.signature.judgments ∧
       v.replay = .ok v.groups := by
   unfold ParametricRelations.supply at ok
-  obtain ⟨_,_,installed⟩ := Except.bind_eq_ok ok
+  obtain ⟨_,_,rest⟩ := Except.bind_eq_ok ok
+  obtain ⟨_,_,installed⟩ := Except.bind_eq_ok rest
   obtain ⟨_,_,rfl⟩ := ParametricDeclarations.provider_rules installed
   obtain ⟨atI,label,parameters⟩ := v.ordinal
   refine ⟨source.declarations.signature.rules.get i,?_,?_,label,parameters,rfl,rfl,v.checked⟩

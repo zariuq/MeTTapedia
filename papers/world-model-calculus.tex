@@ -32,6 +32,7 @@
 \usepackage{mathtools}
 \usepackage{enumitem}
 \usepackage{booktabs}
+\usepackage{seqsplit}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -40,7 +41,8 @@
 \newtheorem{example}[theorem]{Example}
 \newtheorem{corollary}[theorem]{Corollary}
 
-\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\code}[1]{\texttt{\seqsplit{#1}}}
+\setlength{\emergencystretch}{2em}
 \newcommand{\Evidence}{\mathsf{Evidence}}
 \newcommand{\State}{\mathsf{State}}
 \newcommand{\Query}{\mathsf{Query}}
@@ -74,7 +76,7 @@ declared \emph{world-model class} (Bayesian network, factor graph, joint
 evidence, etc.).
 
 We separate:
-(i)~\textbf{evidence} as a rich algebraic object (quantale/Heyting-valued),
+(i)~\textbf{evidence} as an algebraic object (quantale/Heyting-valued),
 (ii)~\textbf{views} (probabilities, STVs/WTVs, typicalities) as explicit
 projections from evidence, and
 (iii)~\textbf{tractable sublayers} where inference is exact relative to
@@ -163,9 +165,10 @@ At the semantic core we posit:
 
 Conceptually:
 \[
-  W \revise \Delta \;\;\text{is revision of state $W$ by new evidence
-  $\Delta$,} \qquad
-  \ev(W,q)\in \Evidence \;\;\text{is evidence for $q$ in state $W$.}
+  \begin{aligned}
+  W \revise \Delta &\quad\text{revises state $W$ by new evidence $\Delta$,}\\
+  \ev(W,q)\in \Evidence &\quad\text{gives evidence for $q$ in state $W$.}
+  \end{aligned}
 \]
 
 In Lean this is packaged as a \code{WorldModel} typeclass with an
@@ -214,7 +217,7 @@ objects are states and evidence terms, not only formulas.
 Three judgment variants track provenance at increasing precision:
 
 \begin{enumerate}[leftmargin=2em]
-\item \code{WMJudgment W} --- context-free: ``$W$ is derivable.''
+\item \texttt{WMJudgment W} --- context-free: ``$W$ is derivable.''
 \item \code{WMJudgmentCtx}~$\Gamma$~$W$ --- set-indexed: ``$W$ is
   derivable from states in $\Gamma$.'' Tightens the trust boundary.
 \item \code{WMJudgmentMulti}~$\Gamma$~$W$ --- multiset-indexed: tracks
@@ -222,7 +225,7 @@ Three judgment variants track provenance at increasing precision:
 \end{enumerate}
 
 
-\subsection{Query equivalence and $\Sigma$-guarded rewrites}
+\subsection{Query equivalence and \texorpdfstring{$\Sigma$}{Sigma}-guarded rewrites}
 \label{sec:rewrites}
 
 \begin{definition}[Query equivalence]
@@ -318,6 +321,179 @@ ITV (Indefinite Truth Value) semantics provide credible intervals on both
 Bayesian (Beta posterior) and Walley IDM
 branches~\cite{Walley1996BagOfMarbles}.
 
+\paragraph{Can a view tell which solutions survive?}
+Consider a world $\rho$ assigning a term of the right context and
+sort to each unknown. An observer keeps only $v(\rho)$. Can every later
+packet of equations on the original names be tested on that view?
+For each fixed target family of names, put
+\[
+ D(\rho)=\{(s,t): s[\rho]=t[\rho]\}.
+\]
+The exact condition on solutions of the original equations is
+$v(\rho)=v(\sigma)\Rightarrow D(\rho)=D(\sigma)$.
+Necessity follows by asking a single equation. For sufficiency, any
+representative of the view gives the same answer to every equation
+in the packet. This tests each solution separately; it is not an
+algorithm for finding a representative.
+
+For closed solutions the view must therefore be injective on solutions:
+one can ask whether a particular unknown equals the closed body assigned
+to it, in its own binder context. The value of $F(x,x)$ alone cannot
+distinguish the two projections. With unresolved helper names, however,
+exchanging two fresh names can change an assignment without changing
+any such test. This explains why the permitted future questions matter
+to the price of forgetting.\footnote{See \code{filters\_iff} and
+\code{closed\_filters\_iff} in \code{ContextualAnswerRefinement}. The
+open example is \code{different\_open\_solutions\_same\_diagram}.}
+
+\paragraph{How revealing is a family of counts?}
+Let $B$ be a finite bag of rows, each represented by the set $S$ of
+worlds in which it is possible. Count each compatible occurrence once:
+\[
+  h_B(U)=\#\{S\text{ in } B : S\cap U\ne\varnothing\}.
+\]
+One count discards information. All counts together determine the bag
+of nonempty supports, including multiplicity. Indeed,
+$h_B(W)-h_B(W\setminus T)$ counts nonempty supports contained in $T$.
+For two proposed bags, compare these numbers at the supports present
+on either side. A minimal remaining support must occur on both sides;
+cancel one copy and repeat. This finite form of incidence inversion
+does not require a finite set $W$ of worlds. It concerns independent
+queries on the same bag, not updates to a single shrinking bag.
+
+Now let worlds give replies to questions with discrete answer spaces.
+Permit any predicate on any fixed finite list of replies. Two bags
+agree on all such tests exactly when their bags of nonempty
+\emph{closures} agree in the product topology. Indeed, open tests
+cannot distinguish a set from its closure. Conversely, for an open
+test choose one finite neighbourhood for each row it meets. Their
+finite union is a finite test giving the same counts on both bags.
+Apply the preceding comparison to closed supports: their complements
+are open. This assumes the tests can express the requisite finite
+unions; it is not an expressivity claim for any specific query syntax.
+
+It does not suffice to test complete worlds separately. Compare the
+two rows $x=0,x=1$ with $y=0,y=1$, for two bits $x,y$. The total is
+two on each side and each point sees one row on each side. Telling
+only $x=1$ leaves one row on the left and two on the right.\footnote{%
+\nolinkurl{SupportedCounts.recover}, \nolinkurl{ConditionalCounts.hits_iff},
+\nolinkurl{partial_probe_stronger}, \nolinkurl{finite_tests_iff}.}
+
+\paragraph{Can the count be announced now?}
+For a nonempty law $U$ and any nonempty restriction $V\subseteq U$,
+\[
+  \min_{w\in U}h_B(\{w\})\ \leq\ h_B(V)\ \leq\ h_B(U).
+\]
+Both bounds are attained. The minimum exists even for infinitely
+many worlds because the observations are natural numbers. Thus a
+test with interval fibres is stable under every such restriction
+exactly when it agrees at the two endpoints. In particular a
+positive test $h_B(U)\geq k$ survives when every world has at
+least $k$ witnesses; they need not be the same witnesses. To keep
+the exact count, every row meeting $U$ must contain all of $U$.
+For absence it suffices that no row meets $U$ or that their union
+covers $U$.\footnote{\nolinkurl{ConditionalCounts.bounds},
+\nolinkurl{endpoint_test}, \nolinkurl{threshold},
+\nolinkurl{exact_count}, \nolinkurl{absence}.}
+
+In \nolinkurl{revealed_input.metta}, two occurrences at index one
+and one at index two support the same leaf pattern. The count can
+fall from three to one, but not to zero. A node instead admits only
+index one. A match can therefore start a continuation and later lose
+its only witness. Testing for no match before learning the index
+and testing for no successful result after it arrives then disagree.
+In the scoped request model, provided consumed replies are preserved,
+an early match test agrees with the later result test under every
+nonempty restriction exactly when a possible match now implies a
+successful continuation in every remaining world
+(\nolinkurl{EarlyObservation.observed_count},
+\nolinkurl{move_empty_iff}, \nolinkurl{early_empty_iff}).
+
+\paragraph{Can one count before combining the conditions?}
+An occurrence $(a,S)$ offers $a$ in worlds $S$. A continuation at $a$
+offers a bag of occurrences $(b,T)$. Together they offer $(b,S\cap T)$,
+once for each pair of occurrences. This composition is associative.
+In a single world, observing the composite gives exactly the bag
+obtained by observing first and then continuing at each result.
+
+For a partial law $U$, let $C$ contain the pairs that pass separately:
+$S\cap U\ne\varnothing$ and $T\cap U\ne\varnothing$. The exact excess
+of counting separately over counting the composite is
+\[
+  \#\{\,((a,S),(b,T))\text{ in }C: S\cap T\cap U=\varnothing\,\}.
+\]
+Thus equality of counts already implies equality of the observed bags
+in this comparison. With a fixed second bag, the separate count is
+the product of the two counts. This product rule holds for all bags
+with arbitrary supports if and only if $U$ contains at most one world.
+Two distinct worlds in $U$ supply a counterexample: use one singleton
+support for each and give both rows the same ground value.
+In Relay the corresponding two occurrences both say \texttt{ok}, but
+one binds a shared variable to \texttt{a} and the other to \texttt{b}.
+Rejoining them gives zero answers, not one.\footnote{%
+\nolinkurl{ConditionalCounts.follow_assoc},
+\nolinkurl{observe_at}, \nolinkurl{observe_follow_iff},
+\nolinkurl{deficit}, \nolinkurl{product_iff}, \nolinkurl{all_products_iff}.}
+
+\subsection{What a definite view costs}
+\label{sec:definite-view-cost}
+
+A world model keeps the evidence, so it never has to take anything back. Suppose
+instead that an agent must hold one \emph{definite} view at every moment: an
+answer to each of the questions $q=0,1,2,\dots$, while laws are told one after
+the other. Nothing is assumed about the worlds, the laws or the source of the
+laws, which may be a program, nature, or an opponent who reacts. The agent may
+change its answers. In the end its view should be coherent, that is, the
+answers of one world that satisfies all laws. It is \emph{coherent so far} if
+any finitely many of its answers are the answers of a world that satisfies any
+finitely many of the laws. The two agree if finitely many answers can refute
+each law and every view whose finite parts all occur in worlds belongs to a
+world (\code{coherent\_of\_coherentSoFar}). For yes/no questions the following
+is proved in Lean.
+\begin{itemize}[leftmargin=2em]
+\item One agent settles on a view that is coherent so far, for every source
+whose finite parts can be satisfied, and changes its answer to question $q$ at
+most $2^q$ times (\code{exists\_agent}). If every way of answering the first
+$m$ questions occurs in a world and can be excluded by a law, a source that
+reacts to the answers can force $2^m-1$ changes of these answers on every agent
+that settles on a coherent view, with coins or without
+(\code{exists\_opponent}, \code{exact\_price\_yes\_no}). If only some ways
+occur, the exact price is the length of the shortest walk through them, counted
+in changed answers (\code{exact\_price\_of\_possible}).
+\item A \emph{graded} view, a probability for every answer, costs far less.
+Along every source, also one that reacts, all movements of the probability of
+an answer to question $q$ add up to at most $2(q+1)\,\ell(\ell+1)$, where
+$\ell=\lfloor\log_2(q+2)\rfloor$ (\code{sum\_abs\_budgetBelief\_le}). This graded
+view is the most undecided one that respects the laws: it maximizes a weighted
+sum of entropies (\code{sum\_entropy\_le}, \code{tendsto\_sum\_entropy\_belief},
+\code{budgetBelief\_eq}). For finitely many questions such beliefs, and the bound
+on their movement, are known from traversing layered graphs~\cite{bai2025layered}.
+\item Probabilities that come from conditioning a fixed prior on the laws need
+not settle. For one source of refutable laws they swing between nearly zero and
+nearly one for ever (\code{credence\_swings}). They converge when the lawful
+worlds have positive prior probability (\code{tendsto\_credence}).
+\item If the views that are coherent so far form a product over groups of
+questions, agents for the single groups need not talk to each other, and only
+the size of a group counts (\code{groupwise\_coherentSoFar}).
+\item What others see of the view has a price. If a source sees the class of
+the view that is held, and the classes have $n_1,\dots,n_r$ members, the least
+number of changes on average is $H_{n_1}+\dots+H_{n_r}-1$ with
+$H_n=1+\frac12+\dots+\frac1n$ (\code{exact\_price\_of\_being\_watched}). If all
+is public except a private state with $B$ values, it is
+$H_B-1+(N-B)/B$ for $N\ge B$ possible views
+(\code{exact\_price\_of\_small\_memory}).
+\item A memory that keeps a part of the evidence can answer a question exactly
+if and only if all histories behind each of its states share an answer; that
+every two of them do is not enough (\code{exists\_reply\_iff},
+\code{pairs\_are\_not\_enough}). Whoever keeps what was told, and not by whom,
+has to ask again after a withdrawal (\code{honest\_after\_withdrawal}).
+\end{itemize}
+So the rule ``keep the evidence and derive the views'' has a measure: what a
+view costs is the price of being definite. The modules are in
+\code{Logic/WorldModel/DefiniteViews}; the notes \emph{The price of coherence}
+and \emph{Agency under observation} give the proofs in words, the exact numbers
+with coins, and the earlier work.
+
 
 %% ============================================================
 \section{No-Go Theorem}
@@ -352,7 +528,7 @@ See \code{PLNJointEvidenceNoGo.lean} for the Lean proof.
 \label{sec:sublayers}
 %% ============================================================
 
-\subsection{World-model classes and $\Sigma$ side conditions}
+\subsection{World-model classes and \texorpdfstring{$\Sigma$}{Sigma} side conditions}
 
 To scale, we restrict the class of admissible states:
 \[
@@ -688,62 +864,57 @@ separate evidence. An independent target can check the universal
 length claim without importing any station observations.
 
 \paragraph{When a read changes the next answer.}
-There is a second way to lose an ordered explanation without losing
-any evidence. Consider a store that enumerates individual occurrences
-before facts in a compact relation. Let the only reply to a question
-be $a$, held in that relation. A reader can inspect it in place or
-materialize it as an individual occurrence. Both report $a$ and leave
-the same bag. Append an individual reply $b\ne a$. The in-place
-reader now sees $(b,a)$ and the materializing reader sees $(a,b)$.
-Even the first observation \emph{before} the edit was insufficient
-to justify substituting one reader for the other. The difference is
-observable by a client that stops after the first reply.
-This is the distinction tested in CeTTa's
-\texttt{check\_dense\_threshold\_transfer.py}: a decoded reading
-can use a captured view without moving the live facts. The example
-does not impose a canonical order on a bag.
+A store lists individual occurrences before facts in a compact relation.
+The only reply $a$ lies in that relation. Reading it in place and copying
+it out as an individual occurrence give the same answer and bag. Append
+an individual reply $b\ne a$. The first reader now sees $(b,a)$ and
+the second sees $(a,b)$. A client that stops at the first reply can
+tell them apart. CeTTa's \texttt{check\_dense\_threshold\_transfer.py}
+tests reading from a captured view without moving live facts.
 
-\paragraph{A different observer: which non-reusing explanations carry
-the most weight?}
-Consider reports with nonempty supports $U_i$, strengths $s_i\in[0,1]$
-and confidences $0<c_i<1$ in a common chart with scale $k>0$.
-An explanation selects reports with pairwise disjoint supports. Write
-$w_i=k c_i/(1-c_i)$, $W=\sum w_i$ and $P=\sum s_i w_i$ over a
-selection. On a nonempty selection the display $(P/W,W/(W+k))$
-agrees with additive PLN revision. No live report is a separate outcome,
-not an assertion of strength zero. Non-reuse alone says nothing about
-statistical independence. Maximizing $W$ maximizes confidence, not truth.
+\paragraph{Which disjoint explanations carry the most weight?}
+At scale $k>0$, report $i$ has nonempty support $U_i$, strength
+$s_i\in[0,1]$ and confidence $0<c_i<1$. Set $w_i=k c_i/(1-c_i)$.
+Select reports with pairwise disjoint supports, write $W=\sum w_i$
+and $P=\sum s_i w_i$. For $W>0$ the display $(P/W,W/(W+k))$ agrees with
+additive PLN revision. An empty selection carries no estimate.
+Disjointness prevents reuse. It cannot establish statistical independence.
 
-This is weighted set packing (see
-\href{https://doi.org/10.1007/s10107-023-02026-3}{The limits of local
-search for weighted $k$-set packing}). An additional requirement is to
-retain \emph{all} optimal explanations under future withdrawals.
-Keep a selection $x$ unless some selection $y$ satisfies
-\[
-             U(y)\subseteq U(x),\qquad W(y)>W(x).
-\]
-This test is exact. If no such $y$ exists, $x$ wins when precisely
-$U(x)$ is live. Otherwise $y$ remains feasible whenever $x$ does.
-Moreover any further report disjoint from $x$ is disjoint from $y$;
-adding it preserves the strict inequality. Thus one may apply this
-test after every offer. The executable list calculation preserves even
-the multiplicity of ties. On groups with disjoint support alphabets
-the winners of their concatenation are the product of their local
-winners. This avoids eagerly storing $2^n$ selections for $n$ mutually
-compatible reports. If optimal witnesses themselves are numerous,
-listing them still costs at least their output size. The checked laws
-are \nolinkurl{Algorithms.RevisionPacking.Policy.wins_somewhere},
+Maximizing confidence amounts to maximizing $W$, a
+\href{https://doi.org/10.1007/s10107-023-02026-3}{weighted set packing problem}.
+Keep $x$ for later withdrawals exactly when no $y$ satisfies
+$U(y)\subseteq U(x)$ and $W(y)>W(x)$. Such a $y$ beats $x$ wherever
+$x$ survives. Otherwise $x$ wins when precisely $U(x)$ is live.
+Every further report disjoint from $x$ is also disjoint from $y$,
+so this test works incrementally. Independent support alphabets
+factor the search. Enumerating all tied witnesses can still cost
+exponential space (\nolinkurl{Algorithms.RevisionPacking.Policy.wins_somewhere},
 \nolinkurl{incremental}, \nolinkurl{exact_winners}, \nolinkurl{factor},
-and \nolinkurl{PLN.Evidence.RevisionPacking.display_agrees} and
-\nolinkurl{selected}.
+\nolinkurl{PLN.Evidence.RevisionPacking.display_agrees}, \nolinkurl{selected}).
 
-In Relay's \texttt{revision.metta}, reports on $\{a\},\{b\}$ have
-strengths $3/4,1$ and confidence $1/2$ each. A report on $\{a,b\}$
-has strength $1/10$ and confidence $3/5$. Retaining the more confident
-report on each overlap can give either $(1/10,3/5)$ or $(7/8,2/3)$
-depending on order. The disjoint optimum always gives the latter when
-both tokens are live. Withdrawing $a$ leaves the report on $\{b\}$.
-The Relay test compares against exhaustive selection on 264 cuts.
+In \texttt{revision.metta}, reports on $\{a\},\{b\}$ give $(3/4,1/2)$
+and $(1,1/2)$. A report on $\{a,b\}$ gives $(1/10,3/5)$. PeTTaChainer's
+pairwise rule keeps this last report in four orders. In the other two,
+the disjoint pair combines first, giving $(7/8,2/3)$. Relay selects
+that pair in all six orders with both tokens live. Withdrawing $a$
+leaves the report on $\{b\}$.
+
+In \texttt{advancing.metta}, two stations relay one reading. Either
+station together with the lab gives $(7/8,2/3)$ under both policies
+in all six orders. Using both stations would inflate confidence to
+$3/4$. Relay retains the two explanations separately. Exhaustive
+comparison of Relay with disjoint subsets now covers 360 cuts.
+
+In \nolinkurl{scientist_learning.metta} two probes yield likelihood
+counts $3,1$. Replicating every transition ticket twice gives $12,4$.
+The observer assigns this trial weight four at scale four. Both reports
+give $(3/4,1/2)$. Using the denominator as weight would change confidence
+from $1/2$ to $4/5$ for the very same observation. At fixed support
+and origin, equality of reports requires exactly the same ratio and
+weight (\nolinkurl{RevisionPacking.Ratio.report_eq_iff}). Withdrawing
+calibration changes the winning estimate from $(7/8,2/3)$ to $(1/5,5/9)$.
+Each selected recurrence fits six observations and predicts four withheld
+terms. Changing the withheld terms leaves the fit intact.
 
 For three disjoint copies of this problem and nine successive queries,
 five whole-process runs gave median user instruction counts of
@@ -767,6 +938,39 @@ unlabelled equality survives. The review compares the whole source
 snapshot and can conservatively request further work. A separate
 live grant is needed to publish a report. A newly issued grant
 does not validate the old proposal.
+
+\paragraph{When can a coalition keep its choice?}
+Suppose several parties have found a common assignment on their declared
+ports, selected physical occurrences to consume or read, and checked
+that certain facts are absent. They want to retain these particular
+witnesses, not find a different way to reach the same conclusion.
+At another cut, the same witnesses still work precisely when the
+selected occurrences remain with their original labels, the output
+names are still fresh, the required permissions hold, and no new or
+relabelled occurrence violates a negative condition. An unchanged
+occurrence cannot newly violate a fixed negative condition. A new
+one need not be among the things read previously.
+
+The effects must be applied to the new store: restoring the old
+successor could erase unrelated additions. Number births in increasing
+order, keeping the numbers of survivors. Every later row below the old
+allocation boundary is then an unchanged survivor. No deleted row
+can return, even if an equal copy appears in its former position.
+For a negative test on tuples, any new counterexample must contain
+at least one new occurrence. It need not consist entirely of new
+occurrences: an old link and a newly blocked destination suffice.
+These are consequences of the labelled firing law, by induction over
+edits (\nolinkurl{Ports.Plan.replay_iff}, \nolinkurl{retarget},
+\nolinkurl{Cut.ancestry}, \nolinkurl{no_return}, \nolinkurl{delta_iff}).
+
+Relay's explicit \nolinkurl{world:revalidate} uses this distinction.
+Start with a note, $B$, and two equal copies of $A$. Select the first
+$A$ and read $B$. Delete just the note, or delete the note and the
+first $A$ and append another $A$. Both histories now display
+$B,A,A$. Only the first permits that same selection. A negative test
+may become true again after a blocker is removed; a spent ticket never
+does. Rechecking an old answer, preserving its witnesses and having
+permission to act are three distinct questions.
 
 \paragraph{Revision by increasing the resolution.}
 Suppose the first report says only that a container is nonempty.
@@ -997,6 +1201,339 @@ of addition can share a numerical slot but fail the latter criterion
 (\nolinkurl{Arithmetic.one_slot}). A language can retain the two
 declarations for inspection while sharing the arithmetic method.
 
+\paragraph{What can be lost when an argument is supplied?}
+Remembering an argument's value need not retain the ability to
+reconstruct its type. Consider two identity functions written
+without domains. A caller can check the first at $D\to D$ and the
+second at $D$, where $D=\mathbb N\to\mathbb N$. Applying the first
+to the second after substitution leaves two identical pieces of
+syntax. Neither now tells the checker its domain. Keeping the two
+ascriptions restores that information in this example. The exact
+residual and its annotated reading agree at the original result
+type (\nolinkurl{AnchoredPrefix.readings}). An observer of syntax
+can still distinguish them. In \nolinkurl{applied_spines.metta}
+the proof of the prefix records the exact residual, while the
+receiving context reconstructs the annotations.
+
+\paragraph{Same advice, different reasons.}
+An advisor chooses a number $p$, reports its score $s$ and supplies
+evidence that $s=f(p)$. In \nolinkurl{advisor_prefix.metta} the policy
+adds two and the rule picks the successor of a reading. The program
+specialized to the policy but not the reading gives $(1,3)$ at zero
+and $(2,4)$ at one. Its prefix proof travels between the two worlds.
+Now return to the original reading but let the rule pick $f(0)$.
+The result is again $(2,4)$, yet the previous prefix no longer
+describes the rule. Making the rule opaque instead keeps the type
+of the call but removes the equation needed to open it. Thus neither
+equal final answers nor equal interfaces of types alone identify
+the computation that remains to be performed.
+
+\paragraph{Agreement after an edit.}
+Two readings are both zero. A client supplies the readings, a proof
+of agreement by reflexivity at zero, and a scoring function. Now
+both readings become one. The agreement is still true; its old
+witness no longer checks. In \nolinkurl{reconsider_input.metta}
+the recipient accepts both names and stops before the old proof.
+The waiting arguments include the scoring function, not a score.
+Replacing the proof by reflexivity at the current reading lets the
+same function return two instead of one. In the written calculus,
+\nolinkurl{MethodArguments.Controls.pause_and_replace} exhibits
+this change of a witness for an indexed question. The test in the
+example is pure: retaining the method does not retain permission to
+perform an action.
+
+\paragraph{A change in the question itself.}
+The instrument in \nolinkurl{computed_protocol.metta} takes a protocol,
+a channel and an implementation. What comes next is computed by the
+protocol. One channel expects just a dependent witness; another also
+expects a function. Recalibration changes the reading required by the
+witness. In the retained call, the first three operands still check;
+the old witness fails and the final function remains unused. Replacing
+just the witness gives nine instead of eight. Thus remembering the old
+verdict alone is insufficient. The receiver needs the means of asking
+the current question. Replacing the annotated result type by a
+convertible normal form also fails replay of the written observation,
+though normalization is appropriate for the value observer.
+
+\paragraph{What a successful prefix says.}
+In \nolinkurl{ask_in_order.metta} two successive inputs must
+witness $1=1$ and $0=0$ at the natural numbers. Supplying the
+first witness twice stops at the second question. A receiver can
+replay the derivation for the first input, even if the second
+input is now an unknown name instead of a wrong witness. The new
+observation is a pending question, not another rejection. The same
+derivation cannot justify the longer successful call. The portable
+object concerns the accepted prefix; the reason for stopping is a
+new observation of the receiving world.
+
+In \nolinkurl{route_questions.metta}, a route with two stops
+determines which two witnesses to request. Changing just the
+fare from zero to one preserves the evidence for the questions
+but changes the answer. A detour instead leaves the fare at zero
+and changes the second stop. Replaying the old call now fails.
+Asking again retains the first witness and identifies the second
+as the one to replace. Neither equality of answers nor equality
+of the number of stops protects the old judgment.
+
+\paragraph{Agreement after learning can hide a present dependency.}
+In \nolinkurl{reading_paths.metta} the first method returns the
+base case on reflexivity. The second asks for the starting number
+before returning that same result. Every numeral resolves the
+question. Even a proof that the two outputs agree at an arbitrary
+number need not remove the extra inspection from the program.
+For an observer that must proceed without that number, the two
+methods are not interchangeable. An interpretation of the open
+computation rule therefore demands more than agreement in all
+the completed numeral tests.
+
+\paragraph{What can be changed inside a package?}
+A client receives a function $f$ and evidence at
+$\operatorname{Id}(f,f)$. Replacing $f$ by $x\mapsto f(x)$
+changes the written type of the evidence. The two fibres agree
+by typed comparison; the same proof is usable at the new
+type, even for an unknown package
+(\nolinkurl{CheckedPackage.at_unknown}).
+The programme \nolinkurl{compare_packages.metta} also asks whether
+the two quoted programmes are identical. They are not.
+
+The successor function and the constant two give a different
+control. They agree on the measurement at one. No successful
+sound comparison plan at their entire function type follows:
+they are separated at zero (\nolinkurl{CheckedPackage.one_sample}).
+A matching reading is not a replacement rule for an instrument.
+
+\paragraph{When an unused method really is irrelevant.}
+Two instruments agree on the base reading zero and use distinct
+step variables $f,g$ on a successor. At an unknown input the
+two recursions do not convert. At zero they do: neither step is
+called (\nolinkurl{Examples.wait_and_fire}). Conversely an
+inspection returning a natural number independently of the
+path in its result \emph{type} can still be blocked on that path.
+Two different path variables then give distinguishable terms
+(\nolinkurl{Examples.two_inspections}). These are judgments of
+the numbers and identity calculus, not claims that a measuring
+device can distinguish the results after every substitution.
+The programme \nolinkurl{blocked_comparisons.metta} separates
+these observations and replays its positive comparisons.
+
+\paragraph{Two clocks that agree today.}
+A clock is indexed by a function $f$ and evidence of
+$\operatorname{Id}(f,f)$. A reader asks for the clock indexed by
+$x\mapsto f(x)$ and its own reflexivity proof.
+The case applies the clock to zero. A change to the implementation
+of $f$ preserves the first step, which still applies the same
+method to $f$, while changing the reading from one to two.
+The comparison needs no private body.
+
+Replace the expanded function by the expansion of a different
+name $g$. If the two implementations happen to agree today,
+the same reading can now require exposing both definitions.
+After changing just $f$ the original client still works, while
+the second no longer checks
+(\nolinkurl{clock_indices.metta}). Agreement at a measurement
+and agreement of instruments have different dependencies.
+
+\paragraph{Two vocabularies, one reply.}
+In \nolinkurl{two_vocabularies.metta} an input $r$ selects a
+continuation at index $r$. Changing the vocabulary of the
+constructors and reversing their declaration order can preserve
+the entire proof article. Changing the policy instead makes the
+same input two yield four rather than three. Retaining the names
+but indexing every continuation at the parent's index defeats
+the correspondence itself. Even the pair of endpoint signatures
+cannot specify the correspondence: on a two-constructor flag,
+both the identity and the transposition return each symbol after
+a round trip, yet they disagree on which symbol to send.
+
+\paragraph{Retaining a group of reasons.}
+In \nolinkurl{keep_questions.metta}, three distinct mathematical
+requests occupy four positions. Two share a proof. A change of price
+can leave all the input judgments intact. Rewriting the visible meter
+as another expression for zero instead breaks the exact declaration
+frame of the fare, but not that of the tickets. Replacing the meter by
+one invalidates the old witness itself. The revised list includes
+both this refusal and a wait for an unknown name.
+Neither a positive result nor a count of retained proofs suffices to
+reconstruct the ordered answers. A proof block can still mention
+an earlier sibling that is no longer requested. Sharing that block
+therefore discloses more than displaying the current list.
+
+If each proof must be shared whole, discard those groups that
+mention a row outside the requested list. A row needs a new proof
+precisely when every old group containing it mentions such an
+outsider (\nolinkurl{Group.Cover.exposed_iff}). This minimizes
+the number of new rows among whole-block choices
+(\nolinkurl{restricted_minimal}). In particular, if the only
+group has an extra row, even a locally free projection can require
+a fresh proof of every distinct requested row
+(\nolinkurl{one_block}). The operation \texttt{Extract} applies
+this restriction to the conclusions of the groups. It does not
+hide facts deducible from their premises, nor does it send a message.
+
+\paragraph{When learning erases a disclosure distinction.}
+Consider tickets at zero, at $x$, and at one, each asking for
+reflexivity at its own number. Only the original zero is selected.
+Once $x$ is set to zero, selecting by the resulting reading alone
+returns either both zero tickets or neither. Projecting first
+still gives one checked ticket. The least policy including every
+selected image gives two; the greatest policy excluding every
+withheld image gives none. Setting $x$ to one instead merges
+only withheld readings and permits the original choice
+(\nolinkurl{TicketProjection.withheld}, \nolinkurl{choices},
+\nolinkurl{before}, \nolinkurl{later}). An observer retaining
+a distinct occurrence label is not subject to this particular
+loss. No secrecy about the contents of premises follows.
+
+\paragraph{Revising an experiment.}
+The guest in \nolinkurl{ExperimentPlans.module} has local names,
+measurements with reply binders, sequencing, branching, return
+and abort. The client checks typing before execution. A successful
+derivation of \texttt{settle} yields either a value or a positive
+halt record. Failure to find a value would not suffice to
+establish a halt.
+
+In the intrinsically typed calculus, let $E_w(p,\rho)=(h,r)$ be
+direct evaluation of a plan at a fixed reply policy $w$ in an
+environment $\rho$. The list $h$ records measurements in order,
+including those made before an abort. Compiling the plan into the
+request calculus gives exactly this history and optional result.
+Substituting a value under a binder commutes with compilation.
+The four root rewrites and their six contextual closures therefore
+preserve the full request programme, before a policy is chosen
+(\nolinkurl{ExperimentPlans.compiled}, \nolinkurl{Plan.compile_subst},
+\nolinkurl{Step.same}).
+
+For any such rewrite $p\to p'$ and new policy $w'$ the sharper
+criterion is
+\[
+  E_{w'}(p',\rho)=E_w(p,\rho)
+  \quad\Longleftrightarrow\quad
+  \forall (q,b)\in h,\quad w'(q)=b .
+\]
+One direction reads the common history; the other follows the
+same requests and uses determinism
+(\nolinkurl{ExperimentPlans.Step.revise}). In the two guest
+policies only the reply at one changes. A branch not taken
+need not invalidate the run. Conversely two runs can both return
+two, or both halt, with different histories. This is a result
+about the typed semantics, not an identification of search failure
+with absence in an arbitrary guest language.
+
+\paragraph{Revising an experiment in flight.}
+Suppose a closed plan $p$ has accepted a prefix $h$, leaving
+$u$. Let $p'$ be an allowed rewrite of $p$. Under a new policy
+$w'$, the same prefix can be adopted in $p'$ with the same
+residual request tree if and only if $w'(q)=b$ for each
+$(q,b)\in h$ (\nolinkurl{ExperimentPlans.Frontier.rewrite_and_revise}).
+If the plan itself is unchanged, even the residual syntax can
+be retained. Run that residual under the new policy:
+the old prefix followed by this new suffix gives precisely
+the history and outcome of a fresh run (\nolinkurl{restart}).
+The original acceptance hypothesis matters. Agreement on
+the replies alone does not establish that the questions
+were asked in that order.
+
+For example, measure first at zero and then at one. Both policies
+give a negative reply at zero. The first reading can be kept
+while the second is still pending. The new policy would reject
+the old negative reply at one. In
+\nolinkurl{experiments_in_flight.metta}, the replacement worker
+spends another turn, checks the offered prefix and separates
+adopted observations from new deliveries. Consistency with a
+policy does not establish who actually sent an observation.
+
+\paragraph{A queued reply is not a delivery.}
+In \nolinkurl{late_confirmation.metta} an instrument offers the
+successor of one and evidence for the requested index. The recipient
+selects that offer and queues a confirmation. Before the delivery
+step, its owner replaces the consultation by one with exactly the
+same question. The old worker stops, leaving its sender's offer
+available for withdrawal. Only the new sender's offer is consumed.
+Question, reply and proof content alone do not identify the right
+to deliver. Withdrawing permission after the delivery step could
+not undo it.
+
+The related \nolinkurl{fair_visits.metta} has three sources that can
+each emit two: a finite search, a stream and a blocked computation.
+Across twelve visits with the same scheduled inputs the rotating
+controller obtains all three occurrences. A controller retaining a
+runnable head repeatedly visits a silent computation until its
+cancellation, then serves only the stream. Equal values are not
+evidence of equal service.
+
+\paragraph{When can an intention replace replanning?}
+Take a finite horizon. An information state $x$ may itself collect
+many possible worlds. The delegate sees a label $o$ and its own
+memory $m$. Let $r(x,a)$ be the joint reward at this node and
+$C(x,a)$ the list of successor information states, with multiplicity.
+Write
+\[
+  V_0(x)=0,\qquad
+  Q_n(x,a)=r(x,a)+\sum_{y\in C(x,a)} V_n(y),\qquad
+  V_{n+1}(x)=\max_a Q_n(x,a).
+\]
+Actions are finite and nonempty at each label. A full information
+strategy attains $V$ for all horizons. For a delegate subtract its
+actual return from $V$. The difference is the sum, over the nodes
+it reaches, of $V_{n+1}(x)-Q_n(x,a)$ for the chosen action $a$.
+No loss at a later decision is charged to an earlier one
+(\nolinkurl{DelegatedChoice.achievable}, \nolinkurl{loss_eq}).
+
+An exact criterion follows. Cover the initial states with an
+invariant indexed by time left and memory. At each visible label,
+all states in the corresponding part of the invariant must share
+an optimal action and a memory update, the latter depending only
+on the next visible label once the current decision is fixed.
+Every resulting child must belong to the next part. Such a cover
+exists exactly when a lossless controller with that memory exists.
+For necessity use the states where the delegate attains $V$;
+for sufficiency assemble the local choices
+(\nolinkurl{DelegatedChoice.sufficient_iff}). A material seen only
+at the first decision and required at the second can be handled
+without loss precisely when it can be encoded in memory and recovered
+(\nolinkurl{Recall.memory_iff}).
+
+In \nolinkurl{delegated_choices.metta} the four equally weighted
+inspection cases give a total of $34$ to both the current-observation
+policy and full replanning. After a change of tools, their totals
+are $24$ and $33$. All $432$ deterministic policies that see only
+the current observation and stage were compared. Retaining one
+bit until repair, then discarding it, recovers all four replanning
+trajectories. The best of twelve fixed sequences scores $8$ in both
+settings. These scores belong to this example, not to an intrinsic
+scale of decision quality.
+
+\paragraph{Retaining a method across indices.}
+A fold over trees can retain its methods before learning the
+depth or the tree. The result index is reconstructed from the
+constructor and its fields; it is not read from the caller to build
+the method body. Thus the same table can serve several depths.
+Each actual subject must still fit its requested depth. In Relay's
+\nolinkurl{constructor_steps.metta}, a vector of length one and an
+empty vector use one table but pass opposite domain checks.
+The same distinction holds for function-valued recursive fields
+(\nolinkurl{ConstructorFiring.dispatch_indices}).
+This reuses a way to continue, not a result or an earlier permission.
+
+\paragraph{What can be carried to another world?}
+Consider a tree with two unary nodes above a leaf. Each node adds
+one. The leaf applies a named function to one. Changing that function
+from the identity to addition of three changes the answer from three
+to six. Yet the first instruction in either world is to apply the
+outer method to the same child and its still unevaluated recursive
+call. A proof of this step can use the type of the leaf function
+without using its body. In \nolinkurl{changing_fold.metta} the two
+worlds also agree on a neighbouring tree that never calls the
+function. Agreement on that neighbour would not justify transferring
+the first tree's answer.
+
+The recipient can check an article for the outer step against the
+shared types. An article exposing the old body instead does not
+replay unchanged. Conversely, if the length of a vector is given by
+a definition, the proof that its constructor fits the required length
+may need the body. The interface appropriate for one observation is
+not determined by the list of names in the program.
+
 \paragraph{A review is about an earlier question.}
 A method may compute the right number yet be unavailable for use.
 In \texttt{linked\_review.metta} the receiver
@@ -1126,6 +1663,32 @@ reading alone need not support that world
 (\nolinkurl{Relay.Diagnosis.identifies_iff}, \nolinkurl{finish_iff},
 \nolinkurl{remaining}, \nolinkurl{Controls.no_pair}).
 
+\paragraph{Can every policy finish without a common deadline?}
+In a branch-local need computation a policy picks one position
+at each decision site, with a finite menu. Let $s_n(w)$ be the whole
+state after $n$ steps under policy $w$, retaining halted states.
+For any predicate $P$ of states and any set $K$ of permitted policies,
+\[
+ \exists N\,\forall w\in K\,\exists n\le N:\ P(s_n(w))
+ \quad\Longleftrightarrow\quad
+ \forall w\in\overline K\,\exists n:\ P(s_n(w)).
+\]
+The event of seeing $P$ by a fixed step is open and closed: a finite
+run reads finitely many replies. A uniform bound therefore passes to
+the closure. Conversely the increasing events cover the compact closure,
+so one of them suffices.
+
+A producer may retry or succeed. Permit all policies that retry a
+prescribed finite number of times before succeeding. Each returns 23.
+The limit policy always retries. Adjoining that policy changes whether
+each permitted policy finishes but changes neither the counts under
+finite tests nor any uniform deadline guarantee. Equal counts of finite
+views suffice to transfer uniform promises even across bags of
+alternative policy families.\footnote{%
+\nolinkurl{DemandCompactness.uniform_iff},
+\nolinkurl{DemandOfferControls.no_common_deadline},
+\nolinkurl{PolicyObservation.transfer}, \nolinkurl{same_counts_different_termination}.}
+
 \paragraph{When no candidate predicted what happened.}
 A singleton catalogue predicts a dark reading. A client requests
 that reading and returns row zero on either response. Its certificate
@@ -1143,8 +1706,10 @@ resolutions of choice. Then
 \[
   F_s(w_i)=h
    \quad\Longleftrightarrow\quad
-  \bigl(\exists j,\ w_j\text{ supports the readings of }h\bigr)
-       \ \land\ s\text{ recommends every recorded choice}.
+  \begin{aligned}
+  &\bigl(\exists j,\ w_j\text{ supports the readings of }h\bigr)\\
+  &{}\land\ s\text{ recommends every recorded choice}.
+  \end{aligned}
 \]
 The left side requires that row $i$ exist. Indeed the recorded path
 in any supporting world $w_j$ ends at $i$, and identification in
@@ -1187,6 +1752,31 @@ membership in one freshly certified family, used 1.91 billion and
 applications. Figures include setup and are medians of three trials.
 The open theorem is useful for its stronger quantifier, not a general
 speedup for individual queries.
+
+\paragraph{One graph with three readings.}
+In \nolinkurl{weighted_paths.metta} two equal fast connections
+lead to a shared exit, and a slower route avoids that exit.
+For walks from $s$ to $t$ of length at most two, adding the second
+fast connection leaves reachability and least cost unchanged, but
+changes the count from two to three. Withdrawing the shared exit
+leaves one route of cost three. Distances and counts in this finite
+example saturate at four and five respectively; infinity is separate.
+
+For weights in a semiring, start with one empty walk at the source.
+At each layer extend the newest weights on the right in edge order,
+sum contributions to each vertex, and add this new layer to a
+separate running total. Extending the running total instead would
+recount shorter walks. The tables agree at every vertex with explicit
+enumeration, including cycles and parallel edges
+(\nolinkurl{BoundedWalks.ordered}, \nolinkurl{bounded}).
+For a fixed edge weight $w$ the local grouping step is valid on all
+input batches exactly when $0w=0$ and $(x+y)w=xw+yw$.
+Empty and two-row batches force the laws; induction gives sufficiency
+(\nolinkurl{factor_iff}). A failing table gives two by grouping and
+three by enumeration. Forgetting a duplicate edge in every ordered
+layer context requires and suffices that $x+x=x$ for every $x$
+(\nolinkurl{duplicate_iff}). In either case the observation is an
+aggregate, not a reconstruction of the paths that contributed.
 
 \paragraph{A decision is not its explanation.}
 A policy may refuse the same request before and after revision.
@@ -1316,6 +1906,69 @@ on ordinals and ranks lift to all programs, since a single request
 already tests any menu occurrence (\nolinkurl{Prefix.keep_all},
 \nolinkurl{Rank.all_prefixes}).
 
+\paragraph{How much memory buys a replay decision?}
+Suppose an observer will name a continuation and ask whether a previous
+run of the composite could be reused. Keep the old partial assignment
+fixed and known. Count the distinct labels needed to summarize a
+reachable producer frontier, not the cost of obtaining it. The programs
+have return, failure, binary choice and requests with reply types
+depending on the question. Each question has a fixed reply if answered.
+Write $d$ for the number of answered questions and $n$ for the size
+of the result type. For finite $d,n$, the exact numbers of labels are
+\[
+\begin{array}{ll}
+  1 & \text{known extension of the assignment},\\
+  2^n+1 & \text{known edit losing or changing an old reply},\\
+  (2^d-1)\,2^n+1 & \text{edit chosen after storage}.
+\end{array}
+\]
+
+For a known loss, retain a stale marker if the producer used a lost
+reply. Otherwise retain just the set of ready results. The empty
+continuation separates a stale producer from a valid one, even one
+that failed. To test membership of $x$, ask the lost question only
+when $x$ is returned. Two copies of $x$ cost no more than one for this
+decision, though not for returning the answers.
+
+Before the edit, remember which old replies were \emph{unused}.
+When this set is nonempty, withdrawing one of its members permits the
+same membership test. When it is empty, every loss invalidates the
+producer and every extension allows replay, independently of the
+results. All cases occur: ask any selected questions, discard their
+replies, then offer exactly the desired results. Thus two old replies
+and two possible results require thirteen labels, or five if the lost
+reply is specified in advance. Even distinguishing a stale consumer
+from a stale producer costs no further label: ask also about the
+empty continuation (\nolinkurl{ReplayMemory.capacity},
+\nolinkurl{AdvanceReplay.capacity}, \nolinkurl{ReviewCut.same_profiles}).
+These are one-edit decision costs, not a representation of evidence,
+a recursive update scheme, or a grant to repeat an effect.
+
+\paragraph{When two copies of one value cost more than one.}
+Two branches return $7$. One read heads, the other tails. An observer
+reading only the values can initially forget both records. Once heads
+is known, only one record can rejoin the caller. The set of values is
+still $\{7\}$, but erasure gives two copies where replay gives one.
+
+More generally, let $W$ be a conflict-free world closed under causal
+predecessors. Each answer has a value and a receipt of observed events
+$R$. Form $U=\mathrm{cl}(W\cup R)$ for each occurrence separately.
+A continuation sees the value and a view $v(U)$ if the join is
+consistent, otherwise that occurrence contributes nothing. Forgetting
+the receipts and using $v(W)$ instead preserves the output bag for
+\emph{every} such continuation precisely when all joins are consistent
+and every $v(U)$ equals $v(W)$. Count one for an unchanged view and
+zero otherwise: a single discrepancy strictly reduces this count.
+
+With full event visibility the criterion is just $R\subseteq W$ for
+every occurrence. It remains valid under consistent extension of $W$.
+With no event visibility only consistency remains, which need not
+survive learning heads. These are comparison laws for observations,
+not authority to repeat effects
+(\nolinkurl{ReceiptProjection.projection_iff},
+\nolinkurl{full_projection_iff}, \nolinkurl{value_projection_iff},
+\nolinkurl{Coin.one_survives}).
+
 \paragraph{An independent answer to a revised question.}
 Keep the reply type and policy vocabulary while changing the table
 that maps two replies to an action. A proof that every response is
@@ -1424,6 +2077,122 @@ in an earlier type mentioned only by a sibling in its block.
 This gives a least support for the exact question, not a least
 theory entailing its conclusion
 (\nolinkurl{StatementSupport.least}).
+
+\paragraph{One conclusion with no least reason.}
+Consider a world giving a function $f:\mathbb N\to\mathbb N$ and two
+inputs $l,r$. Ask whether $f(l)=f(r)$. At the world with $f$ constantly
+zero and $l=r=0$, retain just the replies to a set $S$ of those three
+questions. An answer must occur, and every successful answer over
+all completions must agree with it. For the answer \emph{yes},
+\[
+ S\text{ suffices}\quad\Longleftrightarrow\quad
+ f\in S\quad\text{or}\quad\{l,r\}\subseteq S .
+\]
+If the function and one input are missing, supply the identity and
+put one at the missing input and zero at the other. Thus neither
+minimal reason contains the other and their intersection is
+insufficient (\nolinkurl{ReasonsInWorlds.EqualOutputs.alternatives},
+\nolinkurl{minimal}, \nolinkurl{no_least}). This is a question about
+the truth of the equation, not about the common numerical value.
+The program \nolinkurl{two_reasons.metta} carries the input proof
+when the function changes to identity, and the function proof when
+one input changes to one. The receiver can also move the declaration
+of $f$ before the two inputs and interchange their positions. Its
+replay of the input proof still succeeds after the function changes;
+the proof using the old body of $f$ does not. A change of address
+is not a withdrawal of evidence. Conversely, preserving an address
+would not establish that its old evidence still held.
+
+\paragraph{A common index is not its value.}
+Now require the index $f(r)$ of a call supplying $f(l)$. Observe
+either the Boolean admission test, or a refusal on mismatch and
+$f(l)+d$ on success, with fixed $d$. There are no restrictions on
+the three replies beyond the observations retained. The test is
+decided positively precisely in these cases:
+\begin{itemize}
+\item The function is retained and constant.
+\item Both inputs are retained and equal.
+\item All three replies are retained and the two images are equal.
+\end{itemize}
+For necessity, a missing function can be replaced by the identity.
+Varying a missing argument while fixing the other forces constancy.
+To decide the number one must in addition retain the function,
+since a new constant can change the number while preserving the
+match. To decide refusal requires all three replies and an actual
+mismatch (\nolinkurl{EqualOutputs.match_iff}, \nolinkurl{value_iff},
+\nolinkurl{refusal_iff}).
+
+In \nolinkurl{two_index_reasons.metta} the two indices are under a
+successor and a function-valued child uses the supplied predecessor
+index. The resulting offset is two. Replacing the constant one by
+the identity at two zero inputs preserves the first step via the
+input proof, but changes three to two. Keeping the constant and
+changing one input preserves both via the function proof. Changing
+both defeats admission. The third case above occurs for the
+predecessor function at zero and one. These examples compare
+explicit articles with the semantic predictions; search exhaustion
+alone does not establish a lower bound on evidence.
+
+An exclusion search asks for a sufficient set avoiding $X$. On
+finding $S$, it can ask again with each $X\cup\{s\}$ for $s\in S$.
+At every finite stage each sufficient set contains a recorded reason
+or is disjoint from a pending or unresolved exclusion. A verified
+impossibility closes a question; a failed search does not. For the
+proof choose a largest generated exclusion disjoint from the proposed
+set. A returned reason not contained in the proposal would generate
+a larger such exclusion (\nolinkurl{ExclusionSearch.Run.accounted}).
+This argument needs no completeness of the solver. It counts
+supports, not independent samples of evidence.
+
+\paragraph{When an old search can resume.}
+Store questions as regions. A region $(Y,N)$ admits exclusions
+containing $Y$ and disjoint from $N$. Every exclusion hitting all
+known supports either lies in a pending region or contains an
+unresolved exclusion. This invariant gives an update rule even
+when the admissible worlds change in both directions. Keep the
+pending regions. For every old gap $G$ reopen $(G,\varnothing)$;
+for every lost support $S$ reopen $(\varnothing,S)$. Indeed an
+exclusion hitting the retained supports either hit all the old
+ones or missed a lost support (\nolinkurl{ExclusionSearch.Covers.revise}).
+When the updated queue ends, each missing minimal reason still
+has a specific compatible gap (\nolinkurl{Exploration.accounted}).
+
+In \nolinkurl{reopening_reasons.metta} two independent equations
+are required together. One initially needs the constant function
+because its two inputs differ. Making the inputs equal preserves
+both previous proofs but doubles the number of minimal supports.
+Changing that function to the identity then invalidates precisely
+the old two. Retaining only previous successes would have missed
+both reasons that now work. Keeping the old negative search
+observations as settled facts would have the same defect.
+
+\paragraph{What does a continuation need to know?}
+For request programs with fixed replies, let $D_L(p,a,S)$ be the
+worlds in $L$ agreeing with the reference replies on $S$ in which
+$p$ can return $a$. Say $S$ decides $a$ if this set is inhabited
+and all the corresponding sets for other answers are empty.
+Suppose $S$ decides $a$ for $p$. For any extra observations $T$,
+continuation $k$ and final answer $b$,
+\[
+ D_L(p\mathbin{;}k,b,S\cup T)
+   = D_{D_L(p,a,S)}(k(a),b,T).
+\]
+Indeed a successful composite in one world has an intermediate
+answer there, necessarily $a$. Conversely the two runs in the same
+world compose. Thus deciding the final answer needs exactly a reason
+for the continuation among the worlds that can reach it. If $T$
+already decides $b$ for $k(a)$ in $L$, the union decides $b$ for
+the composite precisely when the two sets of witnessing worlds
+intersect (\nolinkurl{ReasonsInWorlds.Reason.delivery},
+\nolinkurl{extra_iff}, \nolinkurl{joint_iff}).
+
+A gate that opens only when a switch is on and one that opens only
+when it is off can each succeed, never together. After passing the
+first gate a read needs no additional information. Conversely the
+two reads of a fixed switch agree even when neither value is
+decided (\nolinkurl{Gate.incompatible}, \nolinkurl{conditional},
+\nolinkurl{hidden}). This observer asks about successful values,
+not run counts or a changing responder.
 
 \paragraph{Which routes may be forgotten?}
 For an attributed archive $B\subseteq R\times A$ and live routes $U$,
@@ -1761,7 +2530,7 @@ proof-system guarantees into WM strength inequalities.
 
 The main Lean artifacts (all in \code{Mettapedia/}):
 
-\begin{longtable}{p{0.55\textwidth}p{0.4\textwidth}}
+\begin{longtable}{@{}p{0.55\textwidth}p{0.4\textwidth}@{}}
 \hline
 \textbf{File} & \textbf{Role} \\ \hline
 \endhead
@@ -1910,7 +2679,7 @@ the ensemble:
 
 Here $m$ denotes a \emph{pointed Kripke model} (a Kripke frame with
 valuation plus a designated world), $\varphi$ is a modal formula
-(\code{Formula~$\mathbb{N}$} in the Lean source), and $W$ is a multiset
+(\texttt{Formula}~$\mathbb{N}$ in the Lean source), and $W$ is a multiset
 of such pointed models.
 The key adequacy result recovers crisp modal truth on singleton
 (single-pointed-model) states:
@@ -1929,7 +2698,7 @@ There is also a \emph{consequence lifting} theorem: if
 $\forall m.\;m \models \varphi \Rightarrow m \models \psi$ (quantifying
 over all pointed Kripke models $m$), then
 $\Strength(W,\varphi) \le \Strength(W,\psi)$ for every multiset state
-$W$ (a \code{Multiset PointedKripke}).
+$W$ (a \texttt{Multiset PointedKripke}).
 Singleton semantic implication is equivalent to singleton strength
 consequence (\code{pointwiseImplies\_iff\_singletonStrengthLE}).
 
@@ -1975,9 +2744,11 @@ instances:
 
 \begin{theorem}[Implication-level bridge]
 \label{thm:neighborhood-sc}
-$\mathcal{S} \vdash (\varphi \to \psi)
+\[
+\mathcal{S} \vdash (\varphi \to \psi)
 \;\iff\;
-\mathrm{singletonStrengthLE}_C\,\varphi\,\psi.$
+\mathrm{singletonStrengthLE}_C\,\varphi\,\psi.
+\]
 \end{theorem}
 
 \noindent
@@ -2147,7 +2918,7 @@ transport contract:
    \code{PLNWorldModelHOLCompleteness.lean},
    \code{PLNWorldModelFOLCompleteness.lean}).
   The FOL layer now includes a full implication bridge
-  \code{T |- (phi -> psi) <-> singletonStrengthLEOn folSatisfies (models of T) phi psi},
+  \texttt{T |- (phi -> psi) <-> singletonStrengthLEOn folSatisfies (models of T) phi psi},
   while HOL exposes a proof-system-agnostic sound/complete schema
   (\code{externalImplication\_iff\_singletonStrengthLE\_of\_sound\_complete}).
 \item \textbf{Set-theory specialization}: the FOL bridge is now instantiated for
@@ -2191,7 +2962,7 @@ transport contract:
 \paragraph{Theorem-index scope split (FOL vs HOL).}
 For readers tracking theorem strength precisely: the FOL side is now a full
 implication bridge over theory-models
-\code{(T |- (phi -> psi)) <-> singletonStrengthLEOn folSatisfies (models of T) phi psi}
+\texttt{(T |- (phi -> psi)) <-> singletonStrengthLEOn folSatisfies (models of T) phi psi}
 and is consumable through concrete WM rule constructors
 (\code{wmConsequenceRuleOn\_of\_provable\_imp} with regression fixture
 \code{fol\_provable\_bridge\_rule\_singleton\_fixture}). The HOL side, by
@@ -2204,28 +2975,27 @@ read as consequence-transfer closure wrappers.
 For executable regression coverage, the script-level target is
 \code{scripts/check\_wm\_categorical.sh}.
 
+\par\noindent\begin{minipage}{\linewidth}
 \subsection{Stochastic Experiment Layer Theorem Index}
 \label{sec:stochastic-experiment-index}
 
-\begin{longtable}{p{0.42\textwidth}p{0.39\textwidth}p{0.15\textwidth}}
-\hline
-\textbf{Content} & \textbf{Lean theorem(s)} & \textbf{Module} \\ \hline
-\endhead
-Blackwell factorization utility transport and optimal-value monotonicity &
-\code{expectedUtility\_eq\_of\_blackwellFactor},
-\code{optimalValue\_mono\_of\_blackwellFactor},
-\code{optimalValueWeighted\_mono\_of\_blackwellFactor},
-\code{optimalValuePolicy\_mono\_of\_blackwellFactor},
-\code{optimalValue\_trustedGate\_mono\_of\_blackwellFactor} &
-\code{PLNWorldModelExperimentStochastic} \\
-\hline
-Concrete finite stochastic fixture endpoints &
-\code{fixture\_expectedUtility\_eq\_lifted},
-\code{fixture\_optimalValue\_mono},
-\code{fixture\_trustedPolicy\_optimalValue\_mono} &
-\code{PLNWorldModelExperimentStochasticRegression} \\
-\hline
-\end{longtable}
+Blackwell factorization, utility transport and monotonicity of the
+optimal value (\code{PLNWorldModelExperimentStochastic}):
+\begin{flushleft}\small
+\code{expectedUtility\_eq\_of\_blackwellFactor}\\
+\code{optimalValue\_mono\_of\_blackwellFactor}\\
+\code{optimalValueWeighted\_mono\_of\_blackwellFactor}\\
+\code{optimalValuePolicy\_mono\_of\_blackwellFactor}\\
+\code{optimalValue\_trustedGate\_mono\_of\_blackwellFactor}
+\end{flushleft}
+
+Finite examples (\code{PLNWorldModelExperimentStochasticRegression}):
+\begin{flushleft}\small
+\code{fixture\_expectedUtility\_eq\_lifted}\\
+\code{fixture\_optimalValue\_mono}\\
+\code{fixture\_trustedPolicy\_optimalValue\_mono}
+\end{flushleft}
+\end{minipage}
 
 Script-level regression target for this layer:
 \code{scripts/check\_wm\_experiment.sh}.

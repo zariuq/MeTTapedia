@@ -1,3 +1,11 @@
+import Mettapedia.GSLT.Compilation.Correctness.Families.NegativeReadings
+import Mettapedia.GSLT.Compilation.Correctness.Observations.ChoiceAndQuestions
+import Mettapedia.GSLT.Compilation.Correctness.Interpretations.ConditionControls
+import Mettapedia.GSLT.Compilation.Correctness.Interpretations.VariableBlockControls
+import Mettapedia.GSLT.LanguageDef.ModuleSource.ClauseReadingControls
+import Mettapedia.GSLT.Compilation.Correctness.Interpretations.ParametricInputControls
+import Mettapedia.GSLT.LanguageDef.ModuleSource.HandedControls
+import Mettapedia.GSLT.LanguageDef.ModuleSource.LayerSelectionControls
 import Mettapedia.GSLT.Compilation.Correctness.Families.ObservationTransport
 import Mettapedia.GSLT.Compilation.Correctness.Execution.ProofTransport
 import Mettapedia.GSLT.Compilation.Correctness.Binding.SlotExamples
@@ -44,6 +52,12 @@ import Mettapedia.GSLT.Compilation.Correctness.Binding.ResultParameters
 import Mettapedia.GSLT.Compilation.Correctness.Binding.MemberParameters
 import Mettapedia.GSLT.Compilation.Correctness.Interpretations.StrictIdentities
 import Mettapedia.GSLT.Compilation.Correctness.Families.AnswersAtTheTip
+import Mettapedia.GSLT.Compilation.Correctness.Interpretations.AskedNames
+import Mettapedia.GSLT.Compilation.Correctness.Interpretations.RestsInInferences
+import Mettapedia.GSLT.Compilation.Correctness.Execution.FinishedSearch
+import Mettapedia.GSLT.Compilation.Correctness.Observations.RecordedAnswers
+import Mettapedia.GSLT.Compilation.Correctness.Observations.StepsWithNot
+import Mettapedia.GSLT.Compilation.Correctness.Observations.AlikeAlongArrows
 import Lean.Util.CollectAxioms
 
 /-!
@@ -59,7 +73,49 @@ separately, since they are outside the kernel evidence.
 open Lean Elab Command
 
 private def covered (n : Name) : Bool :=
-  [`Mettapedia.GSLT.Compilation.Correctness, `Mettapedia.GSLT.LanguageDef.ModuleSource].any (·.isPrefixOf n)
+  [`Mettapedia.GSLT.Compilation.BagRewritesOnTheStep,
+   `Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllUndeclaredComponents,
+   `Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllEvidenceComponents,
+   `Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllCanonicalReplay,
+   `Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeBundleComponents,
+   `Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeRightBundleComponents,
+   `Mettapedia.Languages.Megalodon.ComparisonText,
+   `Mettapedia.Languages.Megalodon.ComparisonQuestion,
+   `Mettapedia.Languages.Megalodon.ComparisonQuestionSeed,
+   `Mettapedia.Languages.Megalodon.ComparisonRecording,
+   `Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationAssembly,
+   `Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeRightOuterComponents,
+   `Mettapedia.GSLT.LanguageDef.ModuleFormat.Radix16ArithmeticBridge,
+   `Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangPrimitivesBridge,
+   `Mettapedia.GSLT.Compilation.ServiceReplyGraph,
+   `Mettapedia.GSLT.Control.EvaluationMust,
+   `Mettapedia.GSLT.Compilation.DispatchGraphControls,
+   `Mettapedia.GSLT.Readers.Megalodon.Record,
+   `Mettapedia.GSLT.Readers.TreeCheck,
+   `Mettapedia.GSLT.Readers.TokenProfileV2,
+   `Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllNegativeComponents,
+   `Mettapedia.GSLT.Compilation.Correctness,
+   `Mettapedia.GSLT.Compilation.EvaluationGroundRules,
+   `Mettapedia.GSLT.Compilation.EvaluationGroundRunReceipt,
+   `Mettapedia.GSLT.Compilation.Hosting.EngineStep.AuthoredPaper,
+   `Mettapedia.GSLT.Compilation.Hosting.EngineStep.DeduktiKernelRules,
+   `Mettapedia.GSLT.Compilation.Hosting.EngineStep.MM0KernelSoundness,
+   `Mettapedia.GSLT.Compilation.Hosting.EngineStep.MegalodonKernelHelpers,
+   `Mettapedia.GSLT.Compilation.Hosting.EngineStep.MegalodonKernelSoundness,
+   `Mettapedia.GSLT.Compilation.Hosting.EngineStep.MicromathKernelSoundness,
+   `Mettapedia.GSLT.Compilation.Hosting.EngineStep.RuleFileReader,
+   `Mettapedia.GSLT.Compilation.Hosting.Soup,
+   `Mettapedia.GSLT.Compilation.PrivateCalls.Compile,
+   `Mettapedia.GSLT.Compilation.PrivateCalls.Source.ScopedRootRules,
+   `Mettapedia.GSLT.Compilation.ProgramText,
+   `Mettapedia.GSLT.Compilation.RootRewritesOnTheStep,
+   `Mettapedia.GSLT.Compilation.TransformHornRound,
+   `Mettapedia.GSLT.Compilation.Uniform.EquationRules,
+   `Mettapedia.GSLT.LanguageDef.ConstructorLaws,
+   `Mettapedia.GSLT.LanguageDef.ModuleSource,
+   `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading,
+   `Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Reflection].any (·.isPrefixOf n) ||
+  n.toString.startsWith "Mettapedia.GSLT.Compilation.EvaluationLocalWord"
 
 run_cmd do
   let env ← getEnv

@@ -18,9 +18,10 @@ declaration.
 
 An admission is the checker's verdict computed by Lean's evaluation of its code, not a theorem:
 `checkDecl_sound` turns the same verdict into the specification's admission once the kernel
-computes it, as the replays do. Each declaration is checked at the fuels of a ladder in turn, until
-the checker admits it or refuses it with fuel to spare: the searches of a declaration answered
-with fuel to spare are answered alike at every larger fuel (`Check.sortRes_mono`,
+computes it, as the replays do, if the parameters of a block are written in the type of its first
+type former, which is tested too (`Check.Decl.parametersB`). Each declaration is checked at the fuels
+of a ladder in turn, until the checker admits it or refuses it with fuel to spare: the searches of a
+declaration answered with fuel to spare are answered alike at every larger fuel (`Check.sortRes_mono`,
 `Check.checkRes_mono`, and for a block's claims `Check.blockClaims_mono`), so only the end of the
 fuel climbs the ladder.
 A refusal is classified: a reader gap, a nested block (which the reader does not take),
@@ -254,6 +255,9 @@ def diagnose (st : State) (fuel : Nat) (d : Spec.Check.Decl) (cache : Bool := fa
   let sortOf (E : Spec.Env) : Spec.Block.SortOracle :=
     if cache then Spec.Check.sortOfC true .semEqZero E st.eqL s fuel
     else Spec.Check.sortOf true .semEqZero E st.eqL s fuel
+  let fieldOracle (E : Spec.Env) : Spec.Block.FieldOracle :=
+    if cache then Spec.Check.fieldOracleC true .semEqZero E st.eqL s fuel
+    else Spec.Check.fieldOracle true .semEqZero E st.eqL s fuel
   let witness (st : State) (U : Nat) (e : Spec.Expr) : String :=
     match smallestFailure st U s fuel [] e with
     | some (Γ, x) => s!"at depth {Γ.length}: {exprStr 6 x}"
@@ -277,7 +281,7 @@ def diagnose (st : State) (fuel : Nat) (d : Spec.Check.Decl) (cache : Bool := fa
     if (if cache then Spec.Check.checkBC true .semEqZero E st.eqL s fuel ET b
         else Spec.Check.checkB true .semEqZero E ET st.eqL s fuel b) then (.side, true)
     else
-      match Spec.Block.blockClaims (sortOf E) (sortOf ET) b with
+      match Spec.Block.blockClaims (sortOf E) (fieldOracle ET) b with
       | .ok (cs, csT) =>
         if cs.any (fun c => Res.isOut (claim E c)) || csT.any (fun c => Res.isOut (claim ET c))
         then (.exhausted "block's claims", false)
@@ -306,8 +310,9 @@ def diagnose (st : State) (fuel : Nat) (d : Spec.Check.Decl) (cache : Bool := fa
     | none => (values ()).getD (.side, true)
 
 /-- The verdict on `d` and the fuel it is reached at: admitted at the first fuel of `fuels` at
-which the checker admits it, or refused at the first fuel at which no search ends with the fuel,
-or at the last; under `cache`, by the cached search, with the same verdicts
+which the checker admits it, if the parameters of a block are written in its type, or refused at
+the first fuel at which no search ends with the fuel, or at the last; under `cache`, by the cached
+search, with the same verdicts
 (`Check.checkDeclC_eq`). -/
 def climb (st : State) (d : Spec.Check.Decl) (fuels : List Nat) (cache : Bool := false) :
     Verdict × Nat :=
@@ -315,7 +320,7 @@ def climb (st : State) (d : Spec.Check.Decl) (fuels : List Nat) (cache : Bool :=
   | [] => (.exhausted "empty ladder", 0)
   | f :: fs =>
     let E := Spec.Check.envOf st.rcis st.q
-    if (if cache then Spec.Check.checkDeclC true .semEqZero policy E st.eqL [] f d
+    if d.parametersB && (if cache then Spec.Check.checkDeclC true .semEqZero policy E st.eqL [] f d
         else Spec.Check.checkDecl true .semEqZero policy E st.eqL [] f d)
     then (.admitted f, f)
     else

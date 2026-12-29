@@ -127,9 +127,9 @@ theorem grouping_not_determined :
         decide }
 
 /-- The core of the two pages. -/
-def core : CoreLanguageDef where
-  language := TighterProducts.Arithmetic.language.toOption.get (by decide +kernel)
-  core := by decide +kernel
+def core : CoreLanguageDef :=
+  CoreLanguageDef.ofResolved (TighterProducts.Arithmetic.language.toOption.get (by decide +kernel))
+    (by decide +kernel)
 
 theorem core_reads : (elaborate [] TighterSums.Arithmetic.module).toOption = some core.language := by
   decide +kernel

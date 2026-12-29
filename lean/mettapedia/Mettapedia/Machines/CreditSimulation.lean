@@ -27,11 +27,18 @@ making steps of `G`, and it is never more than the factor `s` and the constant `
 
 * `Simulates.follows`, `Simulates.passes`: every state of `F` stands for a state that `G` comes to,
   and `F` gets beyond every state of `G`, after `n` steps with `n ≤ k + s * m` for `m` steps of `G`.
-* `Simulates.sees_iff`, `Simulates.ends_iff`, `Simulates.ends_within`: `F` and `G` answer every
-  question alike that once true stays true, and every question about the end; and `F` ends in time.
+* `Simulates.sees_iff`, `Simulates.ends_iff`: `F` and `G` answer every question alike that once true
+  stays true, and every question about the end.
+* `Simulates.sees_within`, `Simulates.ends_within`: `F` does so in time. What `G` shows after `m`
+  steps, `F` shows after at most `k + s * m`, also if the machines never stop.
 * `Simulates.comp`: simulations compose, and the factors multiply.
 * `GoesOnFor`: what a caller may rely on when one machine goes on for another, without the relation
   that shows it. It holds of the later states too (`GoesOnFor.after`), and it composes.
+* `Machine.Saves`: a machine may be moved ahead to a state that is found in another way, and the
+  steps that this saves may be spent on finding it. What is saved adds up (`Machine.Saves.trans`).
+* `Machine.Still`: a machine still has to make some steps before anything is seen. As long as this
+  is so, something else may be tried (`Machines.AttemptsOnCredit`). For a machine that never takes
+  back what it has shown (`Machine.Onward`), what is silent for `n` steps is silent for fewer.
 * `Simulates.union`, `simulates_mayGoOnFor`: any number of simulations together are one. So there is
   a largest one, also inside a condition on the states.
 * `Machine.Keeps`, `Simulates.given`: a fact about the states that every step keeps may be used in
@@ -295,6 +302,29 @@ theorem ends_within (sim : Simulates F G s R) {k m : ℕ} {x : X} {y y' : Y} (re
     obtain ⟨-, rfl⟩ := Machine.stopped_unique ran stopped (Machine.run_trans ranG more) stoppedG
     exact ⟨n, inTime, x', ranF, stoppedF, (sim.seen related').trans same.symm⟩
 
+/-- **What `G` shows after `m` steps, `F` shows in time**, whether the machines ever stop or not. -/
+theorem sees_within (sim : Simulates F G s R) (positive : 0 < s) {k m : ℕ} {x : X} {y y' : Y}
+    (related : R k x y) {q : V → Prop} (lasting : G.Lasting q) (ran : G.run m y = some y')
+    (holds : q (G.seen y')) : ∃ n ≤ k + s * m, ∃ x', F.run n x = some x' ∧ q (F.seen x') := by
+  rcases m with _ | m
+  · obtain rfl := Option.some.inj ran
+    exact ⟨0, Nat.zero_le _, x, rfl, (sim.seen related).symm ▸ holds⟩
+  · obtain ⟨n, soon, x', m', y'', k', ranF, ranG, related', -, beyond | ⟨-, stopped⟩⟩ :=
+      sim.passes related m
+    · obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le (Nat.succ_le_of_lt beyond)
+      obtain ⟨y₁, first, rest⟩ := Machine.run_split ranG
+      obtain rfl := Option.some.inj (first.symm.trans ran)
+      exact ⟨n, by rw [Nat.mul_succ]; omega, x', ranF,
+        (sim.seen related').symm ▸ lasting.run rest holds⟩
+    · obtain ⟨c, z, more, stoppedG, same⟩ := sim.stop related' stopped
+      have total := Machine.run_trans ranG more
+      obtain ⟨d, sum⟩ := Nat.exists_eq_add_of_le (Machine.le_of_stopped total stoppedG ran)
+      rw [sum] at total
+      obtain ⟨y₁, first, rest⟩ := Machine.run_split total
+      obtain rfl := Option.some.inj (first.symm.trans ran)
+      exact ⟨n, by rw [Nat.mul_succ]; omega, x', ranF,
+        (sim.seen related').symm ▸ same ▸ lasting.run rest holds⟩
+
 /-- **Every question about the end has the same answer** at both machines. -/
 theorem ends_iff (sim : Simulates F G s R) {k : ℕ} {x : X} {y : Y} (related : R k x y)
     {q : V → Prop} : F.Ends x q ↔ G.Ends y q := by
@@ -477,6 +507,14 @@ theorem ends_within (goes : GoesOnFor F G s k x y) {m : ℕ} {y' : Y} (ran : G.r
   obtain ⟨n, inTime, rest⟩ := sim.ends_within related ran stopped
   exact ⟨n, by omega, rest⟩
 
+/-- What `G` shows after `m` steps, `F` shows in time. -/
+theorem sees_within (goes : GoesOnFor F G s k x y) (positive : 0 < s) {q : V → Prop}
+    (lasting : G.Lasting q) {m : ℕ} {y' : Y} (ran : G.run m y = some y') (holds : q (G.seen y')) :
+    ∃ n ≤ k + s * m, ∃ x', F.run n x = some x' ∧ q (F.seen x') := by
+  obtain ⟨R, k₀, sim, related, enough⟩ := goes
+  obtain ⟨n, inTime, rest⟩ := sim.sees_within positive related lasting ran holds
+  exact ⟨n, by omega, rest⟩
+
 /-- When `F` stops, `G` stops without showing anything more. -/
 theorem stop (goes : GoesOnFor F G s k x y) (stopped : F.next x = none) :
     ∃ c y', G.run c y = some y' ∧ G.next y' = none ∧ G.seen y' = G.seen y :=
@@ -518,6 +556,253 @@ theorem before {n : ℕ} {y' : Y} (goes : GoesOnFor F G s k x y') (ran : G.run n
     exact ⟨n + c, y'', Machine.run_trans ran ran', stopped', same.trans silent⟩
 
 end GoesOnFor
+
+/-! ### Steps that are saved
+
+Something else than the machine itself may find out where the machine will be: a table, a compiled
+function, a calculation. Its work counts as steps, too. -/
+
+/-- The machine `F`, after some steps of anything else. -/
+def Machine.delayed (F : Machine X V) : Machine (ℕ × X) V where
+  next
+    | (0, x) => (F.next x).map fun x' => (0, x')
+    | (n + 1, x) => some (n, x)
+  seen p := F.seen p.2
+
+theorem Machine.run_delayed (F : Machine X V) (n j : ℕ) (x : X) :
+    F.delayed.run j (j + n, x) = some (n, x) := by
+  induction j with
+  | zero => rw [Nat.zero_add]; rfl
+  | succ j ih =>
+      rw [show j + 1 + n = j + n + 1 by omega]
+      exact ih
+
+namespace GoesOnFor
+
+variable {F : Machine X V} {G : Machine Y V} {s k : ℕ} {x : X} {y : Y}
+
+/-- What goes on for `G` may also do something else first, on credit. -/
+theorem delayed (goes : GoesOnFor F G s k x y) (n : ℕ) :
+    GoesOnFor F.delayed G s (k + n) (n, x) y := by
+  refine Simulates.goesOnFor
+    (R := fun k₁ p y₁ => ∃ k₀, GoesOnFor F G s k₀ p.2 y₁ ∧ k₀ + p.1 ≤ k₁) ⟨?_, ?_, ?_⟩
+      ⟨k, goes, le_rfl⟩
+  · rintro k₁ ⟨n, x⟩ y ⟨k₀, goes, -⟩
+    exact goes.seen
+  · rintro k₁ ⟨n, x⟩ y p ⟨k₀, goes, enough⟩ one
+    dsimp only at goes enough
+    cases n with
+    | zero =>
+        obtain ⟨x', moved, rfl⟩ := Option.map_eq_some_iff.mp one
+        obtain ⟨m, y', k', ran, goes', paid⟩ := goes.after (n := 1) ((F.run_one x).trans moved)
+        exact ⟨m, y', k', ran, ⟨k', goes', le_rfl⟩, by omega⟩
+    | succ n =>
+        obtain rfl := Option.some.inj one
+        exact ⟨0, y, k₁ - 1, rfl, ⟨k₀, goes, by dsimp only; omega⟩, by omega⟩
+  · rintro k₁ ⟨n, x⟩ y ⟨k₀, goes, -⟩ stopped
+    cases n with
+    | zero => exact goes.stop (Option.map_eq_none_iff.mp stopped)
+    | succ n => cases stopped
+
+/-- And then it goes on. -/
+theorem arrived {n : ℕ} (goes : GoesOnFor F.delayed G s k (n, x) y) : GoesOnFor F G s k x y := by
+  obtain ⟨m, y', k', ran, goes', paid⟩ := goes.after (F.run_delayed 0 n x)
+  have here : GoesOnFor F G s k' x y' := by
+    refine Simulates.goesOnFor (R := fun k₁ x₁ y₁ => GoesOnFor F.delayed G s k₁ (0, x₁) y₁)
+      ⟨fun goes => goes.seen, ?_, ?_⟩ goes'
+    · intro k₁ x₁ y₁ x₂ goes one
+      have moved : F.delayed.run 1 (0, x₁) = some (0, x₂) := by
+        rw [Machine.run_one]
+        exact congrArg (Option.map _) one
+      obtain ⟨m, y₂, k₂, ran, goes₂, paid⟩ := goes.after moved
+      exact ⟨m, y₂, k₂, ran, goes₂, by omega⟩
+    · intro k₁ x₁ y₁ goes stopped
+      exact goes.stop (congrArg (Option.map _) stopped)
+  exact (here.before ran (goes'.seen.symm.trans goes.seen)).mono le_rfl (by omega)
+
+/-- More may be done before, on credit. -/
+theorem delay {n : ℕ} (goes : GoesOnFor F.delayed G s k (n, x) y) (j : ℕ) :
+    GoesOnFor F.delayed G s (k + j) (j + n, x) y := by
+  refine of_steps (R := fun k₁ p y₁ => ∃ i, p = (i + n, x) ∧ y₁ = y ∧ k₁ = k + i) ?_ ?_ ?_
+    ⟨j, rfl, rfl, rfl⟩
+  · rintro _ _ _ ⟨i, rfl, rfl, rfl⟩
+    exact goes.seen
+  · rintro _ _ _ p ⟨i, rfl, rfl, rfl⟩ one
+    cases i with
+    | zero =>
+        rw [Nat.zero_add] at one
+        obtain ⟨m, y', k', ran, goes', paid⟩ := goes.after (n := 1)
+          ((Machine.run_one _ _).trans one)
+        exact ⟨m, y', k', ran, .inr goes', by omega⟩
+    | succ i =>
+        rw [show i + 1 + n = i + n + 1 by omega] at one
+        obtain rfl := Option.some.inj one
+        exact ⟨0, _, k + i, rfl, .inl ⟨i, rfl, rfl, rfl⟩, by omega⟩
+  · rintro _ _ _ ⟨i, rfl, rfl, rfl⟩ stopped
+    cases i with
+    | zero =>
+        rw [Nat.zero_add] at stopped
+        exact goes.stop stopped
+    | succ i =>
+        rw [show i + 1 + n = i + n + 1 by omega] at stopped
+        cases stopped
+
+end GoesOnFor
+
+/-- **From `x` one may go on with `x'`, and `n` steps are saved**: `n` steps of anything else and
+then the machine itself from `x'` do the same as the machine from `x`, and are never later. -/
+def Machine.Saves (F : Machine X V) (n : ℕ) (x x' : X) : Prop :=
+  GoesOnFor F.delayed F 1 0 (n, x') x
+
+/-- From `x` the machine makes at least `n` steps before it shows anything or stops. -/
+def Machine.Still (F : Machine X V) (n : ℕ) (x : X) : Prop :=
+  ∃ m x', n ≤ m ∧ F.run m x = some x' ∧ F.seen x' = F.seen x
+
+namespace Machine
+
+variable {F : Machine X V} {n n' : ℕ} {x x' x'' : X}
+
+theorem Saves.goesOnFor (saves : F.Saves n x x') : GoesOnFor F F 1 0 x' x := GoesOnFor.arrived saves
+
+theorem Saves.of_goesOnFor (goes : GoesOnFor F F 1 0 x' x) : F.Saves 0 x x' := goes.delayed 0
+
+variable (F) (x) in
+theorem Saves.refl : F.Saves 0 x x := .of_goesOnFor (.refl F x)
+
+theorem Saves.seen (saves : F.Saves n x x') : F.seen x' = F.seen x := saves.goesOnFor.seen
+
+/-- The steps of the machine itself that show nothing are saved by going on with where they lead. -/
+theorem Saves.of_run (ran : F.run n x = some x') (silent : F.seen x' = F.seen x) :
+    F.Saves n x x' :=
+  (((GoesOnFor.refl F x').delayed n).before ran silent).mono le_rfl (by omega)
+
+/-- **What is saved adds up.** -/
+theorem Saves.trans (first : F.Saves n x x') (second : F.Saves n' x' x'') :
+    F.Saves (n + n') x x'' := by
+  obtain ⟨m, y, k, ran, goes, paid⟩ := GoesOnFor.after first (F.run_delayed 0 n x')
+  have more := (GoesOnFor.trans second goes.arrived).delay n
+  exact (more.before ran (goes.seen.symm.trans first.seen)).mono (by omega) (by omega)
+
+theorem Saves.fewer (saves : F.Saves n x x') (le : n' ≤ n) : F.Saves n' x x' := by
+  obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le' le
+  obtain ⟨m, y, k, ran, goes, paid⟩ := GoesOnFor.after saves (F.run_delayed n' j x')
+  exact (goes.before ran (goes.seen.symm.trans saves.seen)).mono le_rfl (by omega)
+
+/-- **What one machine saves, another one saves, too**, if the first goes on for the second before, and
+the second for the first after what is saved. -/
+theorem Saves.between {G : Machine Y V} {y y' : Y} (saves : F.Saves n x x')
+    (before : GoesOnFor F G 1 0 x y) (after : GoesOnFor G F 1 0 y' x') : G.Saves n y y' := by
+  obtain ⟨m, x₂, k, ran, goes, paid⟩ := GoesOnFor.after saves (F.run_delayed 0 n x')
+  obtain ⟨m', y₂, k', ran', goes', paid'⟩ := before.after ran
+  have more := ((after.trans goes.arrived).trans goes').delayed n
+  exact (more.before ran' (goes'.seen.symm.trans (goes.seen.symm.trans
+    (saves.seen.trans before.seen)))).mono (by omega) (by omega)
+
+theorem Still.zero (x : X) : F.Still 0 x := ⟨0, x, le_rfl, rfl, rfl⟩
+
+/-- What can be saved, the machine has to do. -/
+theorem Saves.still (saves : F.Saves n x x') (later : F.Still n' x') : F.Still (n + n') x := by
+  obtain ⟨m, y, k, ran, goes, paid⟩ := GoesOnFor.after saves (F.run_delayed 0 n x')
+  obtain ⟨m', x₁, more, ran', same⟩ := later
+  obtain ⟨m₂, y₂, k₂, ran₂, goes₂, paid₂⟩ := goes.arrived.after ran'
+  exact ⟨m + m₂, y₂, by omega, run_trans ran ran₂,
+    (goes₂.seen.symm.trans same).trans saves.seen⟩
+
+/-- What one machine still has to do, another one has to do, too, if the first goes on for it. -/
+theorem Still.between {G : Machine Y V} {y : Y} (still : F.Still n x)
+    (goes : GoesOnFor F G 1 0 x y) : G.Still n y := by
+  obtain ⟨m, x', more, ran, same⟩ := still
+  obtain ⟨m', y', k, ran', goes', paid⟩ := goes.after ran
+  exact ⟨m', y', by omega, ran', goes'.seen.symm.trans (same.trans goes.seen)⟩
+
+/-- If the machine stops, it was still at work only for as many steps as it made. -/
+theorem Still.le_of_stopped {m : ℕ} {z : X} (still : F.Still n x) (ran : F.run m x = some z)
+    (stopped : F.next z = none) : n ≤ m :=
+  let ⟨_, _, more, ran', _⟩ := still
+  more.trans (Machine.le_of_stopped ran stopped ran')
+
+theorem Still.fewer (still : F.Still n x) (le : n' ≤ n) : F.Still n' x :=
+  let ⟨m, x', more, ran, same⟩ := still
+  ⟨m, x', le.trans more, ran, same⟩
+
+/-- What is saved for a caller is saved for one who sees less. -/
+theorem Saves.watch (saves : F.Saves n x x') (look : V → W) : (F.watch look).Saves n x x' :=
+  GoesOnFor.watch saves look
+
+theorem Still.watch (still : F.Still n x) (look : V → W) : (F.watch look).Still n x :=
+  let ⟨m, x', more, ran, same⟩ := still
+  ⟨m, x', more, (watch_run F look m x).trans ran, congrArg look same⟩
+
+/-! ### Machines that take nothing back -/
+
+/-- **What has been shown is never taken back**: if a run ends with what was shown at its beginning,
+nothing else has been shown between. -/
+def Onward (F : Machine X V) : Prop :=
+  ∀ ⦃m n : ℕ⦄ ⦃x y z : X⦄, F.run m x = some y → F.run n y = some z → F.seen z = F.seen x →
+    F.seen y = F.seen x
+
+/-- What is silent for `n` steps is silent for fewer, and then for the others. -/
+theorem Still.part (onward : F.Onward) (still : F.Still n x) {j : ℕ} (le : j ≤ n) :
+    ∃ x', F.run j x = some x' ∧ F.seen x' = F.seen x ∧ F.Still (n - j) x' := by
+  obtain ⟨m, z, more, ran, same⟩ := still
+  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le (le.trans more)
+  obtain ⟨x', first, rest⟩ := run_split ran
+  have now := onward first rest same
+  exact ⟨x', first, now, d, z, by omega, rest, same.trans now.symm⟩
+
+/-- If something new is shown after `N` steps, the machine was silent for at most as many. -/
+theorem Still.le_of_new (onward : F.Onward) (still : F.Still n x) {N : ℕ} {z : X}
+    (ran : F.run N x = some z) (new : F.seen z ≠ F.seen x) : n ≤ N := by
+  by_contra more
+  obtain ⟨z', ran', same, -⟩ := still.part onward (not_le.mp more).le
+  obtain rfl := Option.some.inj (ran'.symm.trans ran)
+  exact new same
+
+/-- A machine that is silent for any number of steps never stops and never shows anything more. -/
+theorem endless (onward : F.Onward) (still : ∀ n, F.Still n x) (N : ℕ) :
+    ∃ z, F.run N x = some z ∧ F.seen z = F.seen x :=
+  let ⟨z, ran, same, _⟩ := (still N).part onward le_rfl
+  ⟨z, ran, same⟩
+
+end Machine
+
+/-- **A machine may take every way that is known to be shorter, at the price of finding it.** `F'`
+is `F`, but for some states it goes on with a state further on, after `n` steps that it needs to
+find it. If these are fewer than the steps that it saves, it does the same as `F`, and is never
+later. `P` is any fact about the states that `F'` keeps. -/
+theorem Simulates.of_shortcuts {F' : Machine (ℕ × X) V} {F : Machine X V} {P : X → Prop}
+    (seen : ∀ {n x}, P x → F'.seen (n, x) = F.seen x)
+    (busy : ∀ {n x}, P x → F'.next (n + 1, x) = some (n, x))
+    (next : ∀ {x n x'}, P x → F'.next (0, x) = some (n, x') →
+      P x' ∧ (n = 0 ∧ F.next x = some x' ∨ F.Saves (n + 1) x x'))
+    (stop : ∀ {x}, P x → F'.next (0, x) = none → F.next x = none) :
+    Simulates F' F 1 fun k p y => P p.2 ∧ GoesOnFor F.delayed F 1 k p y where
+  seen := by
+    rintro k ⟨n, x⟩ y ⟨holds, goes⟩
+    exact (seen holds).trans goes.seen
+  next := by
+    rintro k ⟨n, x⟩ y p ⟨holds, goes⟩ one
+    dsimp only at holds
+    rcases n with _ | n
+    · obtain ⟨n, x'⟩ := p
+      obtain ⟨holds', ⟨rfl, moved⟩ | saves⟩ := next holds one
+      · obtain ⟨m, y', k', ran, goes', paid⟩ := goes.after (n := 1) (x' := (0, x'))
+          (by rw [Machine.run_one]; exact congrArg (Option.map _) moved)
+        exact ⟨m, y', k', ran, ⟨holds', goes'⟩, by omega⟩
+      · obtain ⟨m, y', k', ran, goes', paid⟩ := (GoesOnFor.trans saves goes.arrived).after (n := 1)
+          (x' := (n, x')) rfl
+        exact ⟨m, y', k', ran, ⟨holds', goes'.mono (by omega) le_rfl⟩, by omega⟩
+    · rw [busy holds] at one
+      obtain rfl := Option.some.inj one
+      obtain ⟨m, y', k', ran, goes', paid⟩ := goes.after (n := 1) (x' := (n, x)) rfl
+      exact ⟨m, y', k', ran, ⟨holds, goes'⟩, by omega⟩
+  stop := by
+    rintro k ⟨n, x⟩ y ⟨holds, goes⟩ stopped
+    dsimp only at holds
+    rcases n with _ | n
+    · exact goes.stop (congrArg (Option.map _) (stop holds stopped))
+    · rw [busy holds] at stopped
+      cases stopped
 
 /-! ### Deciding before every step -/
 
@@ -826,6 +1111,9 @@ end Rule
 #print axioms GoesOnFor.ends_within
 #print axioms GoesOnFor.of_steps
 #print axioms GoesOnFor.before
+#print axioms Machine.Saves.trans
+#print axioms Machine.Saves.still
+#print axioms Simulates.of_shortcuts
 #print axioms simulates_mayGoOnFor
 #print axioms mixed_follows
 #print axioms mixed_sees

@@ -1692,7 +1692,7 @@ def dropVecSite : MovementTelescopes.Site :=
       [("x", .inl (.base "T")), ("xs", .inl (.collection .vec (.base "T")))],
       [], false,
       .apply "Seq" [.collection .vec [.fvar "x"] (some "xs")],
-      .apply "Seq" [.collection .vec [] (some "xs")]⟩,
+      .apply "Seq" [.collection .vec [] (some "xs")],[]⟩,
     2⟩
 
 def selection (m : Mode) : MovementTelescopes.Selection where

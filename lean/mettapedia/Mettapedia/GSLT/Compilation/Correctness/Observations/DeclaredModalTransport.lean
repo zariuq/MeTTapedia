@@ -1926,24 +1926,24 @@ def srcParts : List Section :=
 
 def srcStepSite : MovementTelescopes.Site :=
   ⟨⟨[], 0, "OpImgSrc", 0, 0, 0⟩,
-   .movement ⟨"Step", [], [], false, .apply "A" [], .apply "B" []⟩, 2⟩
+   .movement ⟨"Step", [], [], false, .apply "A" [], .apply "B" [], []⟩, 2⟩
 
 def srcWrapCongSite : MovementTelescopes.Site :=
   ⟨⟨[], 0, "OpImgSrc", 1, 0, 0⟩,
    .movement ⟨"WrapCong", [("x", .inl (.base "T")), ("y", .inl (.base "T"))],
      [.proving (.holds .step) [] none (.fvar "x") (.fvar "y")], false,
-     .apply "Wrap" [.fvar "x"], .apply "Wrap" [.fvar "y"]⟩, 2⟩
+     .apply "Wrap" [.fvar "x"], .apply "Wrap" [.fvar "y"], []⟩, 2⟩
 
 def srcPickLeftSite : MovementTelescopes.Site :=
   ⟨⟨[], 0, "OpImgSrc", 2, 0, 0⟩,
    .movement ⟨"PickLeft", [("x", .inl (.base "T")), ("y", .inl (.base "T"))],
-     [], false, .apply "Pair" [.fvar "x", .fvar "y"], .fvar "x"⟩, 2⟩
+     [], false, .apply "Pair" [.fvar "x", .fvar "y"], .fvar "x", []⟩, 2⟩
 
 def srcFireTrigSite : MovementTelescopes.Site :=
   ⟨⟨[], 0, "OpImgSrc", 3, 0, 0⟩,
    .movement ⟨"FireTrig", [("x", .inl (.base "T"))],
      [.proving (.holds .step) [] none (.fvar "x") (.apply "B" [])], false,
-     .apply "Trig" [.fvar "x"], .apply "Done" []⟩, 2⟩
+     .apply "Trig" [.fvar "x"], .apply "Done" [], []⟩, 2⟩
 
 def srcSelection : MovementTelescopes.Selection where
   target := ["OpImgSrc"]
@@ -2020,29 +2020,29 @@ def tgtParts : List Section :=
 
 def tgtStepSite : MovementTelescopes.Site :=
   ⟨⟨[], 0, "OpImgTgt", 0, 0, 0⟩,
-   .movement ⟨"Step", [], [], false, .apply "A" [], .apply "B" []⟩, 2⟩
+   .movement ⟨"Step", [], [], false, .apply "A" [], .apply "B" [], []⟩, 2⟩
 
 def tgtWrapCongSite : MovementTelescopes.Site :=
   ⟨⟨[], 0, "OpImgTgt", 1, 0, 0⟩,
    .movement ⟨"WrapCong", [("x", .inl (.base "T")), ("y", .inl (.base "T"))],
      [.proving (.holds .step) [] none (.fvar "x") (.fvar "y")], false,
-     .apply "Wrap" [.fvar "x"], .apply "Wrap" [.fvar "y"]⟩, 2⟩
+     .apply "Wrap" [.fvar "x"], .apply "Wrap" [.fvar "y"], []⟩, 2⟩
 
 def tgtKeepRightSite : MovementTelescopes.Site :=
   ⟨⟨[], 0, "OpImgTgt", 2, 0, 0⟩,
    .movement ⟨"KeepRight", [("u", .inl (.base "T")), ("v", .inl (.base "T"))],
-     [], false, .apply "Keep" [.fvar "u", .fvar "v"], .fvar "v"⟩, 2⟩
+     [], false, .apply "Keep" [.fvar "u", .fvar "v"], .fvar "v", []⟩, 2⟩
 
 def tgtRedexCongSite : MovementTelescopes.Site :=
   ⟨⟨[], 0, "OpImgTgt", 3, 0, 0⟩,
    .movement ⟨"RedexCong", [("x", .inl (.base "T")), ("y", .inl (.base "T"))],
      [.proving (.holds .step) [] none (.fvar "x") (.fvar "y")], false,
-     .apply "Redex" [.fvar "x"], .apply "Redex" [.fvar "y"]⟩, 2⟩
+     .apply "Redex" [.fvar "x"], .apply "Redex" [.fvar "y"], []⟩, 2⟩
 
 def tgtFireRedexSite : MovementTelescopes.Site :=
   ⟨⟨[], 0, "OpImgTgt", 4, 0, 0⟩,
    .movement ⟨"FireRedex", [("x", .inl (.base "T"))],
-     [], false, .apply "Redex" [.fvar "x"], .apply "C" []⟩, 2⟩
+     [], false, .apply "Redex" [.fvar "x"], .apply "C" [], []⟩, 2⟩
 
 def tgtSelection : MovementTelescopes.Selection where
   target := ["OpImgTgt"]
@@ -2544,11 +2544,11 @@ def expTgtParts : List Section :=
 
 def expStep1Site : MovementTelescopes.Site :=
   ⟨⟨[], 0, "ExpandTgt", 0, 0, 0⟩,
-   .movement ⟨"Step1", [], [], false, .apply "A" [], .apply "Mid" []⟩, 2⟩
+   .movement ⟨"Step1", [], [], false, .apply "A" [], .apply "Mid" [], []⟩, 2⟩
 
 def expStep2Site : MovementTelescopes.Site :=
   ⟨⟨[], 0, "ExpandTgt", 1, 0, 0⟩,
-   .movement ⟨"Step2", [], [], false, .apply "Mid" [], .apply "B" []⟩, 2⟩
+   .movement ⟨"Step2", [], [], false, .apply "Mid" [], .apply "B" [], []⟩, 2⟩
 
 def expTgtSelection : MovementTelescopes.Selection where
   target := ["ExpandTgt"]
@@ -2726,7 +2726,7 @@ def apartSite (owner : String) : MovementTelescopes.Site :=
   ⟨⟨[], 0, owner, 0, 0, 0⟩,
    .movement ⟨"Apart", [("a", .inl (.base "Name")), ("p", .inl (.base "Term"))],
      [.absent "a" (.fvar "p")], false,
-     .apply "Pair" [.fvar "a", .fvar "p"], .apply "Ok" []⟩, 2⟩
+     .apply "Pair" [.fvar "a", .fvar "p"], .apply "Ok" [], []⟩, 2⟩
 
 def srcSelection : MovementTelescopes.Selection where
   target := ["FreshCollapseSrc"]
@@ -3093,12 +3093,12 @@ def baseParts : List Section :=
 
 def okASite : MovementTelescopes.Site :=
   ⟨⟨[], 0, "InfEqBase", 0, 0, 0⟩,
-   .inference ⟨"OkA", [], [], ⟨"ok", [.apply "A" []]⟩, none⟩, 2⟩
+   .inference ⟨"OkA", [], [], ⟨"ok", [.apply "A" []]⟩, none, []⟩, 2⟩
 
 def goSite : MovementTelescopes.Site :=
   ⟨⟨[], 0, "InfEqBase", 1, 0, 0⟩,
    .movement ⟨"Go", [("x", .inl (.base "T"))], [.call ⟨"ok", [.fvar "x"]⟩], false,
-     .apply "Run" [.fvar "x"], .apply "Done" []⟩, 2⟩
+     .apply "Run" [.fvar "x"], .apply "Done" [], []⟩, 2⟩
 
 def baseSelection : MovementTelescopes.Selection where
   target := ["InfEqBase"]
@@ -3167,16 +3167,16 @@ def renParts : List Section :=
 
 def goodPSite : MovementTelescopes.Site :=
   ⟨⟨[], 0, "InfEqRen", 0, 0, 0⟩,
-   .inference ⟨"GoodP", [], [], ⟨"good", [.apply "P" []]⟩, none⟩, 2⟩
+   .inference ⟨"GoodP", [], [], ⟨"good", [.apply "P" []]⟩, none, []⟩, 2⟩
 
 def go2Site : MovementTelescopes.Site :=
   ⟨⟨[], 0, "InfEqRen", 1, 0, 0⟩,
    .movement ⟨"Go2", [("x", .inl (.base "Item"))], [.call ⟨"good", [.fvar "x"]⟩], false,
-     .apply "Exec" [.fvar "x"], .apply "Fin" []⟩, 2⟩
+     .apply "Exec" [.fvar "x"], .apply "Fin" [], []⟩, 2⟩
 
 def eqQPSite : MovementTelescopes.Site :=
   ⟨⟨[], 0, "InfEqRen", 2, 0, 0⟩,
-   .movement ⟨"EqQP", [], [], true, .apply "Q" [], .apply "P" []⟩, 2⟩
+   .movement ⟨"EqQP", [], [], true, .apply "Q" [], .apply "P" [], []⟩, 2⟩
 
 def renSelection : MovementTelescopes.Selection where
   target := ["InfEqRen"]

@@ -23,7 +23,7 @@ for a type former `I` of the block. A field's level needs type inference, so it 
 the block: a claim, which the block's check verifies. A nested block is not read. The kernel
 consumes the type annotations (`optParam`, `autoParam`, `outParam`, `semiOutParam`) of the binders
 it makes for a block's recursor (`Expr.consumeTypeAnnotations`); so does the reader, for the
-parameters, the indices, each field's type and the binders of a recursive field (`consume`), while
+parameters, the indices, each field's type and the binders of a recursive field (`Expr.consumeTypeAnnotations`), while
 the declared types (a type former's type, a constructor's parameters and its fields' domains) are
 kept as declared, the block's check verifying that the two agree.
 
@@ -189,21 +189,6 @@ def peelAll : Expr → List Expr × Expr
 /-- The position of a name among the block's type formers. -/
 def typeIdx (ns : List Name) (n : Name) : Option Nat := paramIdx ns n
 
-/-- The number of arguments of a type annotation: two for `optParam` and `autoParam`, one for
-`outParam` and `semiOutParam`, none for another constant. -/
-def annotationArity (n : Name) : Nat :=
-  if nameEqB n ``optParam || nameEqB n ``autoParam then 2
-  else if nameEqB n ``outParam || nameEqB n ``semiOutParam then 1
-  else 0
-
-/-- A type with its annotations consumed (`Expr.consumeTypeAnnotations`): while it is an annotation
-applied to exactly its arguments, its first argument. -/
-def consume : Expr → Expr
-  | .app (.app (.const n ls) a) b =>
-    if annotationArity n = 2 then consume a else .app (.app (.const n ls) a) b
-  | .app (.const n ls) a => if annotationArity n = 1 then consume a else .app (.const n ls) a
-  | e => e
-
 /-- How a field's type is read: recursive when it is `∀ xs, I params is` for the `j`-th type
 former `I` of the block, the binders `xs` with their annotations consumed. -/
 def fieldKind (names : List Name) (np : Nat) (ty : Expr) : FieldKind :=
@@ -211,7 +196,7 @@ def fieldKind (names : List Name) (np : Nat) (ty : Expr) : FieldKind :=
   match (Expr.unApp body).1 with
   | .const n _ =>
     match typeIdx names n with
-    | some j => .recursive (xs.map consume) j ((Expr.unApp body).2.drop np)
+    | some j => .recursive (xs.map Expr.consumeTypeAnnotations) j ((Expr.unApp body).2.drop np)
     | none => .nonrecursive
   | _ => .nonrecursive
 
@@ -222,7 +207,7 @@ def readFields (ps names : List Name) (np : Nat) :
   | [], [] => .ok []
   | d :: ds, l :: ls =>
     both (readLevel ps l) (readFields ps names np ds ls) fun lv fs =>
-      ⟨d, consume d, lv, fieldKind names np (consume d)⟩ :: fs
+      ⟨d, Expr.consumeTypeAnnotations d, lv, fieldKind names np (Expr.consumeTypeAnnotations d)⟩ :: fs
   | _, _ => .error "the field levels do not match the fields"
 
 /-- A constructor of the type former `tn`: its parameters, its fields and the indices of its
@@ -259,7 +244,7 @@ def readType (ps names : List Name) (np : Nat) (t : Lean.InductiveType)
           | [], [] => .ok []
           | c :: cs, ls :: lss => both (readCtor ps names np t.name c ls) (ctors cs lss) List.cons
           | _, _ => .error s!"the field levels do not match the constructors of {t.name}"
-        mapR (ctors t.ctors levels) fun cs => ⟨t.name, ty, indices.map consume, l, cs, none⟩
+        mapR (ctors t.ctors levels) fun cs => ⟨t.name, ty, indices.map Expr.consumeTypeAnnotations, l, cs, none⟩
       | _ => .error s!"{t.name} is not a family of sorts"
 
 /-- **A block as the kernel receives it**, its universe parameters `ps`, its number of parameters
@@ -281,7 +266,7 @@ def readInduct (ps : List Name) (np : Nat) (types : List Lean.InductiveType)
     | .ok ty =>
       match Expr.peelForall np ty with
       | none => .error s!"{t.name} has fewer than {np} parameters"
-      | some (params, _) => mapR (go types levels) fun ts => ⟨ps.length, params.map consume, ts⟩
+      | some (params, _) => mapR (go types levels) fun ts => ⟨ps.length, params.map Expr.consumeTypeAnnotations, ts⟩
 
 /-- A block as the kernel receives it (`Lean.Declaration.inductDecl`), with the number of
 auxiliary type formers the kernel adds for its nested occurrences and the level of each

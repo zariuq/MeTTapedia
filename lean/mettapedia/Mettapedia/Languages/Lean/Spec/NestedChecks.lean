@@ -63,7 +63,7 @@ def checkStaged (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (eqL : List Equati
     (prior : List InductDecl) (fuel : Nat) (d : InductDecl) : Res Unit :=
   let ET := headers E d
   (stagedClaims (inEnvOfB E eqL .safe) prior
-    (Check.sortOf ext pg E eqL .safe fuel) (Check.sortOf ext pg ET eqL .safe fuel) d).bind
+    (Check.sortOf ext pg E eqL .safe fuel) (Check.fieldOracle ext pg ET eqL .safe fuel) d).bind
     fun (cs,ts) => (each (Check.claimRes ext pg E eqL .safe fuel) cs).bind fun _ =>
       each (Check.claimRes ext pg ET eqL .safe fuel) ts
 
@@ -96,7 +96,7 @@ def checkExpansion (E : Env) (eqL : List Equation) (prior : List InductDecl) (p 
     (fuel : Nat := 160) (ext : Bool := true) (pg : ProjGuardPolicy := .strictNeverZero) :
     Res Unit :=
   let d := restore p
-  (Res.guard (decide (0 < p.copies.length) && freshB E d)).bind fun _ =>
+  (Res.guard (decide (0 < p.copies.length) && freshB E d && parametersB p.auxiliary)).bind fun _ =>
     (Check.verdict ext pg {} E eqL [] fuel (.inductDecl false p.auxiliary)).bind fun _ =>
       (checkStaged ext pg E eqL prior fuel d).bind fun _ =>
         checkOutput ext pg E eqL fuel d

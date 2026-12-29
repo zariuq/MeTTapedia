@@ -49,18 +49,18 @@ theorem TypedDefEq.moreLevels {ext : Bool} {pg : ProjGuardPolicy} {E : Env} {eqs
   | zeta h _ _ ihv ihb => exact .zeta h ihv ihb
   | natLitDF h hn _ ih => exact .natLitDF h hn ih
   | strLitDF h hs _ ih => exact .strLitDF h hs ih
-  | projDF hext hl hlc hΓT hΔC hi hparams hindices hls1 hls2 hlsScope hctorScope _ _
+  | projDF hext hl hlc hΓT _ hΔC hi hparams hindices hls1 hls2 hlsScope hctorScope _ _
       hrTys hstepDoms hstepBodies hr0 hsteps hrnext _ hfinal _ hallowed
-      ihsort ihs ihdep ihfield =>
-    exact .projDF hext hl hlc hΓT hΔC hi hparams hindices hls1 hls2
+      ihT ihsort ihs ihdep ihfield =>
+    exact .projDF hext hl hlc hΓT ihT hΔC hi hparams hindices hls1 hls2
       (fun l hm => (hlsScope l hm).mono more) hctorScope ihsort ihs hrTys hstepDoms hstepBodies hr0
       hsteps hrnext ihdep hfinal ihfield hallowed
-  | projBeta hext hl hlc hΓT hΔC hls hi hargs hval haTys haDoms haBodies ha0 hasteps hanext
+  | projBeta hext hl hlc hΔC hls hi hargs hval haTys haDoms haBodies ha0 hasteps hanext
       _ _ _ ihargs ih1 ih2 =>
-    exact .projBeta hext hl hlc hΓT hΔC hls hi hargs hval haTys haDoms haBodies ha0 hasteps hanext
+    exact .projBeta hext hl hlc hΔC hls hi hargs hval haTys haDoms haBodies ha0 hasteps hanext
       ihargs ih1 ih2
-  | structEta hext hl hlc hΓT hΔC hls hparams _ _ ihe ihs =>
-    exact .structEta hext hl hlc hΓT hΔC hls hparams ihe ihs
+  | structEta hext hl hlc hΔC hls hparams _ _ ihe ihs =>
+    exact .structEta hext hl hlc hΔC hls hparams ihe ihs
 
 /-- A judgment at fewer universe parameters, if it and its scope mention no other. -/
 theorem TypedDefEq.fewerLevels {ext : Bool} {E : Env} {eqs : Equation → Prop} {U U' : Nat}

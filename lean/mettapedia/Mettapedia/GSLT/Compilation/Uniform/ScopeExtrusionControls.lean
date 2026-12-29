@@ -589,26 +589,31 @@ theorem piExtrusion_declared_reduced :
 
 /-- Add a written freshness condition to the authored scope extrusion.
 A clause parameter takes precedence over a local binder with the same spelling. -/
-def guardedExtrusion (x : String) (params : List (String × TypeExpr)) : Option Equation := do
+def guardedExtrusion (x : String) (params : List (String × TypeExpr)) :
+    Option Mettapedia.OSLF.MeTTaIL.CoreLanguageDef :=
   let e := piLanguage.equations[2]'(by decide +kernel)
   let guarded := {e with typeContext := params ++ e.typeContext, premises := [.freshness ⟨x, .fvar "rest"⟩]}
-  let core ← ({piLanguage with equations := [guarded]} : LanguageDef).toCore.toOption
-  core.language.equations.head?
+  ({piLanguage with equations := [guarded]} : LanguageDef).toCore.toOption
 
 /-- The source already places `rest` outside the restriction. Spelling
 out `x0 # rest` gives the same core equation, including every dependency. -/
 theorem piExtrusion_bound_freshness :
     let core := piCore.equations[2]'(by decide +kernel)
-    guardedExtrusion "x0" [] = some core ∧ core.premises = [] ∧
+    (guardedExtrusion "x0" []).bind (·.language.equations.head?) = some core ∧ core.premises = [] ∧
       core.bindings.map (·.dependencies) = some [("P",[.base "Name"]), ("rest",[])] := by
   decide +kernel
 
-/-- A free-name test remains a premise. Even `x0` is free in the
-condition when it is declared as a parameter of the equation. -/
+/-- An input-only query remains at the free-name test's position.
+The presentation still recovers its literal operand. -/
+def freeExtrusion (x : String) (params : List (String × TypeExpr)) : Bool :=
+  (guardedExtrusion x params).any fun c =>
+    let label := Mettapedia.OSLF.MeTTaIL.OrderedQueries.key c.namespaceWidth x
+    c.language.equations.map (·.premises) == [[.relationQuery label [.fvar "rest"]]] &&
+      c.presentation.equations.map (·.premises) == [[.freshness ⟨x,.fvar "rest"⟩]]
+
+/-- Even `x0` is free when it is a parameter of the equation. -/
 theorem piExtrusion_free_freshness :
-    (guardedExtrusion "z" []).map (·.premises) = some [.freshness ⟨"z", .fvar "rest"⟩] ∧
-    (guardedExtrusion "x0" [("x0",.base "Name")]).map (·.premises) =
-      some [.freshness ⟨"x0", .fvar "rest"⟩] := by
+    freeExtrusion "z" [] = true ∧ freeExtrusion "x0" [("x0",.base "Name")] = true := by
   decide +kernel
 
 /-- The forward orientation of the core exchange. -/

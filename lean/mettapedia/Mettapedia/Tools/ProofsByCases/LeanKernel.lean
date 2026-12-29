@@ -66,7 +66,7 @@ def logic : TypedGuide where
     ("Const", "Constant"), ("Field", "FieldOf"), ("lit", "Number"),
     ("lit", "Sequence")].map fun p => (operation p.1, entry p.2)
   computations := ["Beta", "Zeta", "Unfold", "FieldComputation", "LiftOfClass", "NumberZero", "NumberNext",
-    "SequenceValue", "Precedes", "PrecedesZero", "Computes", "ComputesResidue", "ComputesLogarithm", "IsEqual",
+    "LiteralValue", "LiteralData", "Precedes", "PrecedesZero", "Computes", "ComputesResidue", "ComputesLogarithm", "IsEqual",
     "IsLess", "IsGreater", "IsAtMost", "IsNotAtMost", "PlusZero", "PlusNext"].map entry
   expansions := ["Extensionality", "Eta"].map entry
   pairs := ["ProofIrrel"].map entry

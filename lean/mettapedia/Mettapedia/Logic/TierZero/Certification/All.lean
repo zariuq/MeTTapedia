@@ -25,6 +25,7 @@ public import Mettapedia.Logic.TierZero.Certification.Systems.Metamath
 public import Mettapedia.Logic.TierZero.Certification.Systems.GSLTCalculus
 public import Mettapedia.Logic.TierZero.Certification.Systems.Lean
 public import Mettapedia.Logic.TierZero.Certification.Systems.LeanLevels
+public import Mettapedia.Logic.TierZero.Certification.Systems.LeanLevelFrontier
 public import Mettapedia.Logic.TierZero.Certification.Systems.LeanProofs
 public import Mettapedia.Logic.TierZero.Certification.Systems.LeanConversion.Agreement
 public import Mettapedia.Logic.TierZero.Certification.Systems.HOLLight

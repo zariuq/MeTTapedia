@@ -1,13 +1,13 @@
 module
 
 public import Mettapedia.GSLT.Compilation.OSLFReferenceOnTheStep
-public import Mettapedia.OSLF.MeTTaIL.ContextualStepFuel
+public import Mettapedia.OSLF.Framework.ScopedTypeSynthesis
 
 /-!
 # An executable reference for contextual rewriting
 
-The contextual executor computes every reduct justified at a given
-premise depth. The state of the reference program holds that depth as
+The scoped executor computes every reduct justified by a fixed-input
+witness within the given premise depth. The state of the reference program holds that depth as
 well as the current term. A step may raise the bound silently or perform
 a reduction justified at the current bound. The same finite Transform
 schema interprets both alternatives.
@@ -28,16 +28,19 @@ namespace Mettapedia.GSLT.Compilation.ContextualReferenceOnTheStep
 open Mettapedia.GSLT.IndexedOperational
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
-open Mettapedia.OSLF.MeTTaIL.ContextualStep
-  (Step StepAt engineBasePremises reductsUsing mem_rewriteAt_iff_stepAt)
+open Mettapedia.OSLF.MeTTaIL.ScopedReduction (StepAt reductsUsing mem_reducts_iff_stepAt)
+open Mettapedia.OSLF.Framework.ScopedTypeSynthesis
 open Mettapedia.OSLF.Framework.GSLTTypeSynthesis (equalityGSLT)
-open Mettapedia.OSLF.Framework.TypeSynthesis
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting
 open NamesOnTheStep (Expr)
 open RuleSyntax.Machines (ReadsBag rowState)
 open OSLFReferenceOnTheStep (Encoding)
 
 abbrev SearchState := Pattern × ℕ
+
+/-- Primitive steps retain the fixed-input reference witness. -/
+def sourceTheory (relations : RelationEnv) (language : LanguageDef) : GSLT :=
+  equalityGSLT Pattern (Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed.Step relations language)
 
 /-- A reference state records the term and the search depth in one row. -/
 def encoding : Encoding SearchState where
@@ -54,7 +57,7 @@ def frontier (relations : RelationEnv) (language : LanguageDef) (s : SearchState
 
 /-- The instrumented semantics refers to independent bounded derivations. -/
 def searchStep (relations : RelationEnv) (language : LanguageDef) (s t : SearchState) : Prop :=
-  t = (s.1, s.2 + 1) ∨ t.2 = s.2 ∧ StepAt (engineBasePremises relations) language s.2 s.1 t.1
+  t = (s.1, s.2 + 1) ∨ t.2 = s.2 ∧ StepAt relations language s.2 s.1 t.1
 
 def searchTheory (relations : RelationEnv) (language : LanguageDef) : GSLT :=
   equalityGSLT SearchState (searchStep relations language)
@@ -66,9 +69,9 @@ theorem frontier_exact (relations : RelationEnv) (language : LanguageDef) (s t :
   refine or_congr Iff.rfl ?_
   constructor
   · rintro ⟨_, offered, rfl⟩
-    exact ⟨rfl, mem_rewriteAt_iff_stepAt.mp offered⟩
+    exact ⟨rfl, (mem_reducts_iff_stepAt language relations).mp offered⟩
   · rintro ⟨depth, moved⟩
-    exact ⟨t.1, mem_rewriteAt_iff_stepAt.mpr moved, Prod.ext rfl depth.symm⟩
+    exact ⟨t.1, (mem_reducts_iff_stepAt language relations).mpr moved, Prod.ext rfl depth.symm⟩
 
 private theorem raise_to (relations : RelationEnv) (language : LanguageDef) (source : Pattern)
     {first last : ℕ} (enough : first ≤ last) :
@@ -81,22 +84,23 @@ private theorem raise_to (relations : RelationEnv) (language : LanguageDef) (sou
 /-- Increasing the search depth is unobservable. A source step has a finite
 derivation, so it becomes executable after finitely many depth increases. -/
 def instrument (relations : RelationEnv) (language : LanguageDef) :
-    OperationalCorrespondence (RootRewritesOnTheStep.sourceSystem relations language)
+    OperationalCorrespondence (sourceTheory relations language)
       (searchTheory relations language) where
   related source target := target.1 = source
   readStep := by
     intro source before after read moved
     rcases moved with raised | ⟨_, stepped⟩
     · exact Or.inl ((congrArg Prod.fst raised).trans read)
-    · exact Or.inr ⟨after.1, read ▸ ⟨_, stepped⟩, rfl⟩
+    · obtain ⟨w,valid,_⟩ := stepped
+      exact Or.inr ⟨after.1, read ▸ ⟨w, valid⟩, rfl⟩
   forward := by
-    rintro source target ⟨before, depth⟩ read ⟨needed, proof⟩
+    rintro source target ⟨before, depth⟩ read ⟨w, proof⟩
     have starts : before = source := read
     subst before
-    let bound := max depth needed
-    have enough := raise_to relations language source (Nat.le_max_left depth needed)
+    let bound := max depth w.depth
+    have enough := raise_to relations language source (Nat.le_max_left depth w.depth)
     have moved : (searchTheory relations language).Step (source, bound) (target, bound) :=
-      Or.inr ⟨rfl, proof.mono_fuel (Nat.le_max_right depth needed)⟩
+      Or.inr ⟨rfl, w,proof,Nat.le_max_right depth w.depth⟩
     refine ⟨(target, bound), (executionPath_nonempty_iff_multiStep _ _ _).mpr ?_, rfl⟩
     exact multiStepAppend enough (.step moved (.refl _))
 
@@ -105,7 +109,7 @@ def compiled (relations : RelationEnv) (language : LanguageDef) : GSLT :=
   OSLFReferenceOnTheStep.compiledStep encoding (frontier relations language)
 
 def correspondence (relations : RelationEnv) (language : LanguageDef) :
-    OperationalCorrespondence (RootRewritesOnTheStep.sourceSystem relations language)
+    OperationalCorrespondence (sourceTheory relations language)
       (compiled relations language) :=
   (instrument relations language).comp (OSLFReferenceOnTheStep.correspondence
     (searchTheory relations language) encoding (frontier relations language) (frontier_exact relations language))
@@ -113,10 +117,10 @@ def correspondence (relations : RelationEnv) (language : LanguageDef) :
 /-- Finite endpoint reachability is exact, with the final search depth
 hidden by the named observation. -/
 theorem reaches_iff (relations : RelationEnv) (language : LanguageDef) (first last : Pattern) (depth : ℕ) :
-    (RootRewritesOnTheStep.sourceSystem relations language).MultiStep first last ↔
+    (sourceTheory relations language).MultiStep first last ↔
       ∃ final, (compiled relations language).MultiStep (rowState (encoding.store (first, depth))) final ∧
         ∃ foundDepth, ReadsBag final {encoding.store (last, foundDepth)} := by
-  let lifted : OperationalCorrespondence (RootRewritesOnTheStep.sourceSystem relations language)
+  let lifted : OperationalCorrespondence (sourceTheory relations language)
       (searchTheory relations language) := instrument relations language
   have begins : lifted.related first (first, depth) := rfl
   have compared (finish : SearchState) :=
@@ -136,16 +140,16 @@ theorem reaches_iff (relations : RelationEnv) (language : LanguageDef) (first la
     rwa [equal]
 
 /-- When there are no equation generators, primitive contextual
-reachability is the canonical OSLF reachability. -/
+reachability is the scoped OSLF reachability. -/
 theorem canonical_reaches_iff (relations : RelationEnv) (language : LanguageDef)
     (equationFree : language.isEquationFree = true) (first last : Pattern) (depth : ℕ) :
-    (langGSLTUsing relations language).MultiStep first last ↔
+    (scopedGSLTUsing relations language).MultiStep first last ↔
       ∃ final, (compiled relations language).MultiStep (rowState (encoding.store (first, depth))) final ∧
         ∃ foundDepth, ReadsBag final {encoding.store (last, foundDepth)} := by
   have exactStep (s t : Pattern) :=
-    langSemanticReducesUsing_iff_langReducesUsing_of_equation_free relations equationFree s t
-  let S := RootRewritesOnTheStep.sourceSystem relations language
-  let T := langGSLTUsing relations language
+    scopedSemanticReducesUsing_iff_of_equation_free relations equationFree s t
+  let S := sourceTheory relations language
+  let T := scopedGSLTUsing relations language
   have compare : T.MultiStep first last ↔ S.MultiStep first last := by
     constructor
     · intro run
@@ -188,7 +192,7 @@ endpoint. A reported endpoint comes from an actual authored path. -/
 theorem eventually_reports_iff (relations : RelationEnv) (language : LanguageDef)
     (origin goal : Pattern) (depth : ℕ) :
     (∃ budget, reportsWithin relations language origin goal depth budget = true) ↔
-      (RootRewritesOnTheStep.sourceSystem relations language).MultiStep origin goal := by
+      (sourceTheory relations language).MultiStep origin goal := by
   let lifted := instrument relations language
   have starts : lifted.related origin (origin, depth) := rfl
   constructor
@@ -239,8 +243,8 @@ theorem deep_frontier : frontier RelationEnv.empty language (wrap a, 2) =
 theorem wraps_reduce_on_the_step :
     ∃ final, (compiled RelationEnv.empty language).MultiStep (rowState (encoding.store (wrap a, 0))) final ∧
       ∃ depth, ReadsBag final {encoding.store (wrap b, depth)} := by
-  have step : Step (engineBasePremises RelationEnv.empty) language (wrap a) (wrap b) :=
-    ⟨2, mem_rewriteAt_iff_stepAt.mp (by decide +kernel)⟩
+  have step := Mettapedia.OSLF.MeTTaIL.ScopedReduction.sound language RelationEnv.empty
+    (source := wrap a) (target := wrap b) (fuel := 2) (by decide +kernel)
   exact (reaches_iff RelationEnv.empty language (wrap a) (wrap b) 0).mp (.step step (.refl _))
 
 end Controls

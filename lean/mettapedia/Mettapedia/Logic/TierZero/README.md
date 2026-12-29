@@ -119,7 +119,12 @@ declarations of an environment add them. A
 [page of examples](../../../../../metta/gslt/module/LeanStructures.module)
 writes down what the declarations of `And` and `Sigma` add, and
 [page_holds](Adequacy/LeanExtendedLogicSource/StructuresSource.lean) says that
-its inferences hold wherever the two are declared.
+its inferences hold wherever the two are declared. The type of a structure may
+stand behind a definition, for instance one that stands for `Type`. Then the
+inference for a projection also asks what that type is equal to. A structure
+whose type stands for `Prop` gives [no projection](Adequacy/LeanExtendedLogicSource/Refusals.lean)
+of a field that is no proof. The parameters of a declaration have to be written in the type of
+its first type, and the [checkers](Certification/Systems/Lean.lean) test it.
 
 In the comparisons with Dedukti and Megalodon, `==` on the page is the
 equality that its equations [generate](../../GSLT/Compilation/Correctness/FamilyEquality.lean):
@@ -380,9 +385,9 @@ file ([theorem_proved](Adequacy/DeduktiComputationSource/Files.lean)).
 These theorems do not say that the kernel finds an answer, and they are about
 what its page derives, not about a program that runs the page.
 
-Lean's kernel page has 548 inferences beside those of the logic. Some of them turn
+Lean's kernel page has 569 inferences beside those of the logic. Some of them turn
 definitions into programs and run them, so that closed terms are computed faster.
-For 524 of the inferences a [proof](Adequacy/LeanComputationSource/Proofs) is written
+For 545 of the inferences a [proof](Adequacy/LeanComputationSource/Proofs) is written
 down. The other 24 compare universe levels, and they are shown by the
 [values](Adequacy/LeanComputationSource/Levels.lean) of the levels. Some judgments
 only guide the search, for example the height of a definition. Nothing is claimed

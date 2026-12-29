@@ -51,7 +51,7 @@ theorem WrittenCtor.inert {row : Row} {c : Constructor} {t : Telescope}
     {names : List Name} {so : Block.SortOracle}
     {whnf : List Expr → Expr → Check.Res Expr} {depth : Nat}
     (written : WrittenCtor E src rs names so whnf depth row t c)
-    (included : ∀ n ∈ rs.map Request.temporary, n ∈ names)
+    (included : ∀ n ∈ rs.map Request.temporary, n ∈ names.drop src.ntypes)
     (original : row.name ∉ rs.map Request.temporary)
     (empty : InductDecl.recFields c.fields = []) :
     (ctorBody src row.name c).mentions (rs.map Request.temporary) = false := by
@@ -61,7 +61,7 @@ theorem WrittenCtor.inert {row : Row} {c : Constructor} {t : Telescope}
     obtain ⟨i, pos⟩ := List.mem_iff_getElem?.mp hf
     have read := (written.fields i f pos).2.1
     rw [no_kind empty pos] at read
-    exact mentions_mono included (classify_nonrecursive.mp read)
+    exact mentions_mono included (no_temporary_occurrence read)
   · apply (mentions_appN ..).mpr
     constructor
     · rw [mentions, List.any_eq_false]
@@ -70,7 +70,8 @@ theorem WrittenCtor.inert {row : Row} {c : Constructor} {t : Telescope}
     · intro x hx
       rcases List.mem_append.mp hx with bound | index
       · exact mentions_vars _ _ _ _ bound
-      · exact mentions_mono included (written.independent _ index)
+      · exact mentions_mono (fun n mem => List.mem_of_mem_drop (included n mem))
+          (written.independent _ index)
 
 namespace Trace
 
@@ -94,12 +95,14 @@ theorem reserved_ctors : ∀ t ∈ p.auxiliary.types.drop src.ntypes,
   rw [wc.name]
   exact reserved
 
-theorem included : ∀ n ∈ rs.map Request.temporary, n ∈ (inputs src ds).map Row.name := by
+theorem included : ∀ n ∈ rs.map Request.temporary,
+    n ∈ ((inputs src ds).map Row.name).drop src.ntypes := by
   intro n hn
   have eq : (inputs src ds).map Row.name = p.auxiliary.types.map InductiveType.name :=
     aligned_maps h.written fun _ _ w => w.name.symm
-  rw [eq, h.names]
-  exact List.mem_append_right _ hn
+  rw [eq, h.names, InductDecl.ntypes, ← List.length_map (f := InductiveType.name),
+    List.drop_left]
+  exact hn
 
 /-- Discovery starts with the declared types. If their rewritten fields
 are all nonrecursive, the scan stays empty, so no queue can be seeded by

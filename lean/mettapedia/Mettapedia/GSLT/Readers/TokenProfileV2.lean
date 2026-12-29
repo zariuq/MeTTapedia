@@ -281,7 +281,7 @@ theorem scan_eq_runs (separator : ByteSet) (offset : Nat) (current bytes : List 
   | nil => simp [scan, TokenProfile.runs]
   | cons byte rest ih =>
       simp only [scan, TokenProfile.runs, points_nil_contains, List.isEmpty_nil, Bool.not_true,
-        Bool.and_false, Bool.false_eq_true, if_false]
+        Bool.and_false, Bool.false_eq_true, ite_false]
       split <;> simp [ih]
 
 theorem firstInadmissible_ofV1 (p : TokenProfile.Profile) (offset : Nat) (bytes : List Nat) :

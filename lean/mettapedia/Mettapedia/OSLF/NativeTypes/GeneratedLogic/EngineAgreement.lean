@@ -2,10 +2,15 @@ module
 
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
 public import Mettapedia.OSLF.MeTTaIL.RootQueries
+public import Mettapedia.OSLF.MeTTaIL.ScopedReduction
 public import Mettapedia.OSLF.Framework.TypeSynthesis
 
 /-!
-# The front door and the engine agree on aligned, equation-free languages
+# The generated logic and scoped execution on equation-free languages
+
+The fixed-input executor and the generated logic agree when the rules at a state
+transfer between the two input readings. The executable target lists have a
+bounded witness interpretation even when the raw contextual engine differs.
 
 Many existing consumers state their semantics through the engine's one-step relation with a relation environment
 (`langReducesUsing`), which is the least contextual relation over the environment's premises. For a language without
@@ -42,22 +47,37 @@ theorem step_any_of_langReduces (profile : ReferenceProfile language) (queries :
   obtain ⟨w,ok⟩ := (contextualStep_iff_step relEnv language profile).mp step
   exact ⟨s,t,source,target,w,.refl _,s,included queries ok,t,.refl _,rfl⟩
 
-/-- Two-way agreement also requires the local reading at the redex. -/
-theorem step_any_iff_langReduces (profile : ReferenceProfile language) (free : language.isEquationFree = true)
+/-- For scoped execution it suffices to compare how the two readings interpret inputs. -/
+theorem step_any_iff_fixed (free : language.isEquationFree = true)
     {source target : Pattern} (read : LocalReading relEnv language source) :
     (referenceStructure relEnv language).step source .any target ↔
-      IsState source ∧ IsState target ∧ langReducesUsing relEnv language source target := by
+      IsState source ∧ IsState target ∧ MeTTaIL.ReferenceStep.Fixed.Step relEnv language source target := by
   constructor
   · rintro ⟨sourceState, targetState, redex, contractum, witness, toRedex, -, valid, -, toTarget, -⟩
     rw [placed_iff rfl] at toRedex
     rw [objectEquivalent_iff_eq_of_isEquationFree free] at toRedex toTarget
     subst toRedex toTarget
-    exact ⟨sourceState, targetState,
-      (contextualStep_iff_step relEnv language profile).mpr ⟨witness, read.iff.mpr valid⟩⟩
-  · rintro ⟨sourceState, targetState, step⟩
-    obtain ⟨witness, valid⟩ := (contextualStep_iff_step relEnv language profile).mp step
+    exact ⟨sourceState, targetState, witness, read.iff.mpr valid⟩
+  · rintro ⟨sourceState, targetState, witness, valid⟩
     exact ⟨sourceState, targetState, source, target, witness, Relation.EqvGen.refl _, sourceState, read.iff.mp valid,
       targetState, Relation.EqvGen.refl _, rfl⟩
+
+/-- Local compatibility gives both discovery of every semantic successor
+and soundness of every listed state, without a raw alignment assumption. -/
+theorem step_any_iff_scoped (free : language.isEquationFree = true)
+    {source target : Pattern} (read : LocalReading relEnv language source) :
+    (referenceStructure relEnv language).step source .any target ↔
+      IsState source ∧ IsState target ∧
+        ∃ fuel, target ∈ MeTTaIL.ScopedReduction.reductsUsing relEnv language fuel source := by
+  rw [step_any_iff_fixed free read, MeTTaIL.ScopedReduction.step_iff]
+
+/-- Recover the contextual graph when the presentation is also aligned. -/
+theorem step_any_iff_langReduces (profile : ReferenceProfile language) (free : language.isEquationFree = true)
+    {source target : Pattern} (read : LocalReading relEnv language source) :
+    (referenceStructure relEnv language).step source .any target ↔
+      IsState source ∧ IsState target ∧ langReducesUsing relEnv language source target := by
+  rw [step_any_iff_fixed free read, ← contextualStep_iff_step relEnv language profile]
+  rfl
 
 /-- **Some step to a given term** is the engine's step to it, between states. -/
 theorem sat_possibly_is_iff (profile : ReferenceProfile language) (free : language.isEquationFree = true)

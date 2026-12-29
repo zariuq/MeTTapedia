@@ -19,7 +19,9 @@ Positive:
   index: `proj_recursive_indexed`; projection reduction: `projBeta_pair`; structure eta: `eta_pair`
   (`x ≡ P2.mk x.1 x.2`); a structure declared at literal telescopes, `T : Type` with
   `T.mk : Prop → T`: its rules are in the table (`literal_rules`) and `s : T ⊢ s.1 : Prop` is
-  derivable (`proj_literal`);
+  derivable (`proj_literal`); the same structure with its type former declared at `D := Type`: the
+  projection rule asks in addition that `D` is equal to `Type`, the reduction and the eta rule are
+  the same (`unfolding_rules`), and `s : T ⊢ s.1 : Prop` is derivable (`proj_unfolding`);
 * the quotient, declared after `Eq`: `quot_lift` (`Quot.lift f h (Quot.mk r a) ≡ f a`, with or
   without the extensions);
 * environment equations: `IotaControl.iota_true`, an iota step of `Bool.rec`;
@@ -36,9 +38,9 @@ Negative:
 * the dependence test reads the declared telescope: past a field the rest depends on the guarded
   rule asks the field's type to be a proposition, past one it does not depend on it asks nothing
   (`guardSteps_controls`);
-* the same structure with its former or its constructor declared at a definition, every type the
-  literal one's up to unfolding: the table has none of its rules (`defHeaded_no_rules`), and no
-  projection out of it is derivable (`proj_defHeaded_refused`);
+* the same structure with its constructor declared at a definition, every type the literal one's
+  up to unfolding: the table has none of its rules (`defHeaded_no_rules`), and no projection out of
+  it is derivable (`proj_defHeaded_refused`);
 * the quotient: `quot_lift_not_before` (in `Eq`'s environment before the quotient's declaration
   its computation holds at no type), `quot_rule_before` (and the table has no rule of it, while
   after the declaration it has, `quot_rule_after`);
@@ -334,7 +336,7 @@ theorem eta_records :
     structEtaRuleOf EtaControl.env EtaControl.kB = none ∧
     structEtaRuleOf EtaControl.env EtaControl.kIx = none ∧
     structEtaRuleOf EtaControl.env EtaControl.kR = none := by
-  have none_of : ∀ tn, (∀ r, Check.structRec? EtaControl.env tn = some r →
+  have none_of : ∀ tn, (∀ r, structDecls? EtaControl.env tn = some r →
       ¬ (r.nI = 0 ∧ r.isRec = false)) → structEtaRuleOf EtaControl.env tn = none := by
     intro tn h
     unfold structEtaRuleOf
@@ -342,7 +344,7 @@ theorem eta_records :
     · next r hr => rw [ite_eq_right (h r hr)]
     · rfl
   refine ⟨none_of _ fun r hr => ?_, none_of _ fun r hr => ?_, none_of _ fun r hr => ?_⟩ <;>
-    obtain ⟨_, _, _, _, _, htn, -⟩ := Check.structRec?_sound hr
+    obtain ⟨_, _, _, _, _, htn, -⟩ := structDecls?_sound hr
   · rw [EtaControl.env_B] at htn
     simp [EtaControl.bInfo] at htn
   · rw [EtaControl.env_Ix] at htn
@@ -367,10 +369,11 @@ theorem literal_rules (g : Bool) :
       structEtaRuleOf (ProjectionControls.Literal.env true true) ProjectionControls.Literal.kT =
         some (structEtaRule ProjectionControls.Literal.kT ProjectionControls.Literal.kTmk 0 0
           1) := by
+  have read := structDecls?_eq (ΔC := [.sort .zero])
+    (ProjectionControls.Literal.env_T true true) (ProjectionControls.Literal.env_Tmk true true) rfl
   refine ⟨?_, ?_, ?_⟩ <;>
-    simp [projRuleOf, projBetaRuleOf, structEtaRuleOf,
-      ProjectionControls.Literal.structRec_literal, Check.StructRec.ctorTy, Expr.LevelWF,
-      Expr.forallTel, VLevel.WF]
+    simp [projRuleOf, projBetaRuleOf, structEtaRuleOf, read, Expr.arity?, Expr.peelForall,
+      StructDecls.ctorTy, Expr.LevelWF, Expr.forallTel, VLevel.WF]
 
 /-- **Literal records, positive, derived**: `s : T ⊢ s.1 : Prop`. -/
 theorem proj_literal :
@@ -383,32 +386,80 @@ theorem proj_literal :
   (derivable_iff_typedDefEq_levels (literalEnv_closed true true) fr _ _ _ _).mpr
     (ProjectionControls.Literal.proj_typed pg)
 
-/-- **Def-headed records, negative**: with the former declared at `D := Type` or the constructor
-at `E := Prop → T`, every type the literal one's up to unfolding, the table has no projection, no
-reduction and no eta of `T`, at any field and guard: the checker's reader declines the records. -/
-theorem defHeaded_no_rules {former ctor : Bool} (hlit : former = false ∨ ctor = false) :
-    (∀ i g, projRuleOf (ProjectionControls.Literal.env former ctor)
-        ProjectionControls.Literal.kT i g = none) ∧
-      (∀ i, projBetaRuleOf (ProjectionControls.Literal.env former ctor)
-        ProjectionControls.Literal.kT i = none) ∧
-      structEtaRuleOf (ProjectionControls.Literal.env former ctor)
-        ProjectionControls.Literal.kT = none := by
-  refine ⟨fun i g => ?_, fun i => ?_, ?_⟩ <;>
-    simp [projRuleOf, projBetaRuleOf, structEtaRuleOf,
-      ProjectionControls.Literal.structRec_declined hlit]
+/-- **A type former declared at a definition, positive**: with `T` declared at `D := Type`, the
+projection of `T`'s field is not read off a literal telescope; for `Type`, for which `D` stands, the
+table has the rule with the premise that `D` is equal to `Type`. The reduction and `T`'s eta are
+those of the literal declaration. -/
+theorem unfolding_rules (g : Bool) :
+    projRuleOf (ProjectionControls.Literal.env false true) ProjectionControls.Literal.kT 0 g = none ∧
+      projAtRuleOf (ProjectionControls.Literal.env false true) ProjectionControls.Literal.kT 0 g []
+          (.succ .zero) =
+        some (projRule ProjectionControls.Literal.kT 0 0 0 (.succ .zero) [.sort .zero]
+          (.const ProjectionControls.Literal.kT []) 0 g
+          (some (.const ProjectionControls.Literal.kD [], .sort (.succ .zero)))) ∧
+      projBetaRuleOf (ProjectionControls.Literal.env false true) ProjectionControls.Literal.kT 0 =
+        projBetaRuleOf (ProjectionControls.Literal.env true true) ProjectionControls.Literal.kT 0 ∧
+      structEtaRuleOf (ProjectionControls.Literal.env false true) ProjectionControls.Literal.kT =
+        structEtaRuleOf (ProjectionControls.Literal.env true true)
+          ProjectionControls.Literal.kT := by
+  have read := structDecls?_eq (ΔC := [.sort .zero])
+    (ProjectionControls.Literal.env_T false true) (ProjectionControls.Literal.env_Tmk false true) rfl
+  have literal := literal_rules g
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · simp [projRuleOf, read, Expr.arity?, Expr.peelForall]
+  · simp [projAtRuleOf, read, Expr.arity?, Expr.peelForall, StructDecls.ctorTy, Expr.LevelWF,
+      Expr.ClosedN, Expr.forallTel, VLevel.WF]
+  · rw [literal.2.1]
+    simp [projBetaRuleOf, read]
+  · rw [literal.2.2]
+    simp [structEtaRuleOf, read]
 
-/-- **Def-headed records, negative, derived**: no projection out of `T` is derivable at any type,
-in any fragment, universe count and safety. -/
-theorem proj_defHeaded_refused {former ctor : Bool} (hlit : former = false ∨ ctor = false)
-    {ext : Bool} {U : ℕ} {safety : DefinitionSafety} (A : Expr) :
+/-- **A type former declared at a definition, positive, derived**: `s : T ⊢ s.1 : Prop` for `T`
+declared at `D := Type`. -/
+theorem proj_unfolding :
+    ∃ gs : List Tm, (∀ g ∈ gs, IsGiven g) ∧
+      Derivable (extPres true pg (ProjectionControls.Literal.env false true) (fun _ => False) 0
+        .safe fr) gs
+        (encJX [.cdecl (.const ProjectionControls.Literal.kT [])]
+          (.proj ProjectionControls.Literal.kT 0 (.bvar 0))
+          (.proj ProjectionControls.Literal.kT 0 (.bvar 0)) (.sort .zero)) :=
+  (derivable_iff_typedDefEq_levels (literalEnv_closed false true) fr _ _ _ _).mpr
+    (ProjectionControls.Literal.proj_typed_unfolding pg)
+
+/-- **A constructor declared at a definition, negative**: with the constructor declared at
+`E := Prop → T`, which is the literal type up to unfolding, the table has no projection, no
+reduction and no eta of `T`, at any field and guard, whether `T` itself is declared literally or
+not. Lean's kernel admits no such constructor. -/
+theorem defHeaded_no_rules (former : Bool) :
+    (∀ i g, projRuleOf (ProjectionControls.Literal.env former false)
+        ProjectionControls.Literal.kT i g = none) ∧
+      (∀ i g Δ l, projAtRuleOf (ProjectionControls.Literal.env former false)
+        ProjectionControls.Literal.kT i g Δ l = none) ∧
+      (∀ i, projBetaRuleOf (ProjectionControls.Literal.env former false)
+        ProjectionControls.Literal.kT i = none) ∧
+      structEtaRuleOf (ProjectionControls.Literal.env former false)
+        ProjectionControls.Literal.kT = none := by
+  have read : structDecls? (ProjectionControls.Literal.env former false)
+      ProjectionControls.Literal.kT = none := by
+    unfold structDecls?
+    rw [ProjectionControls.Literal.env_T]
+    simp [ProjectionControls.Literal.tInfo, ProjectionControls.Literal.env_Tmk,
+      ProjectionControls.Literal.tMkInfo, Expr.peelForall]
+  refine ⟨fun i g => ?_, fun i g Δ l => ?_, fun i => ?_, ?_⟩ <;>
+    simp [projRuleOf, projAtRuleOf, projBetaRuleOf, structEtaRuleOf, read]
+
+/-- **A constructor declared at a definition, negative, derived**: no projection out of `T` is
+derivable at any type, in any fragment, universe count and safety. -/
+theorem proj_defHeaded_refused (former : Bool) {ext : Bool} {U : ℕ} {safety : DefinitionSafety}
+    (A : Expr) :
     ¬ ∃ gs : List Tm, (∀ g ∈ gs, IsGiven g) ∧
-      Derivable (extPres ext pg (ProjectionControls.Literal.env former ctor) (fun _ => False) U
+      Derivable (extPres ext pg (ProjectionControls.Literal.env former false) (fun _ => False) U
         safety fr) gs
         (encJX [.cdecl (.const ProjectionControls.Literal.kT [])]
           (.proj ProjectionControls.Literal.kT 0 (.bvar 0))
           (.proj ProjectionControls.Literal.kT 0 (.bvar 0)) A) := fun h =>
-  ProjectionControls.Literal.proj_refused hlit ext pg U safety A
-    ((derivable_iff_typedDefEq_levels (literalEnv_closed former ctor) fr _ _ _ _).mp h)
+  ProjectionControls.Literal.proj_refused former ext pg U safety A
+    ((derivable_iff_typedDefEq_levels (literalEnv_closed former false) fr _ _ _ _).mp h)
 
 /-- **Structure eta, negative**: eta of an unsafe structure is refused in a safe declaration;
 `s : U ⊢ s ≡ U.mk s.1` is not derivable at any type. -/

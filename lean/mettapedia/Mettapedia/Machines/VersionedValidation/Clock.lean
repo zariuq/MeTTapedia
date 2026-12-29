@@ -133,6 +133,73 @@ theorem sound_of_sample_then_confirm (d : Discipline view footprint stamp)
 
 end Ordering
 
+/-! ## Accounting for a coarse revision
+
+If the observed edits never outnumber the advances of a coarse clock in
+a single step, equality of the two increments over a window means that no
+step in it was missed. The local count may decrease (for example on
+withdrawal of a declaration). Compare sums to avoid truncated subtraction.
+-/
+
+section Accounting
+
+variable {steps : ℕ} {total localCount : Cut steps → ℕ} {first last : Cut steps}
+
+/-- The two endpoint counts detect exactly the windows with no missing step.
+An observed write must be charged at most once to the global counter. -/
+theorem accounted_iff_each_step
+    (bound : ∀ i : Fin steps, localCount i.succ + total i.castSucc ≤
+      total i.succ + localCount i.castSucc)
+    (ordered : first ≤ last) :
+    total last + localCount first = localCount last + total first ↔
+      ∀ i : Fin steps, first ≤ i.castSucc → i.succ ≤ last →
+        total i.succ + localCount i.castSucc = localCount i.succ + total i.castSucc := by
+  let difference (i : Cut steps) : ℤ := (total i : ℤ) - localCount i
+  have mono : Monotone difference := Fin.monotone_iff_le_succ.mpr fun i => by
+    have := bound i
+    unfold difference
+    omega
+  constructor
+  · intro same i h₁ h₂
+    have lo := mono h₁
+    have hi := mono h₂
+    have mid := mono (Fin.castSucc_le_succ i)
+    unfold difference at lo hi mid
+    omega
+  · intro same
+    have eq := eq_of_steps (f := difference) ordered fun i lo hi => by
+      have := same i lo hi
+      unfold difference
+      omega
+    unfold difference at eq
+    omega
+
+/-- A scoped read can survive some accounted edits. Check its own stamps
+for those edits and let the two endpoint counts exclude all other edits. -/
+theorem sound_of_accounted_edits
+    {Key Region Value Stamp : Type*} [PartialOrder Stamp]
+    {view : Cut steps → Key → Value} {footprint : Key → Set Region}
+    {stamp : Cut steps → Region → Stamp}
+    (advance : ∀ (i : Fin steps) region, stamp i.castSucc region ≤ stamp i.succ region)
+    (bound : ∀ i : Fin steps, localCount i.succ + total i.castSucc ≤
+      total i.succ + localCount i.castSucc)
+    (key : Key) (ordered : first ≤ last)
+    (frame : ∀ i : Fin steps,
+      total i.succ + localCount i.castSucc = localCount i.succ + total i.castSucc →
+      Set.EqOn (stamp i.castSucc) (stamp i.succ) (footprint key) →
+      view i.castSucc key = view i.succ key)
+    (accounted : total last + localCount first = localCount last + total first)
+    (same : Set.EqOn (stamp first) (stamp last) (footprint key)) :
+    view last key = view first key := by
+  apply sound_of_delayed_bumps advance key (le_refl first) ordered _ same
+  intro i lo hi changed
+  have h := (accounted_iff_each_step bound ordered).mp accounted i lo hi
+  by_contra quiet
+  simp only [not_exists, not_and, not_not] at quiet
+  exact changed (frame i h fun region member => quiet i le_rfl hi region member)
+
+end Accounting
+
 private def bumpAt {steps : Nat} (boundary cut : Cut steps) : Nat :=
   if boundary ≤ cut then 1 else 0
 
@@ -333,6 +400,22 @@ theorem gaps_refreshing_le_epoch [Preorder Moment] {Mark : Type*} [DecidableEq M
 end Workload
 
 namespace Controls
+
+/-- Two local registrations plus one equation edit account for the entire
+change, even though neither counter by itself does. -/
+theorem two_registrations_one_edit :
+    let registrations : Cut 3 → ℕ := ![0, 1, 1, 2]
+    let equations : Cut 3 → ℕ := ![7, 7, 8, 8]
+    let localCount := fun i => registrations i + equations i
+    ∀ i : Fin 3, i.succ.val + localCount i.castSucc = localCount i.succ + i.castSucc.val := by
+  decide
+
+/-- If one write is counted twice, another can be invisible in the totals. -/
+theorem overlap_hides_an_unobserved_write :
+    let localCount : Cut 2 → ℕ := ![0, 2, 2]
+    localCount 2 = 2 ∧ localCount 1 = localCount 2 ∧
+      ¬ (∀ i : Fin 2, localCount i.succ + i.castSucc.val ≤ i.succ.val + localCount i.castSucc) := by
+  decide
 
 theorem confirm_before_edit_stamp_after_cannot_certify :
     ¬ (∀ (view stamp : Cut 1 → Unit → Nat),

@@ -259,13 +259,12 @@ theorem pt_rules_in_table {U : ℕ} {s : DefinitionSafety} (g : Bool) :
         some (projBetaRule `Pt `Pt.mk 0 0 1 [.const `Bool []] (.const `Pt []) 0) ∧
       extTable true pg Spec.ptEnv Spec.ptEqs U s (.structEta `Pt) =
         some (structEtaRule `Pt `Pt.mk 0 0 1) := by
-  have hr : Check.structRec? Spec.ptEnv `Pt =
-      some ⟨0, 0, 0, false, `Pt.mk, 0, 1, [], .succ .zero, [.const `Bool []], .const `Pt []⟩ :=
-    structRec?_eq (ΓT := []) (ΔC := [.const `Bool []]) Spec.ptEnv_lookup_Pt Spec.ptEnv_lookup_mk
-      rfl rfl
+  have hr : structDecls? Spec.ptEnv `Pt =
+      some ⟨.sort (.succ .zero), 0, 0, 0, false, `Pt.mk, 0, 1, [.const `Bool []], .const `Pt []⟩ :=
+    structDecls?_eq (ΔC := [.const `Bool []]) Spec.ptEnv_lookup_Pt Spec.ptEnv_lookup_mk rfl
   refine ⟨?_, ?_, ?_⟩ <;>
-    simp [extTable, projRuleOf, projBetaRuleOf, structEtaRuleOf, hr, Check.StructRec.ctorTy,
-      Expr.LevelWF, Expr.forallTel]
+    simp [extTable, projRuleOf, projBetaRuleOf, structEtaRuleOf, hr, Expr.arity?, Expr.peelForall,
+      StructDecls.ctorTy, Expr.LevelWF, Expr.forallTel]
 
 open Classical in
 /-- **`Bool` has neither projections nor structure eta**: its record has two constructors. -/
@@ -274,7 +273,7 @@ theorem bool_no_struct_rules {U : ℕ} {s : DefinitionSafety} :
       (∀ i g, extTable true pg Spec.boolEnv Spec.boolEqs U s (.proj `Bool i g) = none) ∧
       ∀ i, extTable true pg Spec.boolEnv Spec.boolEqs U s (.projBeta `Bool i) = none := by
   refine ⟨?_, fun i g => ?_, fun i => ?_⟩ <;>
-    simp [extTable, projRuleOf, projBetaRuleOf, structEtaRuleOf, Check.structRec?,
+    simp [extTable, projRuleOf, projBetaRuleOf, structEtaRuleOf, structDecls?,
       Spec.boolEnv_lookup_Bool]
 
 open Classical in

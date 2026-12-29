@@ -19,6 +19,7 @@ import subprocess
 import sys
 import tempfile
 from typing import NamedTuple
+from gslt_negative_selectors import EQUATION_SORT, NO_SOURCE
 
 PACKAGE = Path(__file__).resolve().parents[1]
 
@@ -45,7 +46,6 @@ REFUSAL_SELECTORS = {
 # Negative selectors embedded in otherwise valid modules. A parse
 # failure cannot take the place of a checked declaration refusal.
 WRONG_SORT = "a judgment argument has the wrong sort"
-NO_SOURCE = "the rewrite needs a source formation for its carrier occurrences"
 COLLISION = "a join of declarations that collide"
 MIXED_SORTS = "incompatible sorts"
 PHASES = {COLLISION: "reader", MIXED_SORTS: "presentation"}
@@ -59,7 +59,7 @@ NAMED_REFUSALS = {
         "a binder argument disagrees with a local freshness condition",
     ("fixtures/rule_origins.module", "Ambiguous"): COLLISION,
     ("fixtures/indexed_traversal.module", "Independent"): COLLISION,
-    ("fixtures/indexed_folds.module", "WrongIndex"): "an equation needs a scoped formation",
+    ("fixtures/indexed_folds.module", "WrongIndex"): EQUATION_SORT,
     ("fixtures/judgment_telescopes.module", "WrongIndex"): WRONG_SORT,
     ("fixtures/judgment_telescopes.module", "CrossedSorts"): MIXED_SORTS,
     ("fixtures/local_premises.module", "Escape"): NO_SOURCE,
@@ -120,6 +120,7 @@ def parse_args():
 
 def inputs(options, runtime, corpus, folder, patterns):
     """Reuse the native suite's fixes, without changing its test modules."""
+    from check_refusal_repairs import repair_selectors
     repairs = {}
     if patterns.keys() != corpus.REFUSALS.keys():
         raise ValueError("the corrected controls and refusal cases differ")
@@ -154,6 +155,10 @@ def inputs(options, runtime, corpus, folder, patterns):
             app, target, notation = corpus.entry_point(options.gslt_source, key, file, selector)
             if (app, target, notation) != (file, selector, "()"):
                 yield key, file, app, target, notation
+    for stem, file, selectors in repair_selectors(runtime / "tests/tcalc", folder):
+        key = f"repairs/{stem}.module"
+        if not options.only or re.search(options.only, key):
+            yield key, file, file, selectors, "()"
 
 
 def text(command, timeout, env=None):
@@ -204,26 +209,56 @@ def run_file(options, runtime, corpus, tmp, key, file, app, target, notation):
         if row["status"] == "open-interface":
             # These programs are declarations. An unexpected extra
             # executable rule, an omitted index or a changed binder fails.
-            expected = ["(step one)", "(native-binder lam)", *row["obligations"], "(object-signature)"]
             actual = (tmp / f"{i}.tcalc").read_text().splitlines()
-            if actual != expected:
+            if not interface_agrees(app, options.gslt_source, row, actual):
                 row["status"] = "signature-disagreement"
                 row["detail"] = repr(actual)
         yield row
 
 
+AT_DECLARATION = {
+    ("fixtures/indexed_folds.module", "WrongIndex"): "WrongAllFoldBody",
+    ("fixtures/local_premises.module", "Escape"): "Invalid",
+    (TRANSITIONS, "MixedFields"): "WrongDomain",
+    (TRANSITIONS, "ExtraField"): "TooWide",
+    (TRANSITIONS, "NestedInstead"): "NotABlock",
+}
+
+
 def classify(row, corpus):
+    from gslt_negative_selectors import controls
     selector = row["selector"]
     ok = row["result"] in {"installed", "interface"}
     native = row["native"] == "compiled"
     path = row["file"]
     if not native and not row["message"].startswith(("(reader ", "(presentation ", "(lowering ")):
         return "native-error"
+    case = path, selector
+    why = controls(corpus.FIXTURES).get(case)
+    if why:
+        if ok:
+            return "accepted-invalid"
+        if row["result"] != "refused" or not row["detail"]:
+            return "input-error"
+        if not any(row["message"].startswith(f'({stage} (gslt:refused "{why}" ')
+                   for stage in ("reader", "presentation", "lowering")):
+            return "bad-control"
+        return "both-refused"
+    if not path.startswith("fixtures/modules/"):
+        expected = corpus.refusal_at(path, selector or "")
+        if expected:
+            if ok:
+                return "accepted-invalid"
+            if row["message"] != expected[1]:
+                return "bad-control"
+            return "both-refused" if row["result"] == "refused" else "input-error"
     reason = NAMED_REFUSALS.get((path, selector))
     if reason:
         if ok:
             return "accepted-invalid"
         phase = PHASES.get(reason, "lowering")
+        if case in AT_DECLARATION and row["message"] != f'({phase} (gslt:refused "{reason}" "{AT_DECLARATION[case]}"))':
+            return "bad-control"
         if not row["message"].startswith(f'({phase} (gslt:refused "{reason}" '):
             return "bad-control"
         return "both-refused" if row["result"] == "refused" else "input-error"
@@ -260,61 +295,124 @@ class Supply(NamedTuple):
     theory: str
     notation: str
     diagnostic: str
+    lean: str
     requirement: str
     rules: tuple[str, ...]
 
 
-def supplied_application(row, corpus):
-    """The first failed obligation and the declarations that discharge it."""
-    key, name = row["file"], row["selector"] or ""
-    if row["application"]:
-        return None
+def supply_cases(corpus):
+    """The unsupplied requests, independent of how the current readers answer."""
+    cases = {}
+
+    def add(source, names, supply):
+        for name in names:
+            key = source, name
+            if key in cases:
+                raise ValueError(f"duplicate supply requirement {key}")
+            cases[key] = supply
 
     def missing(rule):
         return f'(lowering (gslt:refused "{NO_SOURCE}" "{rule}"))'
 
+    for name, missing_name, step in (("Typing", "stays", "SteppedStays"), ("Computation", "way", "AtData")):
+        add("module/LeanComputation.module", [name],
+            Supply("", "Kernel", "()",
+                   f'(lowering (gslt:refused "an inference calls an undeclared judgment" "{missing_name}"))',
+                   f"no formed reading for {step}",
+                   "The complete kernel supplies the later judgment and both parts of the definition.",
+                   ("SteppedStays", "AtData", "WayCompared")))
+
     folds = ("FoldSolved", "FoldBranch")
-    if key == "fixtures/indexed_folds.module":
-        if name in ("", "Search"):
-            return Supply("indexed_folds.module", "Search", corpus.APPLY, missing("FoldSolved"),
-                          "Apply interprets the leaf at FoldSolved and the node at FoldBranch.", folds)
-        if name == "VectorTree":
-            return Supply("indexed_folds.module", name, corpus.APPLY, missing("FoldSolved"),
-                          "Apply for FoldSolved and the three-argument Apply3 for FoldBranch.", folds)
-        if name == "Notation":
-            return Supply("indexed_folds.module", name, DELAY, missing("KeepOuter"),
-                          "Delay introduces a fresh binder while preserving the outer variable.",
-                          ("KeepOuter",))
-    if name not in ("", "Data"):
-        return None
-    if key in ("module/IndexedNatVecAppend.module", "fixtures/modules/gslt/IndexedNatVecAppend.module"):
-        return Supply("indexed_append.module", "Converted", "()", missing("AddZero"),
-                      "NatVectors declares Add and Append, including the sum in the result index.",
-                      ("AddZero", "AddSucc", "AppendNil", "AppendCons", "LengthZero", "LengthSucc"))
-    if key == "module/IndexedSearchTreeFold.module":
-        return Supply("indexed_folds.module", "Search", corpus.APPLY,
-                      '(presentation (gslt:refused "unknown constructor in a scheme" ((lbl term "branch") "List")))',
-                      "ListsOver supplies List for branch. SearchTrees supplies Fold. Search adds MapFold and uses Apply.",
-                      (*folds, "MapFoldBody"))
-    if key == "module/IndexedVectorTreeFold.module":
-        return Supply("indexed_folds.module", "VectorTree", corpus.APPLY,
-                      '(presentation (gslt:refused "unknown sort in a scheme" ((lbl term "solved") "Answer")))',
-                      "Answers supplies Answer for solved. VectorsOver and VectorTrees supply Vector and Fold. "
-                      "VectorTree adds AllFold and uses Apply and Apply3.", (*folds, "AllFoldBody"))
-    if key == "examples/IndexedTabulate.module":
-        return Supply("IndexedTabulateApplication.module", "NaturalTables", "()",
-                      '(presentation (gslt:refused "unknown sort in a scheme" ((lbl term "Fin") "Nat")))',
-                      "Supply provides Nat for Fin and Vec for Tabulate. Constant applies Tabulate.", ("Constant",))
-    return None
+    base = "Answers expects an instance of [Traversal, Universe] at base"
+    indexed = (f"{base} (joined reading: {base}) "
+               "(application: inductive declarations require the indexed admission route)")
+    add("fixtures/indexed_folds.module", ["", "Search"],
+        Supply("indexed_folds.module", "Search", corpus.APPLY, missing("FoldSolved"), indexed,
+               "Apply interprets the leaf at FoldSolved and the node at FoldBranch.", folds))
+    add("fixtures/indexed_folds.module", ["VectorTree"],
+        Supply("indexed_folds.module", "VectorTree", corpus.APPLY, missing("FoldSolved"), indexed,
+               "Apply for FoldSolved and the three-argument Apply3 for FoldBranch.", folds))
+    add("fixtures/indexed_folds.module", ["Notation"],
+        Supply("indexed_folds.module", "Notation", DELAY, missing("KeepOuter"), UNFORMED,
+               "Delay introduces a fresh binder while preserving the outer variable.", ("KeepOuter",)))
+    for source in ("module/IndexedNatVecAppend.module", "fixtures/modules/gslt/IndexedNatVecAppend.module"):
+        add(source, ["", "Data"],
+            Supply("indexed_append.module", "Converted", "()", missing("AddZero"), UNFORMED,
+                   "NatVectors declares Add and Append, including the sum in the result index.",
+                   ("AddZero", "AddSucc", "AppendNil", "AppendCons", "LengthZero", "LengthSucc")))
+
+    changed = "a declaration changed its dependent field types, binder roles or result"
+    add("module/IndexedSearchTreeFold.module", ["", "Data"],
+        Supply("indexed_folds.module", "Search", corpus.APPLY,
+               '(presentation (gslt:refused "unknown constructor in a scheme" ((lbl term "branch") "List")))',
+               changed, "ListsOver supplies List for branch. SearchTrees supplies Fold. Search adds MapFold and uses Apply.",
+               (*folds, "MapFoldBody")))
+    add("module/IndexedVectorTreeFold.module", ["", "Data"],
+        Supply("indexed_folds.module", "VectorTree", corpus.APPLY,
+               '(presentation (gslt:refused "unknown sort in a scheme" ((lbl term "solved") "Answer")))',
+               changed, "Answers supplies Answer for solved. VectorsOver and VectorTrees supply Vector and Fold. "
+               "VectorTree adds AllFold and uses Apply and Apply3.", (*folds, "AllFoldBody")))
+    add("examples/IndexedTabulate.module", ["", "Data"],
+        Supply("IndexedTabulateApplication.module", "NaturalTables", "()",
+               '(presentation (gslt:refused "unknown sort in a scheme" ((lbl term "Fin") "Nat")))',
+               changed, "Supply provides Nat for Fin and Vec for Tabulate. Constant applies Tabulate.", ("Constant",)))
+    return cases
+
+
+# CheckSourceFormation checks the three receiving signatures and rejects
+# the changed result index of WrongVectors at the same application.
+INTERFACE_FILE = "examples/IndexedOperationInterfaces.module"
+INTERFACES = {"NatVectors": ("Add", "Append"), "SearchTrees": ("Fold",),
+              "VectorTrees": ("Fold",), "WrongVectors": ("Add", "Append")}
+
+
+def interface_agrees(source, root, row, actual):
+    """Each declaration belongs to a separately checked application."""
+    if source.resolve() != (root / INTERFACE_FILE).resolve() or row["rules"]:
+        return False
+    heads = []
+    for line in row["obligations"]:
+        match = re.match(r'^\(telescope "([^"]+)" ', line)
+        if not match:
+            return False
+        heads.append(match[1])
+    expected = ["(step one)", "(native-binder lam)", *row["obligations"], "(object-signature)"]
+    return INTERFACES.get(row["selector"]) == tuple(heads) and expected == actual
+
+
+def expected_requests(rows, status, cases, only):
+    """Pin each request once even if both readers start accepting an incomplete fragment."""
+    expected = Counter((source, "", name, "()") for source, name in cases
+                       if not only or re.search(only, source))
+    observed = Counter((r["file"], r["application"], r["selector"], r["notation"])
+                       for r in rows if r["status"] == status)
+    if observed != expected:
+        print(f"Changed {status} requests", dict(expected - observed), dict(observed - expected), file=sys.stderr)
+        return False
+    return True
 
 
 def verify_applications(options, corpus):
     """Require the actual unsupplied failure and the installed rules at the receiving application."""
     with (options.work / "readings.tsv").open() as tab:
         rows = list(csv.DictReader(tab, delimiter="\t"))
+    supplies = supply_cases(corpus)
+    reviewed = expected_requests(rows, "review-refusal", supplies, options.only)
+    interfaces = expected_requests(rows, "open-interface",
+                                   [(INTERFACE_FILE, name) for name in INTERFACES], options.only)
+    missing = set()
+    if not options.only:
+        from gslt_negative_selectors import controls
+        negative = set(controls(corpus.FIXTURES)) | NAMED_REFUSALS.keys()
+        observed = {(row["file"], row["selector"]) for row in rows
+                    if not row["application"] and row["status"] == "both-refused"}
+        missing = negative - observed
+        if missing:
+            print("Missing declaration refusals", sorted(missing), file=sys.stderr)
     installed = {(r["file"], r["application"], r["selector"], r["notation"]): Counter(json.loads(r["rules"]))
                  for r in rows if r["status"] == "checked" and r["result"] == "installed"}
-    matched = required = 0
+    matched = 0
+    required = sum(not options.only or bool(re.search(options.only, file)) for file, _ in supplies)
     with (options.work / "applications.tsv").open("w") as out:
         report = csv.writer(out, delimiter="\t", lineterminator="\n")
         report.writerow(["file", "selector", "required_at", "application", "theory", "notation", "status",
@@ -322,21 +420,21 @@ def verify_applications(options, corpus):
         for row in rows:
             if row["status"] != "review-refusal":
                 continue
-            required += 1
-            pair = supplied_application(row, corpus)
+            pair = supplies.get((row["file"], row["selector"]))
             if pair is None:
                 report.writerow([row["file"], row["selector"], row["message"], "", "", "", "unexplained", "", ""])
                 continue
             key = row["file"], pair.application, pair.theory, pair.notation
             found = installed.get(key, Counter())
-            reason = row["message"] == pair.diagnostic and row["result"] == "refused"
+            reason = (row["message"] == pair.diagnostic and row["result"] == "refused"
+                      and row["detail"] == pair.lean)
             checked = reason and all(found[s] == count for s, count in Counter(pair.rules).items())
             report.writerow([row["file"], row["selector"], row["message"], *key[1:],
                              "checked-with-supply" if checked else "unverified",
                              pair.requirement, ", ".join(s for s in pair.rules if found[s])])
             matched += checked
     print(f"Supplied readings {matched}/{required}")
-    return matched == required
+    return reviewed and interfaces and not missing and matched == required
 
 
 # Pin the stage at which each independent reader stops. For the cases
@@ -368,11 +466,14 @@ REFUSAL_REASONS = {
 
 def refusal_repairs(options, corpus):
     """Match both diagnostics and require the specific corrected entry on both sides."""
+    from check_refusal_repairs import EXTRA
     if REFUSAL_REASONS.keys() != corpus.REFUSALS.keys():
         raise ValueError("the Lean refusal checks and native controls differ")
     with (options.work / "readings.tsv").open() as rows:
-        defaults = {row["file"]: row for row in csv.DictReader(rows, delimiter="\t")
-                    if not row["selector"] and not row["application"]}
+        all_rows = list(csv.DictReader(rows, delimiter="\t"))
+        defaults = {row["file"]: row for row in all_rows if not row["selector"] and not row["application"]}
+        named = {(row["file"],row["selector"]): row for row in all_rows
+                 if not row["application"] or row["file"].startswith("repairs/")}
     matched = 0
     with (options.work / "refusals.tsv").open("w") as out:
         report = csv.writer(out, delimiter="\t", lineterminator="\n")
@@ -387,8 +488,17 @@ def refusal_repairs(options, corpus):
             matched += correct
             report.writerow([key, row.get("message"), row.get("detail"), control,
                              fixed.get("status", "missing"), correct])
-    print(f"Individual refusals and repairs {matched}/{len(REFUSAL_REASONS)}")
-    return matched == len(REFUSAL_REASONS)
+        for stem, fixes in EXTRA.items():
+            for name, (old, new) in fixes.items():
+                row = named.get((f"fixtures/{stem}.module", name), {})
+                fixed = named.get((f"repairs/{stem}.module", name), {})
+                correct = row.get("status") == "both-refused" and fixed.get("status") == "checked"
+                matched += correct
+                report.writerow([f"{stem}.{name}",row.get("message"),row.get("detail"),
+                                 f"{old} → {new}",fixed.get("status","missing"),correct])
+    total = len(REFUSAL_REASONS) + sum(map(len, EXTRA.values()))
+    print(f"Individual refusals and repairs {matched}/{total}")
+    return matched == total
 
 
 def strict_requests(options, corpus, observed):

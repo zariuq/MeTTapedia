@@ -35,7 +35,7 @@ def statement (image : Bool) (x : Pattern) : Mettapedia.GSLT.LanguageDef.ModuleS
   if image then ⟨"view",[x,.apply "Tag" [x]]⟩ else ⟨"mark",[x]⟩
 
 def clause (image : Bool) (label : String) (term : Pattern) : Rule :=
-  ⟨label,[],[],statement image term,none⟩
+  ⟨label,[],[],statement image term,none,[]⟩
 
 def program (image : Bool) :=
   DependentJudgments.compile ["Rows"] [Rows.objects,

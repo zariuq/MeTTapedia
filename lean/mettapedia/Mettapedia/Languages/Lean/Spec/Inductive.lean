@@ -20,6 +20,9 @@ Upstream at `23fd034` leaves the predicate and operation unspecified.
   for nested occurrences. The check is monotone in all three arguments (`Block.WF.mono`).
   At lean4lean's typing judgment the embedding `InductDecl.ofV` preserves and reflects
   the extension's block check (`Block.wf_ofV_iff`).
+* **How a block is laid out** (`Block.LaidOut inEnv decl`): the parameters are written in the type
+  of the first type former, and the auxiliary type formers come in whole groups. No judgment is
+  asked; the admission of a declaration demands this beside the block check.
 * **The check never reads the parts `strip` erases** (`Block.WF.strip_iff`), and neither do the
   records and equations a block installs (`Block.blockInfos_strip`, `Block.blockEqns_strip`).
 * **Over judgments that agree with lean4lean's on lean4lean's terms** (`Block.WF.iff_image`): a
@@ -46,6 +49,28 @@ set_option autoImplicit false
 namespace Mettapedia.Languages.Lean.Spec
 
 open Lean4Lean
+
+namespace Expr
+
+/-- Number of arguments of a Lean kernel type annotation (`src/kernel/expr.cpp`:
+`consume_type_annotations`, invoked in `src/kernel/inductive.cpp`:
+`add_inductive_fn::check_constructors` and `add_inductive_fn::mk_rec_infos`, mirrored in
+`Lean4Lean/Inductive/Add.lean`: `consumeFieldAnnotations` and `deepWhnfField`). -/
+def annotationArity (n : Name) : Nat :=
+  if nameEqB n ``optParam || nameEqB n ``autoParam then 2
+  else if nameEqB n ``outParam || nameEqB n ``semiOutParam then 1
+  else 0
+
+/-- Strip head kernel type annotations (`optParam`, `autoParam`, `outParam`, `semiOutParam`),
+mirroring `consume_type_annotations` in `src/kernel/expr.cpp` / `src/kernel/inductive.cpp`. -/
+def consumeTypeAnnotations : Expr → Expr
+  | .app (.app (.const n ls) a) b =>
+    if annotationArity n = 2 then consumeTypeAnnotations a else .app (.app (.const n ls) a) b
+  | .app (.const n ls) a =>
+    if annotationArity n = 1 then consumeTypeAnnotations a else .app (.const n ls) a
+  | e => e
+
+end Expr
 
 namespace Block
 
@@ -427,6 +452,119 @@ def WF (J : Judgment) (inEnv : InductDecl → Prop) (JT : Judgment) (decl : Indu
   Judgment.TelWF J decl.uvars [] decl.params ∧
   (∀ t ∈ decl.types, TypeWF J inEnv decl t) ∧
   ∀ dc ∈ decl.ctors, CtorWF JT decl dc.1 dc.2
+
+/-- The containers of one group of auxiliary type formers: all declared type formers of a block, in
+their order, at the same levels and arguments. -/
+def groupContainers (g : InductDecl × List VLevel × List Expr) : List (Option Container) :=
+  (g.1.types.take g.1.norig).map fun t => some ⟨t.name, g.2.1, g.2.2⟩
+
+/-- A block parameter domain `A` matches a written binder domain `A'` when they are equal
+either literally or after stripping head kernel type annotations (`optParam`, `autoParam`,
+`outParam`, `semiOutParam`), mirroring `consume_type_annotations` in Lean's kernel. -/
+def ParamMatches (A A' : Expr) : Prop :=
+  A = A' ∨ A = Expr.consumeTypeAnnotations A'
+
+/-- **How a block is laid out**, apart from its typing.
+
+The type of the first type former is written with the block's parameters (literally or up to head
+kernel type annotations). Lean's kernel reads the parameters there, without unfolding a definition.
+The parameters of the other type formers, and the indices and the sort of every type former, may
+stand behind definitions.
+
+The auxiliary type formers come in whole groups. An occurrence of `C As`, for a type former `C` of
+a block present in the environment (`inEnv`), brings with it the applications to `As` of all type
+formers declared together with `C`. Each application is taken once, and has a type of the
+declaration among its arguments. A block with a part of a group has recursors with fewer motives:
+instances of the recursors of the whole block, at constant motives for the types left out. Such a
+block is not wrong, but it is not the one that the declaration stands for.
+
+Whether each application occurs in a constructor, and the order of the groups, is not said here:
+that depends on the source declaration (`Nested.expand`). -/
+structure LaidOut (inEnv : InductDecl → Prop) (decl : InductDecl) : Prop where
+  parameters : ∃ t ∈ decl.types.head?, ∃ Δ B,
+    List.Forall₂ ParamMatches decl.params Δ ∧ t.type = Expr.forallTel Δ B
+  groups : ∃ gs : List (InductDecl × List VLevel × List Expr),
+    (∀ g ∈ gs, inEnv g.1 ∧ g.2.1.length = g.1.uvars ∧ g.2.2.length = g.1.nparams) ∧
+      (decl.types.drop decl.norig).map (·.container) = gs.flatMap groupContainers
+  once : ((decl.types.drop decl.norig).map (·.container)).Nodup
+  nested : ∀ t ∈ decl.types.drop decl.norig, ∀ C ∈ t.container,
+    C.args.any (·.mentions decl.typeNames) = true
+
+/-- `T` is written as products whose binder domains match `Δ` (literally or after stripping head
+kernel type annotations). -/
+def _root_.Mettapedia.Languages.Lean.Spec.Expr.leadsB : List Expr → Expr → Bool
+  | [], _ => true
+  | A :: Δ, .forallE A' B =>
+    (A.eqB A' || A.eqB (Expr.consumeTypeAnnotations A')) && leadsB Δ B
+  | _ :: _, _ => false
+
+theorem leadsB_iff : ∀ {Δ : List Expr} {T : Expr},
+    Expr.leadsB Δ T = true ↔
+      ∃ Δ' B, List.Forall₂ ParamMatches Δ Δ' ∧ T = Expr.forallTel Δ' B
+  | [], T => by
+    simp only [Expr.leadsB, true_iff]
+    exact ⟨[], T, .nil, rfl⟩
+  | A :: Δ, T => by
+    cases T with
+    | forallE A' B =>
+      simp only [Expr.leadsB, Bool.and_eq_true, Bool.or_eq_true, Expr.eqB_iff,
+        leadsB_iff (Δ := Δ) (T := B)]
+      constructor
+      · rintro ⟨hA, Δ', B', hΔ, rfl⟩
+        exact ⟨A' :: Δ', B', .cons hA hΔ, rfl⟩
+      · rintro ⟨Δ', B', hMatch, hEq⟩
+        cases hMatch with
+        | cons hA hΔ =>
+          simp only [Expr.forallTel_cons, Expr.forallE.injEq] at hEq
+          obtain ⟨rfl, rfl⟩ := hEq
+          exact ⟨hA, _, B', hΔ, rfl⟩
+    | _ =>
+      simp only [Expr.leadsB, Bool.false_eq_true, false_iff]
+      rintro ⟨Δ', B', hMatch, hEq⟩
+      cases hMatch with
+      | cons _ _ => cases hEq
+
+/-- The parameters are written in the type of the first type former: the decision. -/
+def parametersB (decl : InductDecl) : Bool :=
+  match decl.types with
+  | t :: _ => t.type.leadsB decl.params
+  | [] => false
+
+theorem parametersB_iff {decl : InductDecl} : parametersB decl = true ↔
+    ∃ t ∈ decl.types.head?, ∃ Δ B,
+      List.Forall₂ ParamMatches decl.params Δ ∧ t.type = Expr.forallTel Δ B := by
+  unfold parametersB
+  split
+  · next t _ h => simp [h, leadsB_iff]
+  · next h => simp [h]
+
+/-- A block without auxiliary type formers is laid out when its parameters are written in the type
+of its first type former. -/
+theorem LaidOut.ordinary {inEnv : InductDecl → Prop} {decl : InductDecl}
+    (all : decl.norig = decl.types.length) (parameters : parametersB decl = true) :
+    LaidOut inEnv decl := by
+  have none : decl.types.drop decl.norig = [] := by rw [all, List.drop_length]
+  refine ⟨parametersB_iff.mp parameters, ⟨[], fun _ h => (nomatch h), ?_⟩, ?_, ?_⟩ <;> simp [none]
+
+theorem LaidOut.mono {inEnv inEnv' : InductDecl → Prop} (hI : ∀ c, inEnv c → inEnv' c)
+    {decl : InductDecl} (h : LaidOut inEnv decl) : LaidOut inEnv' decl :=
+  let ⟨gs, present, same⟩ := h.groups
+  ⟨h.parameters, ⟨gs, fun g hg => ⟨hI _ (present g hg).1, (present g hg).2⟩, same⟩, h.once, h.nested⟩
+
+/-- **What was declared together is there together**: a block with a container `C` has, for every type
+former declared together with that of `C`, its application at the same levels and arguments. -/
+theorem LaidOut.together {inEnv : InductDecl → Prop} {decl : InductDecl} (h : LaidOut inEnv decl)
+    {C : Container} (hC : some C ∈ (decl.types.drop decl.norig).map (·.container)) :
+    ∃ c, inEnv c ∧ C.name ∈ c.typeNames ∧ ∀ n ∈ c.typeNames,
+      some ⟨n, C.levels, C.args⟩ ∈ (decl.types.drop decl.norig).map (·.container) := by
+  obtain ⟨gs, present, same⟩ := h.groups
+  rw [same] at hC ⊢
+  obtain ⟨g, hg, inGroup⟩ := List.mem_flatMap.mp hC
+  obtain ⟨t, ht, eq⟩ := List.mem_map.mp inGroup
+  obtain rfl := Option.some.inj eq
+  refine ⟨g.1, (present g hg).1, List.mem_map_of_mem ht, fun n hn => ?_⟩
+  obtain ⟨t', ht', rfl⟩ := List.mem_map.mp hn
+  exact List.mem_flatMap.mpr ⟨g, hg, List.mem_map.mpr ⟨t', ht', rfl⟩⟩
 
 /-! ## 3. Monotonicity -/
 

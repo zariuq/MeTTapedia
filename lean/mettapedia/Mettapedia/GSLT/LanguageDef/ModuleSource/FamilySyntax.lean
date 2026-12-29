@@ -89,7 +89,7 @@ def splitEntry (a : Atom) : Decode (List Declaration × Atom) := do
     let (more,entry) ← splitEntry rest
     if more.any (·.name == name) then throw s!"duplicate family {name}"
     return (⟨name,rows⟩ :: more,entry)
-  | ("MEntry",[_,_]) | ("MNoEntry",[]) => return ([],a)
+  | ("MEntry",[_,_]) | ("MChosen",[_]) | ("MNoEntry",[]) => return ([],a)
   | (tag,_) => throw s!"unexpected entry {tag}"
 termination_by sizeOf a
 

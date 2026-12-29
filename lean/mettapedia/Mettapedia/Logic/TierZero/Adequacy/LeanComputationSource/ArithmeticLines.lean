@@ -185,9 +185,9 @@ structure Right (d : DigitForms) (line : ArithmeticLine) (o : NumberOperation) :
 
 /-! ## The constructors of the page -/
 
-theorem constructor_places : operationNames.idxOf "Zero" = 61 ∧ operationNames.idxOf "Even" = 62 ∧
-    operationNames.idxOf "Odd" = 63 ∧ operationNames.idxOf "Off" = 81 ∧ operationNames.idxOf "On" = 82 ∧
-      operationNames.idxOf "Digitwise" = 80 := by decide +kernel
+theorem constructor_places : operationNames.idxOf "Zero" = 64 ∧ operationNames.idxOf "Even" = 65 ∧
+    operationNames.idxOf "Odd" = 66 ∧ operationNames.idxOf "Off" = 84 ∧ operationNames.idxOf "On" = 85 ∧
+      operationNames.idxOf "Digitwise" = 83 := by decide +kernel
 
 theorem writtenWith_eq (n : Digits Tree) : writtenWith answered.digits n = written n := by
   obtain ⟨zero, even, odd, _⟩ := constructor_places
@@ -204,7 +204,7 @@ theorem inputTree_digit (i : Bool) : inputTree answered.digits (.digit i) = bitT
   · exact congrArg (fun i => (.node (.operation i []) .nil : Tree)) on
 
 theorem constructed_digitwise (ts : List Tree) :
-    constructed "Digitwise" ts = .node (.operation 80 []) (said.fields ts) :=
+    constructed "Digitwise" ts = .node (.operation 83 []) (said.fields ts) :=
   congrArg (fun i => (.node (.operation i []) (said.fields ts) : Tree)) constructor_places.2.2.2.2.2
 
 theorem numeral_eq : numeral answered.digits = fun n => written (Digits.number n) :=
@@ -299,7 +299,7 @@ theorem right_of {line : ArithmeticLine} {o : NumberOperation} {i : Nat}
 
 theorem right_following : Right answered.digits ⟨"following", [.taken, .found], "next"⟩
     (unary fun a => some [a + 1]) := by
-  refine right_of (i := 65) (by decide +kernel) rfl ?_ ?_
+  refine right_of (i := Label.following) (by decide +kernel) rfl ?_ ?_
   · rintro (a : Nat) _ ⟨⟩
     exact ⟨.following a (a + 1), rfl, computed_following a⟩
   · rintro (a : Nat) (_ | ⟨c, _ | ⟨_, _⟩⟩) _ ⟨⟩ fine
@@ -307,7 +307,7 @@ theorem right_following : Right answered.digits ⟨"following", [.taken, .found]
 
 theorem right_previous : Right answered.digits ⟨"previous", [.taken, .found], "previous"⟩
     (unary fun a => if a = 0 then none else some [a - 1]) := by
-  refine right_of (i := 66) (by decide +kernel) rfl ?_ ?_
+  refine right_of (i := Label.previous) (by decide +kernel) rfl ?_ ?_
   · rintro (a : Nat) ns same
     obtain ⟨positive, ⟨⟩⟩ := Option.ite_none_left_eq_some.mp same
     obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero positive
@@ -319,7 +319,7 @@ theorem right_previous : Right answered.digits ⟨"previous", [.taken, .found], 
 
 theorem right_sum : Right answered.digits ⟨"sum", [.taken, .taken, .found], "sum"⟩
     (binary fun a b => some [a + b]) := by
-  refine right_of (i := 49) (by decide +kernel) rfl ?_ ?_
+  refine right_of (i := Label.sum) (by decide +kernel) rfl ?_ ?_
   · rintro ⟨(a : Nat), (b : Nat)⟩ _ ⟨⟩
     exact ⟨.logic (.sum a b (a + b)), rfl, .logic (derived_sum a b)⟩
   · rintro ⟨(a : Nat), (b : Nat)⟩ (_ | ⟨c, _ | ⟨_, _⟩⟩) _ ⟨⟩ fine
@@ -327,7 +327,7 @@ theorem right_sum : Right answered.digits ⟨"sum", [.taken, .taken, .found], "s
 
 theorem right_difference : Right answered.digits ⟨"difference", [.taken, .taken, .found], "difference"⟩
     (binary fun a b => if b ≤ a then some [a - b] else none) := by
-  refine right_of (i := 69) (by decide +kernel) rfl ?_ ?_
+  refine right_of (i := Label.difference) (by decide +kernel) rfl ?_ ?_
   · rintro ⟨(a : Nat), (b : Nat)⟩ ns same
     obtain ⟨least, ⟨⟩⟩ := Option.ite_none_right_eq_some.mp same
     exact ⟨.difference a b (a - b), rfl, computed_difference least⟩
@@ -338,7 +338,7 @@ theorem right_difference : Right answered.digits ⟨"difference", [.taken, .take
 
 theorem right_smaller : Right answered.digits ⟨"smaller", [.taken, .taken], "less"⟩
     (binary fun a b => if a < b then some [] else none) := by
-  refine right_of (i := 70) (by decide +kernel) rfl ?_ ?_
+  refine right_of (i := Label.smaller) (by decide +kernel) rfl ?_ ?_
   · rintro ⟨(a : Nat), (b : Nat)⟩ ns same
     obtain ⟨less, ⟨⟩⟩ := Option.ite_none_right_eq_some.mp same
     exact ⟨.smaller a b, rfl, computed_smaller less⟩
@@ -347,7 +347,7 @@ theorem right_smaller : Right answered.digits ⟨"smaller", [.taken, .taken], "l
 
 theorem right_product : Right answered.digits ⟨"product", [.taken, .taken, .found], "product"⟩
     (binary fun a b => some [a * b]) := by
-  refine right_of (i := 51) (by decide +kernel) rfl ?_ ?_
+  refine right_of (i := Label.product) (by decide +kernel) rfl ?_ ?_
   · rintro ⟨(a : Nat), (b : Nat)⟩ _ ⟨⟩
     exact ⟨.logic (.product a b (a * b)), rfl, .logic (derived_product a b)⟩
   · rintro ⟨(a : Nat), (b : Nat)⟩ (_ | ⟨c, _ | ⟨_, _⟩⟩) _ ⟨⟩ fine
@@ -355,7 +355,7 @@ theorem right_product : Right answered.digits ⟨"product", [.taken, .taken, .fo
 
 theorem right_power : Right answered.digits ⟨"power", [.taken, .taken, .found], "power"⟩
     (binary fun a b => some [a ^ b]) := by
-  refine right_of (i := 52) (by decide +kernel) rfl ?_ ?_
+  refine right_of (i := Label.power) (by decide +kernel) rfl ?_ ?_
   · rintro ⟨(a : Nat), (b : Nat)⟩ _ ⟨⟩
     exact ⟨.logic (.power a b (a ^ b)), rfl, .logic (derived_power a b)⟩
   · rintro ⟨(a : Nat), (b : Nat)⟩ (_ | ⟨c, _ | ⟨_, _⟩⟩) _ ⟨⟩ fine
@@ -363,7 +363,7 @@ theorem right_power : Right answered.digits ⟨"power", [.taken, .taken, .found]
 
 theorem right_divided : Right answered.digits ⟨"divided", [.taken, .taken, .found, .found], "quotient"⟩
     (binary fun a b => some [a / b, a % b]) := by
-  refine right_of (i := 72) (by decide +kernel) rfl ?_ ?_
+  refine right_of (i := Label.divided) (by decide +kernel) rfl ?_ ?_
   · rintro ⟨(a : Nat), (b : Nat)⟩ _ ⟨⟩
     exact ⟨.divided a b (a / b) (a % b), rfl, computed_divided a b⟩
   · rintro ⟨(a : Nat), (b : Nat)⟩ (_ | ⟨q, _ | ⟨r, _ | ⟨_, _⟩⟩⟩) _ ⟨⟩ fine
@@ -372,14 +372,14 @@ theorem right_divided : Right answered.digits ⟨"divided", [.taken, .taken, .fo
 
 theorem right_behind : Right answered.digits ⟨"behind", [.taken, .taken, .found], "behind"⟩
     (binary fun a b => some [a / 2 ^ b]) := by
-  refine right_of (i := 54) (by decide +kernel) rfl ?_ ?_
+  refine right_of (i := Label.behind) (by decide +kernel) rfl ?_ ?_
   · rintro ⟨(a : Nat), (b : Nat)⟩ _ ⟨⟩
     exact ⟨.logic (.behind a b (a / 2 ^ b)), rfl, .logic (derived_behind a b)⟩
   · rintro ⟨(a : Nat), (b : Nat)⟩ (_ | ⟨c, _ | ⟨_, _⟩⟩) _ ⟨⟩ fine
     exact ⟨_, rfl, .cons (answered_of_derived fine a b (writes_numeral a) (writes_numeral b)) .nil⟩
 
 theorem right_residue : Right answered.digits ⟨"residue", [.taken, .taken, .taken, .found], "residue"⟩ residue := by
-  refine right_of (i := 55) (by decide +kernel) rfl ?_ ?_
+  refine right_of (i := Label.residue) (by decide +kernel) rfl ?_ ?_
   · rintro ⟨(a : Nat), (b : Nat), (m : Nat)⟩ _ ⟨⟩
     exact ⟨.logic (.residue a b m (a ^ b % m)), rfl, .logic (derived_residue a b m)⟩
   · rintro ⟨(a : Nat), (b : Nat), (m : Nat)⟩ (_ | ⟨c, _ | ⟨_, _⟩⟩) _ ⟨⟩ fine
@@ -390,15 +390,15 @@ theorem bitOf_bitTree (i : Bool) : bitOf (bitTree i) = some i := by cases i <;> 
 
 theorem right_digitwise : Right answered.digits
     ⟨"gives", [.form "Digitwise" 3, .taken, .taken, .found], "digitwise"⟩ digitwise := by
-  refine right_of (i := 58) (by decide +kernel) rfl ?_ ?_
+  refine right_of (i := Label.gives) (by decide +kernel) rfl ?_ ?_
   · rintro ⟨i, j, k, (a : Nat), (b : Nat)⟩ _ ⟨⟩
     refine ⟨.logic (.gives (.digitwise i j k) a b _), ?_, .logic (derived_digitwise i j k a b)⟩
-    change some (said 58 [constructed "Digitwise" [inputTree answered.digits (.digit i),
+    change some (said Label.gives [constructed "Digitwise" [inputTree answered.digits (.digit i),
       inputTree answered.digits (.digit j), inputTree answered.digits (.digit k)], _, _, _]) = _
     rw [constructed_digitwise, inputTree_digit, inputTree_digit, inputTree_digit]
     rfl
   · rintro ⟨i, j, k, (a : Nat), (b : Nat)⟩ (_ | ⟨c, _ | ⟨_, _⟩⟩) _ ⟨⟩ fine
-    change Fine (said 58 [constructed "Digitwise" [inputTree answered.digits (.digit i),
+    change Fine (said Label.gives [constructed "Digitwise" [inputTree answered.digits (.digit i),
       inputTree answered.digits (.digit j), inputTree answered.digits (.digit k)], numeral answered.digits a,
         numeral answered.digits b, c]) at fine
     rw [constructed_digitwise, inputTree_digit, inputTree_digit, inputTree_digit] at fine
@@ -534,21 +534,21 @@ theorem alone_iff {line : ArithmeticLine} {o : NumberOperation} (right : Right a
     ((congrArg (Option.map _) there).trans (congrArg (fun i => some (said i as)) place))
 
 /-- `sum(3, 4, c)` holds for the number 7, and for no other. -/
-example (c : Nat) : Alone (said 49 [num 3, num 4, num c]) ↔ c = 7 :=
+example (c : Nat) : Alone (said Label.sum [num 3, num 4, num c]) ↔ c = 7 :=
   (alone_iff right_sum (by decide +kernel) rfl (3, 4) [c] rfl).trans (by simp [binary, eq_comm])
 
 /-- 17 divided by 5 is 3, and 2 is left. -/
-example : Alone (said 72 [num 17, num 5, num 3, num 2]) :=
+example : Alone (said Label.divided [num 17, num 5, num 3, num 2]) :=
   (alone_iff right_divided (by decide +kernel) rfl (17, 5) [3, 2] rfl).mpr rfl
 
 /-- There is no difference of 2 and 5. -/
-example (c : Nat) : ¬ Alone (said 69 [num 2, num 5, num c]) := fun answered =>
+example (c : Nat) : ¬ Alone (said Label.difference [num 2, num 5, num c]) := fun answered =>
   nomatch (alone_iff right_difference (by decide +kernel) rfl (2, 5) [c] rfl).mp answered
 
 /-- `sum(a, b, _) by product` would not be right: `sum(1, 1, 2)` holds, and 1 times 1 is 1. -/
 example : ¬ Right answered.digits ⟨"sum", [.taken, .taken, .found], "product"⟩ (binary fun a b => some [a * b]) := by
   intro right
-  have holds : Alone (said 49 [num 1, num 1, num 2]) :=
+  have holds : Alone (said Label.sum [num 1, num 1, num 2]) :=
     (alone_iff right_sum (by decide +kernel) rfl (1, 1) [2] rfl).mpr rfl
   exact absurd ((alone_iff right (by decide +kernel) rfl (1, 1) [2] rfl).mp holds) (by simp [binary])
 
@@ -561,16 +561,16 @@ abbrev judgmentCount : Nat := evaluated% text.judgments.length
 set_option smartUnfolding false in
 /-- The judgment `sum(1, 1, 5)`. -/
 noncomputable def wrongSum : J nameless [] :=
-  ⟨⟨.inl (49 : Fin judgmentCount), WrittenOut.noSorts⟩, .cons (term 1) (.cons (term 1) (.cons (term 5) .nil))⟩
+  ⟨⟨.inl ⟨Label.sum, by decide +kernel⟩, WrittenOut.noSorts⟩, .cons (term 1) (.cons (term 1) (.cons (term 5) .nil))⟩
 
 /-- **Under this wrong assumption the page answers it.** So the line is right only where nothing is assumed about
 sums. -/
 example : Has numbers noPlaces noPlaces (Answers (partOf kernelPlaces) equalMembers fun _ => False) [wrongSum]
-    (said 49 [num 1, num 1, num 5]) := by
+    (said Label.sum [num 1, num 1, num 5]) := by
   refine ⟨wrongSum, ?_, answers_assumed (accepted_part text_coded.1 kernel_inside) (List.mem_singleton.mpr rfl)⟩
   have spelled (n : Nat) : (coding numbers noPlaces noPlaces).tree (term n) = num n :=
     (tree_spell_number Empty.elim n).trans (writtenWith_eq (Digits.number n)).symm
-  change said 49 [(coding numbers noPlaces noPlaces).tree (term 1), (coding numbers noPlaces noPlaces).tree (term 1),
+  change said Label.sum [(coding numbers noPlaces noPlaces).tree (term 1), (coding numbers noPlaces noPlaces).tree (term 1),
     (coding numbers noPlaces noPlaces).tree (term 5)] = _
   rw [spelled, spelled]
 end Examples

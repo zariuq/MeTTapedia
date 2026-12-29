@@ -28,7 +28,7 @@ open Mettapedia.OSLF.MeTTaIL.CoreReduction
 structure NamedPresentation where
   language : LanguageDef
   resolved : ∃ source, present source = .ok language
-  checked : isCore (comparison language) = true
+  checked : isResolved (comparison language) = true
 
 namespace NamedPresentation
 
@@ -36,11 +36,18 @@ def read (source : LanguageDef) : Except Failure NamedPresentation :=
   match found : present source with
   | .error e => .error e
   | .ok named =>
-    if h : isCore (comparison named) then .ok ⟨named,⟨source,found⟩,h⟩
+    if h : isResolved (comparison named) then .ok ⟨named,⟨source,found⟩,h⟩
     else .error (.notCore source.name)
 
+/-- Source observation with canonical binders, before ordered queries.
+The compiler uses the checked core. -/
+def nameless (p : NamedPresentation) : LanguageDef := comparison p.language
+
 def toCore (p : NamedPresentation) : CoreLanguageDef :=
-  ⟨comparison p.language, p.checked⟩
+  CoreLanguageDef.ofResolved p.nameless p.checked
+
+theorem nameless_exact (p : NamedPresentation) : p.toCore.presentation = p.nameless :=
+  CoreLanguageDef.presentation_ofResolved _ _
 
 /-- The two readers agree on results and on the first failure. -/
 theorem read_toCore (source : LanguageDef) :
@@ -50,7 +57,7 @@ theorem read_toCore (source : LanguageDef) :
   · rename_i h; rw [h]; rfl
   · rename_i p h
     conv_rhs => rw [h]
-    by_cases ok : isCore (comparison p) = true <;>
+    by_cases ok : isResolved (comparison p) = true <;>
       simp only [Except.map, Bind.bind, Except.bind, ok, ↓reduceDIte] <;> rfl
 
 /-- Projection after fixing the grammar. Residual freshness premises
@@ -59,9 +66,8 @@ def project (l : LanguageDef) : LanguageDef :=
   { l with equations := l.equations.map compareEquation
            rewrites := l.rewrites.map RewriteRule.eraseBinderMetadata }
 
-theorem project_core (c : CoreLanguageDef) : project c.language = c.language := by
-  obtain ⟨l, ok⟩ := c
-  simp only [isCore, Bool.and_eq_true, List.all_eq_true] at ok
+theorem project_checked {l : LanguageDef} (ok : isResolved l) : project l = l := by
+  simp only [isResolved, Bool.and_eq_true, List.all_eq_true] at ok
   have eqs := List.map_eq_self_iff.mpr (fun e he => projected_equation l (ok.2 e he))
   have rws := List.map_eq_self_iff.mpr (fun r hr => projected_rule l (ok.1.2 r hr))
   change project l = l
@@ -125,46 +131,47 @@ on already resolved presentations. -/
 theorem toCore_eq_iff (a b : NamedPresentation) :
     a.toCore = b.toCore ↔ Alpha (canonicalGrammar a.language) (canonicalGrammar b.language) := by
   rw [← project_eq_iff]
-  exact ⟨fun h => congrArg CoreLanguageDef.language h,
-    fun h => by unfold toCore; congr 1⟩
+  rw [← CoreLanguageDef.presentation_injective.eq_iff,nameless_exact,nameless_exact]
+  rfl
 
 /-- Label decorations of a fixed grammar. This only tests the projection.
 The source reader separately checks that the decorations resolve. -/
-abbrev Representative := {l : LanguageDef // isCore (project l) = true}
-
-theorem core_ext : Function.Injective CoreLanguageDef.language := by
-  rintro ⟨l,h⟩ ⟨m,k⟩ e
-  cases e
-  rfl
+abbrev Representative := {l : LanguageDef // isResolved (project l) = true}
 
 def quotientEquiv :
     Quot (fun x y : Representative => Alpha x.val y.val) ≃ CoreLanguageDef where
-  toFun := Quot.lift (fun x => ⟨project x.val, x.property⟩)
-    (by intro a b h; exact core_ext ((project_eq_iff _ _).mpr h))
-  invFun c := Quot.mk _ ⟨c.language, by rw [project_core]; exact c.core⟩
+  toFun := Quot.lift (fun x => CoreLanguageDef.ofResolved (project x.val) x.property)
+    (by
+      intro a b h
+      apply CoreLanguageDef.presentation_injective
+      simpa only [CoreLanguageDef.presentation_ofResolved] using (project_eq_iff _ _).mpr h)
+  invFun c := Quot.mk _ ⟨c.presentation, by rw [project_checked c.checked]; exact c.checked⟩
   left_inv := Quot.ind fun x => Quot.sound ((project_eq_iff _ _).mp
-    (project_core ⟨project x.val, x.property⟩))
+    (by simp only [CoreLanguageDef.presentation_ofResolved,project_checked x.property]))
   right_inv c := by
-    exact core_ext (project_core c)
+    apply CoreLanguageDef.presentation_injective
+    change (CoreLanguageDef.ofResolved (project c.presentation) _).presentation = _
+    rw [CoreLanguageDef.presentation_ofResolved,project_checked c.checked]
 
-/-- Each result is fixed by reading its nameless language again. -/
-theorem fixed (p : NamedPresentation) : reduce p.toCore.language = .ok p.toCore.language := by
+/-- Each result is fixed by resolving its nameless presentation again. -/
+theorem fixed (p : NamedPresentation) : reduce p.toCore.presentation = .ok p.toCore.presentation := by
+  rw [nameless_exact,nameless]
   obtain ⟨source,h⟩ := p.resolved
   apply reduce_reduce (authored := source)
   rw [reduce,h]
   rfl
 
 /-- The checked record alone need not have normalized grammar syntax. -/
-abbrev NormalForm := {c : CoreLanguageDef // reduce c.language = .ok c.language}
+abbrev NormalForm := {c : CoreLanguageDef // reduce c.presentation = .ok c.presentation}
 
 def representative (c : NormalForm) : {p : NamedPresentation // p.toCore = c.val} := by
-  have hc : c.val.language.toCore = .ok c.val := by
+  have hc : c.val.presentation.toCore = .ok c.val := by
     unfold LanguageDef.toCore
     rw [c.property]
-    simp only [Bind.bind, Except.bind, c.val.core, ↓reduceDIte]
-    rfl
+    simp only [Bind.bind, Except.bind, c.val.checked, ↓reduceDIte, pure, Except.pure,
+      CoreLanguageDef.reissue]
   rw [← read_toCore] at hc
-  cases found : read c.val.language with
+  cases found : read c.val.presentation with
   | error e => rw [found] at hc; cases hc
   | ok p => rw [found] at hc; exact ⟨p, Except.ok.inj hc⟩
 
@@ -211,8 +218,8 @@ def assembleLanguage? (c : CoreLanguageDef) (l : LanguageDef)
   match h : l.toCore with
   | .error _ => none
   | .ok result =>
-    if he : result.language = c.language then
-      some ⟨l, layouts, h.trans (congrArg Except.ok (core_ext he))⟩
+    if he : result.presentation = c.presentation then
+      some ⟨l, layouts, h.trans (congrArg Except.ok (CoreLanguageDef.presentation_injective he))⟩
     else none
 
 /-- Assembly precedes scope checking. A declaration belongs to this

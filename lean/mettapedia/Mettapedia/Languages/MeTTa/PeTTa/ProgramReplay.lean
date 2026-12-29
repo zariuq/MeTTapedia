@@ -357,9 +357,7 @@ theorem transition_cell_support {program : Program} {source target : Configurati
     intro name absent
     exact covers name (fun member => absent (supportAfter_contains_old names source name member))
   cases transition
-  all_goals first
-    | exact preserved
-    | skip
+  all_goals try exact preserved
   case primitive bindings head index values answers after control ordinary native result =>
     rcases StdLib.successful_apply_cell_update result with same | ⟨name, value, headEq, valuesEq, afterEq⟩
     · intro other absent

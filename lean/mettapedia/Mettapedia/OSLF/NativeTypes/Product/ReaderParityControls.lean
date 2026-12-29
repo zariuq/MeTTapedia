@@ -1,5 +1,9 @@
 module
 
+public import Mettapedia.OSLF.NativeTypes.Product.ModuleInput
+public meta import Mettapedia.OSLF.NativeTypes.Product.ModuleInput
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.JudgmentControls
+public meta import Mettapedia.OSLF.NativeTypes.GeneratedLogic.JudgmentControls
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RegexControls
 public meta import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RegexControls
 public import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
@@ -76,6 +80,33 @@ def componentParameters : List (String × List TermParam) :=
     decide (language.types = componentTypes) &&
       decide (language.terms.map (fun rule => (rule.label, rule.params)) = componentParameters)
   | .error _ => false
+
+section
+#module_file "../../../../artifacts/oslf-languages/Coins.module"
+#module_file "../../../../artifacts/oslf-languages/FullLambda.module"
+
+-- Both readings of the very same file. The ordinary elaborator keeps its single-sort contract.
+#guard match Coins.language with
+  | .error (.ruleSort "Reveal" (.illSorted "s" (.base "Side") (.base "Coin"))) => true
+  | _ => false
+
+open GeneratedLogic.JudgmentControls in
+#guard match moduleInput Coins.library Coins.module none with
+  | .ok (.observation l) =>
+      l == coins && RootObservation.endpoints l showRule == some ("Coin", "Side") &&
+        ((FileInput.observation l).atSubject (showing heads)).toOption.isSome &&
+        ((FileInput.observation l).atSubject (showing zero)).toOption.isNone &&
+        !(RootObservation.accepts { l with «rewrites» := [{ showRule with
+          typeContext := [("s", .base "Nat")] }] })
+  | _ => false
+
+-- The complete presentation selects the certificate checker. A changed rule with the same name cannot.
+#guard match moduleInput FullLambda.library FullLambda.module none with
+  | .ok (.ordinary l) =>
+      l == Executable.FiniteModelControls.fullLambda &&
+        (certifiedPresentation { l with «rewrites» := l.rewrites.drop 1 }).isNone
+  | _ => false
+end
 
 end Mettapedia.OSLF.NativeTypes.Product.ReaderParityControls
 

@@ -124,7 +124,7 @@ def readTelescopeSpec (ext : Bool) (pg : Spec.ProjGuardPolicy) (E : Spec.Env)
     Nat → List Spec.Expr → Spec.Expr → Except String (List Spec.Expr × Spec.Expr)
   | remaining, Γ, e => do
       let (domains, body) := KernelRead.peelAll e
-      let xs := domains.map KernelRead.consume
+      let xs := domains.map Spec.Expr.consumeTypeAnnotations
       if let .sort _ := body then return (xs, body)
       let Δ := xs.reverse ++ Γ
       match Spec.Check.run ext pg E eqL [] U .safe fuel (.whnfTy (Δ.map .cdecl) body) with
@@ -192,7 +192,7 @@ def elaborateSpecInductSource (ext : Bool) (pg : Spec.ProjGuardPolicy) (E : Spec
     | dom :: doms =>
         match Spec.Check.sortOf ext pg ET eqL .safe fuel U Γ dom with
         | .ok flvl => do
-            let ty := KernelRead.consume dom
+            let ty := Spec.Expr.consumeTypeAnnotations dom
             let kind ← fieldKindSpec ext pg ET eqL fuel U Γ names np ty
             let fs ← elabFields tName (ty :: Γ) doms
             return ⟨dom, ty, flvl, kind⟩ :: fs
@@ -264,8 +264,11 @@ end AdmittedSpecInduct
 2. Source-only elaboration (`elaborateSpecInductSource`, never reading exported `recs`/`numNested`).
 3. Syntactic pre-WHNF uniformity check (`Spec.Nested.uniform`, `allCtorsUniformB`).
 4. Scan for nested occurrences (`Spec.Nested.scan`):
-   - If none: admit via `Spec.Check.verdict ext pg arenaAxiomPolicy E eqL [] limit.replay (.inductDecl false src)`.
-   - If nested: admit via `limit.run E eqL prior src ext pg` and restore `Spec.Nested.restore p`.
+   - If none: admit via `Spec.Check.verdict ext pg arenaAxiomPolicy E eqL [] limit.replay (.inductDecl false src)`,
+     where the parameters have to be written in the type of the first type former
+     (`Spec.Block.parametersB`): a type that hides them behind a definition is `.rejected`.
+   - If nested: admit via `limit.run E eqL prior src ext pg`, which asks the same of the expansion,
+     and restore `Spec.Nested.restore p`.
 5. Compare the exported records against `Spec.Block.blockInfos d false` (`exportMatchesSpecInduct`);
    any disagreement after successful admission emits `.rejected`. -/
 def admitInductWithBudget (ext : Bool) (pg : Spec.ProjGuardPolicy) (limit : Spec.Nested.Budget)
@@ -284,6 +287,9 @@ def admitInductWithBudget (ext : Bool) (pg : Spec.ProjGuardPolicy) (limit : Spec
             | .error e =>
                 .error (.declined s!"nested inductive scan refused '{b.primaryName}' ({repr e})")
             | .ok false =>
+                if !Spec.Block.parametersB src then
+                  .error (.rejected s!"the type of '{b.primaryName}' is not written with its parameters")
+                else
                 match Spec.Check.verdict ext pg arenaAxiomPolicy E eqL [] limit.replay (.inductDecl false src) with
                 | .out =>
                     .error (.declined s!"inductive admission fuel exhausted on '{b.primaryName}'")
@@ -389,6 +395,10 @@ theorem admitInductWithBudget_sound {ext : Bool} {pg : Spec.ProjGuardPolicy} {li
                   cases isNested with
                   | false =>
                       simp only [hscan] at hok
+                      cases written : Spec.Block.parametersB src with
+                      | false => simp [written] at hok
+                      | true =>
+                      simp only [written, Bool.not_true, Bool.false_eq_true, ↓reduceIte] at hok
                       cases hv : Spec.Check.verdict ext pg arenaAxiomPolicy E eqL [] limit.replay
                           (.inductDecl false src) with
                       | out => simp [hv] at hok
@@ -404,7 +414,7 @@ theorem admitInductWithBudget_sound {ext : Bool} {pg : Spec.ProjGuardPolicy} {li
                               subst hok
                               have hcd := verdict_ok_implies_checkDecl_true_gen hv
                               have hstep := Spec.Check.checkDecl_sound (eqs := eqs) (arithL := [])
-                                hL (fun _ _ _ h => nomatch h) hcd
+                                hL (fun _ _ _ h => nomatch h) hcd written
                               have hpub : (Spec.Check.Decl.inductDecl false src).env E =
                                   Spec.Nested.published E src := by
                                 rw [Spec.Nested.published_eq]; rfl
@@ -875,7 +885,7 @@ private theorem admitProjInductBlocksSpecAux_allAdmitted {mode : LitMode} {fuel 
               simp only [hv] at hok
               have hcd := verdict_ok_implies_checkDecl_true_gen hv
               have hqstep := Spec.Check.checkDecl_sound (eqs := fun df => df ∈ eqL) (arithL := [])
-                (fun _ h => h) (fun _ _ _ h => nomatch h) hcd
+                (fun _ h => h) (fun _ _ _ h => nomatch h) hcd rfl
               refine ih (earlier := earlier ++ [.quot q]) hnd ?_ ?_ hok
               · intro more
                 rw [projSpecStateFold_append, hPreSpec more]

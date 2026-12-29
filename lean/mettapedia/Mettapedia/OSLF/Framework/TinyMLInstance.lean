@@ -268,10 +268,13 @@ def tinyML : LanguageDef := {
   ]
 }
 
+theorem tinyML_aligned : MeTTaIL.ReferenceStep.ReferenceProfile tinyML :=
+  List.all_eq_true.mp (by decide +kernel)
+
 /-- All root reductions of `tinyML`.  Its six rules have no contextual
 premises, so contextual depth one is exact. -/
 def tinyMLReducts (term : Pattern) : List Pattern :=
-  rewriteAt (engineBasePremises RelationEnv.empty) tinyML 1 term
+  MeTTaIL.ScopedReduction.reducts tinyML 1 term
 
 /-! ## OSLF Pipeline Instantiation -/
 
@@ -512,7 +515,7 @@ instance : ToString Pattern := ⟨exprToString⟩
 #eval! do
   let inner := app (inject (lam (.bvar 0))) (inject boolT)
   let term := inject (thunk inner)
-  let nf := normalizeFirst tinyML 1 100 term
+  let nf := MeTTaIL.ScopedReduction.normalizeFirst tinyML 1 100 term
   IO.println "Demo 7: inject(thunk((λ.#0) true)) ~>* true  [force then β]"
   IO.println s!"  normal form: {nf}"
 
@@ -522,7 +525,7 @@ instance : ToString Pattern := ⟨exprToString⟩
 #eval! do
   let thenBranch := app (inject (lam (.bvar 0))) (inject boolF)
   let term := ite (inject boolT) thenBranch (inject boolT)
-  let nf := normalizeFirst tinyML 1 100 term
+  let nf := MeTTaIL.ScopedReduction.normalizeFirst tinyML 1 100 term
   IO.println "Demo 8: if true then ((λ.#0) false) else true ~>* false  [if then β]"
   IO.println s!"  normal form: {nf}"
 
@@ -533,7 +536,7 @@ instance : ToString Pattern := ⟨exprToString⟩
 #eval! do
   let body := ite (inject boolT) (fst (inject (pairV boolT boolF))) (inject boolF)
   let term := inject (thunk body)
-  let nf := normalizeFirst tinyML 1 100 term
+  let nf := MeTTaIL.ScopedReduction.normalizeFirst tinyML 1 100 term
   IO.println "Demo 9: inject(thunk(if true then fst(true,false) else false)) ~>* true"
   IO.println s!"  normal form: {nf}"
 
@@ -648,7 +651,7 @@ theorem tinyML_checker_sat_to_pathSemClosed_commDi_bc_graph
   CheckerPathObservation.satisfies_readout (lang := tinyML) (p := p) tinyExpr seed q
     hPkg (equationInvariant_langGSLTUsing_of_equation_free relEnv (lang := tinyML) (by rfl) _)
     pi1 pi2 f g hpb hf hpi2 hArrow
-    (checkLangUsing_sat_sound_sort_fiber_mem_iff tinyExpr.val h_atoms hSat tinyExpr seed hNat hArrow hp)
+    (checkLangUsing_sat_sound_sort_fiber_mem_iff tinyML_aligned tinyExpr.val h_atoms hSat tinyExpr seed hNat hArrow hp)
 
 /-- TinyML concrete package constructor from a named `liftEq` theorem. -/
 theorem tinyML_commDiPathSemLiftPkg_of_liftEq

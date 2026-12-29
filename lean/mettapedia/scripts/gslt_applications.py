@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import tempfile
+from gslt_negative_selectors import NO_SOURCE
 
 
 # These are deliberately malformed declarations. Reaching an unrelated
@@ -26,7 +27,7 @@ def context_obstacle(source, theory, sharing):
     """Return a native diagnostic, a Lean diagnostic and the required supply."""
     collision = 'a join of declarations that collide" (collision (lbl '
     unknown = 'an export renaming a sort the theory does not declare" '
-    formation = 'the rewrite needs a source formation for its carrier occurrences" '
+    formation = f'(lowering (gslt:refused "{NO_SOURCE}" '
     unresolved = "unresolved dependent movement or inference"
     if source.startswith("library/"):
         source = "library/" + Path(source).name
@@ -158,13 +159,22 @@ def write_table(path, columns, rows):
         report.writerows(rows)
 
 
+def supplied_requests(cases):
+    """A repaired module can supply several independently selected theories.
+
+    Keep each occurrence so the inventory can detect a repeated request.
+    """
+    return [(key, app.name, name, notation)
+            for key, _, app, pick, notation in cases if pick is not None
+            for name in (sorted(pick) if isinstance(pick, set) else [pick])]
+
+
 def declarations(options, runtime, corpus, changes, inputs, text, run_file):
     with tempfile.TemporaryDirectory(dir=options.work) as temporary:
         temp = Path(temporary)
         cases = list(inputs(options, runtime, corpus, temp, changes))
         files = {k: file for k, file, _, pick, _ in cases if pick is None}
-        supplied = [(k, app.name, pick, notation)
-                    for k, _, app, pick, notation in cases if pick is not None]
+        supplied = supplied_requests(cases)
         data = inventory(options, runtime, files, text)
         imported(options, runtime, files, data, text)
         return measure(options, runtime, corpus, temp, Index(options, files, data, supplied), run_file)
@@ -300,7 +310,8 @@ def run_contexts(options, runtime, corpus, folder, index, run_file):
 
 def dependency_ledger(options, runtime, corpus, folder, index, run_file):
     """Check all selectors in files discovered transitively by the grammar."""
-    fields = ("file", "selector", "parameters", "status", "native", "result", "detail", "message")
+    fields = ("file", "application", "selector", "parameters", "notation",
+              "status", "native", "result", "detail", "message")
     rows = []
     for key, file in sorted(index.paths.items()):
         if not key.startswith("library/"):
@@ -372,7 +383,9 @@ def summarize(options, index, tested, broken, imports):
         owners += [("", entry["entry"])] if entry["entry"] else []
         for name, expr in owners:
             owner = key, name
-            if statuses.get(owner) in {"checked", "open-interface"}:
+            # An interface states what a caller must supply. Only a
+            # checked installation supplies evidence for its dependencies.
+            if statuses.get(owner) == "checked":
                 concrete[owner].add("authored")
             for seq, (path, count) in enumerate(occurrences(expr)):
                 issue = ""

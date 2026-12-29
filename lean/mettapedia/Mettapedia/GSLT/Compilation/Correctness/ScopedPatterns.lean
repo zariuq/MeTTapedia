@@ -434,11 +434,8 @@ def useBindings (bs : Bindings) : Writer Port where
     | some (_, value) => slot.action.read value
   rest kind slot :=
     match bs.find? (·.1 == slot.name) with
-    | some (_, .collection actual values none) =>
-      if actual == kind then
-        (values.mapM slot.action.read).map fun pieces => (pieces, none)
-      else some ([], some slot.name)
-    | _ => some ([], some slot.name)
+    | some (_, value) => ReferenceStep.restContribution kind slot.name slot.action.read value
+    | none => some ([], some slot.name)
 
 theorem displacement_act (start target : Nat) :
     (displacement (some start) target).read = ReferenceStep.moveBVars start target := by
@@ -464,8 +461,13 @@ theorem suffix_moved (sites : Pattern) (bs : Bindings) (path : List Nat) (depth 
     | some binding =>
       obtain ⟨key, value⟩ := binding
       cases value <;> try rfl
+      · simp only [ReferenceStep.restContribution]
+        cases captureDepth name 0 sites with
+        | none => rfl
+        | some => rw [displacement_act, ReferenceStep.index_moved]; rfl
       rename_i actual values tail
       cases tail <;> try rfl
+      simp only [ReferenceStep.restContribution]
       cases captureDepth name 0 sites with
       | none => simp [displacement, unchanged]
       | some start => simp only [displacement_act]
@@ -678,11 +680,7 @@ theorem rest_exact (f : ReferenceStep.Frame) (index : Nat) (bs : Bindings) (path
   | none => rfl
   | some x =>
     simp only [Option.map_some, Writer.suffix, supply, useBindings, sendAt, ready_exact, action_exact, ReferenceStep.Frame.sending, ReferenceStep.Frame.rest]
-    cases bs.find? (·.1 == x) with
-    | none => rfl
-    | some pair =>
-      obtain ⟨_,v⟩ := pair
-      cases v <;> rfl
+    rfl
 
 mutual
 theorem build_at (f : ReferenceStep.Frame) (index : Nat) (bs : Bindings) (path : List Nat) (d : Nat) : ∀ p : Pattern,
@@ -805,16 +803,16 @@ theorem resolve_exact (name : String) (path : List Nat) (depth : Nat) :
   rfl
 
 variable (annotate : Annotate α) (resolve : α → Option Pattern)
-  (values : ScopedRuleMatching.Assignment)
+  (values : ScopedRuleMatching.Assignment) {site : RulePatternSite}
 
 mutual
 theorem build_resolved (correct : ∀ name path depth,
     resolve (annotate name path depth) = (do
       let value ← ScopedRuleMatching.lookup values name
-      let args ← arguments? r spec name .right path
+      let args ← arguments? r spec name site path
       instantiateValue? value ambient depth args)) (path : List Nat) (depth : Nat) : ∀ p : Pattern,
     build (useValues resolve) (lowerAt annotate path depth p) =
-      instantiateWith? instantiateBVar r spec ambient .right path depth values p
+      instantiateWith? instantiateBVar r spec ambient site path depth values p
   | .fvar name => by
     rw [lowerAt, build, instantiateWith?]
     exact correct name path depth
@@ -831,9 +829,9 @@ theorem build_resolved (correct : ∀ name path depth,
   | .subst body value => by
     simp only [lowerAt, build, instantiateWith?, build_resolved correct _ _ body,
       build_resolved correct _ _ value, Option.bind_eq_bind]
-    cases instantiateWith? instantiateBVar r spec ambient .right (path ++ [1]) depth
+    cases instantiateWith? instantiateBVar r spec ambient site (path ++ [1]) depth
        values value <;>
-      cases instantiateWith? instantiateBVar r spec ambient .right (path ++ [0]) (depth + 1)
+      cases instantiateWith? instantiateBVar r spec ambient site (path ++ [0]) (depth + 1)
         values body <;> rfl
   | .collection kind fields rest => by
     simp only [lowerAt, build, instantiateWith?, buildList_resolved correct _ _ _ fields,
@@ -860,10 +858,10 @@ termination_by structural p => p
 theorem buildList_resolved (correct : ∀ name path depth,
     resolve (annotate name path depth) = (do
       let value ← ScopedRuleMatching.lookup values name
-      let args ← arguments? r spec name .right path
+      let args ← arguments? r spec name site path
       instantiateValue? value ambient depth args)) (path : List Nat) (depth i : Nat) : ∀ ps : List Pattern,
     buildList (useValues resolve) (lowerList annotate path depth i ps) =
-      instantiateArgsWith? instantiateBVar r spec ambient .right path depth
+      instantiateArgsWith? instantiateBVar r spec ambient site path depth
         values i ps
   | [] => rfl
   | first :: rest => by
@@ -950,7 +948,7 @@ theorem finishRest_exact (path : List Nat) (d : Nat) (k : CollType) (tail : Opti
       cases v <;> try rfl
       rename_i actual vs rest
       cases rest <;> try rfl
-      cases (actual == k) <;> simp
+      simp [ReferenceStep.closedElements]
 
 mutual
 theorem finish_exact (path : List Nat) (d : Nat) : ∀ t : Pattern,

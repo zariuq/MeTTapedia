@@ -11,7 +11,7 @@ public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.JudgmentNotation
 
 The module command reads the language and the judgment declarations in one parse.
 Each theory keeps its own ordered declarations, formation annotations and inferences.
-This frontend supports ordinary and directed judgments, equation and step
+This frontend supports ordinary and directed judgments, equation, step and path
 observations, calls, local assumptions and scoped computational premises.
 The ordinary module elaborator reads the other blocks. An unsupported judgment form fails elaboration.
 
@@ -39,6 +39,7 @@ declare_syntax_cat judgmentFormation
 scoped syntax ident "(" langDefTypeExpr,* ")" ";" : judgmentDecl
 scoped syntax ident "(" langDefTypeExpr,* ")" "->" "(" langDefTypeExpr,* ")" ";" : judgmentDecl
 scoped syntax ident "(" langDefTypeExpr,* ")" "~>" "(" langDefTypeExpr,* ")" ";" : judgmentDecl
+scoped syntax ident "(" langDefTypeExpr,* ")" "~>*" "(" langDefTypeExpr,* ")" ";" : judgmentDecl
 scoped syntax ident "(" langDefTypeExpr,* ")" "==" "(" langDefTypeExpr,* ")" ";" : judgmentDecl
 scoped syntax ident ":" ident ";" : judgmentFormation
 scoped syntax ident "(" langDefPattern,* ")" : judgmentCall
@@ -174,6 +175,8 @@ private def declarationTerm (item : TSyntax `judgmentDecl) : MacroM Term := do
       pure (j, xs.getElems, ys.getElems, ← `(Observation.ordinary))
     | `(judgmentDecl| $j:ident ($xs:langDefTypeExpr,*) ~> ($ys:langDefTypeExpr,*) ;) =>
       pure (j, xs.getElems, ys.getElems, ← `(Observation.step))
+    | `(judgmentDecl| $j:ident ($xs:langDefTypeExpr,*) ~>* ($ys:langDefTypeExpr,*) ;) =>
+      pure (j, xs.getElems, ys.getElems, ← `(Observation.path))
     | `(judgmentDecl| $j:ident ($xs:langDefTypeExpr,*) == ($ys:langDefTypeExpr,*) ;) =>
       pure (j, xs.getElems, ys.getElems, ← `(Observation.equation))
     | other => Macro.throwErrorAt other "expected a declaration"

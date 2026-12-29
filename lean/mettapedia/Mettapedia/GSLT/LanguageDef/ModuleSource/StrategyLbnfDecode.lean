@@ -144,16 +144,80 @@ def wordDirectives (finish : LocalStrategy.Completion) (entries : List Atom) : E
     | _ => rows := (← wordRow entry) :: rows
   return .words finish rows.reverse fallback
 
+def givenRow (a : Atom) : Except String Given := do
+  match ← node a with
+  | ("NullaryValue",[n]) => return ⟨← sourceName n,[]⟩
+  | ("HeadValue",[n,fields]) =>
+    let args ← (← list fields).mapM fun field => do
+      match ← node field with
+      | ("LocalRequired",[x]) => return some (← token x)
+      | ("Wildcard",[]) => return none
+      | _ => throw "expected a given field or _"
+    return ⟨← sourceName n,args⟩
+  | _ => throw "expected a judgment in Given"
+
+def questionInstruction (a : Atom) : Except String Instruction := do
+  match ← node a with
+  | ("FallbackSimple",[x]) => return .word (← token x)
+  | ("WordVisit",[visit]) =>
+    let ("PlainVisit",[word]) ← node visit | throw "a question strategy requires plain words"
+    return .word (← sourceName word)
+  | ("WordUnits",[x]) =>
+    let some n := (← token x).toNat? | throw "expected a natural number of units"
+    return .units n
+  | _ => throw "expected a plain word or an allowance"
+
+def questionRow (a : Atom) : Except String (Option String × List Instruction) := do
+  match ← node a with
+  | ("LocalWord",[head,items]) => return (some (← sourceName head), ← (← list items).mapM questionInstruction)
+  | ("FallbackWord",[items]) => return (none, ← (← list items).mapM questionInstruction)
+  | _ => throw "expected a question strategy row"
+
+def digit (a : Atom) : Except String DigitForm := do
+  match ← node a with
+  | ("DigitTerm",[x]) => return .term (← sourceName x)
+  | ("DigitHead",[x]) => return .head (← sourceName x)
+  | _ => throw "expected a digit declaration"
+
+def computedArgument (a : Atom) : Except String Operand := do
+  match ← node a with
+  | ("ArgumentFound",[]) => return .found
+  | ("ArgumentKnown",[x]) => return .known (← token x)
+  | ("ArgumentPattern",[name,xs]) =>
+    let fields ← (← list xs).mapM fun x => do
+      let ("PatternVariable",[v]) ← node x | throw "expected a field of an arithmetic pattern"
+      token v
+    return .pattern (← sourceName name) fields
+  | _ => throw "expected an argument of a computed judgment"
+
+def calculation (a : Atom) : Except String Calculation := do
+  let ("ComputedBy",[head,args,by_,op]) ← node a | throw "expected an arithmetic row"
+  unless (← token by_) == "by" do throw "expected by"
+  return ⟨← sourceName head, ← (← list args).mapM computedArgument, ← sourceName op⟩
+
+def questionBlock (name target heads rows : Atom) (numbers : Option Arithmetic) :
+    Except String StrategyBlock := do
+  let plan := QuestionPlan.mk (← (← list heads).mapM givenRow) numbers (← (← list rows).mapM questionRow)
+  return .structural (← sourceName name) (← theoryPath target) [] (.questions plan)
+
 def decodeAttached (a : Atom) : Except String StrategyBlock := do
   match ← node a with
   | ("NormalWords",[keyword,n,for_,target,rows]) =>
     unless (← token keyword) = "Strategy" ∧ (← token for_) = "for" do throw "invalid Strategy header"
     return .structural (← sourceName n) (← theoryPath target) [] (← wordDirectives .normalForm (← list rows))
   | ("ValuedWords",[keyword,n,for_,target,values_,heads,rows]) =>
-    unless (← token keyword) = "Strategy" ∧ (← token for_) = "for" ∧ (← token values_) = "Value" do
+    unless (← token keyword) = "Strategy" ∧ (← token for_) = "for" do
       throw "invalid Strategy header"
+    if (← token values_) = "Given" then return ← questionBlock n target heads rows none
+    unless (← token values_) = "Value" do throw "expected Value or Given"
     return .structural (← sourceName n) (← theoryPath target) (← (← list heads).mapM valueHead)
       (← wordDirectives .declaredValue (← list rows))
+  | ("NumberWords",[keyword,n,for_,target,given_,heads,digits_,digits,arithmetic_,calculations,rows]) =>
+    unless (← token keyword) = "Strategy" ∧ (← token for_) = "for" do throw "invalid Strategy header"
+    unless (← token given_) = "Given" ∧ (← token digits_) = "Digits" ∧ (← token arithmetic_) = "Arithmetic" do
+      throw "expected Given, Digits and Arithmetic"
+    let numbers := Arithmetic.mk (← (← list digits).mapM digit) (← (← list calculations).mapM calculation)
+    questionBlock n target heads rows (some numbers)
   | ("LocalStrategy",[keyword,n,for_,target,values_,heads,kind,rows]) =>
     unless (← token keyword) = "Strategy" ∧ (← token for_) = "for" ∧ (← token values_) = "Value" do
       throw "invalid Strategy header"

@@ -54,7 +54,7 @@ theorem data_sound {i : Nat} (ok : checkData E k flags i = true) (xs : List UInt
   obtain ⟨⟨⟨⟨⟨rfl,allowed⟩,ready⟩,ind⟩,ctor⟩,arr⟩ := ok
   refine ⟨allowed,?_⟩
   have project : J (.proj `ByteArray 0 (expand k xs)) (.proj `ByteArray 0 (expand k xs)) (array k) := by
-    refine TypedDefEq.projDF (ΓT := []) (ΔC := [array k]) (lT := .succ .zero)
+    refine TypedDefEq.projLiteral (ΓT := []) (ΔC := [array k]) (lT := .succ .zero)
       (ls := []) (params := []) (indices := []) (BC := bytes)
       (fieldLvl := .succ .zero) (rTys := [.forallE (array k) bytes])
       (stepDoms := []) (stepBodies := []) (finalBody := bytes) rfl ind ctor rfl rfl
@@ -64,10 +64,10 @@ theorem data_sound {i : Nat} (ok : checkData E k flags i = true) (xs : List UInt
       (ready.applied arr) (field_ok pg)
     simp [Expr.forallTel,array,byte,bytes,Expr.LevelWF,VLevel.WF]
   have only (j : Fin 1) : j = 0 := Fin.ext (by omega)
-  refine TypedDefEq.projBeta (ΓT := []) (ΔC := [array k]) (lT := .succ .zero)
+  refine TypedDefEq.projBeta (ΔC := [array k])
     (ls := []) (BC := bytes) (args := [data xs])
     (aTys := [.forallE (array k) bytes,bytes]) (aDoms := [array k]) (aBodies := [bytes])
-    rfl ind ctor rfl rfl rfl (by decide) rfl rfl rfl rfl rfl rfl ?_ ?_ ?_ project (ready.data xs)
+    rfl ind ctor rfl rfl (by decide) rfl rfl rfl rfl rfl rfl ?_ ?_ ?_ project (ready.data xs)
   · intro j
     rw [only j]
     rfl

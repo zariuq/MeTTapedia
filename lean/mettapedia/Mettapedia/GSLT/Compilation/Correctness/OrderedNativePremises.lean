@@ -1,5 +1,6 @@
 module
 
+public import Mettapedia.GSLT.Compilation.Correctness.NameApartness
 public import Mettapedia.GSLT.Compilation.Correctness.OrderedQueryEvidence
 
 /-!
@@ -34,7 +35,7 @@ def freshness (s : Frame) (bs : Bindings) (test : FreshnessCondition)
     (z : Bindings) : Option Mark := do
   let t ← Guard.subject (some s) bs test.term
   let x ← Guard.nameAt (some s) bs test.varName
-  guard (Guard.independent t x ∧ z = bs)
+  guard (NameApartness.permits t x ∧ z = bs)
   return .fresh s.depth t x z
 
 def base (s : Frame) (bs : Bindings) (z : Bindings) : Premise → Option Mark
@@ -113,7 +114,7 @@ theorem fresh_iff (c : FreshnessCondition) :
   rw [Guard.read_fresh,Guard.fresh]
   cases ht : Guard.subject (some s) bs c.term <;>
     cases hx : Guard.nameAt (some s) bs c.varName <;>
-    simp [freshness,ht,hx,guard]
+    simp [freshness,ht,hx,guard,NameApartness.permits_eq]
   split <;> simp_all
 
 theorem base_empty (h : base v E L s bs z p = some m) : m.step? = none := by

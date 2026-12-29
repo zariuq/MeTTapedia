@@ -1,7 +1,9 @@
 module
 
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.BagCongruence
 public import Mettapedia.GSLT.Compilation.BagRewritesOnTheStep
 public import Mettapedia.GSLT.LanguageDef.BagNormalFormEquivalence
+public import Mettapedia.GSLT.LanguageDef.RestMatching
 
 /-!
 # Bag rewrites of a language definition, read on components
@@ -18,8 +20,12 @@ presentation with the language's own semantics uses.
   `qⱼ` beside an arrangement of the others.
 * **A firing of a bag rewrite, inverted** (`bag_of_match`, `bagRewrite_inverts`): the source is a bag that divides
   into the instances of the `pᵢ` and a remainder, and the target is the instances of the `qⱼ` beside that remainder.
-* **The congruence rule of a bag, inverted** (`parCong_inverts`): the source is a bag, one of its elements takes a
-  step, and the target is the bag with that element replaced.
+* **The same for any forms** (`Takes`, `bag_fires`, `bag_inverts`): the `pᵢ` and `qⱼ` may hold binders, substitutions,
+  collections and repeated unknowns; only the rest must not occur in them. What is taken and what is made then does not
+  depend on the remainder. Rewrites without a rest are `one_fires`, `one_inverts`, `closed_fires`, `closed_inverts`.
+* **The congruence of a bag** (`congruence_fires`, `congruence_inverts`; for the names of the ρ-calculus
+  `parCong_inverts`): the source is a bag, one of its elements takes a step, and the target is the bag with that element
+  replaced.
 * Negative example: a constructor application is no bag, so no bag rewrite fires at it (`no_match_of_apply`).
 -/
 
@@ -199,34 +205,198 @@ theorem bagRewrite_inverts {rule : RewriteRule} (premiseFree : rule.premises = [
   rw [applyBindingsForRule_eq_applyBindings _ _ _ aligned, right, applyBindings_withRest restBound] at result
   exact result.symm
 
-/-- **A firing of the congruence rule of a bag, inverted**: the source is a bag, one of its elements takes a step,
+/-! ### Whatever the forms are -/
+
+/-- **What a rewrite takes and makes in a bag**: its forms match these members, one each, under one assignment of the
+unknowns, and what it makes are the instances of the other forms. -/
+def Takes (takes makes taken made : List Pattern) : Prop :=
+  ∃ bindings, MatchBagRel takes none .hashBag taken bindings ∧
+    made = makes.map (applyBindingsScoped (.collection .hashBag takes none) bindings 0)
+
+/-- The instances of the forms of a rewrite do not depend on its rest. -/
+theorem instances_same {takes makes : List Pattern} {rest : String} {bindings : Bindings}
+    (fresh : ∀ form ∈ makes, rest ∉ form.freeFvarNames) :
+    makes.map (applyBindingsScoped (.collection .hashBag takes (some rest)) bindings 0) =
+      makes.map (applyBindingsScoped (.collection .hashBag takes none) (LanguageDef.RestMatching.without rest bindings) 0) := by
+  refine List.map_congr_left fun form inside => LanguageDef.RestMatching.instance_same form 0 fun name found => ?_
+  have different : name ≠ rest := fun same => fresh form inside (same ▸ found)
+  exact ⟨(LanguageDef.RestMatching.find_without different bindings).symm, LanguageDef.RestMatching.captureDepth_rest different .hashBag takes⟩
+
+/-- **A rewrite of a bag fires where its forms match some members**; the others stay, in some order. -/
+theorem bag_fires {rule : RewriteRule} (listed : rule ∈ language.rewrites) (free : rule.premises = [])
+    {takes makes : List Pattern} {rest : String} (left : rule.left = .collection .hashBag takes (some rest))
+    (right : rule.right = .collection .hashBag makes (some rest))
+    (fresh : ∀ form ∈ takes ++ makes, rest ∉ form.freeFvarNames) {taken made others members : List Pattern}
+    (fits : Takes takes makes taken made) (parts : (taken ++ others).Perm members) :
+    ∃ still : List Pattern, still.Perm others ∧ Step base language (bag members) (bag (made ++ still)) := by
+  obtain ⟨bindings, matched, rfl⟩ := fits
+  obtain ⟨still, whole, order, found, plain, _, bound⟩ :=
+    LanguageDef.RestMatching.bag_join (fun form inside => fresh form (List.mem_append_left _ inside)) matched parts
+  refine ⟨still, order, 1, .rule (initialBindings := whole) (finalBindings := whole) listed ?_ ?_ ?_⟩
+  · rw [matchPatternForRule_eq_syntactic, left]
+    exact matchPattern_iff_matchRel.mpr (.collection (by decide) found)
+  · rw [free]; exact .nil _
+  · rw [applyBindingsForRule_eq_syntactic, applyRuleBindings, left, right]
+    simp only [applyBindingsScoped, applyBindingsScopedList_eq_map, LanguageDef.RestMatching.restSplice_top bound]
+    rw [instances_same fun form inside => fresh form (List.mem_append_right _ inside), plain]
+
+/-- **A firing of a rewrite of a bag, inverted**: its forms match some members, and the others stay. -/
+theorem bag_inverts {rule : RewriteRule} (free : rule.premises = []) {takes makes : List Pattern} {rest : String}
+    (left : rule.left = .collection .hashBag takes (some rest))
+    (right : rule.right = .collection .hashBag makes (some rest))
+    (fresh : ∀ form ∈ takes ++ makes, rest ∉ form.freeFvarNames) {fuel : ℕ} {source target : Pattern}
+    {initial final : Bindings} (matched : initial ∈ matchPatternForRule language rule source)
+    (premises : PremisesAt base language fuel initial rule.premises final)
+    (result : applyBindingsForRule language rule final = target) :
+    ∃ members tail taken made others, source = .collection .hashBag members tail ∧
+      (taken ++ others).Perm members ∧ Takes takes makes taken made ∧ target = bag (made ++ others) := by
+  rw [free] at premises
+  cases premises
+  rw [matchPatternForRule_eq_syntactic, left] at matched
+  cases matchPattern_sound matched with
+  | collection _ found =>
+    obtain ⟨taken, others, parts, part, bound⟩ :=
+      LanguageDef.RestMatching.bag_split (fun form inside => fresh form (List.mem_append_left _ inside)) found
+    refine ⟨_, _, taken, _, others, rfl, parts, ⟨_, part, rfl⟩, ?_⟩
+    rw [← result, applyBindingsForRule_eq_syntactic, applyRuleBindings, left, right]
+    simp only [applyBindingsScoped, applyBindingsScopedList_eq_map, LanguageDef.RestMatching.restSplice_top bound]
+    rw [instances_same fun form inside => fresh form (List.mem_append_right _ inside)]
+
+/-- A rewrite of one term, read as one that takes one member and makes one. -/
+theorem one_inverts {rule : RewriteRule} (free : rule.premises = []) {fuel : ℕ} {source target : Pattern}
+    {initial final : Bindings} (matched : initial ∈ matchPatternForRule language rule source)
+    (premises : PremisesAt base language fuel initial rule.premises final)
+    (result : applyBindingsForRule language rule final = target) :
+    Takes [rule.left] [rule.right] [source] [target] := by
+  rw [free] at premises
+  cases premises
+  rw [matchPatternForRule_eq_syntactic] at matched
+  refine ⟨initial, .cons 0 (by simp) (matchPattern_sound matched) .nilNoRest rfl, ?_⟩
+  rw [← result, applyBindingsForRule_eq_syntactic, applyRuleBindings, List.map_singleton]
+  exact congrArg (fun term => [term]) (LanguageDef.RestMatching.instance_same rule.right 0 fun name _ =>
+    ⟨rfl, (LanguageDef.RestMatching.captureDepth_one name .hashBag rule.left).symm⟩)
+
+/-- A rewrite of one term fires where its form matches. -/
+theorem one_fires {rule : RewriteRule} (listed : rule ∈ language.rewrites) (free : rule.premises = [])
+    {taken made : List Pattern} (fits : Takes [rule.left] [rule.right] taken made) :
+    ∃ source target, taken = [source] ∧ made = [target] ∧ Step base language source target := by
+  obtain ⟨bindings, matched, rfl⟩ := fits
+  cases matched with
+  | @cons _ _ found _ _ _ _ _ index bound here later merged =>
+    generalize remain : taken.eraseIdx index = others at later
+    cases later
+    have only : taken = [taken[index]] := by
+      have parts := List.getElem_cons_eraseIdx_perm bound
+      rw [remain] at parts
+      exact List.perm_singleton.mp parts.symm
+    obtain rfl : found = bindings := by simpa [LanguageDef.RestMatching.merge_nil] using merged
+    refine ⟨taken[index], _, only, rfl, 1, .rule (initialBindings := found) (finalBindings := found) listed ?_
+      (by rw [free]; exact .nil _) ?_⟩
+    · rw [matchPatternForRule_eq_syntactic]
+      exact matchPattern_iff_matchRel.mpr here
+    · rw [applyBindingsForRule_eq_syntactic, applyRuleBindings]
+      exact LanguageDef.RestMatching.instance_same rule.right 0 fun name _ =>
+        ⟨rfl, (LanguageDef.RestMatching.captureDepth_one name .hashBag rule.left).symm⟩
+
+/-- A rewrite of a whole bag takes all its members. -/
+theorem closed_inverts {rule : RewriteRule} (free : rule.premises = []) {takes : List Pattern}
+    (left : rule.left = .collection .hashBag takes none) {fuel : ℕ} {source target : Pattern} {initial final : Bindings}
+    (matched : initial ∈ matchPatternForRule language rule source)
+    (premises : PremisesAt base language fuel initial rule.premises final)
+    (result : applyBindingsForRule language rule final = target) :
+    ∃ members tail, source = .collection .hashBag members tail ∧ Takes takes [rule.right] members [target] := by
+  rw [free] at premises
+  cases premises
+  rw [matchPatternForRule_eq_syntactic, left] at matched
+  cases matchPattern_sound matched with
+  | collection _ found =>
+    refine ⟨_, _, rfl, _, found, ?_⟩
+    rw [← result, applyBindingsForRule_eq_syntactic, applyRuleBindings, left, List.map_singleton]
+
+/-- A rewrite of a whole bag fires where its forms match all members. -/
+theorem closed_fires {rule : RewriteRule} (listed : rule ∈ language.rewrites) (free : rule.premises = [])
+    {takes : List Pattern} (left : rule.left = .collection .hashBag takes none) {taken made : List Pattern}
+    (fits : Takes takes [rule.right] taken made) :
+    ∃ target, made = [target] ∧ Step base language (bag taken) target := by
+  obtain ⟨bindings, matched, rfl⟩ := fits
+  refine ⟨_, rfl, 1, .rule listed (initialBindings := bindings) ?_ (by rw [free]; exact .nil _) ?_⟩
+  · rw [matchPatternForRule_eq_syntactic, left]
+    exact matchPattern_iff_matchRel.mpr (.collection (by decide) matched)
+  · rw [applyBindingsForRule_eq_syntactic, applyRuleBindings, left]
+
+/-! ### The congruence -/
+
+/-- **A firing of the congruence of a bag, inverted**: the source is a bag, one of its elements takes a step,
 and the target is the bag with that element replaced. -/
+theorem congruence_inverts {rule : RewriteRule} (congruence : Congruence rule) {fuel : ℕ} {source target : Pattern}
+    {initial final : Bindings} (matched : initial ∈ matchPatternForRule language rule source)
+    (premises : PremisesAt base language fuel initial rule.premises final)
+    (result : applyBindingsForRule language rule final = target) :
+    ∃ members tail remainder element candidate, source = .collection .hashBag members tail ∧
+      (element :: remainder).Perm members ∧ StepAt base language fuel element candidate ∧
+        target = bag (candidate :: remainder) := by
+  obtain ⟨first, second, rest, different, apart, new, conditions, left, right⟩ := congruence.names
+  have aligned : ruleDepthAligned rule = true := by
+    simp [ruleDepthAligned, left, right, depthAligned, depthAlignedList, captureDepth, captureDepthList, different,
+      apart, new.symm]
+  rw [matchPatternForRule_eq_syntactic, left] at matched
+  rw [conditions] at premises
+  obtain ⟨members, tail, remainder, rfl, holds⟩ := bag_of_match (by simp [isMatchCorrectAux]) matched
+  cases premises with
+  | cons one others =>
+      cases others
+      cases one with
+      | congruence stepped premiseMatched merged =>
+          obtain ⟨perm, -⟩ := holds initial (extends_refl _)
+          obtain ⟨-, restBound⟩ := holds _ (extends_left merged)
+          have candidateBound := matchRel_correct_of_extends (matchPattern_sound premiseMatched) rfl
+            (extends_right merged)
+          refine ⟨members, tail, remainder, _, _, rfl, perm, stepped, ?_⟩
+          rw [applyBindingsForRule_eq_applyBindings _ _ _ aligned, right, applyBindings_withRest restBound] at result
+          rw [← result, List.map_singleton, candidateBound]
+          rfl
+
+/-- **The congruence of a bag fires** at every element that takes a step. -/
+theorem congruence_fires {rule : RewriteRule} (listed : rule ∈ language.rewrites) (congruence : Congruence rule)
+    {element candidate : Pattern} (step : Step base language element candidate) (others : List Pattern) :
+    Step base language (bag (element :: others)) (bag (candidate :: others)) := by
+  obtain ⟨first, second, rest, different, apart, new, conditions, left, right⟩ := congruence.names
+  obtain ⟨fuel, step⟩ := step
+  have one : (first == rest) = false := by simpa using apart
+  have two : (rest == second) = false := by simpa using new.symm
+  have three : (first == second) = false := by simpa using different
+  have four : (second == rest) = false := by simpa using new
+  have start : applyBindings [(rest, bag others), (first, element)] (.fvar first) = element := by
+    simp [applyBindings, apart.symm]
+  refine ⟨fuel + 1, .rule (initialBindings := [(rest, bag others), (first, element)])
+    (finalBindings := [(second, candidate), (rest, bag others), (first, element)]) listed ?_ ?_ ?_⟩
+  · rw [matchPatternForRule_eq_syntactic, left]
+    refine matchPattern_iff_matchRel.mpr (.collection (by decide) (.cons 0 (by simp) .fvar .nilRest ?_))
+    simp [mergeBindings, one]
+  · rw [conditions]
+    refine .cons (.congruence (premiseBindings := [(second, candidate)]) (by rw [start]; exact step) ?_ ?_) (.nil _)
+    · exact matchPattern_iff_matchRel.mpr .fvar
+    · simp [mergeBindings, two, three]
+  · rw [applyBindingsForRule_eq_syntactic, applyRuleBindings, right]
+    have bound : List.find? (fun entry : String × Pattern => entry.1 == rest)
+        [(second, candidate), (rest, bag others), (first, element)] = some (rest, bag others) := by simp [four]
+    simp only [applyBindingsScoped, applyBindingsScopedList_eq_map, List.map_singleton,
+      LanguageDef.RestMatching.restSplice_top bound]
+    cases captureDepth second 0 rule.left <;> simp [Mettapedia.OSLF.MeTTaIL.Substitution.liftBVars_zero]
+
+/-- The congruence with the names it has in the ρ-calculus. -/
+theorem congruence_rho : Congruence rhoParCongRewrite :=
+  ⟨⟨"S", "T", "rest", by decide, by decide, by decide, rfl, rfl, rfl⟩⟩
+
+/-- **A firing of the congruence rule of the ρ-calculus, inverted.** -/
 theorem parCong_inverts {fuel : ℕ} {source target : Pattern} {initial final : Bindings}
     (matched : initial ∈ matchPatternForRule language rhoParCongRewrite source)
     (premises : PremisesAt base language fuel initial rhoParCongRewrite.premises final)
     (result : applyBindingsForRule language rhoParCongRewrite final = target) :
     ∃ members tail remainder element candidate, source = .collection .hashBag members tail ∧
       (element :: remainder).Perm members ∧ StepAt base language fuel element candidate ∧
-        target = bag (candidate :: remainder) := by
-  rw [matchPatternForRule_eq_syntactic] at matched
-  obtain ⟨members, tail, remainder, rfl, holds⟩ :=
-    bag_of_match (takes := [.fvar "S"]) (rest := "rest") (by decide) matched
-  have premises' : PremisesAt base language fuel initial [.congruence (.fvar "S") (.fvar "T")] final := premises
-  cases premises' with
-  | cons first others =>
-      cases others
-      cases first with
-      | congruence stepped premiseMatched merged =>
-          obtain ⟨perm, -⟩ := holds initial (extends_refl _)
-          obtain ⟨-, restBound⟩ := holds _ (extends_left merged)
-          have candidateBound := matchRel_correct_of_extends (matchPattern_sound premiseMatched) (by decide)
-            (extends_right merged)
-          refine ⟨members, tail, remainder, _, _, rfl, perm, stepped, ?_⟩
-          rw [applyBindingsForRule_eq_applyBindings _ _ _ (by decide)] at result
-          have shape : rhoParCongRewrite.right = .collection .hashBag [.fvar "T"] (some "rest") := rfl
-          rw [shape, applyBindings_withRest restBound] at result
-          rw [← result, List.map_singleton, candidateBound]
-          rfl
+        target = bag (candidate :: remainder) :=
+  congruence_inverts congruence_rho matched premises result
 
 /-- **Control**: no bag pattern matches a constructor application. -/
 theorem no_match_of_apply {takes : List Pattern} {rest : Option String} {label : String} {arguments : List Pattern}

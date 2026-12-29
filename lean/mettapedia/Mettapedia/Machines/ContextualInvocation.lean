@@ -526,9 +526,9 @@ theorem prefix_partition (charge : Goal Scope Continuation → Nat)
   | nil => rfl
   | cons first rest ih =>
       by_cases enough : charge first ≤ fuel
-      · simpa only [chargePrefix, if_pos enough, List.cons_append, List.cons.injEq, true_and]
+      · simpa only [chargePrefix, ite_eq_left enough, List.cons_append, List.cons.injEq, true_and]
           using ih (fuel - charge first)
-      · simp only [chargePrefix, if_neg enough, List.nil_append]
+      · simp only [chargePrefix, ite_eq_right enough, List.nil_append]
 
 theorem prefix_conserves (charge : Goal Scope Continuation → Nat)
     (fuel : Nat) (goals : List (Goal Scope Continuation)) :
@@ -537,10 +537,10 @@ theorem prefix_conserves (charge : Goal Scope Continuation → Nat)
   | nil => simp only [chargePrefix, List.map_nil, List.sum_nil, Nat.zero_add]
   | cons first rest ih =>
       by_cases enough : charge first ≤ fuel
-      · simp only [chargePrefix, if_pos enough, List.map_cons, List.sum_cons]
+      · simp only [chargePrefix, ite_eq_left enough, List.map_cons, List.sum_cons]
         have remainder := ih (fuel - charge first)
         omega
-      · simp only [chargePrefix, if_neg enough, List.map_nil, List.sum_nil, Nat.zero_add]
+      · simp only [chargePrefix, ite_eq_right enough, List.map_nil, List.sum_nil, Nat.zero_add]
 
 theorem budgeted_lowering (charge : Goal Scope Continuation → Nat)
     (strict : Bool) (operands : List (Operand Scope)) (continuation : Continuation)

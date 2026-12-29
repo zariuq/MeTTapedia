@@ -136,16 +136,18 @@ noncomputable def formulaSem (cfg : GFSemantics) (W : State)
     atom checker, then the Prop-level formula semantics holds.
     This is the master bridge from executable checker to denotational semantics. -/
 theorem checkerSoundness (cfg : GFSemantics)
+    (aligned : Mettapedia.OSLF.MeTTaIL.ReferenceStep.ReferenceProfile cfg.lang)
     {I_check : AtomCheck} {I_sem : EquationAtomSem cfg.lang}
     (h_atoms : ∀ a p, I_check a p = true → (I_sem a).1 p)
     {fuel : Nat} {p : Pattern} {φ : OSLFFormula}
     (h : checkLangUsing .empty cfg.lang I_check fuel p φ = .sat) :
     langFormulaSem cfg.lang I_sem φ p :=
-  checkLangUsing_sat_sound h_atoms h
+  checkLangUsing_sat_sound aligned h_atoms h
 
 /-- BinaryEvidence bound contract: for imp-free formulas, checker .sat implies
     τ ≤ semE. No totality or finite-branching assumptions needed. -/
 theorem evidenceBound (cfg : GFSemantics)
+    (aligned : Mettapedia.OSLF.MeTTaIL.ReferenceStep.ReferenceProfile cfg.lang)
     {W : State} {τ : BinaryEvidence}
     {I_check : AtomCheck}
     (h_atoms : ∀ a p, I_check a p = true →
@@ -156,7 +158,7 @@ theorem evidenceBound (cfg : GFSemantics)
     τ ≤ cfg.formulaSemE W φ p := by
   apply threshold_reverse_impFree_env
     (fun atom term => (cfg.evidenceAtomSem W atom).1 term) τ _ _ _ φ hImpFree hMuFree p
-  have semanticSat := cfg.checkerSoundness h_atoms hSat
+  have semanticSat := cfg.checkerSoundness aligned h_atoms hSat
   exact (langSemUsing_eq_sem_of_modalOnly .empty cfg.lang
     (Mettapedia.OSLF.Framework.EvidenceSemantics.thresholdEquationAtomSem
       cfg.lang (cfg.evidenceAtomSem W) τ) φ hMuFree) ▸ semanticSat
@@ -278,7 +280,7 @@ theorem oslf_sat_implies_wm_semantics
     {fuel : Nat} {p : Pattern} {φ : OSLFFormula}
     (h : checkLangUsing .empty gfLegacySemanticLanguageDef I_check fuel p φ = .sat) :
     gfWMFormulaSem W threshold φ p := by
-  exact checkLangUsing_sat_sound
+  exact checkLangUsing_sat_sound gfLegacy_rulesAligned
     (I_sem := gfEquationAtomSemFromWM W threshold) h_atoms h
 
 /-! ## 4. BinaryEvidence Revision Preserves Denotation
@@ -535,7 +537,7 @@ theorem langReduces_identityWrapper
       Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.reflectiveRuleForRule?,
       matchPattern, matchArgs, BEq.beq, List.length, mergeBindings,
       List.filterMap]
-  · simp [Mettapedia.OSLF.MeTTaIL.Match.applyRuleBindings, Mettapedia.OSLF.MeTTaIL.Match.binderFree, Mettapedia.OSLF.MeTTaIL.Match.binderFreeList, hright,
+  · simp [Mettapedia.OSLF.MeTTaIL.Match.applyRuleBindings, hright,
       Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.applyBindingsForRule,
       Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.applyBindingsForRuleUsing,
       Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.substitutionPresentationForRule?,
@@ -614,7 +616,7 @@ theorem langReduces_activePassive (np₁ np₂ v : Pattern) :
       Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.reflectiveRuleForRule?,
       matchPattern, matchArgs, BEq.beq, List.length, mergeBindings,
       List.filterMap, List.find?]
-  · simp [Mettapedia.OSLF.MeTTaIL.Match.applyRuleBindings, Mettapedia.OSLF.MeTTaIL.Match.binderFree, Mettapedia.OSLF.MeTTaIL.Match.binderFreeList, activePassiveRewrite,
+  · simp [Mettapedia.OSLF.MeTTaIL.Match.applyRuleBindings, activePassiveRewrite,
       Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.applyBindingsForRule,
       Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.applyBindingsForRuleUsing,
       Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.substitutionPresentationForRule?,
@@ -752,7 +754,7 @@ theorem checker_sat_implies_evidence_bound
   exact (langSemUsing_eq_sem_of_modalOnly .empty gfLegacySemanticLanguageDef
     (Mettapedia.OSLF.Framework.EvidenceSemantics.thresholdEquationAtomSem
       gfLegacySemanticLanguageDef I τ) φ hMuFree) ▸
-    checkLangUsing_sat_sound
+    checkLangUsing_sat_sound gfLegacy_rulesAligned
       (I_sem := Mettapedia.OSLF.Framework.EvidenceSemantics.thresholdEquationAtomSem
         gfLegacySemanticLanguageDef I τ) h_atoms hSat
 
@@ -824,7 +826,7 @@ theorem langReduces_pastTense (cl : Pattern) :
       Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.reflectiveRuleForRule?,
       matchPattern, matchArgs, BEq.beq, List.length, mergeBindings,
       List.filterMap, List.find?]
-  · simp [Mettapedia.OSLF.MeTTaIL.Match.applyRuleBindings, Mettapedia.OSLF.MeTTaIL.Match.binderFree, Mettapedia.OSLF.MeTTaIL.Match.binderFreeList, pastTenseRewrite,
+  · simp [Mettapedia.OSLF.MeTTaIL.Match.applyRuleBindings, pastTenseRewrite,
       Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.applyBindingsForRule,
       Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.applyBindingsForRuleUsing,
       Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.substitutionPresentationForRule?,
@@ -853,7 +855,7 @@ theorem langReduces_presentTense (cl : Pattern) :
       Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.reflectiveRuleForRule?,
       matchPattern, matchArgs, BEq.beq, List.length, mergeBindings,
       List.filterMap, List.find?]
-  · simp [Mettapedia.OSLF.MeTTaIL.Match.applyRuleBindings, Mettapedia.OSLF.MeTTaIL.Match.binderFree, Mettapedia.OSLF.MeTTaIL.Match.binderFreeList, presentTenseRewrite,
+  · simp [Mettapedia.OSLF.MeTTaIL.Match.applyRuleBindings, presentTenseRewrite,
       Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.applyBindingsForRule,
       Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.applyBindingsForRuleUsing,
       Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.substitutionPresentationForRule?,
@@ -882,7 +884,7 @@ theorem langReduces_futureTense (cl : Pattern) :
       Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.reflectiveRuleForRule?,
       matchPattern, matchArgs, BEq.beq, List.length, mergeBindings,
       List.filterMap, List.find?]
-  · simp [Mettapedia.OSLF.MeTTaIL.Match.applyRuleBindings, Mettapedia.OSLF.MeTTaIL.Match.binderFree, Mettapedia.OSLF.MeTTaIL.Match.binderFreeList, futureTenseRewrite,
+  · simp [Mettapedia.OSLF.MeTTaIL.Match.applyRuleBindings, futureTenseRewrite,
       Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.applyBindingsForRule,
       Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.applyBindingsForRuleUsing,
       Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.substitutionPresentationForRule?,
@@ -1254,7 +1256,7 @@ theorem negation_preserves_definite_presup
       assertFormula hModalOnly) cn_pat
   unfold presupGatedSemE gfWMFormulaSemE langSemE langSemEUsing
     langSemanticReduces
-  simp only [semE_imp, semE_bot, semE_atom, semEEnv_imp, semEEnv_bot, semEEnv_atom, key]
+  simp only [semE_imp, semE_bot, semE_atom, semEEnv_atom, key]
 
 /-- **Conditional filtering**: In "If P then the CN is VP", the presupposition
     `∃ CN` is filtered through P.  The evidence version: the conditional

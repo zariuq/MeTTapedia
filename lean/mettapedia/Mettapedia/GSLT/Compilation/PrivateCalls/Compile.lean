@@ -545,7 +545,7 @@ private def compilePaper (p : EvaluationLocalWords.Strategies) (mode : String)
   let rootsPrelude := if deriveAbsence then [step, "(mode closed-miss (in $subject))",
       "(infer completed-root-miss (absent (guest-step $subject)) --- (closed-miss $subject))"]
     else ["(host-rel closed-miss 1)", step]
-  let prelude := ["(store set)"] ++ rootsPrelude ++
+  let prelude := ["(space set)"] ++ rootsPrelude ++
     (if groups.toList.any (fun (_,arms) => arms.length > 1) then
       ["(mode guest-arm (in $declaration $subject) (out $changed $proof))"] else []) ++
     (if direct then ["(mode guest-direct (in $subject) (out $changed $proof))"] else []) ++
@@ -659,7 +659,7 @@ are interpreted by the atoms of the current read space. -/
   let interface := ["(mode evaluate (in $fuel $sort $subject) (out $value $history $left $status))",
     rule "evaluate-entry" [form "strategy-run" [modeSymbol main,"$fuel","$sort","$subject","$value","$history","$left","$status"]]
       "(evaluate $fuel $sort $subject $value $history $left $status)"]
-  let prelude := ["(store set)", "(native-binder lam)",
+  let prelude := ["(space set)", "(native-binder lam)",
     "(signature (carrier args PcVector) (carrier set set))",
     "(host-rel set-of (in $set) (out $canonical))", "(host-rel union-of (in $left $right) (out $union))",
     "(mode guest-step (in $subject) (out $changed $proof))"]

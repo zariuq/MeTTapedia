@@ -35,8 +35,8 @@ theorem DeclaredIn.mono {S : StructureDecl} {E E' : Env} (declared : S.DeclaredI
     ⟨nested, all, reflexive, isUnsafe, grown.lookup found⟩
   ctor := let ⟨isUnsafe, found⟩ := declared.ctor
     ⟨isUnsafe, grown.lookup found⟩
-  signature_length := declared.signature_length
   telescope_length := declared.telescope_length
+  type_closed := declared.type_closed
   closed := declared.closed
 
 /-- **The structure that a block declares** with its type former `t` at position `d`, whose only constructor is `c`. -/
@@ -54,6 +54,7 @@ def ofBlock (decl : InductDecl) (d : ℕ) (t : InductiveType) (c : Constructor) 
   telescope := c.params ++ c.fields.map (·.dom)
   result := (Expr.const (decl.typeName d) (VLevel.params decl.uvars)).appN
     (bvarsFrom c.fields.length decl.nparams ++ c.ret)
+  declared := t.type
 
 variable {decl : InductDecl} {isUnsafe : Bool} {E : Env} {eqs : Equation → Prop} {d : ℕ} {t : InductiveType}
   {c : Constructor} {J J' : Block.Judgment} {inEnv : InductDecl → Prop}
@@ -74,8 +75,7 @@ theorem params_length (checked : Block.WF J inEnv J' decl) (own : d < decl.norig
 theorem declaredIn_block (checked : Block.WF J inEnv J' decl)
     (distinct : ((Block.blockInfos decl isUnsafe).map ConstInfo.name).Nodup)
     (closed : EnvClosed ((Block.blockInfos decl isUnsafe).foldl Env.extend E) eqs)
-    (found : decl.types[d]? = some t) (own : d < decl.norig) (only : t.ctors = [c])
-    (former : t.type = forallTel (decl.params ++ t.indices) (.sort t.level)) :
+    (found : decl.types[d]? = some t) (own : d < decl.norig) (only : t.ctors = [c]) :
     (ofBlock decl d t c).DeclaredIn ((Block.blockInfos decl isUnsafe).foldl Env.extend E) := by
   have here : (d, c) ∈ decl.ctors := List.mem_flatMap.mpr
     ⟨(t, d), List.mem_zipIdx_iff_getElem?.mpr found, List.mem_map.mpr ⟨c, only ▸ .head _, rfl⟩⟩
@@ -89,15 +89,21 @@ theorem declaredIn_block (checked : Block.WF J inEnv J' decl)
   have type' := Env.lookup_foldl_extend_of_mem (E := E) distinct type
   have ctor' := Env.lookup_foldl_extend_of_mem (E := E) distinct ctor
   have closed' := closed.type_closed ctor'
+  have typeClosed := closed.type_closed type'
   have name : decl.typeName d = t.name := by rw [InductDecl.typeName, found]; rfl
-  rw [Block.typeInfo, former, only] at type'
+  rw [Block.typeInfo, only] at type'
   rw [Block.ctorInfo, ctorIdx_only found only, name] at ctor'
   exact
     { type := ⟨_, _, _, _, type'⟩
       ctor := ⟨_, ctor'⟩
-      signature_length := List.length_append
       telescope_length := by
         rw [ofBlock, List.length_append, List.length_map, params_length checked own here]
+      type_closed := typeClosed
       closed := closed' }
+
+/-- Its declared type stands for the parameters, the indices and the level of the block, if it is written so. -/
+theorem stands_block (written : t.type = forallTel (decl.params ++ t.indices) (.sort t.level)) :
+    (ofBlock decl d t c).Stands :=
+  stands_of_written _ written List.length_append
 
 end Mettapedia.Logic.TierZero.Adequacy.LeanExtendedLogicSource.StructureDecl

@@ -3,6 +3,14 @@ module
 public import Mettapedia.GSLT.Compilation.Correctness.OrderedSplitHistory
 public import Mettapedia.GSLT.Compilation.Correctness.OrderedBatchUniform
 public import Mettapedia.GSLT.Compilation.Correctness.OrderedOpenSchedules
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.LbnfDecode
+import all Init.Data.String.Basic
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.List.Basic
+import all Init.Data.Repr
 
 /-!
 # The installed declarations of the open job

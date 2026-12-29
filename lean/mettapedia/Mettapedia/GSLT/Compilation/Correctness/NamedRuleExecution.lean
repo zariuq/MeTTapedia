@@ -2,7 +2,7 @@ module
 
 public import Mettapedia.GSLT.Compilation.Correctness.ScopedBinderSteps
 public import Mettapedia.GSLT.LanguageDef.NamedPresentation
-public import Mettapedia.GSLT.Compilation.Correctness.ScopedContexts
+public import Mettapedia.GSLT.Compilation.Correctness.ResidualQueryIssue
 
 /-!
 # The proof fibre of a resolved rule and of its core
@@ -38,7 +38,7 @@ theorem declaration (r : RewriteRule) : rule r.eraseBinderMetadata = rule r := b
     Pattern.eraseBinderMetadata_idempotent]
 
 theorem declarations (p : NamedPresentation) :
-    p.language.rewrites.map rule = p.toCore.language.rewrites.map rule := by
+    p.language.rewrites.map rule = p.nameless.rewrites.map rule := by
   change _ = (p.language.rewrites.map RewriteRule.eraseBinderMetadata).map rule
   simp only [List.map_map,Function.comp_def,declaration]
 
@@ -78,25 +78,38 @@ theorem compiled {env : RelationEnv} (service : Independent env)
     (p : NamedPresentation) (select : Nat → Bool) (s : Pattern) :
     observations (fun w t => StepValid env p.language s w t) =
       observations (ScopedContexts.fires .presentation select
-        (ScopedContexts.compile env p.toCore.language) s.eraseBinderMetadata) := by
+        (p.compile env) s.eraseBinderMetadata) := by
   have same : s.AlphaEquiv s.eraseBinderMetadata :=
     (Pattern.eraseBinderMetadata_idempotent s).symm
-  rw [observations_eq service (declarations p) same]
+  rw [observations_eq service (declarations p) same, NamedPresentation.compile_eq,
+    ResidualQueries.Scoped.fires_eq]
   apply congrArg observations
   funext w t
-  exact propext (ScopedContexts.fires_iff env p.toCore.language .presentation select _ w t).symm
+  exact propext (ScopedContexts.fires_iff env p.nameless .presentation select _ w t).symm
 
 /-- A consistency check available to a receiver of a concrete proof. The
 alternative witness is existential because its labels may differ. -/
 theorem replay {env : RelationEnv} (service : Independent env)
     (p : NamedPresentation) {s t : Pattern} {w : Witness}
     (valid : StepValid env p.language s w t) :
-    ∃ w' t', checkStep env p.toCore.language s.eraseBinderMetadata w' = some t' ∧
+    ∃ w' t', checkStep env p.nameless s.eraseBinderMetadata w' = some t' ∧
       witness w = witness w' ∧ t.AlphaEquiv t' := by
   obtain ⟨w',t',yes,hw,ht⟩ := literal service (declarations p)
     (u := s.eraseBinderMetadata) (Pattern.eraseBinderMetadata_idempotent s).symm valid
   exact ⟨_,_,(ReferenceStep.checkStep_eq_some_iff _ _ _).mpr yes,hw,ht⟩
 
+theorem discover {env : RelationEnv} (service : Independent env)
+    (p : NamedPresentation) (hints : List Pattern) {s t : Pattern} {w : Witness}
+    (valid : StepValid env p.language s w t) :
+    ∃ w' t' depth, ScopedPremiseCorrespondence.answer (w',t') ∈
+        p.toCore.search env hints depth s.eraseBinderMetadata ∧
+      witness w = witness w' ∧ t.AlphaEquiv t' := by
+  obtain ⟨w',t',checked,hw,ht⟩ := replay service p valid
+  rw [← p.nameless_exact] at checked
+  obtain ⟨depth,seen⟩ := (p.toCore.discover_iff_checked env hints _ _ _).mpr checked
+  exact ⟨w',t',depth,seen,hw,ht⟩
+
+#print axioms discover
 #print axioms compiled
 #print axioms replay
 

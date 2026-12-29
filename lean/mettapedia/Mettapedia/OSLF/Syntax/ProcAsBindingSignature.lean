@@ -6,24 +6,11 @@ public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SubstitutionCaptur
 /-!
 # The executable reflective model, presented as a binding signature
 
-The model carries names explicitly, and its substitution therefore captures.
-This module presents the fragment it covers as a binding signature -- three
-sorts, eight term formers, and binding declared in the receiver's continuation
-rather than managed by hand -- and translates into it.
-
-The translation is what makes the repair checkable rather than asserted.  Two
-receivers differing only in the name they bind translate to the *same* term,
-because a bound occurrence has become a position and there is no name left for
-a binder to capture.  Their images under the model's substitution do not, and
-the way they differ is exactly capture: the free variable the substitution
-introduced is still used in one and has been caught by the receiver's binder in
-the other.
-
-So the model's substitution takes equal inputs to unequal outputs on the
-translated calculus, which is what it means for it not to be a function there.
-
-What this module is not: the migration.  The tree still runs on the named
-model; moving it is what retires the defect rather than measuring it.
+The receiver binding in the named model translates to an intrinsically
+scoped continuation. Open substitution must put a free occurrence under that
+continuation without letting the new binder capture it. The comparison below
+tests the repaired operation against both the binding-signature translation
+and the shadowing-only replacement used without its freshness condition.
 -/
 
 @[expose] public section
@@ -45,31 +32,56 @@ inductive PSrt where
   | pr
   deriving DecidableEq, Repr
 
-/-- Its term formers.  `recv1` is the only one that binds: a receiver opens its
-continuation under the datum it receives, which is what the model's pattern
-variable is. -/
+/-- Keep the named model's six input forms distinct, including the
+two fixed-width forms selected by its one-step evaluator. -/
+inductive InputKind where
+  | recv | contract | join | pjoin | join2 | pjoin2
+  deriving DecidableEq, Repr
+
+/-- In the translated patterns a binding position carries the number
+of its first occurrence in this group. A repeated position therefore
+retains the equality constraint of the source pattern. -/
+structure Tests (channels binders : Nat) where
+  patterns : List Pat
+  count : patterns.length = channels
+  width : (patterns.flatMap patVars).length = binders
+
+def Tests.single : Tests 1 1 := ⟨[.bind 0], rfl, by simp [patVars]⟩
+
+/-- The binders of a join open simultaneously in its continuation.
+All the channels are read outside the new scope. -/
 inductive POp : PSrt → Type where
   | nil : POp .pr
-  | par2 : POp .pr
+  | parallel (n : Nat) : POp .pr
   | send : POp .pr
-  | recv1 : POp .pr
+  | listen (kind : InputKind) {n m : Nat} (tests : Tests n m) : POp .pr
+  | quote : POp .pr
+  | drop : POp .pr
+  | fresh : POp .pr
   | freeN (s : String) : POp .nm
+  | freshN (i : Nat) : POp .nm
   | nameOf : POp .nm
   | atomD (s : String) : POp .dat
+  | tuple (n : Nat) : POp .dat
   | nameD : POp .dat
 
-/-- The signature.  Binding is declared here, in `recv1`'s continuation. -/
+/-- Each pattern variable and each fresh scope binds one datum.
+Reading one as a channel additionally requires a name. -/
 abbrev psig : Signature where
   Srt := PSrt
   Op := POp
   arity := fun {_} o => match o with
     | .nil => []
-    | .par2 => [([], PSrt.pr), ([], PSrt.pr)]
+    | .parallel n => List.replicate n ([], PSrt.pr)
     | .send => [([], PSrt.nm), ([], PSrt.dat)]
-    | .recv1 => [([], PSrt.nm), ([PSrt.dat], PSrt.pr)]
-    | .freeN _ => []
+    | @POp.listen _ n m _ =>
+        List.replicate n ([],PSrt.nm) ++ [(List.replicate m PSrt.dat,PSrt.pr)]
+    | .quote | .drop => [([], PSrt.pr)]
+    | .fresh => [([PSrt.dat], PSrt.pr)]
+    | .freeN _ | .freshN _ => []
     | .nameOf => [([], PSrt.dat)]
     | .atomD _ => []
+    | .tuple n => List.replicate n ([],PSrt.dat)
     | .nameD => [([], PSrt.nm)]
 
 /-- A naming environment, innermost binder first. -/
@@ -100,12 +112,13 @@ def toData (env : List Nat) : Data → Option (Term psig (ctxOf env) PSrt.dat)
       | _ => none
 end
 
-/-- Translate a process, on the fragment the signature covers. -/
+/-- The original binary fragment. ProcInterpretation extends the
+translation to every process and ProcCompatibility proves agreement. -/
 def toProc : (env : List Nat) → Proc → Option (Term psig (ctxOf env) PSrt.pr)
   | _, .nil => some (Term.op (S := psig) POp.nil .nil)
   | env, .par [a, b] =>
       match toProc env a, toProc env b with
-      | some ta, some tb => some (Term.op (S := psig) POp.par2 (.cons ta (.cons tb .nil)))
+      | some ta, some tb => some (Term.op (S := psig) (POp.parallel 2) (.cons ta (.cons tb .nil)))
       | _, _ => none
   | env, .send ch d =>
       match toName env ch, toData env d with
@@ -113,34 +126,33 @@ def toProc : (env : List Nat) → Proc → Option (Term psig (ctxOf env) PSrt.pr
       | _, _ => none
   | env, .recv ch (.bind x) body =>
       match toName env ch, toProc (x :: env) body with
-      | some tc, some tb => some (Term.op (S := psig) POp.recv1 (.cons tc (.cons tb .nil)))
+      | some tc, some tb => some (Term.op (S := psig)
+          (POp.listen .recv Tests.single) (by
+            change Args psig [([],PSrt.nm),([PSrt.dat],PSrt.pr)] (ctxOf env)
+            exact .cons tc (.cons tb .nil)))
       | _, _ => none
   | _, _ => none
-
-/-! ## What the translation shows
-
-The model distinguishes two alpha-variants after one communication.  The
-translation does not distinguish them at all -- there are no names left for a
-binder to capture.  So the model's substitution is not a function on the
-translated calculus: it takes equal inputs to unequal outputs. -/
 
 /-- The two alpha-variants have the same translation. -/
 theorem alpha_variants_translate_equal :
     toProc [0] receiverBindingOne = toProc [0] receiverBindingTwo := rfl
 
-/-- **But their images under the model's substitution do not**, and the way
-they differ is exactly capture: in the environment `[1, 0]` the variable at
-index zero is the free `1` that the substitution introduced.  After the model
-substitutes, one translation still uses it and the other does not, because in
-the other it was caught by the receiver's binder. -/
-theorem substProc_captures_the_free_variable :
+/-- Both substitutions still have equal translations, and the introduced
+variable occurs free exactly once. -/
+theorem substProc_respects_alpha :
+    toProc [1, 0] (substProc capturingSubst receiverBindingOne) =
+      toProc [1, 0] (substProc capturingSubst receiverBindingTwo) ∧
     (toProc [1, 0] (substProc capturingSubst receiverBindingOne)).map
-        (countVar (Var.zero : Var (ctxOf [1, 0]) PSrt.dat))
-      ≠ (toProc [1, 0] (substProc capturingSubst receiverBindingTwo)).map
-        (countVar (Var.zero : Var (ctxOf [1, 0]) PSrt.dat)) := by
-  rw [substProc_captures, substProc_alpha_variant]
-  simp [toProc, toName, toData, lookupEnv, countVar, countVarArgs, sameVar, weakenVar]
-  decide
+      (countVar (Var.zero : Var (ctxOf [1, 0]) PSrt.dat)) = some 1 := by
+  rw [substProc_freshens, substProc_alpha_variant]
+  exact ⟨rfl,rfl⟩
+
+/-- Without freshening, the image of the same example loses its free variable. -/
+theorem unprepared_loses_occurrence :
+    (toProc [1, 0] (Hygiene.applyPrepared capturingSubst receiverBindingOne)).map
+      (countVar (Var.zero : Var (ctxOf [1, 0]) PSrt.dat)) = some 0 := by
+  rw [unprepared_capture.1]
+  rfl
 
 end ProcMigration
 end Mettapedia.OSLF.Binding

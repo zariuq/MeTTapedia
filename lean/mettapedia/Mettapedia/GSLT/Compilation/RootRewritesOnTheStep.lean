@@ -625,7 +625,7 @@ def termText : Tm → String
 row of the term, and one rule per schema. -/
 def programText (schemas : List (Tm × Tm)) (source : Pattern) : String :=
   let rules := schemas.zipIdx.map fun (schema, index) =>
-    s!"(rule r{index} (take {termText schema.1}) (make {termText schema.2}))"
+    s!"(transform r{index} (take {termText schema.1}) (make {termText schema.2}))"
   "\n".intercalate (["(step one)", rowText (encode source)] ++ rules) ++ "\n"
 
 /-! ## Controls -/

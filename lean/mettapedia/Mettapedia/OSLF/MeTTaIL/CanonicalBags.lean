@@ -547,7 +547,7 @@ theorem instantiateValue?_eq_some_iff (value : ContextualValue) (ambient depth :
   by_cases sameLength : arguments.length = value.dependencies.length <;>
   by_cases scopedBody : value.body.isWellScopedAt (value.dependencies.length + ambient) = true <;>
   by_cases scopedArguments : (arguments.all fun argument => argument.isWellScopedAt (depth + ambient)) = true <;>
-  simp [sameAmbient, sameLength, scopedBody, scopedArguments] <;>
+  simp [sameAmbient, sameLength, scopedBody, scopedArguments];
   constructor <;> intro h <;> (try obtain ⟨_, rfl⟩ := h) <;> simp_all
 
 /-- **Recovering a value from a permuted target** succeeds exactly when it succeeds from the

@@ -96,6 +96,7 @@ def transportBlock (source target : String) (src dst : LanguageDef) (block : Str
   checked source src block
   let values ← block.patterns.mapM (marks src dst)
   let body ← match block.directives with
+    | .questions _ => throw "a judgment strategy requires a map of judgment ports"
     | .seq rs => do
       rs.forM (checkNamed src dst)
       pure (Directives.seq rs)

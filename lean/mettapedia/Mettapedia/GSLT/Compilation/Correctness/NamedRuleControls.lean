@@ -54,7 +54,7 @@ def table : Engine.RelationEnv := ⟨fun _ _ => [[request none]]⟩
 
 theorem same_request :
     checkStep table named.language go proof = some done ∧
-    checkStep table named.toCore.language go proof = some done := by
+    checkStep table named.nameless go proof = some done := by
   decide +kernel
 
 theorem reads_label : ¬ Independent inspector := by
@@ -73,7 +73,7 @@ private theorem fixed_proof {w : Witness} (h : witness w = proof) : w = proof :=
 theorem separation (select : Nat → Bool) :
     observations (fun w z => StepValid inspector named.language go w z) ≠
       observations (ScopedContexts.fires .presentation select
-        (ScopedContexts.compile inspector named.toCore.language) go.eraseBinderMetadata) := by
+        (named.compile inspector) go.eraseBinderMetadata) := by
   have reachable : (proof,done) ∈ observations
       (fun w z => StepValid inspector named.language go w z) :=
     ⟨proof,done,(checkStep_eq_some_iff ..).mp (by decide +kernel),by
@@ -82,8 +82,9 @@ theorem separation (select : Nat → Bool) :
   rw [equal] at reachable
   obtain ⟨w,z,ok,pair⟩ := reachable
   rw [fixed_proof (congrArg Prod.fst pair)] at ok
+  rw [NamedPresentation.compile_eq, ResidualQueries.Scoped.fires_eq] at ok
   have checked := (checkStep_eq_some_iff ..).mpr ((ScopedContexts.fires_iff ..).mp ok)
-  rw [show checkStep inspector named.toCore.language go.eraseBinderMetadata proof =
+  rw [show checkStep inspector named.nameless go.eraseBinderMetadata proof =
     none by decide +kernel] at checked
   contradiction
 
@@ -108,9 +109,9 @@ theorem occurrence_order :
       List.replicate 2 (some [⟨"B",.left,[0,0],[.bvar 0]⟩,⟨"B",.right,[0,0],[.bvar 0]⟩]) ∧
     checkStep table resolved.language (request (some "y")) (captured 0) = some (request (some "j")) ∧
     checkStep table resolved.language (request (some "y")) (captured 1) = some (request (some "j")) ∧
-    checkStep table resolved.toCore.language (request none) (captured 0) = some (request none) ∧
-    checkStep table resolved.toCore.language (request none) (captured 1) = some (request none) ∧
-    checkStep table resolved.toCore.language (request none) (captured 2) = none := by
+    checkStep table resolved.nameless (request none) (captured 0) = some (request none) ∧
+    checkStep table resolved.nameless (request none) (captured 1) = some (request none) ∧
+    checkStep table resolved.nameless (request none) (captured 2) = none := by
   decide +kernel
 
 #print axioms occurrence_order

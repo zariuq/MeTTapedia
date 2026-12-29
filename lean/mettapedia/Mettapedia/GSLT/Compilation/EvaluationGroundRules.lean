@@ -36,7 +36,7 @@ def inequality : Atom → Except String (Atom × Atom)
   | _ => .error "expected a ground disequality"
 
 def readRule : Atom → Except String Rule
-  | .expression (.symbol "rule" :: .symbol label :: clauses) => do
+  | .expression (.symbol "transform" :: .symbol label :: clauses) => do
     let mut r : Rule := ⟨label,[],[],[],[]⟩
     for clause in clauses do
       match clause with
@@ -56,7 +56,7 @@ structure Program where
 
 def Program.checked (p : Program) := p.rules.all Rule.covered && p.initial.all isGroundAtom
 
-def reserved := ["rule","store","step","budget","halt","ask","matches","solver","region",
+def reserved := ["transform","space","step","budget","halt","ask","matches","solver","region",
   "observe","schedule","tcalc","put"]
 
 /-- Read the actual set/every text without a halt. Other interpretations
@@ -70,7 +70,7 @@ def read (forms : List Atom) : Except String Program := do
   let mut facts := []
   for a in forms do
     match a with
-    | .expression [.symbol "store",.symbol "set"] =>
+    | .expression [.symbol "space",.symbol "set"] =>
       if storeSeen then throw "two store declarations"
       storeSeen := true
     | .expression [.symbol "step",.symbol "every"] =>
@@ -80,14 +80,14 @@ def read (forms : List Atom) : Except String Program := do
       if budget.isSome then throw "two budget declarations"
       if cap == 0 then throw "native work budgets in program text are positive"
       budget := some cap
-    | .expression (.symbol "rule" :: _) => rules := (← readRule a) :: rules
+    | .expression (.symbol "transform" :: _) => rules := (← readRule a) :: rules
     | .expression (.symbol head :: _) =>
       if reserved.contains head then throw s!"unsupported Transform declaration {head}"
       unless isGroundAtom a do throw "expected a ground initial row"
       facts := a :: facts
     | _ => throw "expected a Transform declaration, rule or row"
   let some cap := budget | throw "expected a work budget"
-  unless storeSeen && stepSeen do throw "expected explicit set store and synchronous steps"
+  unless storeSeen && stepSeen do throw "expected explicit set space and synchronous steps"
   unless (rules.map Rule.name).Nodup do throw "duplicate Transform rule name"
   return ⟨rules.reverse,facts.reverse,cap⟩
 

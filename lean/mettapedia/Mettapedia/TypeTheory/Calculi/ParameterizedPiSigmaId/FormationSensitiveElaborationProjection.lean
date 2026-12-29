@@ -116,6 +116,9 @@ def checkPresence : Nat → {n : Nat} → Ctx Head n → Tm Head n → Tm Head n
       | .refl subject,.id carrier _ _ => do
           let _ ← checkPresence fuel context subject carrier
           alignPresence fuel context term (.id carrier subject subject) expected
+      | .app (.lam (.lam body)) argument,_ => do
+          let domain ← typeProjection fuel context argument
+          checkPresence fuel context (.lam (.lam body)) (.pi domain (rename wk expected))
       | _,_ => do
           let inferred ← typeProjection fuel context term
           alignPresence fuel context term inferred expected
@@ -187,6 +190,9 @@ private theorem producer_projections (fuel : Nat) :
             | (apply Option.bind_congr; intro value found)
             | (split <;> simp only [*,Option.map_bind,
                 Option.map_none,Function.comp_def,ih.2.2])
+        all_goals
+          rw [← ih.2.1]
+          cases check R choices fuel context _ _ <;> rfl
       · intro n context term source target evidence
         by_cases same : source = target
         · simp only [align,alignPresence,same,ite_true,Option.pure_def,Option.map_some]

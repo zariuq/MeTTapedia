@@ -4551,7 +4551,7 @@ def dropSite (pos : Nat) (name ctor : String) (k : CollType) : MovementTelescope
       [("x", .inl (.base "T")), ("xs", .inl (.collection k (.base "T")))],
       [], false,
       .apply ctor [.collection k [.fvar "x"] (some "xs")],
-      .apply ctor [.collection k [] (some "xs")]⟩,
+      .apply ctor [.collection k [] (some "xs")],[]⟩,
     2⟩
 
 def chooseSite : MovementTelescopes.Site :=
@@ -4560,7 +4560,7 @@ def chooseSite : MovementTelescopes.Site :=
       [("x", .inl (.base "T")), ("xs", .inl (.collection .hashBag (.base "T")))],
       [], false,
       .apply "Bag" [.collection .hashBag [] (some "xs")],
-      .apply "Bag" [.collection .hashBag [.fvar "x"] (some "xs")]⟩,
+      .apply "Bag" [.collection .hashBag [.fvar "x"] (some "xs")],[]⟩,
     2⟩
 
 def selection (v : Variant) : MovementTelescopes.Selection where
@@ -6040,12 +6040,12 @@ def parts (ext : Bool) : List Section :=
 def eqSite : MovementTelescopes.Site :=
   ⟨⟨[], 0, "EqSym", 0, 0, 0⟩,
     .movement ⟨"EqConst", [("x", .inl (.base "T"))], [], true,
-      .apply "Const" [.fvar "x"], .apply "Zero" []⟩, 2⟩
+      .apply "Const" [.fvar "x"], .apply "Zero" [], []⟩, 2⟩
 
 def fireSite : MovementTelescopes.Site :=
   ⟨⟨[], 0, "EqSym", 1, 0, 0⟩,
     .movement ⟨"FireConst", [("x", .inl (.base "T"))], [], false,
-      .apply "Const" [.fvar "x"], .apply "Done" [.fvar "x"]⟩, 2⟩
+      .apply "Const" [.fvar "x"], .apply "Done" [.fvar "x"], []⟩, 2⟩
 
 def selection (ext : Bool) : MovementTelescopes.Selection where
   target := ["EqSym"]
@@ -6664,16 +6664,16 @@ def parts (ext : Bool) : List Section :=
 
 def pOkSite : MovementTelescopes.Site :=
   ⟨⟨[], 0, "PremSynth", 0, 0, 0⟩,
-    .inference ⟨"POk", [], [], ⟨"P", [.apply "Ok" []]⟩, none⟩, 2⟩
+    .inference ⟨"POk", [], [], ⟨"P", [.apply "Ok" []]⟩, none, []⟩, 2⟩
 
 def goSite : MovementTelescopes.Site :=
   ⟨⟨[], 0, "PremSynth", 1, 0, 0⟩,
     .movement ⟨"Go", [("y", .inl (.base "T"))], [.call ⟨"P", [.fvar "y"]⟩], false,
-      .apply "Start" [], .fvar "y"⟩, 2⟩
+      .apply "Start" [], .fvar "y", []⟩, 2⟩
 
 def pNewSite : MovementTelescopes.Site :=
   ⟨⟨[], 0, "PremSynth", 2, 0, 0⟩,
-    .inference ⟨"PNew", [], [], ⟨"P", [.apply "New" []]⟩, none⟩, 2⟩
+    .inference ⟨"PNew", [], [], ⟨"P", [.apply "New" []]⟩, none, []⟩, 2⟩
 
 def selection (ext : Bool) : MovementTelescopes.Selection where
   target := ["PremSynth"]

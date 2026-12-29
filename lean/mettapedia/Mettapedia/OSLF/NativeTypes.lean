@@ -20,6 +20,7 @@ public import Mettapedia.OSLF.NativeTypes.Decision.Spatial.BagSplitsControls
 public import Mettapedia.OSLF.NativeTypes.Executable.FiniteControls
 public import Mettapedia.OSLF.NativeTypes.Executable.InfiniteSourceControls
 public import Mettapedia.OSLF.NativeTypes.Generation
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic
 public import Mettapedia.OSLF.NativeTypes.Instances.Lambda.DriverAdmission
 public import Mettapedia.OSLF.NativeTypes.Instances.Lambda.ScheduledControls
 public import Mettapedia.OSLF.NativeTypes.Instances.MeTTaFamily.Census

@@ -1,6 +1,10 @@
 module
 
 public import Mettapedia.OSLF.NativeTypes.Product
+public import Mettapedia.GSLT.Examples.ScopedPremiseCapture
+public import Mettapedia.GSLT.Examples.ScopedReductionClients
+public import Mettapedia.GSLT.LanguageDef.ScopedDispatchAgreement
+public import Mettapedia.GSLT.LanguageDef.ScopedProfileAgreement
 public import Mettapedia.OSLF.NativeTypes.Consumers
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic
 public import Mettapedia.OSLF.NativeTypes.Executable
@@ -18,6 +22,10 @@ public import Mettapedia.OSLF.Framework.FiniteModels
 public import Mettapedia.GSLT.LanguageDef.ModuleSource.FaithfulSpellingControls
 public meta import Lean
 public meta import Mettapedia.OSLF.NativeTypes.Product
+public meta import Mettapedia.GSLT.Examples.ScopedPremiseCapture
+public meta import Mettapedia.GSLT.Examples.ScopedReductionClients
+public meta import Mettapedia.GSLT.LanguageDef.ScopedDispatchAgreement
+public meta import Mettapedia.GSLT.LanguageDef.ScopedProfileAgreement
 public meta import Mettapedia.OSLF.NativeTypes.Consumers
 public meta import Mettapedia.OSLF.NativeTypes.GeneratedLogic
 public meta import Mettapedia.OSLF.NativeTypes.Executable
@@ -382,6 +390,62 @@ def sourceConstructionRows : List Milestone :=
 
 #witness "D10 what the executable establishes holds, what it refutes fails" in Mettapedia.OSLF.NativeTypes.Product.Query
   answerWith_proved answerWith_refuted askRecursive_proved askRecursive_refuted
+#witness "D10 ρ uses its typed reflective reading at every positive premise fuel, including resumed queries" in
+  Mettapedia.OSLF.NativeTypes.Product.RhoQueries certifiedProfileOf_rho rho_reading rho_proved rho_refuted rho_resumed
+  rho_table_reading rho_table_proved rho_table_refuted
+  rho_single_presentations rho_name_no_single rho_two_equal_components rho_single_after_drop
+#witness "D10 local spatial formulas need only their depth when successors stay in the domain" in
+  Mettapedia.OSLF.NativeTypes.GeneratedLogic.PresentedDepth within_iff within_mono decider_complete
+#witness "D10 finite spatial and plain modal queries on admitted ρ terms settle at the computed depth" in
+  Mettapedia.OSLF.NativeTypes.Product.RhoDepth listsSuccessors deciderAt_complete
+  rho_answer_complete rho_resumed_complete rho_table_complete rho_depth_controls
+#witness "D10 unrelated search strategies are inert and table answers use the selected reading" in
+  Mettapedia.OSLF.NativeTypes.Product.Query askFound_without_progress answerIn_proved answerIn_refuted
+#witness "D10 ρ presents singleton bags modulo equations and splits by occurrence" in
+  Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoPresentations single_iff singles_complete singles_sound
+  splits_complete splits_sound atoms_perm
+#witness "D10 ρ's executable representatives preserve typing and step coherence" in
+  Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoCanonicalForms admitted_lexCanon objectEquivalent_iff_lex
+  lexCanonical lexCoherentPlainAt sameName_eq executableInterpretation_eq reading_eq_executable
+#witness "D10 root observation subjects and endpoints are typed" in Mettapedia.OSLF.NativeTypes.Product.ModuleInput
+  RootObservation.accepts_typed observation_subject
+#witness "D10 a closed, sorted premise output distinguishes raw capture from the scoped and generated readings" in
+  Mettapedia.GSLT.Examples.ScopedPremiseCapture sorted closed_typed raw_saturated raw_not_preserved scoped_preserves
+  reference_preserves reference_disagrees modal_separation core_preserves core_excludes_capture
+#witness "D10 fixed-input scoped targets are exact at every depth and retain contextual list order under alignment" in
+  Mettapedia.OSLF.MeTTaIL.ScopedReduction mem_reducts_iff_stepAt step_iff complete rewriteAt_eq_of_aligned
+  root_eq_of_aligned normalizeFirstAt_eq_of_aligned
+#witness "D10 language-bound checks and scoped semantics" in Mettapedia.OSLF.Formula
+  checkLangUsing_scoped_sound checkLangUsingWithPred_scoped_sound scopedLangFormulaSemUsing_eq_of_aligned
+#witness "D10 fixed-input and schematic compatibility and article consistency" in Mettapedia.OSLF.MeTTaIL.ScopedRoot
+  schematic_iff_of_compatible root_iff_stepAt root_iff_rule checkProofArticle_iff checkProofArticle_eq_of_aligned
+#witness "D10 generated steps agree with the scoped executor on compatible equation-free requests" in
+  Mettapedia.OSLF.NativeTypes.GeneratedLogic.EngineAgreement step_any_iff_fixed step_any_iff_scoped
+  step_any_iff_langReduces
+#witness "D10 framed requests retain witnesses and require local coverage for negative answers" in
+  Mettapedia.OSLF.Framework.SchematicReduction schematicReducts_exact schematicStep_exact
+  schematicStep_eventual schematicReducts_iff_fixed checkSchematicUsing_sound
+#witness "D10 scoped clients preserve the outer binder and reject attempted escape" in
+  Mettapedia.GSLT.Examples.ScopedReductionClients scoped_saturated fixed_target fixed_excludes_capture
+  fixed_iff_schematic scoped_in_all_spellings scoped_root scoped_normalization scoped_formulas scoped_occurrence scoped_frontier
+  scoped_refocusing scoped_article explicit_and_quantified lowering_closed lowering_would_escape uniform_depth_conflict
+  uniform_scope_boundary checked_conclusion checked_open checked_closed checked_core checked_provider
+  compiled_scoped guest_scope literal_guard transported_guard literal_not_schematic schematic_guard_formula
+#witness "D10 scoped dispatch through structural observations and an admitted first-order fragment" in
+  Mettapedia.GSLT.LanguageDef.ScopedDispatchAgreement rule_aligned aligned dispatch_eq
+#witness "D10 existing aligned contextual presentations have the same endpoints" in
+  Mettapedia.GSLT.LanguageDef.ScopedProfileAgreement recorded_endpoint structured_endpoint effect_execute
+  fresh_reducts zero_reducts
+#witness "D10 scoped matrix selection retains all alternatives" in
+  Mettapedia.GSLT.LanguageDef.ScopedPatternMatrix structural_of_reading scopedRun_eq scopedRun_iff
+#witness "D10 scoped root execution suffices for nonrecursive rules" in
+  Mettapedia.OSLF.Framework.ScopedFrontier scoped_root_stable scoped_root_iff_fixed mem_scoped_root_iff_step
+#witness "D10 checked scoped transitions retain all alternatives and derive well-sorted results" in
+  Mettapedia.GSLT.Compilation.Uniform.ScopedCheckedStep typed_rule typed_result exact_results mem_iff preserves_sort
+#witness "D10 checked conclusions use the declared action with premise sites" in
+  Mettapedia.GSLT.Compilation.Uniform.RuleInstances checkedReduct?_eq_some_iff checkedReduct?_iff_contextual_of_aligned
+#witness "D10 scope audit compares the complete ordered answers at every depth" in
+  Mettapedia.OSLF.NativeTypes.Product.ScopeCoverage ordered_agreement
 #witness "D10 resumable: every resumed answer is the answer at its budget" in Mettapedia.OSLF.NativeTypes.Product.Query
   answers_eq answersRecursive_eq askKnown_eq
 #witness "D10 speedups with the same answers: tables visited one at a time" in Mettapedia.OSLF.Framework.FiniteModels

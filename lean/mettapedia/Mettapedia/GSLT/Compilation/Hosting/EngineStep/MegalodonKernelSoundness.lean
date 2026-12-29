@@ -44,7 +44,7 @@ parameterized total translation (`toTp`, `toTm`, `toPf`) in `MegalodonKernelHelp
      `(signature ...)` header because whole-file `TCalcSpec.Text.readFile` currently rejects
      nested binder field lists such as `:fields ((bind Tp))`). Elaboration-time `#guard`
      checks verify that `readFile megalodonKernelBody` matches `megalodonRules` (76
-     `infer`/`admit` rules via `decodeRules`), `megalodonSupportForms` (9 Part 7b `rule`
+     `infer`/`admit` rules via `decodeRules`), `megalodonSupportForms` (9 Part 7b `transform`
      entries), `megalodonFamilyForms` (3 `family` declarations), and `megalodonModeForms`
      (14 modes, each declaring only its inputs and outputs). The build fails if the `.tcalc`
      file drifts, but `#guard` is evaluation, not a kernel proof term. We omit `native_decide`
@@ -222,15 +222,15 @@ def megalodonRules : List PaperRule := [
 ]
 
 def megalodonSupportForms : List TTerm := [
-  ap "rule" [a0 "use/known", ap "read" [ap "pf-collect" [a0 "$t", ap "Known" [a0 "$k"]]], ap "make" [ap "pf-uses" [a0 "$t", a0 "$k"]]],
-  ap "rule" [a0 "use/tmap", ap "read" [ap "pf-collect" [a0 "$t", ap "TermApp" [a0 "$d", a0 "$u"]]], ap "make" [ap "pf-collect" [a0 "$t", a0 "$d"]]],
-  ap "rule" [a0 "use/pfap", ap "read" [ap "pf-collect" [a0 "$t", ap "ProofApp" [a0 "$d", a0 "$e"]]], ap "make" [ap "pf-collect" [a0 "$t", a0 "$d"], ap "pf-collect" [a0 "$t", a0 "$e"]]],
-  ap "rule" [a0 "use/tpap", ap "read" [ap "pf-collect" [a0 "$t", ap "PfTypeApp" [a0 "$d", a0 "$A"]]], ap "make" [ap "pf-collect" [a0 "$t", a0 "$d"]]],
-  ap "rule" [a0 "use/plam", ap "read" [ap "pf-collect" [a0 "$t", ap "ProofLam" [a0 "$P", .lam (ap "$d" [bv 0])]]], ap "make" [ap "pf-collect" [a0 "$t", ap "$d" [ap "fv" [a0 "dep"]]]]],
-  ap "rule" [a0 "use/mlam", ap "read" [ap "pf-collect" [a0 "$t", ap "TermLam" [a0 "$A", .lam (ap "$d" [bv 0])]]], ap "make" [ap "pf-collect" [a0 "$t", ap "$d" [ap "fv" [a0 "dep"]]]]],
-  ap "rule" [a0 "use/tlam", ap "read" [ap "pf-collect" [a0 "$t", ap "PfTypeLam" [.lam (ap "$d" [bv 0])]]], ap "make" [ap "pf-collect" [a0 "$t", ap "$d" [ap "fv" [a0 "dep"]]]]],
-  ap "rule" [a0 "dep/ax", ap "read" [ap "pf-uses" [a0 "$t", a0 "$k"], ap "known-dep-ax" [a0 "$k", a0 "$ax"]], ap "make" [ap "known-dep-ax" [a0 "$t", a0 "$ax"]]],
-  ap "rule" [a0 "dep/hole", ap "read" [ap "pf-uses" [a0 "$t", a0 "$k"], ap "known-dep-hole" [a0 "$k", a0 "$h"]], ap "make" [ap "known-dep-hole" [a0 "$t", a0 "$h"]]]
+  ap "transform" [a0 "use/known", ap "read" [ap "pf-collect" [a0 "$t", ap "Known" [a0 "$k"]]], ap "make" [ap "pf-uses" [a0 "$t", a0 "$k"]]],
+  ap "transform" [a0 "use/tmap", ap "read" [ap "pf-collect" [a0 "$t", ap "TermApp" [a0 "$d", a0 "$u"]]], ap "make" [ap "pf-collect" [a0 "$t", a0 "$d"]]],
+  ap "transform" [a0 "use/pfap", ap "read" [ap "pf-collect" [a0 "$t", ap "ProofApp" [a0 "$d", a0 "$e"]]], ap "make" [ap "pf-collect" [a0 "$t", a0 "$d"], ap "pf-collect" [a0 "$t", a0 "$e"]]],
+  ap "transform" [a0 "use/tpap", ap "read" [ap "pf-collect" [a0 "$t", ap "PfTypeApp" [a0 "$d", a0 "$A"]]], ap "make" [ap "pf-collect" [a0 "$t", a0 "$d"]]],
+  ap "transform" [a0 "use/plam", ap "read" [ap "pf-collect" [a0 "$t", ap "ProofLam" [a0 "$P", .lam (ap "$d" [bv 0])]]], ap "make" [ap "pf-collect" [a0 "$t", ap "$d" [ap "fv" [a0 "dep"]]]]],
+  ap "transform" [a0 "use/mlam", ap "read" [ap "pf-collect" [a0 "$t", ap "TermLam" [a0 "$A", .lam (ap "$d" [bv 0])]]], ap "make" [ap "pf-collect" [a0 "$t", ap "$d" [ap "fv" [a0 "dep"]]]]],
+  ap "transform" [a0 "use/tlam", ap "read" [ap "pf-collect" [a0 "$t", ap "PfTypeLam" [.lam (ap "$d" [bv 0])]]], ap "make" [ap "pf-collect" [a0 "$t", ap "$d" [ap "fv" [a0 "dep"]]]]],
+  ap "transform" [a0 "dep/ax", ap "read" [ap "pf-uses" [a0 "$t", a0 "$k"], ap "known-dep-ax" [a0 "$k", a0 "$ax"]], ap "make" [ap "known-dep-ax" [a0 "$t", a0 "$ax"]]],
+  ap "transform" [a0 "dep/hole", ap "read" [ap "pf-uses" [a0 "$t", a0 "$k"], ap "known-dep-hole" [a0 "$k", a0 "$h"]], ap "make" [ap "known-dep-hole" [a0 "$t", a0 "$h"]]]
 ]
 
 def megalodonFamilyForms : List TTerm := [
@@ -290,7 +290,7 @@ private def paperRuleListBeq : List PaperRule → List PaperRule → Bool
 #guard match readFile megalodonKernelBody with
   | .ok es =>
       let sups := es.filterMap fun
-        | Entry.form t@(.app "rule" _) => some t
+        | Entry.form t@(.app "transform" _) => some t
         | _ => none
       let fams := es.filterMap fun
         | Entry.form t@(.app "family" _) => some t

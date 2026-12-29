@@ -88,13 +88,15 @@ def admitInductBlocks5aAux (fuel : Nat)
       .axiomInfo a.name a.levelParams.length (Spec.ofV a.type) false
     admitInductBlocks5aAux fuel (ci :: rcis) eqL quotInit blocks rest
   | .induct b :: rest =>
-    if blocks.any (fun p => p.1 == b.primaryName) then
+    if blocks.any (fun p => Spec.nameEqB p.1 b.primaryName) then
       .error (.rejected s!"duplicate inductive block '{b.primaryName}'")
     else
       match elaborateInductBlock5a (Spec.Check.envOf rcis quotInit) eqL fuel b.source with
       | .declined reason => .error (.declined reason)
       | .ok v =>
-        match Spec.Check.verdict false .semEqZero arenaAxiomPolicy
+        if !Spec.Block.parametersB (.ofV v) then
+          .error (.rejected s!"the type of '{b.primaryName}' is not written with its parameters")
+        else match Spec.Check.verdict false .semEqZero arenaAxiomPolicy
             (Spec.Check.envOf rcis quotInit) eqL [] fuel (.inductDecl false (.ofV v)) with
         | .out => .error (.declined s!"inductive admission fuel exhausted on '{b.primaryName}'")
         | .no =>
@@ -157,6 +159,8 @@ private theorem admitInductBlocks5aAux_extends {fuel : Nat}
         | declined _ => simp [helab] at hok
         | ok v =>
           simp only [helab] at hok
+          split at hok
+          · cases hok
           cases hv : Spec.Check.verdict false .semEqZero arenaAxiomPolicy
               (Spec.Check.envOf rcis quotInit) eqL [] fuel (.inductDecl false (.ofV v)) with
           | out => simp [hv] at hok
@@ -328,6 +332,10 @@ private theorem admitInductBlocks5aAux_allAdmitted {fuel : Nat}
         | declined _ => simp [helab] at hok
         | ok v =>
           simp only [helab] at hok
+          split at hok
+          · cases hok
+          rename_i shown
+          have written : Spec.Block.parametersB (.ofV v) = true := by simpa using shown
           cases hv : Spec.Check.verdict false .semEqZero arenaAxiomPolicy
               (Spec.Check.envOf rcis quotInit) eqL [] fuel (.inductDecl false (.ofV v)) with
           | out => simp [hv] at hok
@@ -345,7 +353,7 @@ private theorem admitInductBlocks5aAux_allAdmitted {fuel : Nat}
               have hfresh : b.primaryName ∉ blocks.map Prod.fst := by
                 intro hmem
                 obtain ⟨p, hpMem, hpEq⟩ := List.mem_map.mp hmem
-                exact hnotDup (List.any_eq_true.mpr ⟨p, hpMem, beq_iff_eq.mpr hpEq⟩)
+                exact hnotDup (List.any_eq_true.mpr ⟨p, hpMem, Spec.nameEqB_iff.mpr hpEq⟩)
               have hnd' : ((blocks ++ [(b.primaryName, v)]).map Prod.fst).Nodup := by
                 rw [List.map_append, List.map_singleton, List.nodup_append]
                 exact ⟨hnd, List.nodup_singleton _, fun a ha _ hb hEq => by
@@ -383,7 +391,7 @@ private theorem admitInductBlocks5aAux_allAdmitted {fuel : Nat}
                       rw [List.append_assoc]
                       exact hPreSpec ((b.primaryName, v) :: more)
                     rw [hSpecPre]
-                    exact hchkTrue
+                    exact Bool.and_eq_true_iff.mpr ⟨hchkTrue, written⟩
                   | append_singleton l' x =>
                     have h1 : earlier ++ [.induct b] = (e ++ .induct b' :: l') ++ [x] := by
                       simpa [List.append_assoc] using hsp
@@ -473,5 +481,61 @@ theorem admitInductBlocks5a_allAdmitted {decls : List ArenaDecl} {fuel : Nat}
 
 #print axioms checkAdmittedEntryClosed_sound
 #print axioms admitInductBlocks5a_allAdmitted
+
+/-! ## End-to-end `admitInductBlocks5a` regression controls for masked family occurrences -/
+
+section MaskedWrapAdmissionControls
+
+open InductiveAdmission.MaskedWrapControls
+
+/-- Positive control: `admitInductBlocks5a` accepts `Nat`, `discardType`, and `MaskedWrap`,
+yielding verified `AllInductsAdmitted` evidence via `admitInductBlocks5a_allAdmitted`. -/
+theorem pos_admitInductBlocks5a_maskedWrap :
+    admitInductBlocks5a [.induct natBlock, .defn discardDefn, .induct maskedBlock] 32 =
+      .ok [(`Nat, natDecl), (maskedWrapName, maskedExpectedV)] :=
+  rfl
+
+theorem pos_maskedWrap_allInductsAdmitted :
+    AllInductsAdmitted (blockMapOfList [(`Nat, natDecl), (maskedWrapName, maskedExpectedV)]) 32
+      [.induct natBlock, .defn discardDefn, .induct maskedBlock] :=
+  admitInductBlocks5a_allAdmitted pos_admitInductBlocks5a_maskedWrap
+
+/-- Negative control: tampered `isRec := false` on `MaskedWrap` is `.rejected`. -/
+theorem neg_admitInductBlocks5a_maskedWrap_tampered_isRec :
+    (match admitInductBlocks5a [.induct natBlock, .defn discardDefn, .induct maskedBlockTamperedIsRec] 32 with
+     | .error (.rejected _) => true
+     | _ => false) = true :=
+  rfl
+
+/-- Negative control: tampered recursor binding reduced `Nat` instead of `discardType MaskedWrap`
+is `.rejected`. -/
+theorem neg_admitInductBlocks5a_maskedWrap_tampered_rec :
+    (match admitInductBlocks5a [.induct natBlock, .defn discardDefn, .induct maskedBlockTamperedRec] 32 with
+     | .error (.rejected _) => true
+     | _ => false) = true :=
+  rfl
+
+/-- Negative control: direct non-strictly-positive `BadNeg` is `.declined`. -/
+theorem neg_admitInductBlocks5a_badNeg :
+    (match admitInductBlocks5a [.induct natBlock, .induct badNegBlock] 32 with
+     | .error (.declined _) => true
+     | _ => false) = true :=
+  rfl
+
+/-- Negative control: definition-masked non-strictly-positive `BadNeg` is `.declined`. -/
+theorem neg_admitInductBlocks5a_maskedBadNeg :
+    (match admitInductBlocks5a [.induct natBlock, .defn idTyDefn, .induct maskedBadNegBlock] 32 with
+     | .error (.declined _) => true
+     | _ => false) = true :=
+  rfl
+
+#print axioms pos_admitInductBlocks5a_maskedWrap
+#print axioms pos_maskedWrap_allInductsAdmitted
+#print axioms neg_admitInductBlocks5a_maskedWrap_tampered_isRec
+#print axioms neg_admitInductBlocks5a_maskedWrap_tampered_rec
+#print axioms neg_admitInductBlocks5a_badNeg
+#print axioms neg_admitInductBlocks5a_maskedBadNeg
+
+end MaskedWrapAdmissionControls
 
 end Mettapedia.Languages.MM0.LeanLogic.ArenaInductAdmit

@@ -7,6 +7,12 @@ public import Mettapedia.Cybernetics.MultiscaleGoal
 public import Mettapedia.Cybernetics.StructurePreservingRepair
 public import Mettapedia.Cybernetics.ReflexiveValence
 public import Mettapedia.Cybernetics.FeedbackDynamics
+public import Mettapedia.Cybernetics.HabitCircles
+public import Mettapedia.Cybernetics.MutualInfluence
+public import Mettapedia.Cybernetics.RightToLeave
+public import Mettapedia.Cybernetics.GuaranteeCertificates
+public import Mettapedia.Cybernetics.SharedSight
+public import Mettapedia.Cybernetics.CognitiveSovereignty
 public import Mettapedia.Cybernetics.ReflexiveValenceDynamics
 public import Mettapedia.Cybernetics.IntentionCoherence
 public import Mettapedia.Cybernetics.ConstrainedVariety

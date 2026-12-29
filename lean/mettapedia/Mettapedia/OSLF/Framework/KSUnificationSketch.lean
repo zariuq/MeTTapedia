@@ -350,10 +350,10 @@ theorem checker_sat_implies_threshold_sem
       ∀ a p, Icheck a p = true → thresholdAtomSemOfWM W tau queryOfAtom a p)
     {fuel : Nat} {p : Pat} {φ : OSLFFormula}
     (hSat : checkLangUsing relEnv lang Icheck fuel p φ = .sat) :
-    langFormulaSemUsing relEnv lang
+    scopedLangFormulaSemUsing relEnv lang
       (thresholdEquationAtomSemOfWM lang relEnv W tau queryOfAtom) φ p := by
   exact
-    checkLangUsing_sat_sound
+    checkLangUsing_scoped_sound
       (relEnv := relEnv) (lang := lang)
       (I_check := Icheck)
       (I_sem := thresholdEquationAtomSemOfWM lang relEnv W tau queryOfAtom)

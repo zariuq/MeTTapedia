@@ -1157,70 +1157,82 @@ theorem walk_inst_zero {σ : Subst ℕ Tm} {ls : List VLevel} (args : LevelArgs 
 section ProjMem
 
 variable {tn : Name} {nL nP nI : ℕ} {lT : VLevel} {ΔC : List Expr} {BC : Expr} {i : ℕ}
-  {guarded : Bool}
+  {guarded : Bool} {unfolding : Option (Expr × Expr)}
 
 theorem projRule_mem_ty :
     Premise.judg (eqJ (pv 0) (projTyP tn nL nP nI) (projTyP tn nL nP nI)
-      (sortP (patL 1 nL lT))) ∈ (projRule tn nL nP nI lT ΔC BC i guarded).prems :=
-  List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _
-    (List.mem_append_left _ List.mem_cons_self)))
+      (sortP (patL 1 nL lT))) ∈ (projRule tn nL nP nI lT ΔC BC i guarded unfolding).prems :=
+  List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _
+    (List.mem_append_left _ List.mem_cons_self))))
 
 theorem projRule_mem_s :
     Premise.judg (eqJ (pv 0) (pv (projBase nL nP nI)) (pv (projBase nL nP nI + 1))
-      (projTyP tn nL nP nI)) ∈ (projRule tn nL nP nI lT ΔC BC i guarded).prems :=
-  List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _
-    (List.mem_append_left _ (List.mem_cons_of_mem _ List.mem_cons_self))))
+      (projTyP tn nL nP nI)) ∈ (projRule tn nL nP nI lT ΔC BC i guarded unfolding).prems :=
+  List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _
+    (List.mem_append_left _ (List.mem_cons_of_mem _ List.mem_cons_self)))))
 
 theorem projRule_mem_level {j : ℕ} (hj : j < nL) :
     Premise.judg (levelJ (pv (1 + j)) (pv (1 + j))) ∈
-      (projRule tn nL nP nI lT ΔC BC i guarded).prems :=
-  List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _
-    (List.mem_append_right _ (List.mem_map.mpr ⟨j, List.mem_range.mpr hj, rfl⟩))))
+      (projRule tn nL nP nI lT ΔC BC i guarded unfolding).prems :=
+  List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _
+    (List.mem_append_right _ (List.mem_map.mpr ⟨j, List.mem_range.mpr hj, rfl⟩)))))
 
 theorem projRule_mem_walk {t : ℕ} (ht : t < nP + i) :
     walkPrem nL ΔC BC (projBase nL nP nI + 2) (stepArgP tn nL nP (projBase nL nP nI)) t ∈
-      (projRule tn nL nP nI lT ΔC BC i guarded).prems :=
-  List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _
-    (List.mem_map.mpr ⟨t, List.mem_range.mpr ht, rfl⟩)))
+      (projRule tn nL nP nI lT ΔC BC i guarded unfolding).prems :=
+  List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _
+    (List.mem_append_right _ (List.mem_map.mpr ⟨t, List.mem_range.mpr ht, rfl⟩))))
 
 theorem projRule_mem_guard {t : ℕ} (ht : t ∈ guardSteps nP i ΔC BC) :
     Premise.judg (eqJ (pv 0) (walkDomP nL ΔC (projBase nL nP nI + 2) t)
       (walkDomP nL ΔC (projBase nL nP nI + 2) t) (sortP zeroP)) ∈
-      (projRule tn nL nP nI lT ΔC BC i true).prems :=
-  List.mem_append_left _ (List.mem_append_right _ (List.mem_map.mpr ⟨t, ht, rfl⟩))
+      (projRule tn nL nP nI lT ΔC BC i true unfolding).prems :=
+  List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _
+    (List.mem_map.mpr ⟨t, ht, rfl⟩)))
 
 theorem projRule_mem_field :
     Premise.judg (eqJ (pv 0) (walkDomP nL ΔC (projBase nL nP nI + 2) (nP + i))
       (walkDomP nL ΔC (projBase nL nP nI + 2) (nP + i))
       (sortP (pv (projFieldLvl (projBase nL nP nI) (nP + i))))) ∈
-      (projRule tn nL nP nI lT ΔC BC i guarded).prems :=
-  List.mem_append_right _ List.mem_cons_self
+      (projRule tn nL nP nI lT ΔC BC i guarded unfolding).prems :=
+  List.mem_append_left _ (List.mem_append_right _ List.mem_cons_self)
 
 theorem projRule_mem_zero :
     Premise.judg (levelZeroJ (pv (projFieldLvl (projBase nL nP nI) (nP + i)))) ∈
-      (projRule tn nL nP nI lT ΔC BC i true).prems :=
-  List.mem_append_right _ (List.mem_cons_of_mem _ List.mem_cons_self)
+      (projRule tn nL nP nI lT ΔC BC i true unfolding).prems :=
+  List.mem_append_left _ (List.mem_append_right _ (List.mem_cons_of_mem _ List.mem_cons_self))
 
 theorem projRule_mem_never :
-    Premise.judg (neverPropJ (patL 1 nL lT)) ∈ (projRule tn nL nP nI lT ΔC BC i false).prems :=
-  List.mem_append_right _ (List.mem_cons_of_mem _ List.mem_cons_self)
+    Premise.judg (neverPropJ (patL 1 nL lT)) ∈
+      (projRule tn nL nP nI lT ΔC BC i false unfolding).prems :=
+  List.mem_append_left _ (List.mem_append_right _ (List.mem_cons_of_mem _ List.mem_cons_self))
+
+theorem projRule_mem_unfold {T D : Expr} :
+    Premise.judg (eqJ (pv 0) (patX 1 nL T) (patX 1 nL D)
+      (sortP (pv (projFieldLvl (projBase nL nP nI) (nP + i) + 1)))) ∈
+      (projRule tn nL nP nI lT ΔC BC i guarded (some (T, D))).prems :=
+  List.mem_append_right _ List.mem_cons_self
 
 end ProjMem
 
 /-- **A projection rule keeps the invariant**: its premises decode into those of `projDF`, its
 walk step by step into a literal walk of the constructor's telescope (`walk_decode`), whose steps
 depend on their binders as the declared telescope does (`walk_stepDepends`), so the guard's
-premises are those of the dependent fields. -/
-theorem proj_soundX (hext : ext = true) {tn : Name} {indU nP nI nN : ℕ} {allNms : List Name}
-    {isRec isRefl uInd : Bool} {ctorNm : Name} {nF : ℕ} {uCtor : Bool} {i : ℕ} {guarded : Bool}
-    {ΓT ΔC : List Expr} {lT : VLevel} {BC : Expr}
-    (htn : E.lookup tn = some (.inductInfo tn indU (Expr.forallTel ΓT (.sort lT)) nP nI nN allNms
-      [ctorNm] isRec isRefl uInd))
+premises are those of the dependent fields. The type former is declared at a type `T` that stands
+for `∀ ΓT, Sort lT`; if `T` is not written so, the rule has the premise that the two are equal. -/
+theorem proj_soundX (hext : ext = true) {tn : Name} {T : Expr} {indU nP nI nN : ℕ}
+    {allNms : List Name} {isRec isRefl uInd : Bool} {ctorNm : Name} {nF : ℕ} {uCtor : Bool} {i : ℕ}
+    {guarded : Bool} {unfolding : Option (Expr × Expr)} {ΓT ΔC : List Expr} {lT : VLevel}
+    {BC : Expr}
+    (htn : E.lookup tn =
+      some (.inductInfo tn indU T nP nI nN allNms [ctorNm] isRec isRefl uInd))
     (hctor : E.lookup ctorNm =
       some (.ctorInfo ctorNm indU (Expr.forallTel ΔC BC) tn 0 nP nF uCtor))
-    (hΓ : ΓT.length = nP + nI) (hΔ : ΔC.length = nP + nF) (hi : i < nF)
+    (stands : T.ArityForm indU (nP + nI) ΓT lT) (clT : T.ClosedN 0)
+    (told : T.arity? (nP + nI) = none → unfolding = some (T, Expr.forallTel ΓT (.sort lT)))
+    (hΔ : ΔC.length = nP + nF) (hi : i < nF)
     (hwf : (Expr.forallTel ΔC BC).LevelWF indU) (cl : (Expr.forallTel ΔC BC).ClosedN 0) :
-    RuleSoundX ext pg E eqs U safety (projRule tn indU nP nI lT ΔC BC i guarded) := by
+    RuleSoundX ext pg E eqs U safety (projRule tn indU nP nI lT ΔC BC i guarded unfolding) := by
   intro fr a ps c hinst ih
   obtain ⟨len, -, hc, -⟩ := instance_holds hinst
   simp only [projRule] at len
@@ -1228,10 +1240,12 @@ theorem proj_soundX (hext : ext = true) {tn : Name} {indU nP nI nN : ℕ} {allNm
   have hb : projBase indU nP nI = 1 + indU + nP + nI := rfl
   have hfl : projFieldLvl (projBase indU nP nI) (nP + i) =
       projBase indU nP nI + 2 + 2 * (nP + i) := rfl
-  obtain ⟨v, hσ⟩ : ∃ v : ℕ → Tm, ∀ k, k < projFieldLvl (projBase indU nP nI) (nP + i) + 1 →
+  obtain ⟨v, hσ⟩ : ∃ v : ℕ → Tm, ∀ k,
+      k < projFieldLvl (projBase indU nP nI) (nP + i) + 1 + unfolding.toList.length →
       (pv k : Pat).inst (substOf a) = some (v k) :=
     ⟨fun k => a.getD k (.idx 0), fun k hk => substOf_lt (by omega)⟩
-  have good : ∀ {p : Pat}, Premise.judg p ∈ (projRule tn indU nP nI lT ΔC BC i guarded).prems →
+  have good : ∀ {p : Pat},
+      Premise.judg p ∈ (projRule tn indU nP nI lT ΔC BC i guarded unfolding).prems →
       ∀ {j : Tm}, p.inst (substOf a) = some j → GoodX ext pg E eqs U safety j :=
     fun hp _ hj => goodX_of_judg hinst ih hp hj
   have h0 := hσ 0 (by omega)
@@ -1372,6 +1386,26 @@ theorem proj_soundX (hext : ext = true) {tn : Name} {indU nP nI nN : ℕ} {allNm
     obtain ⟨l, hl, hz⟩ := hguard.1 hg
     rw [hflv] at hl
     rwa [encL_inj hl]
+  -- the declared type of the type former
+  obtain ⟨vT, hunf⟩ : ∃ vT, T.arity? (nP + nI) = none →
+      TypedDefEq ext pg E eqs U safety Γ (T.instL ls)
+        ((Expr.forallTel ΓT (.sort lT)).instL ls) (.sort vT) := by
+    by_cases hidden : T.arity? (nP + nI) = none
+    · obtain rfl := told hidden
+      have clD : (Expr.forallTel ΓT (.sort lT)).ClosedN 0 := by
+        rcases stands.form with written | ⟨-, c, -⟩
+        · exact written ▸ clT
+        · exact c
+      have iT := inst_patX args ns T 0 clT
+      have iD := inst_patX args ns _ 0 clD
+      rw [lls] at iT iD
+      have hU := hσ (projFieldLvl (projBase indU nP nI) (nP + i) + 1) (by simp)
+      obtain ⟨t, t', s, ht, ht', hsort', d⟩ :=
+        (good projRule_mem_unfold (inst_eqJ_of h0 iT iD (inst_sortP_of hU))).eq hctx
+      obtain ⟨vT, rfl, -⟩ := encX_eq_sortT hsort'.symm
+      rw [← encX_inj nodup ht, ← encX_inj nodup ht'] at d
+      exact ⟨vT, fun _ => d⟩
+    · exact ⟨.zero, fun h => absurd h hidden⟩
   -- the judgment
   have hparams : (es.take nP).length = nP := by simp; omega
   have hindices : (es.drop nP).length = nI := by simp; omega
@@ -1381,7 +1415,8 @@ theorem proj_soundX (hext : ext = true) {tn : Name} {indU nP nI nN : ℕ} {allNm
   refine .projDF (rTys := (List.range (nP + i + 1)).map (fun t => .forallE (dF t) (bF t)))
     (stepDoms := (List.range (nP + i)).map dF) (stepBodies := (List.range (nP + i)).map bF)
     (finalBody := bF (nP + i))
-    hext htn hctor hΓ hΔ hi hparams hindices lls lls ws hwf dT dS (by simp) (by simp) (by simp)
+    hext htn hctor stands hunf hΔ hi hparams hindices lls lls ws hwf dT dS (by simp) (by simp)
+    (by simp)
     ?_ (fun k => ?_) (fun k => ?_) (fun k hk hnp hloose => ?_) ?_ dField ?_
   · rw [List.getElem?_map, List.getElem?_range (by omega), Option.map_some, hdF0, hbF0, h0eq]
   · rw [List.getElem?_map, List.getElem?_range (by omega), Option.map_some, getD_map_range _ k.2,
@@ -1435,14 +1470,14 @@ end ProjBetaMem
 /-- **Projection reduction keeps the invariant**: the projection's typing decodes the levels and
 the arguments, the walk decodes into a literal walk of the constructor's telescope over the
 arguments, and each argument is typed at its domain. -/
-theorem projBeta_soundX (hext : ext = true) {tn : Name} {indU nP nI nN : ℕ}
+theorem projBeta_soundX (hext : ext = true) {tn : Name} {T : Expr} {indU nP nI nN : ℕ}
     {allNms : List Name} {isRec isRefl uInd : Bool} {ctorNm : Name} {ctorU nF : ℕ}
-    {uCtor : Bool} {i : ℕ} {ΓT ΔC : List Expr} {lT : VLevel} {BC : Expr}
-    (htn : E.lookup tn = some (.inductInfo tn indU (Expr.forallTel ΓT (.sort lT)) nP nI nN allNms
-      [ctorNm] isRec isRefl uInd))
+    {uCtor : Bool} {i : ℕ} {ΔC : List Expr} {BC : Expr}
+    (htn : E.lookup tn =
+      some (.inductInfo tn indU T nP nI nN allNms [ctorNm] isRec isRefl uInd))
     (hctor : E.lookup ctorNm =
       some (.ctorInfo ctorNm ctorU (Expr.forallTel ΔC BC) tn 0 nP nF uCtor))
-    (hΓ : ΓT.length = nP + nI) (hΔ : ΔC.length = nP + nF) (hi : i < nF)
+    (hΔ : ΔC.length = nP + nF) (hi : i < nF)
     (cl : (Expr.forallTel ΔC BC).ClosedN 0) :
     RuleSoundX ext pg E eqs U safety (projBetaRule tn ctorNm ctorU nP nF ΔC BC i) := by
   intro fr a ps c hinst ih
@@ -1546,7 +1581,7 @@ theorem projBeta_soundX (hext : ext = true) {tn : Name} {indU nP nI nN : ℕ}
     (aTys := (List.range (nP + nF)).map (fun t => .forallE (dF t) (bF t)) ++
       [(bF (nP + nF - 1)).inst (es.getD (nP + nF - 1) (.sort .zero))])
     (aDoms := (List.range (nP + nF)).map dF) (aBodies := (List.range (nP + nF)).map bF)
-    hext htn hctor hΓ hΔ lls hi hlen hai (by simp) (by simp) (by simp) ?_ (fun k => ?_)
+    hext htn hctor hΔ lls hi hlen hai (by simp) (by simp) (by simp) ?_ (fun k => ?_)
     (fun k => ?_) (fun k => ?_) d₁ d₂
   · rw [List.getElem?_append_left (by simp; omega), List.getElem?_map,
       List.getElem?_range (by omega), Option.map_some, hdF0, hbF0, h0eq]
@@ -1564,14 +1599,14 @@ theorem projBeta_soundX (hext : ext = true) {tn : Name} {indU nP nI nN : ℕ}
 
 /-- **Structure eta keeps the invariant**: the premises decode the structure's type, at the
 declared number of levels, and the expansion. -/
-theorem structEta_soundX (hext : ext = true) {tn : Name} {indU nP nN : ℕ}
+theorem structEta_soundX (hext : ext = true) {tn : Name} {T : Expr} {indU nP nN : ℕ}
     {allNms : List Name} {isRefl uInd : Bool} {ctorNm : Name} {ctorU nF : ℕ} {uCtor : Bool}
-    {ΓT ΔC : List Expr} {lT : VLevel} {BC : Expr}
-    (htn : E.lookup tn = some (.inductInfo tn indU (Expr.forallTel ΓT (.sort lT)) nP 0 nN allNms
-      [ctorNm] false isRefl uInd))
+    {ΔC : List Expr} {BC : Expr}
+    (htn : E.lookup tn =
+      some (.inductInfo tn indU T nP 0 nN allNms [ctorNm] false isRefl uInd))
     (hctor : E.lookup ctorNm =
       some (.ctorInfo ctorNm ctorU (Expr.forallTel ΔC BC) tn 0 nP nF uCtor))
-    (hΓ : ΓT.length = nP) (hΔ : ΔC.length = nP + nF) :
+    (hΔ : ΔC.length = nP + nF) :
     RuleSoundX ext pg E eqs U safety (structEtaRule tn ctorNm indU nP nF) := by
   intro fr a ps c hinst ih
   obtain ⟨len, -, hc, -⟩ := instance_holds hinst
@@ -1627,7 +1662,7 @@ theorem structEta_soundX (hext : ext = true) {tn : Name} {indU nP nN : ℕ}
   obtain ⟨k₀, k₀', t₁, hk, hk', ht', d₂⟩ := p2.eq hctx
   rw [hKe] at hk hk'
   rw [← encX_inj nodup hk, ← encX_inj nodup hk', encX_inj nodup (ht'.symm.trans ht)] at d₂
-  exact ⟨e₀, _, _, he, hKe, ht, .structEta hext htn hctor hΓ hΔ lls hlen d₁ d₂⟩
+  exact ⟨e₀, _, _, he, hKe, ht, .structEta hext htn hctor hΔ lls hlen d₁ d₂⟩
 
 /-! ## The table keeps the invariant -/
 
@@ -1663,21 +1698,42 @@ theorem deltaRuleOf_eq_some {c : Name} {ru : Rule} (h : deltaRuleOf safety E c =
 
 theorem projRuleOf_eq_some {tn : Name} {i : ℕ} {guarded : Bool} {ru : Rule}
     (h : projRuleOf E tn i guarded = some ru) :
-    ∃ r, Check.structRec? E tn = some r ∧ i < r.nF ∧ r.indU = r.ctorU ∧
-      r.ctorTy.LevelWF r.ctorU ∧ ru = projRule tn r.indU r.nP r.nI r.lT r.ΔC r.BC i guarded := by
+    ∃ r Δ l, structDecls? E tn = some r ∧ r.T.arity? (r.nP + r.nI) = some (Δ, l) ∧ i < r.nF ∧
+      r.indU = r.ctorU ∧ r.ctorTy.LevelWF r.ctorU ∧
+      ru = projRule tn r.indU r.nP r.nI l r.ΔC r.BC i guarded := by
   unfold projRuleOf at h
+  split at h
+  next r hr =>
+    split at h
+    next Δ l written =>
+      split at h
+      next hc =>
+        cases h
+        exact ⟨r, Δ, l, hr, written, hc.1, hc.2.1, hc.2.2, rfl⟩
+      next => cases h
+    next => cases h
+  next => cases h
+
+theorem projAtRuleOf_eq_some {tn : Name} {i : ℕ} {guarded : Bool} {Δ : List Expr} {l : VLevel}
+    {ru : Rule} (h : projAtRuleOf E tn i guarded Δ l = some ru) :
+    ∃ r, structDecls? E tn = some r ∧ r.T.ArityForm r.indU (r.nP + r.nI) Δ l ∧ i < r.nF ∧
+      r.indU = r.ctorU ∧ r.ctorTy.LevelWF r.ctorU ∧
+      ru = projRule tn r.indU r.nP r.nI l r.ΔC r.BC i guarded
+        (some (r.T, Expr.forallTel Δ (.sort l))) := by
+  unfold projAtRuleOf at h
   split at h
   next r hr =>
     split at h
     next hc =>
       cases h
-      exact ⟨r, hr, hc.1, hc.2.1, hc.2.2, rfl⟩
+      obtain ⟨hidden, length, clD, wfD, hi, hU, hwf⟩ := hc
+      exact ⟨r, hr, ⟨length, .inr ⟨Option.isNone_iff_eq_none.mp hidden, clD, wfD⟩⟩, hi, hU, hwf, rfl⟩
     next => cases h
   next => cases h
 
 theorem projBetaRuleOf_eq_some {tn : Name} {i : ℕ} {ru : Rule}
     (h : projBetaRuleOf E tn i = some ru) :
-    ∃ r, Check.structRec? E tn = some r ∧ i < r.nF ∧
+    ∃ r, structDecls? E tn = some r ∧ i < r.nF ∧
       ru = projBetaRule tn r.ctorNm r.ctorU r.nP r.nF r.ΔC r.BC i := by
   unfold projBetaRuleOf at h
   split at h
@@ -1690,7 +1746,7 @@ theorem projBetaRuleOf_eq_some {tn : Name} {i : ℕ} {ru : Rule}
   next => cases h
 
 theorem structEtaRuleOf_eq_some {tn : Name} {ru : Rule} (h : structEtaRuleOf E tn = some ru) :
-    ∃ r, Check.structRec? E tn = some r ∧ r.nI = 0 ∧ r.isRec = false ∧
+    ∃ r, structDecls? E tn = some r ∧ r.nI = 0 ∧ r.isRec = false ∧
       ru = structEtaRule tn r.ctorNm r.indU r.nP r.nF := by
   unfold structEtaRuleOf at h
   split at h
@@ -1740,28 +1796,39 @@ theorem extTable_sound [DecidablePred eqs]
       simp only [extTable] at h
       split at h
       next hext =>
-        obtain ⟨r, hr, hi, hU, hwf, rfl⟩ := projRuleOf_eq_some h
-        obtain ⟨nN, allNms, isRefl, uInd, uCtor, htn, hctor, hΓ, hΔ⟩ := Check.structRec?_sound hr
+        obtain ⟨r, Δ, l, hr, written, hi, hU, hwf, rfl⟩ := projRuleOf_eq_some h
+        obtain ⟨nN, allNms, isRefl, uInd, uCtor, htn, hctor, hΔ⟩ := structDecls?_sound hr
         rw [← hU] at hctor hwf
-        exact proj_soundX hext htn hctor hΓ hΔ hi hwf (closed.type_closed hctor)
+        exact proj_soundX hext htn hctor (Check.arityForm_of_arity? written)
+          (closed.type_closed htn) (fun hidden => by rw [written] at hidden; cases hidden) hΔ hi hwf
+          (closed.type_closed hctor)
+      next => cases h
+  | projAt tn i guarded Δ l =>
+      simp only [extTable] at h
+      split at h
+      next hext =>
+        obtain ⟨r, hr, stands, hi, hU, hwf, rfl⟩ := projAtRuleOf_eq_some h
+        obtain ⟨nN, allNms, isRefl, uInd, uCtor, htn, hctor, hΔ⟩ := structDecls?_sound hr
+        rw [← hU] at hctor hwf
+        exact proj_soundX hext htn hctor stands (closed.type_closed htn) (fun _ => rfl) hΔ hi hwf
+          (closed.type_closed hctor)
       next => cases h
   | projBeta tn i =>
       simp only [extTable] at h
       split at h
       next hext =>
         obtain ⟨r, hr, hi, rfl⟩ := projBetaRuleOf_eq_some h
-        obtain ⟨nN, allNms, isRefl, uInd, uCtor, htn, hctor, hΓ, hΔ⟩ := Check.structRec?_sound hr
-        exact projBeta_soundX hext htn hctor hΓ hΔ hi (closed.type_closed hctor)
+        obtain ⟨nN, allNms, isRefl, uInd, uCtor, htn, hctor, hΔ⟩ := structDecls?_sound hr
+        exact projBeta_soundX hext htn hctor hΔ hi (closed.type_closed hctor)
       next => cases h
   | structEta tn =>
       simp only [extTable] at h
       split at h
       next hext =>
         obtain ⟨r, hr, hI, hR, rfl⟩ := structEtaRuleOf_eq_some h
-        obtain ⟨nN, allNms, isRefl, uInd, uCtor, htn, hctor, hΓ, hΔ⟩ := Check.structRec?_sound hr
+        obtain ⟨nN, allNms, isRefl, uInd, uCtor, htn, hctor, hΔ⟩ := structDecls?_sound hr
         rw [hI, hR] at htn
-        rw [hI, Nat.add_zero] at hΓ
-        exact structEta_soundX hext htn hctor hΓ hΔ
+        exact structEta_soundX hext htn hctor hΔ
       next => cases h
   | level l l' =>
       simp only [extTable] at h

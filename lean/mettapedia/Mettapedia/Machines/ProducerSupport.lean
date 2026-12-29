@@ -3,7 +3,7 @@ module
 public import Mettapedia.Machines.ConstraintPropagation
 public import Mathlib.Logic.Relation
 public import Mathlib.Data.Finset.Max
-public import Mathlib.Data.Prod.Lex
+public import Mathlib.Order.Prod.Lex.Basic
 
 /-!
 # Finite positive producer support
@@ -106,6 +106,63 @@ theorem solve_exact (dependencies : Finset (Key × Key))
   ⟨solve_sound dependencies select seeds answer,
     solve_complete dependencies select seeds answer⟩
 
+/-- Contributions propagate independently along copying edges. In
+particular, a postponed alternative contributes only its own closure. -/
+theorem solve_union (dependencies : Finset (Key × Key))
+    (select : Selector (↥dependencies × Item)) (left right : Finset (Key × Item)) :
+    solve (rules dependencies) select (left ∪ right) =
+      solve (rules dependencies) select left ∪ solve (rules dependencies) select right := by
+  ext answer
+  simp only [Finset.mem_union, solve_exact, Reachable]
+  constructor
+  · rintro ⟨seed, inside, path⟩
+    rcases inside with a | b
+    · exact Or.inl ⟨seed, a, path⟩
+    · exact Or.inr ⟨seed, b, path⟩
+  · rintro (⟨seed, a, path⟩ | ⟨seed, b, path⟩)
+    · exact ⟨seed, Or.inl a, path⟩
+    · exact ⟨seed, Or.inr b, path⟩
+
+/-- An observer of the entire answer set at one key can stop before
+the remaining seeds are known exactly when each reachable candidate
+already has a derivation. No assumption of acyclicity is necessary. -/
+theorem settled_iff_covered (dependencies : Finset (Key × Key))
+    (select : Selector (↥dependencies × Item))
+    (known possible : Finset (Key × Item)) (key : Key) :
+    (∀ extra ⊆ possible, ∀ item,
+      (key, item) ∈ solve (rules dependencies) select (known ∪ extra) ↔
+      (key, item) ∈ solve (rules dependencies) select known) ↔
+    ∀ item, Reachable dependencies possible (key, item) →
+      (key, item) ∈ solve (rules dependencies) select known := by
+  constructor
+  · intro settled item path
+    apply (settled possible (Finset.Subset.refl _) item).mp
+    rw [solve_union]
+    exact Finset.mem_union_right _ (solve_complete _ _ _ _ path)
+  · intro covered extra inside item
+    rw [solve_union, Finset.mem_union]
+    refine ⟨(Or.elim · id ?_), Or.inl⟩
+    intro new
+    obtain ⟨seed, mem, path⟩ := solve_sound _ _ _ _ new
+    exact covered item ⟨seed, inside mem, path⟩
+
+/-- If all additional seeds could supply only the same item, their
+multiplicity and position no longer matter at a key that has that item. -/
+theorem one_possible_item (dependencies : Finset (Key × Key))
+    (select : Selector (↥dependencies × Item))
+    (known possible : Finset (Key × Item)) (key : Key) (value : Item)
+    (only : ∀ pair ∈ possible, pair.2 = value)
+    (present : (key, value) ∈ solve (rules dependencies) select known)
+    (extra : Finset (Key × Item)) (inside : extra ⊆ possible) (item : Item) :
+    (key, item) ∈ solve (rules dependencies) select (known ∪ extra) ↔
+      (key, item) ∈ solve (rules dependencies) select known := by
+  suffices covered : ∀ b, Reachable dependencies possible (key, b) →
+      (key, b) ∈ solve (rules dependencies) select known from
+    (settled_iff_covered dependencies select known possible key).mpr covered extra inside item
+  rintro b ⟨source, member, _⟩
+  have eq : b = value := only (source, b) member
+  exact eq.symm ▸ present
+
 /-- A cycle with no seed cannot manufacture answer support. -/
 theorem unseeded_empty (dependencies : Finset (Key × Key))
     (select : Selector (↥dependencies × Item)) :
@@ -141,6 +198,14 @@ local instance {Left Right : Type*} [LinearOrder Left] [LinearOrder Right] :
 
 theorem seeded_cycle_completes :
     solve (rules (Item := Fin 2) cycle) lowest seed = {(0, 0), (1, 0)} := by decide
+
+theorem another_copy_changes_nothing :
+    solve (rules (Item := Fin 2) cycle) lowest (seed ∪ {(1, 0)}) =
+      solve (rules (Item := Fin 2) cycle) lowest seed := by decide
+
+theorem a_different_value_still_matters :
+    solve (rules (Item := Fin 2) cycle) lowest (seed ∪ {(1, 1)}) ≠
+      solve (rules (Item := Fin 2) cycle) lowest seed := by decide
 
 theorem unreachable_answer_not_invented :
     (0, 1) ∉ solve (rules (Item := Fin 2) cycle) lowest seed := by decide

@@ -103,7 +103,7 @@ controls prove with the kernel:
   input waits.
 
 The product's answer gives the π-calculi, CCS, mobile ambients and ρ the canonical forms and deciders their own
-theorems certify (`certifiedFormsOf`, `certifiedDeciderOf`). Their files read back as these very languages
+theorems certify (`certifiedProfileOf`). Their files read back as these very languages
 (`FileRoundTrip`), so the executable answers them from their files as the library does;
 - **Peano arithmetic in the λΠ-calculus modulo** (`Dedukti.Controls`): `2` has no step, `2 + 3` steps, and it ends at
   `5`; the congruences reach the depth of these terms with premise fuel eight.

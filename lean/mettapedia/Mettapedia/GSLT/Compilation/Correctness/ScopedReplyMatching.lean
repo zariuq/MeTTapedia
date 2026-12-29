@@ -1,5 +1,6 @@
 module
 
+public import Mettapedia.GSLT.Compilation.Correctness.NameApartness
 public import Mettapedia.GSLT.Compilation.Hosting.Premises.CallEnumeration
 public import Mettapedia.OSLF.MeTTaIL.ReferenceStepExecution
 public import Mettapedia.GSLT.Compilation.Correctness.CallFirings
@@ -84,7 +85,7 @@ def Inspection.results : Inspection → List Bindings
   | .supply current names => (assign? current names []).toList
   | .fresh current variableName term =>
     match term.offer current, variableName.read current with
-    | some value, some name => if Guard.independent value name then [current] else []
+    | some value, some name => if Correctness.NameApartness.permits value name then [current] else []
     | _, _ => []
 
 theorem fresh_exact (scope : Option Frame) (current : Bindings) (condition : FreshnessCondition) :
@@ -93,7 +94,8 @@ theorem fresh_exact (scope : Option Frame) (current : Bindings) (condition : Fre
       Guard.fresh scope current condition := by
   simp only [Inspection.results, Correctness.ScopedPatterns.subject_exact,
     Correctness.ScopedPatterns.name_exact, Guard.fresh]
-  cases Guard.subject scope current condition.term <;> cases Guard.nameAt scope current condition.varName <;> rfl
+  cases Guard.subject scope current condition.term <;>
+    cases Guard.nameAt scope current condition.varName <;> simp [Correctness.NameApartness.permits_eq]
 
 def inspect (op : Inspection) (next : Bindings → Continuation) : Continuation :=
   .invoke (.inr op) fun
@@ -310,7 +312,8 @@ theorem readPremise_answers (sites : Pattern) (current : Bindings) (p : Premise)
   | freshness condition =>
     simp only [readPremise, inspect_answers, Inspection.results, premiseAtUsing, isBase, ite_true, List.flatMap_map,
       Engine.premiseStepWithEnv, Subject.offer, NameOperand.read]
-    cases Engine.resolveFreshVarName current condition.varName <;> rfl
+    cases Engine.resolveFreshVarName current condition.varName <;>
+      simp only [Option.map_none, Option.map_some, Correctness.NameApartness.permits_eq, Guard.independent]
   | relationQuery name arguments => exact readRelation_answers env lang depth current name arguments sites next
   | congruence s t => exact callStep_answers env lang depth lower sites current (p := .congruence s t) rfl next
   | scopedStep step => exact callStep_answers env lang depth lower sites current (p := .scopedStep step) rfl next

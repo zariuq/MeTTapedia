@@ -85,7 +85,7 @@ variable (e : Entry) (sig : Signature) (guess : Suggestions)
 def ofScoped (k : Judgments.Claim) (ends : Option (TypeExpr × TypeExpr)) (x y : Pattern) :
     List TypeExpr → {n : Nat} → Scope n → Option (PremiseForm sig n)
   | [],_,s => do
-    let a ← comparison sig guess s k ends (← expression e s.names x) (← expression e s.names y)
+    let a ← comparePatterns e sig guess s k ends x y
     return .goal a
   | a :: rest,_,s => do
     let domain ← s.sort a
@@ -134,14 +134,7 @@ theorem ofScoped_branch (k : Judgments.Claim) (ends : Option (TypeExpr × TypeEx
   induction bs generalizing n with
   | nil =>
     rw [below,ofScoped]
-    cases expression e s.names x with
-    | none => rfl
-    | some l =>
-      cases expression e s.names y with
-      | none => rfl
-      | some r =>
-        simp only [bind,Option.bind]
-        cases comparison sig guess s k ends l r <;> rfl
+    cases comparePatterns e sig guess s k ends x y <;> rfl
   | cons a rest ih =>
     rw [below,ofScoped]
     cases s.sort a with

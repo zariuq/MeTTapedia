@@ -8,12 +8,15 @@ public import Mettapedia.Languages.Lean.Spec.Invariants
 
 The kernel receives declarations one at a time: an axiom, a definition, a theorem, an opaque
 constant, the quotient, a block of inductive types, or a block of mutual `partial` or `unsafe`
-definitions (`Check.Decl`). `checkDecl` decides, incompletely, that the specification admits one
-in `(E, eqs)`, and `checkDecl_sound` gives the step
-`TypedDeclStep ext pg policy (E, eqs) (d.env E, d.eqs eqs)`; `checkDecls_sound` gives the
-sequence (`TypedEnvExt`) for a list of declarations, each checked in the environment its
-predecessors built. That environment is kept as its records, the newest first (`envOf`), read
-through `nameEqB`, so lookups compute in the kernel as in compiled code.
+definitions (`Check.Decl`). `checkDecl` decides, incompletely, the judgments and side conditions
+under which the specification admits one in `(E, eqs)`, except one about an inductive block: that
+the parameters are written in the type of its first type former, `Decl.parametersB`, which reads
+the declaration alone. Together they give the step
+`TypedDeclStep ext pg policy (E, eqs) (d.env E, d.eqs eqs)` (`checkDecl_sound`). `checkDecls` tests
+both for a list of declarations, each in the environment its predecessors built, and
+`checkDecls_sound` gives the sequence (`TypedEnvExt`). That environment is kept as its records, the
+newest first (`envOf`), read through `nameEqB`, so lookups compute in the kernel as in compiled
+code.
 
 Lean's environment does not record which of the kernel's two routes admitted a `partial` or
 `unsafe` definition: received alone, a definition that is not `unsafe` has its value checked at
@@ -447,13 +450,20 @@ def checkDecl (ext : Bool) (pg : ProjGuardPolicy) (policy : AxiomPolicy) (E : En
         check ext pg ((mutualRecords U s defs).foldl extendN E) eqL arithL U s fuel [] d.2.2 d.2.2
           d.2.1
 
+/-- The parameters of an inductive block are written in the type of its first type former
+(`Block.parametersB`). Nothing is asked of the other declarations. -/
+def Decl.parametersB : Decl → Bool
+  | .inductDecl _ d => Block.parametersB d
+  | _ => true
+
 /-- Check a list of declarations in order, each in the environment its predecessors built (the
-records `rcis`, the newest first, and the quotient flag `q`), without arithmetic. -/
+records `rcis`, the newest first, and the quotient flag `q`), without arithmetic: a declaration
+checked, and the parameters of an inductive block written in its first type. -/
 def checkDecls (ext : Bool) (pg : ProjGuardPolicy) (policy : AxiomPolicy) (fuel : Nat) :
     List ConstInfo → Bool → List Equation → List Decl → Bool
   | _, _, _, [] => true
   | rcis, q, eqL, d :: ds =>
-    checkDecl ext pg policy (envOf rcis q) eqL [] fuel d &&
+    (checkDecl ext pg policy (envOf rcis q) eqL [] fuel d && d.parametersB) &&
       checkDecls ext pg policy fuel (d.infos.reverse ++ rcis) (q || d.isQuot) (eqL ++ d.eqns) ds
 
 /-- The environment and equations a list of declarations builds. -/
@@ -488,10 +498,11 @@ theorem sortRes_mono {U : Nat} {safety : DefinitionSafety} {fuel fuel' : Nat} {t
 theorem levelWF_of_B {U : Nat} {e : Expr} (h : levelWFB U e = true) : e.LevelWF U :=
   of_decide_eq_true h
 
-/-- **A checked declaration is admitted.** -/
+/-- **A checked declaration is admitted**, an inductive block when its parameters are written in the
+type of its first type former. -/
 theorem checkDecl_sound {policy : AxiomPolicy} {fuel : Nat} (hL : ∀ df ∈ eqL, eqs df)
     (hA : ∀ U s, ∀ op ∈ arithL, op.Family ext pg E eqs U s) {d : Decl}
-    (h : checkDecl ext pg policy E eqL arithL fuel d = true) :
+    (h : checkDecl ext pg policy E eqL arithL fuel d = true) (written : d.parametersB = true) :
     TypedDeclStep ext pg policy (E, eqs) (d.env E, d.eqs eqs) := by
   cases d with
   | axiomDecl nm U ty u =>
@@ -552,7 +563,7 @@ theorem checkDecl_sound {policy : AxiomPolicy} {fuel : Nat} (hL : ∀ df ∈ eqL
       Option.isNone_iff_eq_none, Bool.or_eq_true] at h
     obtain ⟨⟨⟨hu, hn⟩, hnd⟩, hb⟩ := h
     rw [extendN_eq] at hb
-    refine admit_of_checkB hL hb (fun h' => ?_) (fun ci hci => (isQuotFamily_eq _).trans
+    refine admit_of_checkB hL hb written (fun h' => ?_) (fun ci hci => (isQuotFamily_eq _).trans
       (hn ci hci).1) (fun ci hci => (hn ci hci).2) (nodup_of_namesNodupB hnd)
     rcases hu with hu | hu
     · rw [h'] at hu; cases hu
@@ -643,7 +654,7 @@ theorem checkDecls_sound {policy : AxiomPolicy} {fuel : Nat} :
   | _, _, _, _, [], _, _ => .refl _
   | rcis, q, eqs, eqL, d :: ds, hL, h => by
     simp only [checkDecls, Bool.and_eq_true] at h
-    have hd := checkDecl_sound (arithL := []) hL (fun _ _ _ h => nomatch h) h.1
+    have hd := checkDecl_sound (arithL := []) hL (fun _ _ _ h => nomatch h) h.1.1 h.1.2
     have hrest := checkDecls_sound (Decl.eqns_sound hL d) h.2
     rw [← Decl.env_envOf] at hrest
     exact typedEnvExt_cons hd hrest

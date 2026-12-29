@@ -1436,6 +1436,20 @@ theorem sortOfC_eq : sortOfC ext pg E eqL safety fuel = sortOf ext pg E eqL safe
   rw [runEmpty_eq, res_sortResM (cacheInv_empty ext pg E eqL [] U safety), resOf_runCS]
   rfl
 
+/-- The cached strategy also exposes a candidate field type through
+the ordinary weak-head query. -/
+def fieldOracleC : Block.FieldOracle :=
+  .fromWhnf (sortOfC ext pg E eqL safety fuel) fuel fun U Γ A =>
+    (runC ext pg E eqL [] U safety fuel (.whnfTy (Γ.map .cdecl) A) ∅).1
+
+theorem fieldOracleC_eq :
+    fieldOracleC ext pg E eqL safety fuel = fieldOracle ext pg E eqL safety fuel := by
+  unfold fieldOracleC fieldOracle
+  rw [sortOfC_eq]
+  congr 1
+  funext U Γ A
+  exact (runC_eq_run (cacheInv_empty ext pg E eqL [] U safety)).1
+
 /-- **A claim checked by the cached search** (`checkClaim`). -/
 def checkClaimC (c : Block.Claim) : Bool :=
   checkC ext pg E eqL [] c.1 safety fuel (c.2.1.map .cdecl) c.2.2.1 c.2.2.2.1 c.2.2.2.2
@@ -1447,7 +1461,7 @@ theorem checkClaimC_eq :
 
 /-- **A block checked by the cached search** (`checkB`). -/
 def checkBC (ET : Env) (decl : InductDecl) : Bool :=
-  match Block.blockClaims (sortOfC ext pg E eqL safety fuel) (sortOfC ext pg ET eqL safety fuel)
+  match Block.blockClaims (sortOfC ext pg E eqL safety fuel) (fieldOracleC ext pg ET eqL safety fuel)
       decl with
   | .ok (cs, csT) =>
     cs.all (checkClaimC ext pg E eqL safety fuel) && csT.all (checkClaimC ext pg ET eqL safety fuel)
@@ -1455,7 +1469,7 @@ def checkBC (ET : Env) (decl : InductDecl) : Bool :=
 
 theorem checkBC_eq (ET : Env) (decl : InductDecl) :
     checkBC ext pg E eqL safety fuel ET decl = checkB ext pg E ET eqL safety fuel decl := by
-  rw [checkBC, checkB, sortOfC_eq, sortOfC_eq, checkClaimC_eq, checkClaimC_eq]
+  rw [checkBC, checkB, sortOfC_eq, fieldOracleC_eq, checkClaimC_eq, checkClaimC_eq]
   rfl
 
 end CachedBlocks

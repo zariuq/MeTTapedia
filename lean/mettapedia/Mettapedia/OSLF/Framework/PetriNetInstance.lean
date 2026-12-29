@@ -190,10 +190,13 @@ theorem petriNet_usesBags : petriNet.usesCollection .hashBag = true := by
 theorem petriNet_not_equationFree : petriNet.isEquationFree = false := by
   decide
 
+theorem petriNet_aligned : MeTTaIL.ReferenceStep.ReferenceProfile petriNet :=
+  List.all_eq_true.mp (by decide +kernel)
+
 /-- All one-step transition firings of `petriNet`.  Both transition rules
 have no contextual premises, so contextual depth one is exact. -/
 def petriNetReducts (marking : Pattern) : List Pattern :=
-  rewriteAt (engineBasePremises RelationEnv.empty) petriNet 1 marking
+  MeTTaIL.ScopedReduction.reducts petriNet 1 marking
 
 /-! ## OSLF Pipeline Instantiation -/
 
@@ -311,6 +314,8 @@ private theorem petriNet_rewrites_noncontextual
 for the declarative authored relation at every input. -/
 theorem petriNet_rawStep_iff_mem_reducts (source target : Pattern) :
     langReduces petriNet source target ↔ target ∈ petriNetReducts source := by
+  rw [petriNetReducts, MeTTaIL.ScopedReduction.reducts, MeTTaIL.ScopedReduction.reductsUsing,
+    MeTTaIL.ScopedReduction.rewriteAt_eq_of_aligned _ _ petriNet_aligned]
   constructor
   · intro step
     have root :=
@@ -361,13 +366,7 @@ theorem petriNet_BA_not_rawStep_DC :
     ¬ langReduces petriNet (marking [tokB, tokA])
       (marking [tokD, tokC]) := by
   rw [petriNet_rawStep_iff_mem_reducts]
-  change marking [tokD, tokC] ∉
-    rewriteAt (engineBasePremises RelationEnv.empty) petriNet 1
-      (marking [tokB, tokA])
-  simp [Mettapedia.OSLF.MeTTaIL.Match.applyRuleBindings, Mettapedia.OSLF.MeTTaIL.Match.applyBindingsScoped_zero_of_binderFree, Mettapedia.OSLF.MeTTaIL.Match.binderFree, Mettapedia.OSLF.MeTTaIL.Match.binderFreeList, rewriteAt, petriNet, transitionT1, transitionT2, marking,
-    tokA, tokB, tokC, tokD, applyRuleUsing, matchPatternForRule,
-    premisesUsing,
-    applyBindingsForRule, applyBindings]
+  decide +kernel
 
 /-- Native type generated from the Petri GSLT for the equation class of the
 target marking. -/
@@ -428,7 +427,7 @@ theorem petriGeneratedNTT_accepts_BA_to_DC :
 -- Demo 4: Multi-step: [A, B] →* (T1 then T2 on C)
 #eval! do
   let m := marking [tokA, tokB]
-  let nf := normalizeFirst petriNet 1 100 m
+  let nf := MeTTaIL.ScopedReduction.normalizeFirst petriNet 1 100 m
   IO.println ("Demo 4: Multi-step from {A, B}")
   IO.println s!"  normal form: {nf}"
 

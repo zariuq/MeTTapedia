@@ -84,7 +84,7 @@ def parts : Form → List Section
 /-- The rule `A ~> B`. -/
 def move (f : Form) : MovementTelescopes.Site :=
   ⟨⟨[],0,"ReplacedOperators",0,0,0⟩,
-    .movement ⟨"Move",[],[],false,.apply "A" [],.apply "B" []⟩,(parts f).length⟩
+    .movement ⟨"Move",[],[],false,.apply "A" [],.apply "B" [],[]⟩,(parts f).length⟩
 
 def selection (f : Form) : MovementTelescopes.Selection where
   target := ["ReplacedOperators"]

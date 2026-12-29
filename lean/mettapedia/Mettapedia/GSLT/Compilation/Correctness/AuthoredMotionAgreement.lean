@@ -37,6 +37,7 @@ structure Aligned (r s : Rule) : Prop where
   name : r.name = s.name
   arguments : r.arguments = s.arguments
   conditions : r.premises = s.premises
+  localSorts : r.localSorts = s.localSorts
   conclusion : r.conclusion = s.conclusion
   scopes : ∃ x y, e.atPosition r.afterObjects = some x ∧ f.atPosition s.afterObjects = some y ∧
     Visible x y
@@ -50,7 +51,7 @@ theorem scheme_eq {r s : Rule} (ok : Aligned e f r s) : scheme e ds r = scheme f
   unfold scheme
   rw [left,right]
   have clause : Motion.Clause.ofInference r = Motion.Clause.ofInference s := by
-    simp only [Motion.Clause.ofInference,ok.arguments,ok.conditions,ok.conclusion]
+    simp only [Motion.Clause.ofInference,ok.arguments,ok.conditions,ok.conclusion,ok.localSorts]
   simp only [bind,Option.bind_some,clause]
   refine read_fields (same.params s.arguments) fun p => ?_
   let scope := (Motion.Clause.ofInference s).scope p

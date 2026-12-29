@@ -47,17 +47,21 @@ theorem Pointwise.to_prop (guard : Pointwise l f)
   exact .defeqDF (.sortDF (VLevel.WF.inst levels) trivial zero) (h U us levels)
 
 /-- The literal telescope walk, with the dependent arguments required
-at the uses where a specialization may demand them. -/
+at the uses where a specialization may demand them. Where the type
+former's declared type is not written as a telescope over a sort, it is
+uniformly equal to one. -/
 theorem Instances.project
     {tn : Name} {indU nP nI nN : Nat} {allNms : List Name} {isRec isRefl uInd : Bool}
     {ctorNm : Name} {ctorU nF : Nat} {uCtor : Bool} {i : Nat}
-    {ΓT ΔC : List Expr} {lT : VLevel} {BC : Expr} {ls : List VLevel}
+    {T : Expr} {ΓT ΔC : List Expr} {lT vT : VLevel} {BC : Expr} {ls : List VLevel}
     {params indices : List Expr} {x y : Expr} {fieldLvl : VLevel}
     {fieldTy : Expr} {rTys stepDoms stepBodies : List Expr} {finalBody : Expr}
-    (typeInfo : E.lookup tn = some (.inductInfo tn indU (forallTel ΓT (.sort lT)) nP nI nN
-      allNms [ctorNm] isRec isRefl uInd))
+    (typeInfo : E.lookup tn = some (.inductInfo tn indU T nP nI nN allNms [ctorNm] isRec isRefl uInd))
     (constructor : E.lookup ctorNm = some (.ctorInfo ctorNm ctorU (forallTel ΔC BC) tn 0 nP nF uCtor))
-    (typeArity : ΓT.length = nP + nI) (ctorArity : ΔC.length = nP + nF)
+    (typeArity : T.ArityForm indU (nP + nI) ΓT lT)
+    (hidden : T.arity? (nP + nI) = none → Instances E eqs safety Γ (T.instL ls)
+      ((forallTel ΓT (.sort lT)).instL ls) (.sort vT))
+    (ctorArity : ΔC.length = nP + nF)
     (field : i < nF) (paramCount : params.length = nP) (indexCount : indices.length = nI)
     (typeLevels : ls.length = indU) (ctorLevels : ls.length = ctorU)
     (ctorScope : (forallTel ΔC BC).LevelWF ctorU)
@@ -91,14 +95,17 @@ theorem Instances.project
   rw [instL_appN, List.map_append, instL, instL, VLevel.inst_inst] at record'
   rw [instL_appN, List.map_append, instL] at object'
   refine TypedDefEq.projDF (ls := ls.map (VLevel.inst us)) (params := params.map subst)
-    (indices := indices.map subst) (ΓT := ΓT) (lT := lT) (ΔC := ΔC) (BC := BC)
+    (indices := indices.map subst) (ΓT := ΓT) (lT := lT) (vT := vT.inst us) (ΔC := ΔC) (BC := BC)
     (rTys := rTys.map subst) (stepDoms := stepDoms.map subst) (stepBodies := stepBodies.map subst)
     (fieldLvl := fieldLvl.inst us) (finalBody := subst finalBody)
-    rfl typeInfo constructor typeArity ctorArity field
+    rfl typeInfo constructor typeArity (fun none => ?_) ctorArity field
     (by simpa using paramCount) (by simpa using indexCount)
     (by simpa using typeLevels) (by simpa using ctorLevels) ?_
     ctorScope record' object' (by simpa using steps)
     (by simpa using domains) (by simpa using bodies) ?_ ?_ ?_ ?_ ?_ (typed U us levels) ?_
+  · have equal := hidden none U us levels
+    rw [instL_instL, instL_instL] at equal
+    exact equal
   · intro l mem
     obtain ⟨_,_,rfl⟩ := List.mem_map.mp mem
     exact VLevel.WF.inst levels

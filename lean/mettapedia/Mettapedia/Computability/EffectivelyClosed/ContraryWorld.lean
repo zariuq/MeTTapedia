@@ -3,28 +3,34 @@ module
 public import Mettapedia.Computability.EffectivelyClosed.ForbiddenPatterns
 public import Mettapedia.Computability.CantorSpace
 public import Mettapedia.Logic.WorldModel.DefiniteViews.Opponents
+public import Mettapedia.Logic.WorldModel.DefiniteViews.OneSource
 public import Mathlib.Computability.PartrecCode
 public import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
 
 /-!
-# One computable world that every thrifty program fails in
+# One computable list of laws that defeats every program with a thrifty budget
 
 For every `k` there is a computable list of patterns such that
 
 * all but `2 ^ -k` of all sequences satisfy the list (`exists_contrary_world`), so fair coins find a
-  lawful sequence almost surely;
+  lawful sequence with probability at least `1 - 2 ^ -k`;
 * any answers to fewer than `k` questions fit a lawful sequence (`exists_lawful_extending`): nothing
   is settled by the laws, and no test of a few questions finds anything wrong;
 * yet no program that settles on a lawful sequence keeps within a computable budget of changes, as soon
   as the sums of the budget over the first `m` questions grow more slowly than `2 ^ m`.  In particular no
-  program succeeds with a bounded number of changes for each question
-  (`no_bounded_program_in_contrary_world`), while `patternAgent` succeeds with `2 ^ q`.
+  program succeeds whose changes are bounded by one number for all questions
+  (`no_bounded_program_in_contrary_world`).
+
+The word "computable" is needed.  `patternAgent` settles on a lawful sequence, and on this one source all
+changes of its first `m` answers together become small compared with `2 ^ m`
+(`thrifty_and_right_in_contrary_world`).  It is thrifty, but nobody can compute in advance how thrifty.
 
 The list forbids, for every program and every budget, the few beginnings that the program can hold
-within the budget, at a length where they are a tiny part of all beginnings.  In the language of
-algorithmic randomness: a computable approximation that changes its first `n` bits `o(2 ^ n)` times does
-not converge to a random sequence (S. Figueira, D. Hirschfeldt, J. Miller, K. M. Ng, A. Nies, *Counting the
-changes of random Δ⁰₂ sets*, 2015).
+within the budget, at a length where they are a tiny part of all beginnings.  Both halves are known in
+algorithmic randomness: no computable approximation of a random sequence has a computable bound for the
+changes of its first `n` bits that becomes small compared with `2 ^ n`, but some approximations of random
+sequences do change so rarely (S. Figueira, D. Hirschfeldt, J. Miller, K. M. Ng, A. Nies, *Counting the
+changes of random Δ⁰₂ sets*, 2015, Proposition 5 and Theorem 11).
 -/
 
 @[expose] public section
@@ -762,7 +768,7 @@ end Primitive
 
 /-! ## The world -/
 
-/-- **One fixed computable world that every thrifty program fails in.**  For every `k` there is a computable
+/-- **One fixed computable world in which every program with a computable thrifty budget fails.**  For every `k` there is a computable
 list of laws such that all but `2 ^ -k` of all sequences are lawful, and yet no program settles on a
 lawful sequence within a computable budget `h` of changes, if the sums of `h` over the first `m` questions
 become small compared with `2 ^ m`. -/
@@ -816,7 +822,7 @@ theorem constant_budget (b j : ℕ) : ∃ m, 2 ^ j * (1 + ∑ _q ∈ Finset.rang
     _ = 2 ^ (2 * (j + b + 3)) := by rw [← pow_add, ← pow_add]; congr 1; ring
 
 /-- **More than 99% of all sequences are lawful, any answers to any six questions fit a lawful sequence, and
-no program with a bounded number of changes for each question settles on a lawful sequence.** -/
+no program whose changes are bounded by one number for all questions settles on a lawful sequence.** -/
 theorem no_bounded_program_in_contrary_world :
     ∃ L : ℕ → Pattern, Computable L ∧ (99 / 100 : ℝ≥0∞) < coinMeasure {x | ∀ n, Allows x (L n)} ∧
       (∀ questions : Finset ℕ, questions.card ≤ 6 → ∀ answers : ℕ → Bool,
@@ -842,5 +848,42 @@ theorem no_bounded_program_in_contrary_world :
   norm_num at this
   rw [ENNReal.div_self (by simp) (by simp)] at this
   exact lt_irrefl _ this
+
+/-- What was told is computable when the source is. -/
+theorem history_computable {L : ℕ → Pattern} (hL : Computable L) : Computable fun n => history L n := by
+  have step : Computable₂ fun (_ : ℕ) (p : ℕ × List Pattern) => p.2 ++ [L p.1] :=
+    Computable.list_concat.comp (Computable.snd.comp Computable.snd) (hL.comp (Computable.fst.comp Computable.snd))
+  refine (Computable.nat_rec Computable.id (Computable.const []) step).of_eq fun n => ?_
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    rw [history_succ, ← ih]
+    rfl
+
+/-- **A program can be right and thrifty on such a list, but not say so in advance.**  No program with a computable
+thrifty budget settles on a lawful sequence; and yet one program settles on a lawful sequence while all changes
+of its first `m` answers together become and stay as small as one likes compared with `2 ^ m`. -/
+theorem thrifty_and_right_in_contrary_world :
+    ∃ L : ℕ → Pattern, Computable L ∧
+      (∀ (f : ℕ → ℕ → Bool) (h : ℕ → ℕ), Computable₂ f → Computable h →
+        (∀ j, ∃ m, 2 ^ j * (1 + ∑ q ∈ Finset.range m, h q) ≤ 2 ^ m) → (∀ q, price f q ≤ h q) →
+          ∀ v, Settles f v → ¬ ∀ n, Allows v (L n)) ∧
+      ∃ f : ℕ → ℕ → Bool, Computable₂ f ∧ (∃ v, Settles f v ∧ ∀ n, Allows v (L n)) ∧
+        ∀ j : ℕ, ∃ M, ∀ m ≥ M, ((2 ^ j : ℕ) : ℕ∞) * ∑ q ∈ Finset.range m, price f q ≤ ((2 ^ m : ℕ) : ℕ∞) := by
+  obtain ⟨L, computable, few, fail⟩ := exists_contrary_world 7
+  obtain ⟨x, lawful, _⟩ := exists_lawful_extending few (questions := ∅) (by simp) fun _ => true
+  have soFar : SatisfiableSoFar Allows L := Satisfiable.soFar (Sat := Allows) ⟨x, lawful⟩
+  obtain ⟨v, settles, all, _⟩ := patternAgent_settles soFar
+  refine ⟨L, computable, fail, run patternAgent L,
+    patternAgent_primrec.to_comp.comp ((history_computable computable).comp Computable.fst) Computable.snd,
+    ⟨v, settles, all⟩, fun j => ?_⟩
+  let K (n : ℕ) : Set (ℕ → Bool) := (id : (ℕ → Bool) → ℕ → Bool) '' possible Allows (history L n)
+  have same : run patternAgent L = fun n => firstView Numbering.bool Every (K n) := by
+    funext n q
+    rw [run, patternAgent_eq (soFar n) q]
+    unfold firstPossible
+    congr
+  rw [same]
+  exact sum_prices_small (fun _ _ le => image_mono (possible_anti L le)) (fun n => (soFar n).image id) j
 
 end Mettapedia.Computability.EffectivelyClosed

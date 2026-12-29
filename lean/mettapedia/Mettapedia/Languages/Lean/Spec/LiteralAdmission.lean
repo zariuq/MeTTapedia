@@ -70,10 +70,11 @@ theorem later (policy : AxiomPolicy) (allowed : ∀ df ∈ eqL, eqs' df)
     (ops : List NatOp) (valid : ∀ op ∈ ops, Valid E eqs op)
     (inc : E.LE E') (equations : ∀ df, eqs df → eqs' df)
     (d : Check.Decl)
-    (accepted : Check.checkDecl true .strictNeverZero policy E' eqL ops fuel d) :
+    (accepted : Check.checkDecl true .strictNeverZero policy E' eqL ops fuel d)
+    (written : d.parametersB) :
     TypedDeclStep true .strictNeverZero policy (E',eqs') (d.env E',d.eqs eqs') :=
   Check.checkDecl_sound allowed
-    (fun U s c h => reuse (transport (valid c h) inc equations) U s) accepted
+    (fun U s c h => reuse (transport (valid c h) inc equations) U s) accepted written
 
 #print axioms reuse
 #print axioms transport

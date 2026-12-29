@@ -1,6 +1,7 @@
 module
 
 public import Mettapedia.GSLT.LanguageDef.ModuleSource.ParametricDeclarations
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.NegativeCalls
 public import Mettapedia.GSLT.LanguageDef.ModuleSource.SortInference
 
 /-!
@@ -106,6 +107,9 @@ def infer (d : Declarations H) : Decode Providers := do
   return ev.signatures.reverse
 
 def supply (c : ParametricDecode.Context) : Decode ParametricDecode.Context := do
-  ParametricDeclarations.withProviders c (← infer c.signature)
+  let names := c.signature.rules.flatMap fun r => r.body.hypotheses.flatMap NegativeCalls.asked
+  let js ← NegativeCalls.additions (·.body.form.label) NegativeCalls.inputs c.signature.judgments names
+  let d := {c.signature with judgments := c.signature.judgments ++ js}
+  ParametricDeclarations.withProviders ⟨c.families,d⟩ (← infer d)
 
 end Mettapedia.GSLT.LanguageDef.ModuleSource.ParametricRelations

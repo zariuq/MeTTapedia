@@ -81,6 +81,8 @@ scoped syntax (name := polyOutputs)
   ident "[" ident,+ "]" "(" langDefTypeExpr,* ")" "->" "(" langDefTypeExpr,* ")" ";" : judgmentDecl
 scoped syntax (name := polyStep)
   ident "[" ident,+ "]" "(" langDefTypeExpr,* ")" "~>" "(" langDefTypeExpr,* ")" ";" : judgmentDecl
+scoped syntax (name := polyPathJudgment)
+  ident "[" ident,+ "]" "(" langDefTypeExpr,* ")" "~>*" "(" langDefTypeExpr,* ")" ";" : judgmentDecl
 scoped syntax (name := polyEquationJudgment)
   ident "[" ident,+ "]" "(" langDefTypeExpr,* ")" "==" "(" langDefTypeExpr,* ")" ";" : judgmentDecl
 scoped syntax (name := polyInference)
@@ -281,6 +283,8 @@ private def judgmentTerm (item : TSyntax `judgmentDecl) : MacroM Term := do
       pure (j,vs.getElems,xs.getElems,ys.getElems,← `(Judgments.Observation.ordinary))
     | `(judgmentDecl| $j:ident [$vs:ident,*] ($xs:langDefTypeExpr,*) ~> ($ys:langDefTypeExpr,*) ;) =>
       pure (j,vs.getElems,xs.getElems,ys.getElems,← `(Judgments.Observation.step))
+    | `(judgmentDecl| $j:ident [$vs:ident,*] ($xs:langDefTypeExpr,*) ~>* ($ys:langDefTypeExpr,*) ;) =>
+      pure (j,vs.getElems,xs.getElems,ys.getElems,← `(Judgments.Observation.path))
     | `(judgmentDecl| $j:ident [$vs:ident,*] ($xs:langDefTypeExpr,*) == ($ys:langDefTypeExpr,*) ;) =>
       pure (j,vs.getElems,xs.getElems,ys.getElems,← `(Judgments.Observation.equation))
     | `(judgmentDecl| $j:ident ($xs:langDefTypeExpr,*) ;) =>
@@ -289,6 +293,8 @@ private def judgmentTerm (item : TSyntax `judgmentDecl) : MacroM Term := do
       pure (j,#[],xs.getElems,ys.getElems,← `(Judgments.Observation.ordinary))
     | `(judgmentDecl| $j:ident ($xs:langDefTypeExpr,*) ~> ($ys:langDefTypeExpr,*) ;) =>
       pure (j,#[],xs.getElems,ys.getElems,← `(Judgments.Observation.step))
+    | `(judgmentDecl| $j:ident ($xs:langDefTypeExpr,*) ~>* ($ys:langDefTypeExpr,*) ;) =>
+      pure (j,#[],xs.getElems,ys.getElems,← `(Judgments.Observation.path))
     | `(judgmentDecl| $j:ident ($xs:langDefTypeExpr,*) == ($ys:langDefTypeExpr,*) ;) =>
       pure (j,#[],xs.getElems,ys.getElems,← `(Judgments.Observation.equation))
     | other => Macro.throwErrorAt other "expected a judgment signature"

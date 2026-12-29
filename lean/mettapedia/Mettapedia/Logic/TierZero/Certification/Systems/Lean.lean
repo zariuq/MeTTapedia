@@ -18,7 +18,9 @@ its own rules, and the checker is judged against that signature.
 
 `Rules ext pg E eqs U safety ps j` has one case for each constructor of `TypedDefEq`. Its premises
 `ps` are the constructor's premises in their order, and its hypotheses are the constructor's side
-conditions. Two constructors have families of premises: `projDF` asks the binder domain of a
+conditions. `projDF` has a premise about the structure's declared type only where this type is not
+written as a telescope over a sort (`unfoldingPremise`). Two constructors have families of
+premises: `projDF` asks the binder domain of a
 step of the constructor's telescope to be a proposition where a decidable condition holds, listed
 for the steps `k < nP + i` that meet it, in order; `projBeta` types each of the constructor's
 `nP + nF` arguments at its domain, one premise each, in order. So every rule has finitely many
@@ -54,7 +56,8 @@ soundness alone.
 
 ## Declarations
 
-`declChecker` checks one declaration in `(E, eqs)` (`Check.checkDecl`); its meaning is the
+`declChecker` checks one declaration in `(E, eqs)` (`Check.checkDecl`), and that an inductive block
+has its parameters written in its first type (`Check.Decl.parametersB`); its meaning is the
 admission step `TypedDeclStep` (`declChecker_sound`). `declsChecker` checks a list of declarations
 in order (`Check.checkDecls`); its meaning is the sequence of admissions `TypedEnvExt`
 (`declsChecker_sound`). The sequence checker admits the first forty declarations of Lean's
@@ -116,6 +119,23 @@ structure Judgment where
   | .semEqZero, l => inferInstanceAs (Decidable (¬ l ≈ .zero))
 
 attribute [local instance] decidableProjStructNeverProp
+
+/-- The premise of `projDF` about the declared type `T` of a structure, at the levels `ls`: where
+`T` is not written as `n` products over a sort, it is equal to the telescope `Δ` over `Sort l`. -/
+def unfoldingPremise (Γ : List LocalDecl) (T : Expr) (n : Nat) (ls : List VLevel) (Δ : List Expr)
+    (l v : VLevel) : List Judgment :=
+  match T.arity? n with
+  | some _ => []
+  | none => [⟨Γ, T.instL ls, (Expr.forallTel Δ (.sort l)).instL ls, .sort v⟩]
+
+theorem mem_unfoldingPremise {Γ : List LocalDecl} {T : Expr} {n : Nat} {ls : List VLevel}
+    {Δ : List Expr} {l v : VLevel} {j : Judgment} :
+    j ∈ unfoldingPremise Γ T n ls Δ l v ↔ T.arity? n = none ∧
+      j = ⟨Γ, T.instL ls, (Expr.forallTel Δ (.sort l)).instL ls, .sort v⟩ := by
+  unfold unfoldingPremise
+  split
+  next written => simp [written]
+  next hidden => simp [hidden]
 
 /-- **Lean's typing rules**, one for each constructor of `TypedDefEq`, named after it:
 `Rules ext pg E eqs U safety ps j` concludes `j` from the premises `ps`, the constructor's
@@ -206,15 +226,14 @@ inductive Rules (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (eqs : Equation �
       Rules ext pg E eqs U safety
         [⟨Γ, strLitToConstructor s, strLitToConstructor s, .const stringName []⟩]
         ⟨Γ, .lit (.strVal s), strLitToConstructor s, .const stringName []⟩
-  | projDF {Γ tn indU nP nI nN allNms isRec isRefl uInd ctorNm ctorU nF uCtor
+  | projDF {Γ tn indU T nP nI nN allNms isRec isRefl uInd ctorNm ctorU nF uCtor
             i ls params indices s₁ s₂ fieldLvl fieldTy}
-      {ΓT ΔC : List Expr} {lT : VLevel} {BC : Expr}
+      {ΓT ΔC : List Expr} {lT vT : VLevel} {BC : Expr}
       {rTys stepDoms stepBodies : List Expr} {finalBody : Expr} :
       ext = true →
-      E.lookup tn = some (.inductInfo tn indU (Expr.forallTel ΓT (.sort lT)) nP nI nN allNms
-        [ctorNm] isRec isRefl uInd) →
+      E.lookup tn = some (.inductInfo tn indU T nP nI nN allNms [ctorNm] isRec isRefl uInd) →
       E.lookup ctorNm = some (.ctorInfo ctorNm ctorU (Expr.forallTel ΔC BC) tn 0 nP nF uCtor) →
-      ΓT.length = nP + nI →
+      T.ArityForm indU (nP + nI) ΓT lT →
       ΔC.length = nP + nF →
       i < nF →
       params.length = nP →
@@ -237,9 +256,10 @@ inductive Rules (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (eqs : Equation �
       rTys[nP + i]? = some (.forallE fieldTy finalBody) →
       projFieldAllowed pg (lT.inst ls) fieldLvl →
       Rules ext pg E eqs U safety
-        (([⟨Γ, (Expr.const tn ls).appN (params ++ indices),
+        (unfoldingPremise Γ T (nP + nI) ls ΓT lT vT ++
+          [⟨Γ, (Expr.const tn ls).appN (params ++ indices),
               (Expr.const tn ls).appN (params ++ indices), .sort (lT.inst ls)⟩,
-            ⟨Γ, s₁, s₂, (Expr.const tn ls).appN (params ++ indices)⟩] : List Judgment) ++
+            ⟨Γ, s₁, s₂, (Expr.const tn ls).appN (params ++ indices)⟩] ++
           ((List.finRange (nP + i)).filter fun k =>
               decide (nP ≤ k.val ∧ ¬ projStructNeverProp pg (lT.inst ls) ∧
                 (stepBodies.getD k.val (.sort .zero)).hasLooseBVar 0 = true)).map
@@ -247,14 +267,12 @@ inductive Rules (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (eqs : Equation �
               .sort .zero⟩ : Judgment)) ++
           [⟨Γ, fieldTy, fieldTy, .sort fieldLvl⟩])
         ⟨Γ, .proj tn i s₁, .proj tn i s₂, fieldTy⟩
-  | projBeta {Γ tn indU nP nI nN allNms isRec isRefl uInd ctorNm ctorU nF uCtor
+  | projBeta {Γ tn indU T nP nI nN allNms isRec isRefl uInd ctorNm ctorU nF uCtor
               i ls args fieldTy val}
-      {ΓT ΔC : List Expr} {lT : VLevel} {BC : Expr} {aTys aDoms aBodies : List Expr} :
+      {ΔC : List Expr} {BC : Expr} {aTys aDoms aBodies : List Expr} :
       ext = true →
-      E.lookup tn = some (.inductInfo tn indU (Expr.forallTel ΓT (.sort lT)) nP nI nN allNms
-        [ctorNm] isRec isRefl uInd) →
+      E.lookup tn = some (.inductInfo tn indU T nP nI nN allNms [ctorNm] isRec isRefl uInd) →
       E.lookup ctorNm = some (.ctorInfo ctorNm ctorU (Expr.forallTel ΔC BC) tn 0 nP nF uCtor) →
-      ΓT.length = nP + nI →
       ΔC.length = nP + nF →
       ls.length = ctorU →
       i < nF →
@@ -277,13 +295,11 @@ inductive Rules (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (eqs : Equation �
               .proj tn i ((Expr.const ctorNm ls).appN args), fieldTy⟩,
             ⟨Γ, val, val, fieldTy⟩])
         ⟨Γ, .proj tn i ((Expr.const ctorNm ls).appN args), val, fieldTy⟩
-  | structEta {Γ tn indU nP nN allNms isRefl uInd ctorNm ctorU nF uCtor ls params e}
-      {ΓT ΔC : List Expr} {lT : VLevel} {BC : Expr} :
+  | structEta {Γ tn indU T nP nN allNms isRefl uInd ctorNm ctorU nF uCtor ls params e}
+      {ΔC : List Expr} {BC : Expr} :
       ext = true →
-      E.lookup tn = some (.inductInfo tn indU (Expr.forallTel ΓT (.sort lT)) nP 0 nN allNms
-        [ctorNm] false isRefl uInd) →
+      E.lookup tn = some (.inductInfo tn indU T nP 0 nN allNms [ctorNm] false isRefl uInd) →
       E.lookup ctorNm = some (.ctorInfo ctorNm ctorU (Expr.forallTel ΔC BC) tn 0 nP nF uCtor) →
-      ΓT.length = nP →
       ΔC.length = nP + nF →
       ls.length = indU →
       params.length = nP →
@@ -353,10 +369,14 @@ theorem typedDefEq_of_derives {j : Judgment}
     | natLitDF h1 h2 => exact .natLitDF h1 h2 (ih _ List.mem_cons_self)
     | strLitDF h1 h2 => exact .strLitDF h1 h2 (ih _ List.mem_cons_self)
     | projDF h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 h15 h16 h17 h18 h19 h20 =>
-      exact .projDF h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12
-        (ih _ (List.mem_append_left _ (List.mem_append_left _ List.mem_cons_self)))
-        (ih _ (List.mem_append_left _ (List.mem_append_left _
-          (List.mem_cons_of_mem _ List.mem_cons_self))))
+      exact .projDF h1 h2 h3 h4
+        (fun hidden => ih _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _
+          (mem_unfoldingPremise.mpr ⟨hidden, rfl⟩)))))
+        h5 h6 h7 h8 h9 h10 h11 h12
+        (ih _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _
+          List.mem_cons_self))))
+        (ih _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _
+          (List.mem_cons_of_mem _ List.mem_cons_self)))))
         h13 h14 h15 h16 h17 h18
         (fun k hk₁ hk₂ hk₃ => ih _ (List.mem_append_left _ (List.mem_append_right _
           (List.mem_map.mpr ⟨k, List.mem_filter.mpr ⟨List.mem_finRange k,
@@ -364,13 +384,13 @@ theorem typedDefEq_of_derives {j : Judgment}
         h19
         (ih _ (List.mem_append_right _ List.mem_cons_self))
         h20
-    | projBeta h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 h15 =>
-      exact .projBeta h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 h15
+    | projBeta h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 =>
+      exact .projBeta h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14
         (fun k => ih _ (List.mem_append_left _ (List.mem_ofFn.mpr ⟨k, rfl⟩)))
         (ih _ (List.mem_append_right _ List.mem_cons_self))
         (ih _ (List.mem_append_right _ (List.mem_cons_of_mem _ List.mem_cons_self)))
-    | structEta h1 h2 h3 h4 h5 h6 h7 =>
-      exact .structEta h1 h2 h3 h4 h5 h6 h7 (ih _ List.mem_cons_self)
+    | structEta h1 h2 h3 h4 h5 h6 =>
+      exact .structEta h1 h2 h3 h4 h5 h6 (ih _ List.mem_cons_self)
         (ih _ (List.mem_cons_of_mem _ List.mem_cons_self))
 
 /-- Every judgment of `TypedDefEq` is derivable by the rules: induction over `TypedDefEq`, each
@@ -404,23 +424,27 @@ theorem derives_of_typedDefEq {Γ : List LocalDecl} {e₁ e₂ A : Expr}
   | zeta h _ _ ih₁ ih₂ => exact .node _ _ (.zeta h) (by simp [ih₁, ih₂])
   | natLitDF h1 h2 _ ih => exact .node _ _ (.natLitDF h1 h2) (by simpa using ih)
   | strLitDF h1 h2 _ ih => exact .node _ _ (.strLitDF h1 h2) (by simpa using ih)
-  | projDF h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 _ _ h13 h14 h15 h16 h17 h18 _ h19 _ h20
-      ihT ihS ihDoms ihField =>
-    refine .node _ _ (.projDF h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 h15 h16 h17 h18 h19
-      h20) fun p hp => ?_
+  | @projDF _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ vT _ _ _ _ _ h1 h2 h3 h4 _ h5 h6
+      h7 h8 h9 h10 h11 h12 _ _ h13 h14 h15 h16 h17 h18 _ h19 _ h20 ihUnfolding ihT ihS ihDoms
+      ihField =>
+    refine .node _ _ (.projDF (vT := vT) h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 h15 h16 h17
+      h18 h19 h20) fun p hp => ?_
     rcases List.mem_append.mp hp with hp | hp
     · rcases List.mem_append.mp hp with hp | hp
-      · rcases List.mem_cons.mp hp with rfl | hp
-        · exact ihT
-        · rcases List.mem_singleton.mp hp with rfl
-          exact ihS
+      · rcases List.mem_append.mp hp with hp | hp
+        · obtain ⟨hidden, rfl⟩ := mem_unfoldingPremise.mp hp
+          exact ihUnfolding hidden
+        · rcases List.mem_cons.mp hp with rfl | hp
+          · exact ihT
+          · rcases List.mem_singleton.mp hp with rfl
+            exact ihS
       · obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hp
         obtain ⟨hk₁, hk₂, hk₃⟩ := of_decide_eq_true (List.mem_filter.mp hk).2
         exact ihDoms k hk₁ hk₂ hk₃
     · rcases List.mem_singleton.mp hp with rfl
       exact ihField
-  | projBeta h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 h15 _ _ _ ihArgs ih₁ ih₂ =>
-    refine .node _ _ (.projBeta h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 h15)
+  | projBeta h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 _ _ _ ihArgs ih₁ ih₂ =>
+    refine .node _ _ (.projBeta h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14)
       fun p hp => ?_
     rcases List.mem_append.mp hp with hp | hp
     · obtain ⟨k, rfl⟩ := List.mem_ofFn.mp hp
@@ -429,8 +453,8 @@ theorem derives_of_typedDefEq {Γ : List LocalDecl} {e₁ e₂ A : Expr}
       · exact ih₁
       · rcases List.mem_singleton.mp hp with rfl
         exact ih₂
-  | structEta h1 h2 h3 h4 h5 h6 h7 _ _ ih₁ ih₂ =>
-    exact .node _ _ (.structEta h1 h2 h3 h4 h5 h6 h7) (by simp [ih₁, ih₂])
+  | structEta h1 h2 h3 h4 h5 h6 _ _ ih₁ ih₂ =>
+    exact .node _ _ (.structEta h1 h2 h3 h4 h5 h6) (by simp [ih₁, ih₂])
 
 /-- **The rules derive exactly Lean's typed definitional equality.** -/
 theorem derives_iff_typedDefEq {Γ : List LocalDecl} {e₁ e₂ A : Expr} :
@@ -532,10 +556,11 @@ end Fuel
 /-! ## Declarations -/
 
 /-- **The checker on declarations**: the declaration `d` in `(E, eqs)`, whose equations the
-checker reads as `eqL`, with the certificate `fuel`. -/
+checker reads as `eqL`, with the certificate `fuel`; the parameters of an inductive block have to
+be written in its first type. -/
 def declChecker (ext : Bool) (pg : ProjGuardPolicy) (policy : AxiomPolicy) (E : Env)
     (eqL : List Equation) (arithL : List NatOp) : Checker Check.Decl Nat where
-  check d fuel := Check.checkDecl ext pg policy E eqL arithL fuel d
+  check d fuel := Check.checkDecl ext pg policy E eqL arithL fuel d && d.parametersB
 
 /-- **The checker on sequences of declarations**, from the environment of the records `rcis`
 (the newest first) and the quotient flag `q`, with the equations `eqL`: each declaration is
@@ -554,7 +579,8 @@ theorem declChecker_sound (hL : ∀ df ∈ eqL, eqs df)
     (hA : ∀ U s, ∀ op ∈ arithL, op.Family ext pg E eqs U s) :
     (declChecker ext pg policy E eqL arithL).Sound
       fun d => TypedDeclStep ext pg policy (E, eqs) (d.env E, d.eqs eqs) :=
-  fun _ _ accepted => Check.checkDecl_sound hL hA accepted
+  fun _ _ accepted =>
+    Check.checkDecl_sound hL hA (Bool.and_eq_true_iff.mp accepted).1 (Bool.and_eq_true_iff.mp accepted).2
 
 /-- **An accepted sequence of declarations is admitted in order**: the sequence `TypedEnvExt`. -/
 theorem declsChecker_sound {rcis : List ConstInfo} {q : Bool} (hL : ∀ df ∈ eqL, eqs df) :

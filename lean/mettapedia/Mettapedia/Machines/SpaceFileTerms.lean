@@ -36,11 +36,40 @@ inductive Tm
   | app (f : Tm) (a : Tm)
   deriving DecidableEq
 
-/-- The variables of a term in order of first occurrence, each once. -/
-def varsOf : Tm → List Nat
+/-- The order in which the prefix reader encounters variable tokens. -/
+@[simp] def visits : Tm → List Nat
   | .sym _ => []
   | .var x => [x]
-  | .app f a => (varsOf f ++ varsOf a).dedup
+  | .app f a => visits f ++ visits a
+
+/-- Slot numbers are assigned at first occurrence. List.dedup keeps
+the last occurrence, hence the two reversals. -/
+def firsts (xs : List Nat) := xs.reverse.dedup.reverse
+
+theorem mem_firsts {x : Nat} {xs : List Nat} : x ∈ firsts xs ↔ x ∈ xs := by
+  simp [firsts]
+
+theorem firsts_snoc (xs : List Nat) (x : Nat) :
+    firsts (xs ++ [x]) = if x ∈ xs then firsts xs else firsts xs ++ [x] := by
+  by_cases seen : x ∈ xs <;> simp [firsts, seen]
+
+theorem firsts_prefix (xs ys : List Nat) : firsts xs <+: firsts (xs ++ ys) := by
+  induction ys using List.reverseRecOn with
+  | nil => simp
+  | append_singleton ys y ih =>
+    rw [← List.append_assoc,firsts_snoc]
+    split
+    · exact ih
+    · exact ih.trans (List.prefix_append _ _)
+
+/-- The variables of a term in order of first occurrence, each once. -/
+def varsOf (t : Tm) : List Nat := firsts (visits t)
+
+theorem varsOf_distinct (t : Tm) : (varsOf t).Nodup :=
+  List.nodup_reverse.mpr (List.nodup_dedup _)
+
+theorem mem_varsOf (x : Nat) (t : Tm) : x ∈ varsOf t ↔ x ∈ visits t :=
+  mem_firsts
 
 /-- Renaming the variables of a term. -/
 def rename (r : Nat → Nat) : Tm → Tm
@@ -94,20 +123,20 @@ theorem rename_congr (f g : Nat → Nat) (t : Tm) (h : ∀ x ∈ varsOf t, f x =
     rename f t = rename g t := by
   induction t with
   | sym s => rfl
-  | var x => simp [rename, h x (by simp [varsOf])]
+  | var x => simp [rename, h x (by simp [mem_varsOf])]
   | app a b iha ihb =>
-      simp only [rename]
-      rw [iha (fun x hx => h x (by simp [varsOf, List.mem_dedup, hx])),
-          ihb (fun x hx => h x (by simp [varsOf, List.mem_dedup, hx]))]
+      simp only [mem_varsOf, visits, List.mem_append] at h
+      rw [rename,rename,iha (fun x hx => h x (.inl ((mem_varsOf x a).mp hx))),
+        ihb (fun x hx => h x (.inr ((mem_varsOf x b).mp hx)))]
+
+theorem visits_rename (r : Nat → Nat) (t : Tm) :
+    visits (rename r t) = (visits t).map r := by
+  induction t <;> simp [rename, *]
 
 theorem varsOf_rename (r : Nat → Nat) (hr : Function.Injective r) (t : Tm) :
     varsOf (rename r t) = (varsOf t).map r := by
-  induction t with
-  | sym s => rfl
-  | var x => rfl
-  | app a b iha ihb =>
-      simp only [varsOf, rename, iha, ihb, ← List.map_append]
-      exact List.dedup_map_of_injective hr _
+  simp only [varsOf, visits_rename, firsts, List.map_reverse,
+    ← List.dedup_map_of_injective hr]
 
 theorem idxOf_map_injective (r : Nat → Nat) (hr : Function.Injective r)
     (l : List Nat) (x : Nat) : (l.map r).idxOf (r x) = l.idxOf x := by
@@ -127,5 +156,92 @@ theorem encode_alpha_invariant (r : Nat → Nat) (hr : Function.Injective r) (t 
   apply rename_congr
   intro x _
   simp only [Function.comp, slotOf, varsOf_rename r hr t, idxOf_map_injective r hr]
+
+/-- A new variable extends the local table. A later use names its
+slot explicitly. The table of one expression is not carried into the
+next one. -/
+inductive Marker where
+  | introduce
+  | use (i : Nat)
+  deriving DecidableEq
+
+def mark : Slots → List Nat → List Marker
+  | _, [] => []
+  | seen, x :: xs =>
+    if x ∈ seen then .use (seen.idxOf x) :: mark seen xs
+    else .introduce :: mark (seen ++ [x]) xs
+
+def restore (capacity : Nat) : Nat → List Marker → Option (List Nat)
+  | used, [] => if used ≤ capacity then some [] else none
+  | used, .introduce :: ms =>
+    if used < capacity then (restore capacity (used + 1) ms).map (used :: ·)
+    else none
+  | used, .use i :: ms =>
+    if i < used then (restore capacity used ms).map (i :: ·)
+    else none
+
+/-- Processing a prefix once fixes every slot in it permanently.
+The final slot order is the same as if the entire term had been read
+before assigning any numbers. -/
+theorem restore_mark (capacity : Nat) (earlier xs : List Nat) :
+    let slots := firsts (earlier ++ xs)
+    restore capacity (firsts earlier).length (mark (firsts earlier) xs) =
+      if slots.length ≤ capacity then
+        some (xs.map slots.idxOf) else none := by
+  induction xs generalizing earlier with
+  | nil => simp [restore,mark]
+  | cons x xs ih =>
+    dsimp only
+    have later := ih (earlier ++ [x])
+    simp only [List.append_assoc,List.singleton_append] at later
+    have small := (firsts_prefix (earlier ++ [x]) xs).length_le
+    simp only [List.append_assoc,List.singleton_append] at small
+    rw [mark, List.map_cons]
+    by_cases h : x ∈ earlier
+    · have old := mem_firsts.mpr h
+      rw [ite_eq_left old, restore,ite_eq_left (List.idxOf_lt_length_of_mem old)]
+      rw [firsts_snoc,ite_eq_left h] at later
+      rw [later,(firsts_prefix earlier (x :: xs)).idxOf_eq_of_mem old]
+      split <;> rfl
+    · have new : x ∉ firsts earlier := fun m => h (mem_firsts.mp m)
+      rw [ite_eq_right new, restore]
+      rw [firsts_snoc,ite_eq_right h,List.length_append,List.length_singleton] at small
+      rw [firsts_snoc,ite_eq_right h,List.length_append,List.length_singleton] at later
+      have slot : (firsts (earlier ++ x :: xs)).idxOf x = (firsts earlier).length := by
+        have starts := firsts_prefix (earlier ++ [x]) xs
+        rw [firsts_snoc,ite_eq_right h,List.append_assoc,List.singleton_append] at starts
+        rw [← starts.idxOf_eq_of_mem (by simp : x ∈ firsts earlier ++ [x]),
+            List.idxOf_append_of_notMem new]
+        simp
+      rw [slot]
+      split
+      · rw [later]
+        split <;> rfl
+      · rw [ite_eq_right (by omega)]
+
+theorem slots_of_record (capacity : Nat) (t : Tm) :
+    restore capacity 0 (mark [] (visits t)) = some (visits (encode t)) ↔
+      (varsOf t).length ≤ capacity := by
+  rw [decode_encode,visits_rename]
+  have process := restore_mark capacity [] (visits t)
+  change restore capacity 0 (mark [] (visits t)) =
+    (if (varsOf t).length ≤ capacity then
+      some ((visits t).map (slotOf t)) else none) at process
+  rw [process]
+  split
+  · rename_i fits; exact iff_of_true rfl fits
+  · rename_i exceeds; exact iff_of_false (by simp) exceeds
+
+/-- A variable repeated after a different variable must keep slot zero. -/
+theorem crossing :
+    let t := Tm.app (.app (.var 4) (.var 3)) (.var 4)
+    varsOf t = [4,3] ∧ mark [] (visits t) = [.introduce,.introduce,.use 0] ∧
+      restore 2 0 (mark [] (visits t)) = some [0,1,0] ∧
+      restore 1 0 (mark [] (visits t)) = none := by
+  decide
+
+theorem no_forward_reference (capacity : Nat) :
+    restore capacity 0 [.use 0,.introduce] = none := by
+  simp [restore]
 
 end Mettapedia.Machines.SpaceFileTerms

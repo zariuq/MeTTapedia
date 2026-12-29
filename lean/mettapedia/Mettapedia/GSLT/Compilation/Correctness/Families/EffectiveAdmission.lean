@@ -60,9 +60,10 @@ theorem declared {p : Program} (v : Vocabulary ν p.root)
 theorem layout {p : Program} (v : Vocabulary ν p.root) (prior : List Service)
     (start : ({p with services := prior ++ [v.service 0]} : Program).validLayout)
     (n : Nat) : ({p with services := prior ++ [v.service n]} : Program).validLayout := by
-  simp only [Program.validLayout,List.map_append,List.map_cons,List.map_nil,List.all_append,
+  simp only [Program.validLayout,Program.readDenials,List.map_append,List.map_cons,List.map_nil,List.all_append,
     List.all_cons,List.all_nil,Bool.and_true,Bool.and_eq_true] at start ⊢
-  exact ⟨start.1,start.2.1,declared v start.2.2 n⟩
+  obtain ⟨⟨⟨layout,prior,first⟩,neg⟩,bound⟩ := start
+  exact ⟨⟨⟨layout,prior,declared v first n⟩,neg⟩,bound⟩
 
 end Vocabulary
 

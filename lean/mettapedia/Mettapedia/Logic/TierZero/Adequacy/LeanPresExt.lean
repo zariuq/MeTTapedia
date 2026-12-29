@@ -42,10 +42,12 @@ Besides `(lean.eq G E E' T)`, `(lean.lookup G x T)` and `(lean.level L L')`:
   Prelude's trust: `Nat` is the Prelude's inductive type (`natInductInfo`), and `String` is declared
   and allowed at the declaration's safety.
 * Projections (`projDF`): one rule per structure, field and guard, `projRule`, read off the
-  structure's records as literal telescopes, as the checker's reader reads them
-  (`Check.structRec?`): the type former's type `∀ ΓT, Sort lT` and the constructor's type
-  `∀ ΔC, BC`. The structure's type `T.{l} params indices` is typed at `Sort lT`, the former's
-  declared sort at the levels `l`. The constructor's type at `l` is walked literally over the
+  declarations of the structure and of its constructor (`structDecls?`). The constructor's type is
+  written as a telescope `∀ ΔC, BC`. The type former's type is written as a telescope over a sort,
+  `∀ ΓT, Sort lT`; if it is not, because it is a definition, there is one rule for each closed
+  telescope for which it may stand (`projAtRuleOf`), with the further premise that the two are
+  equal (`projUnfoldPrems`). The structure's type `T.{l} params indices` is typed at `Sort lT` at
+  the levels `l`. The constructor's type at `l` is walked literally over the
   parameters and the earlier fields: the type before each step is a product, the constructor's
   own at the first step; the step opens its body at the parameter or at the projection of the
   earlier field (`is … (open …)`) and matches the result against the next product. The last
@@ -62,8 +64,8 @@ Besides `(lean.eq G E E' T)`, `(lean.lookup G x T)` and `(lean.level L L')`:
   recursive occurrence is the constructor applied to its parameters and its projections. Every
   projection rule has one formal for each universe parameter of the records, so a use has the
   declared number of levels.
-* A structure whose type former or constructor is declared at a type that only unfolds to a
-  telescope has none of these rules, as the checker's reader declines its records.
+* A structure whose constructor is declared at a type that only unfolds to a telescope has none of
+  these rules: Lean's kernel admits no such constructor.
 * Constants (`constDF`), unfoldings (`delta`) and equations (`extra`): `constRuleX`, `eqnRule`.
 
 ## Side conditions
@@ -301,9 +303,9 @@ def strLitRule (s : String) : Rule :=
 
 /-! ## Projections
 
-The projection rules read a structure's records as literal telescopes, as the checker's reader
-does (`Check.structRec?`): the type former's type `∀ ΓT, Sort lT` and the constructor's type
-`∀ ΔC, BC`, with one formal for each universe parameter of the records. -/
+The projection rules read the constructor's type as a telescope `∀ ΔC, BC`, and the type former's
+type as the telescope over a sort `∀ ΓT, Sort lT` for which it stands, with one formal for each
+universe parameter of the records. -/
 
 /-- The formals `off, …, off + n - 1`. -/
 def formalsP (off n : ℕ) : List Pat := (List.range n).map (fun j => pv (off + j))
@@ -396,16 +398,25 @@ def projFinalPrems (nL nP nI : ℕ) (lT : VLevel) (ΔC : List Expr) (i : ℕ) (g
    if guarded then .judg (levelZeroJ (pv (projFieldLvl (projBase nL nP nI) (nP + i))))
    else .judg (neverPropJ (patL 1 nL lT))]
 
+/-- The premise about a type former whose declared type `T` is not written as a telescope over a
+sort: at the levels, `T` is equal to the telescope `D` for which it stands, in the sort whose level
+is the formal `k`. -/
+def projUnfoldPrems (nL k : ℕ) : Option (Expr × Expr) → List Premise
+  | none => []
+  | some (T, D) => [.judg (eqJ (pv 0) (patX 1 nL T) (patX 1 nL D) (sortP (pv k)))]
+
 /-- **The projection of field `i`** (`projDF`) of the structure `tn` with `nL` universe
-parameters, `nP` parameters, `nI` indices, the former's declared sort `lT` and the constructor's
+parameters, `nP` parameters, `nI` indices, the sort `lT` of its type former and the constructor's
 declared telescope `ΔC`, `BC`; `guarded` selects the guard (`projHeadPrems`, `projWalkPrems`,
-`projGuardPrems`, `projFinalPrems`): the conclusion is
+`projGuardPrems`, `projFinalPrems`), and `unfolding` gives the former's declared type and the
+telescope for which it stands, if they differ (`projUnfoldPrems`): the conclusion is
 `(lean.eq g (lean:proj tn i s) (lean:proj tn i s') F)`, where `F` is the last product's domain. -/
 def projRule (tn : Name) (nL nP nI : ℕ) (lT : VLevel) (ΔC : List Expr) (BC : Expr) (i : ℕ)
-    (guarded : Bool) : Rule :=
-  ⟨projFieldLvl (projBase nL nP nI) (nP + i) + 1,
+    (guarded : Bool) (unfolding : Option (Expr × Expr) := none) : Rule :=
+  ⟨projFieldLvl (projBase nL nP nI) (nP + i) + 1 + unfolding.toList.length,
     projHeadPrems tn nL nP nI lT ++ projWalkPrems tn nL nP nI ΔC BC i ++
-      projGuardPrems nL nP nI ΔC BC i guarded ++ projFinalPrems nL nP nI lT ΔC i guarded,
+      projGuardPrems nL nP nI ΔC BC i guarded ++ projFinalPrems nL nP nI lT ΔC i guarded ++
+      projUnfoldPrems nL (projFieldLvl (projBase nL nP nI) (nP + i) + 1) unfolding,
     eqJ (pv 0) (projP (nameP tn) i (pv (projBase nL nP nI)))
       (projP (nameP tn) i (pv (projBase nL nP nI + 1)))
       (walkDomP nL ΔC (projBase nL nP nI + 2) (nP + i))⟩
@@ -577,30 +588,122 @@ def deltaRuleOf (safety : DefinitionSafety) (E : Spec.Env) (c : Name) : Option R
       | none => none
   | none => none
 
-/-- The projection rule of field `i` of `tn`, when the checker's reader gives `tn`'s records as
-literal telescopes (`Check.structRec?`: one constructor, the former's type `∀ ΓT, Sort lT` over
-its parameters and indices, the constructor's `∀ ΔC, BC` over its parameters and fields), the
+/-- The declarations of a structure: of its type former, with one constructor and the declared
+type `T`, whatever it is, and of the constructor, whose declared type is the telescope `∀ ΔC, BC`
+over the parameters and the fields. -/
+structure StructDecls where
+  T : Expr
+  indU : ℕ
+  nP : ℕ
+  nI : ℕ
+  isRec : Bool
+  ctorNm : Name
+  ctorU : ℕ
+  nF : ℕ
+  ΔC : List Expr
+  BC : Expr
+
+/-- The constructor's declared type. -/
+abbrev StructDecls.ctorTy (r : StructDecls) : Expr := Expr.forallTel r.ΔC r.BC
+
+/-- The declarations of the structure `tn` in `E`: an inductive type with one constructor, whose
+declared type is written as a telescope over its parameters and fields. -/
+def structDecls? (E : Spec.Env) (tn : Name) : Option StructDecls :=
+  match E.lookup tn with
+  | some (.inductInfo tn' indU T nP nI _ _ [ctorNm] isRec _ _) =>
+      match E.lookup ctorNm with
+      | some (.ctorInfo ctorNm' ctorU ctorTy tn'' cidx nP' nF _) =>
+          if nameEqB tn' tn ∧ nameEqB ctorNm' ctorNm ∧ nameEqB tn'' tn ∧ cidx = 0 ∧ nP' = nP then
+            (ctorTy.peelForall (nP + nF)).map fun p =>
+              ⟨T, indU, nP, nI, isRec, ctorNm, ctorU, nF, p.1, p.2⟩
+          else none
+      | _ => none
+  | _ => none
+
+/-- What is read is declared. -/
+theorem structDecls?_sound {E : Spec.Env} {tn : Name} {r : StructDecls}
+    (h : structDecls? E tn = some r) :
+    ∃ nN allNms isRefl uInd uCtor,
+      E.lookup tn = some (.inductInfo tn r.indU r.T r.nP r.nI nN allNms [r.ctorNm] r.isRec isRefl
+        uInd) ∧
+      E.lookup r.ctorNm =
+        some (.ctorInfo r.ctorNm r.ctorU (Expr.forallTel r.ΔC r.BC) tn 0 r.nP r.nF uCtor) ∧
+      r.ΔC.length = r.nP + r.nF := by
+  unfold structDecls? at h
+  split at h
+  · next tn' indU T nP nI nN allNms ctorNm isRec isRefl uInd hl =>
+    split at h
+    · next ctorNm' ctorU ctorTy tn'' cidx nP' nF uCtor hc =>
+      split at h
+      · next hcond =>
+        obtain ⟨⟨ΔC, BC⟩, hC, rfl⟩ := Option.map_eq_some_iff.mp h
+        obtain ⟨h1, h2, h3, rfl, rfl⟩ := hcond
+        obtain rfl := nameEqB_iff.mp h1
+        obtain rfl := nameEqB_iff.mp h2
+        obtain rfl := nameEqB_iff.mp h3
+        obtain ⟨hΔ, rfl⟩ := Check.peelForall_eq_forallTel hC
+        exact ⟨nN, allNms, isRefl, uInd, uCtor, hl, hc, hΔ⟩
+      · cases h
+    · cases h
+  · cases h
+
+/-- What is declared is read. -/
+theorem structDecls?_eq {E : Spec.Env} {tn : Name} {T : Expr} {indU nP nI nN : ℕ}
+    {allNms : List Name} {ctorNm : Name} {isRec isRefl uInd : Bool} {ctorU nF : ℕ} {uCtor : Bool}
+    {ΔC : List Expr} {BC : Expr}
+    (htn : E.lookup tn =
+      some (.inductInfo tn indU T nP nI nN allNms [ctorNm] isRec isRefl uInd))
+    (hctor : E.lookup ctorNm =
+      some (.ctorInfo ctorNm ctorU (Expr.forallTel ΔC BC) tn 0 nP nF uCtor))
+    (hΔ : ΔC.length = nP + nF) :
+    structDecls? E tn = some ⟨T, indU, nP, nI, isRec, ctorNm, ctorU, nF, ΔC, BC⟩ := by
+  unfold structDecls?
+  simp only [htn, hctor, nameEqB_iff, and_self, ↓reduceIte, ← hΔ, Expr.peelForall_forallTel,
+    Option.map_some]
+
+/-- The projection rule of field `i` of the structure `tn` (`structDecls?`), when the declared type
+of its type former is written as a telescope over a sort, over the parameters and the indices, the
 constructor has more than `i` fields and as many universe parameters as the type, and its type's
 levels are in scope. -/
 def projRuleOf (E : Spec.Env) (tn : Name) (i : ℕ) (guarded : Bool) : Option Rule :=
-  match Check.structRec? E tn with
+  match structDecls? E tn with
   | some r =>
-      if i < r.nF ∧ r.indU = r.ctorU ∧ r.ctorTy.LevelWF r.ctorU then
-        some (projRule tn r.indU r.nP r.nI r.lT r.ΔC r.BC i guarded)
+      match r.T.arity? (r.nP + r.nI) with
+      | some (_, lT) =>
+          if i < r.nF ∧ r.indU = r.ctorU ∧ r.ctorTy.LevelWF r.ctorU then
+            some (projRule tn r.indU r.nP r.nI lT r.ΔC r.BC i guarded)
+          else none
+      | none => none
+  | none => none
+
+/-- The projection rule of field `i` of the structure `tn`, when the declared type of its type
+former is not written as a telescope over a sort, for a telescope `∀ Δ, Sort l` for which it may
+stand: closed, with one binder for each parameter and index and with its levels in scope. That the
+two are equal is a premise of the rule. -/
+def projAtRuleOf (E : Spec.Env) (tn : Name) (i : ℕ) (guarded : Bool) (Δ : List Expr)
+    (l : VLevel) : Option Rule :=
+  match structDecls? E tn with
+  | some r =>
+      if (r.T.arity? (r.nP + r.nI)).isNone = true ∧ Δ.length = r.nP + r.nI ∧
+          (Expr.forallTel Δ (.sort l)).ClosedN 0 ∧ (Expr.forallTel Δ (.sort l)).LevelWF r.indU ∧
+          i < r.nF ∧ r.indU = r.ctorU ∧ r.ctorTy.LevelWF r.ctorU then
+        some (projRule tn r.indU r.nP r.nI l r.ΔC r.BC i guarded
+          (some (r.T, Expr.forallTel Δ (.sort l))))
       else none
   | none => none
 
-/-- The projection reduction of field `i` of `tn`, read off the same literal records. -/
+/-- The projection reduction of field `i` of `tn`, read off the same declarations. The declared type
+of the type former plays no part. -/
 def projBetaRuleOf (E : Spec.Env) (tn : Name) (i : ℕ) : Option Rule :=
-  match Check.structRec? E tn with
+  match structDecls? E tn with
   | some r =>
       if i < r.nF then some (projBetaRule tn r.ctorNm r.ctorU r.nP r.nF r.ΔC r.BC i) else none
   | none => none
 
-/-- Structure eta of `tn`, read off the same literal records, for a type with no indices and no
-recursive occurrence. -/
+/-- Structure eta of `tn`, read off the same declarations, for a type with no indices and no
+recursive occurrence. The declared type of the type former plays no part. -/
 def structEtaRuleOf (E : Spec.Env) (tn : Name) : Option Rule :=
-  match Check.structRec? E tn with
+  match structDecls? E tn with
   | some r =>
       if r.nI = 0 ∧ r.isRec = false then some (structEtaRule tn r.ctorNm r.indU r.nP r.nF)
       else none
@@ -609,7 +712,8 @@ def structEtaRuleOf (E : Spec.Env) (tn : Name) : Option Rule :=
 /-! ## The rule table -/
 
 /-- Rule names: a fixed rule, a constant, an unfolding, an equation, a literal, a projection (with
-its guard), a projection reduction, structure eta, a level axiom. -/
+its guard, and with the telescope for which a definition stands at which the type former is
+declared), a projection reduction, structure eta, a level axiom. -/
 inductive RuleNameX where
   | core (name : String)
   | const (c : Name)
@@ -618,6 +722,7 @@ inductive RuleNameX where
   | natLit (n : ℕ)
   | strLit (s : String)
   | proj (tn : Name) (i : ℕ) (guarded : Bool)
+  | projAt (tn : Name) (i : ℕ) (guarded : Bool) (Δ : List Expr) (l : VLevel)
   | projBeta (tn : Name) (i : ℕ)
   | structEta (tn : Name)
   | level (l l' : VLevel)
@@ -640,6 +745,7 @@ def extTable (ext : Bool) (pg : ProjGuardPolicy) (E : Spec.Env) (eqs : Equation 
   | .natLit n => if ext = true ∧ natPreludeB E = true then some (natLitRule n) else none
   | .strLit s => if ext = true ∧ stringDeclaredB safety E = true then some (strLitRule s) else none
   | .proj tn i guarded => if ext = true then projRuleOf E tn i guarded else none
+  | .projAt tn i guarded Δ l => if ext = true then projAtRuleOf E tn i guarded Δ l else none
   | .projBeta tn i => if ext = true then projBetaRuleOf E tn i else none
   | .structEta tn => if ext = true then structEtaRuleOf E tn else none
   | .level l l' => if l.WF U ∧ l'.WF U ∧ l ≈ l' then some (levelRule l l') else none

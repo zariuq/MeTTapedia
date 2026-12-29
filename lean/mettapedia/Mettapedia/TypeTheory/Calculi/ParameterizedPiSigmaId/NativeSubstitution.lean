@@ -232,5 +232,66 @@ theorem substituteZero_decodes {n : Nat} (argument : ATm Head n) (body : ATm Hea
       some (ATm.inst0 argument body) := by
   rw [substituteZero_encode, decode_encode]
 
+/-! ## Recovering an open codomain from an instance -/
+
+section
+variable [DecidableEq Head]
+
+/-- Pull all occurrences of an operand back to a new binder. The key
+itself may use the ambient context. At depth d the candidate must
+match the shifted key, even within a written domain. -/
+def abstractAt (key : Raw Head) (d : Nat) (t : Raw Head) : Raw Head :=
+  if t = shift d 0 key then .var d else
+  match t with
+  | .var i => .var (shiftIndex 1 d i)
+  | .const k => .const k
+  | .head h => .head h
+  | .pi A B => .pi (abstractAt key d A) (abstractAt key (d+1) B)
+  | .sigma A B => .sigma (abstractAt key d A) (abstractAt key (d+1) B)
+  | .id A x y => .id (abstractAt key d A) (abstractAt key d x) (abstractAt key d y)
+  | .lamBare b => .lamBare (abstractAt key (d+1) b)
+  | .lamTyped W b => .lamTyped (abstractAt key d W) (abstractAt key (d+1) b)
+  | .app f a => .app (abstractAt key d f) (abstractAt key d a)
+  | .pair a b => .pair (abstractAt key d a) (abstractAt key d b)
+  | .fst p => .fst (abstractAt key d p)
+  | .snd p => .snd (abstractAt key d p)
+  | .refl x => .refl (abstractAt key d x)
+termination_by structural t
+
+theorem reopen (key t : Raw Head) (d : Nat) :
+    substituteZero key d (abstractAt key d t) = t := by
+  induction t generalizing d <;> rw [abstractAt] <;> split
+  all_goals try (simp [substituteZero]; symm; assumption)
+  all_goals simp only [substituteZero, shiftIndex, *]
+  rename_i i _
+  by_cases lt : i < d
+  · simp [lt]
+  · simp [lt, show ¬ i+1 < d by omega, show i+1 ≠ d by omega]
+
+theorem abstractAt_scoped {n d : Nat} (key t : Raw Head) (within : d ≤ n)
+    (fits : checkScope n t = true) : checkScope (n+1) (abstractAt key d t) = true := by
+  induction t generalizing n d <;> rw [abstractAt] <;> split
+  all_goals simp only [checkScope, Bool.and_eq_true, decide_eq_true_eq, shiftIndex] at *
+  all_goals try omega
+  all_goals grind
+
+def abstractOperand {n : Nat} (key t : ATm Head n) : ATm Head (n+1) :=
+  let raw := abstractAt (encode key) 0 (encode t)
+  (decode (n+1) raw).get ((decode_isSome (n := n+1) raw).trans
+    (abstractAt_scoped _ _ (Nat.zero_le n) (scoped_iff_encoded.mpr ⟨t,rfl⟩)))
+
+theorem abstractOperand_encode {n : Nat} (key t : ATm Head n) :
+    encode (abstractOperand key t) = abstractAt (encode key) 0 (encode t) :=
+  encode_decode (Option.some_get _).symm
+
+/-- Instantiating the recovered codomain gives literally the original
+source, with every written domain intact. -/
+theorem abstractOperand_inst {n : Nat} (key t : ATm Head n) :
+    ATm.inst0 key (abstractOperand key t) = t := by
+  apply encode_injective
+  rw [← substituteZero_encode,abstractOperand_encode,reopen]
+
+end
+
 end NativeSyntax
 end Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation

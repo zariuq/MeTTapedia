@@ -57,11 +57,10 @@ theorem deltaRuleOf_mono (hle : E.LE E') {safety : DefinitionSafety} {c : Name} 
   · next ci hc => rw [hle.lookup hc]; exact h
   · cases h
 
-/-- The checker's reader of a structure's records reads the same records in every larger
-environment. -/
-theorem structRec?_mono (hle : E.LE E') {tn : Name} {r : Check.StructRec}
-    (h : Check.structRec? E tn = some r) : Check.structRec? E' tn = some r := by
-  unfold Check.structRec? at h ⊢
+/-- The declarations of a structure are the same in every larger environment. -/
+theorem structDecls?_mono (hle : E.LE E') {tn : Name} {r : StructDecls}
+    (h : structDecls? E tn = some r) : structDecls? E' tn = some r := by
+  unfold structDecls? at h ⊢
   split at h
   · next hc =>
     rw [hle.lookup hc]
@@ -74,21 +73,29 @@ theorem projRuleOf_mono (hle : E.LE E') {tn : Name} {i : ℕ} {guarded : Bool} {
     (h : projRuleOf E tn i guarded = some ru) : projRuleOf E' tn i guarded = some ru := by
   unfold projRuleOf at h ⊢
   split at h
-  · next r hr => rw [structRec?_mono hle hr]; exact h
+  · next r hr => rw [structDecls?_mono hle hr]; exact h
+  · cases h
+
+theorem projAtRuleOf_mono (hle : E.LE E') {tn : Name} {i : ℕ} {guarded : Bool} {Δ : List Expr}
+    {l : VLevel} {ru : Rule} (h : projAtRuleOf E tn i guarded Δ l = some ru) :
+    projAtRuleOf E' tn i guarded Δ l = some ru := by
+  unfold projAtRuleOf at h ⊢
+  split at h
+  · next r hr => rw [structDecls?_mono hle hr]; exact h
   · cases h
 
 theorem projBetaRuleOf_mono (hle : E.LE E') {tn : Name} {i : ℕ} {ru : Rule}
     (h : projBetaRuleOf E tn i = some ru) : projBetaRuleOf E' tn i = some ru := by
   unfold projBetaRuleOf at h ⊢
   split at h
-  · next r hr => rw [structRec?_mono hle hr]; exact h
+  · next r hr => rw [structDecls?_mono hle hr]; exact h
   · cases h
 
 theorem structEtaRuleOf_mono (hle : E.LE E') {tn : Name} {ru : Rule}
     (h : structEtaRuleOf E tn = some ru) : structEtaRuleOf E' tn = some ru := by
   unfold structEtaRuleOf at h ⊢
   split at h
-  · next r hr => rw [structRec?_mono hle hr]; exact h
+  · next r hr => rw [structDecls?_mono hle hr]; exact h
   · cases h
 
 theorem natPreludeB_mono (hle : E.LE E') (h : natPreludeB E = true) : natPreludeB E' = true :=
@@ -130,6 +137,11 @@ theorem extTable_mono {ext : Bool} {pg : ProjGuardPolicy} {eqs eqs' : Equation �
     simp only [extTable] at h ⊢
     split at h
     · next hx => rw [ite_eq_left hx]; exact projRuleOf_mono hle h
+    · cases h
+  | projAt tn i guarded Δ l =>
+    simp only [extTable] at h ⊢
+    split at h
+    · next hx => rw [ite_eq_left hx]; exact projAtRuleOf_mono hle h
     · cases h
   | projBeta tn i =>
     simp only [extTable] at h ⊢

@@ -317,7 +317,7 @@ private def ruleListBeq : List PaperRule → List PaperRule → Bool
       let others := es.filterMap fun
         | Entry.form (.app h _) =>
             if h ∈ ["infer", "admit", "admit-step", "mode", "store-map",
-                    "signature", "store", "native-binder", "prefix"]
+                    "signature", "space", "native-binder", "prefix"]
             then none else some h
         | _ => some "other"
       match decodeRules (.spine "cons" "nil") es with

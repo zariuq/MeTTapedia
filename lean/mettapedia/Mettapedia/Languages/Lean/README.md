@@ -45,14 +45,16 @@ the hypothesis leaves the variable unprovable. The [explicit-context Tier-0 pres
 |---|---|
 | [Core source and ordered Transform calls](../../Logic/TierZero/Adequacy/LeanLogicSource.lean) | `source_read` checks the elaborated file against five sorts, thirteen syntax constructors, three judgments, formation and ordered inferences. `transform_iff` equates existence of a call tree with `IsDefEq` when constant types and equation terms are closed. |
 | [Executable logical search](../../Logic/TierZero/Adequacy/LeanLogicSearch.lean) | With decidable equation membership, `found_iff` and `eventually_iff` characterize exactly the same judgment. A finite miss leaves it open. Eventual discovery gives no practical time bound. |
-| [Checking program](../../../../../metta/gslt/module/LeanKernel.module) | [Source](KernelModule/Source.lean) proves ordered projection of 1,508 local rules and 27 imported primitives. [Coverage](KernelModule/Coverage.lean) proves soundness for derivations with valid host facts. These rules also implement search, data operations and control. |
-| [Positive core comparison](../../Logic/TierZero/Adequacy/LeanSourceAgreement.lean) | `checker_to_logic` and `checker_to_search` use decoded inputs, valid equations and arithmetic, extensions disabled and an exact ordered erasure. The search result additionally requires decidable equation membership. The checking program and logical search may use different budgets. |
+| [Computed checker](../../../../../metta/gslt/module/LeanComputation.module) | [File soundness](../../Logic/TierZero/Adequacy/LeanComputationSource/Files.lean) connects acceptance to derivability in the authored file logic under the stated interpretation and naming conditions. Agreement with the versioned specification for entire exports remains open. |
+| [Positive core comparison](../../Logic/TierZero/Adequacy/LeanSourceAgreement.lean) | `checker_to_logic` and `checker_to_search` use reference checks, valid equations and arithmetic, extensions disabled and an exact ordered erasure. The search result additionally requires decidable equation membership. The checking program and logical search may use different budgets. |
 | [Tier-0 replay](../../Logic/TierZero/Adequacy/LeanSearchCertificate.lean) | `certificate_iff_search` relates existence of a replayable certificate to a finite search hit under closure, erasure and decidability. `tryReplay` checks the translated tree. `certifyHit` can fall back to exhaustive certificate search. |
-| [Declaration verdict](KernelModule/Verdict.lean) | A failed Boolean check needs a diagnosis of the same request. [Finality](Spec/DeclarationFinality.lean) separates exhaustion from permanent refusal by this checker. Admission yields a typed environment step under the stated contracts. |
+| [Declaration certificates](../../Logic/TierZero/Adequacy/LeanDeclarationCertificate.lean) | The reference checker emits replayable proof lists. [Finality](Spec/DeclarationFinality.lean) separates exhaustion from permanent refusal. [Block parameters](Spec/BlockParameterControls.lean) shows why the type must expose the parameters. |
+| [Publication](Spec/Publication.lean) | Checked values from different contexts can be published together when the receiving environment preserves the dependencies and all names are distinct and fresh. |
+| [Name alignment](Spec/NameAlignment.lean) | One permutation aligns a finite set of available names while preserving the anonymous name. |
 
 [Formation](FibredTypedConversion.lean) matters throughout. The context and type
 index the comparison. A chain of successful comparisons must join at those same
-indices. [CheckedCalls](KernelModule/CheckedCalls.lean) also requires the same
+indices. [Comparison reuse](Spec/ComparisonReuse.lean) also requires the same
 setting and task when reusing a settled answer at a larger budget.
 
 ## What con-leche contributes
@@ -113,7 +115,13 @@ proofs are open.
 - **Independent validation.** The thirteen equality rules match upstream at
   `23fd034`. [The inductive block correspondence](Spec/Inductive.lean)
   compares two representations of MeTTapedia's own extension. It cannot
-  independently validate which blocks the official kernel accepts.
+  independently validate which blocks the official kernel accepts. Beside the
+  typing of its parts a block has to be laid out as that kernel asks
+  (`Block.LaidOut` in the same file): the parameters are written in the type of
+  the first type, and types that were declared together are copied together.
+  [Examples](Spec/Versions/BlockLayoutControls.lean) have a refused declaration
+  for each of the two. What is computed from a nested declaration is always laid
+  out in this way ([laidOut](Spec/NestedPreservation.lean)).
 - **Execution.** Theorems about elaborated source data and mathematical calls
   leave the text reader, generated code, native runtime and export binding
   to be validated. [The proof audit](../../../scripts/CheckLeanSourceAgreement.lean)

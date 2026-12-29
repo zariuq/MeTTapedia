@@ -196,14 +196,14 @@ private theorem one_pattern {x a : Atom} {b bound : Subst}
 
 /-- At the normalized boundary the first version wins, even when a key is
 repeated. This describes the driver's actual header convention. -/
-def Format (input : Atom) : Prop :=
-  ∃ metadata format, input = jsonObject [jsonPair (text "meta") (jsonObject metadata)] ∧
+def Format (input version : Atom) (metadata : List Atom) : Prop :=
+  ∃ format, input = jsonObject [jsonPair (text "meta") (jsonObject metadata)] ∧
     (fieldValues metadata (text "format")).head? = some (jsonObject format) ∧
-    (fieldValues format (text "version")).head? = some FileSyntax.version
+    (fieldValues format (text "version")).head? = some version
 
 theorem VersionCode.read (code : VersionCode p)
-    (read : Invokes p s "check:version" [args] t [FileSyntax.version]) :
-    Format args ∧ t = s := by
+    (read : Invokes p s "check:version" [args] t [ans]) :
+    (∃ metadata, Format args ans metadata) ∧ t = s := by
   obtain ⟨env, matchArgs, result⟩ := code.version.reached (values := [args]) rfl read
   have binds := SpaceSemantics.matchValues_sound matchArgs
   cases binds with
@@ -224,5 +224,80 @@ theorem VersionCode.read (code : VersionCode p)
     obtain ⟨metadata, rfl, chosen, rfl⟩ := code.first_field first
     obtain ⟨entries, rfl, versionAt, rfl⟩ := code.first_field second
     exact ⟨⟨metadata, entries, rfl, chosen, versionAt⟩, rfl⟩
+
+namespace HeaderSyntax
+
+def pattern := jsonObject [jsonPair (text "meta") (form "JsonObject" [.var "meta"])]
+def body := form "let" [pattern, .var "header",
+  form "kernel:select-format" [form "check:version" [.var "header"], .var "meta"]]
+
+/-- Selection of the version predates interpretation of the compiler
+labels in the historical format. -/
+def selection (legacy : Atom) := casesOn (.var "format") [
+  (text "3.2.0", form "kernel:select" [.symbol "Declared"]),
+  (text "3.1.0", legacy)]
+
+end HeaderSyntax
+
+structure HeaderCode (p : Program) : Prop where
+  extract : VersionCode p
+  entry : Definition p "check:header" [.var "header"] HeaderSyntax.body
+  choose : ∃ legacy, Definition p "kernel:select-format" [.var "format", .var "meta"]
+    (HeaderSyntax.selection legacy)
+
+/-- The reader supplied the complete metadata from the header and its
+first version field to the format selector. Keep the state that this
+selector actually returns. -/
+def Selected (p : Program) (s : State) (header : Atom) (t : State) : Prop :=
+  ∃ version metadata, Format header version metadata ∧
+    (version = text "3.2.0" ∨ version = text "3.1.0") ∧
+    Invokes p s "kernel:select-format" [version, .expression metadata] t [Effects.boolean true]
+
+theorem HeaderCode.allowed (code : HeaderCode p) {version metadata : Atom}
+    (used : Invokes p s "kernel:select-format" [version, metadata] t [Effects.boolean true]) :
+    version = text "3.2.0" ∨ version = text "3.1.0" := by
+  obtain ⟨_, choose⟩ := code.choose
+  obtain ⟨u, v, b, _, key, selected, _⟩ := Gives.casesOn (choose.binary_vars (by decide) used)
+  obtain ⟨rfl, rfl⟩ := key.lookup (v := version) rfl
+  rcases Serial.select_cons selected with ⟨one, _⟩ | ⟨_, more⟩
+  · exact .inl (Serial.match_literal (.grounded _) one).1
+  obtain ⟨other, _⟩ := Serial.select_single more
+  exact .inr (Serial.match_literal (.grounded _) other).1
+
+theorem HeaderCode.read (code : HeaderCode p)
+    (read : Invokes p s "check:header" [args] t [Effects.boolean true]) :
+    Selected p s args t := by
+  obtain ⟨_, choose⟩ := code.choose
+  obtain ⟨mid, value, env, input, pattern, result⟩ := Gives.bind (code.entry.unary_var read)
+  obtain ⟨initial, actualInput⟩ := input.lookup (v := args) rfl
+  subst mid value
+  obtain ⟨u, version, w, supplied, extract, metadata, select⟩ := choose.dispatch.binary_inv rfl result
+  have file := Serial.binding_preserves pattern "header" args rfl
+  have parsed := Gives.argument extract code.extract.version.dispatch rfl file
+  obtain ⟨⟨pairs, shape⟩, rfl⟩ := code.extract.read parsed
+  have bound : env = [("meta", .expression pairs), ("header",args)] := by
+    obtain ⟨_, rfl, _⟩ := shape
+    exact Option.some.inj (pattern.symm.trans (by with_unfolding_all rfl))
+  subst env
+  obtain ⟨same, actual⟩ := metadata.lookup (v := .expression pairs) rfl
+  subst w supplied
+  exact ⟨_, _, shape, code.allowed select, select⟩
+
+theorem Selected.no_other {header : Atom}
+    (selected : Selected p s header t) (metadata fields : List Atom)
+    (document : header = jsonObject [jsonPair (text "meta") (jsonObject metadata)])
+    (first : (fieldValues metadata (text "format")).head? = some (jsonObject fields))
+    (other : (fieldValues fields (text "version")).head? ≠ some (text "3.1.0"))
+    (newer : (fieldValues fields (text "version")).head? ≠ some (text "3.2.0")) : False := by
+  obtain ⟨v, _, ⟨_, shape, fmt, actual⟩, choices, _⟩ := selected
+  have same := document.symm.trans shape
+  simp [jsonObject, jsonPair, form] at same
+  subst metadata
+  have equal := Option.some.inj (first.symm.trans fmt)
+  simp [jsonObject, form] at equal
+  subst fields
+  rcases choices with rfl | rfl
+  · exact newer actual
+  · exact other actual
 
 end Mettapedia.Validation.Lean.PeTTa

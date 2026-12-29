@@ -290,4 +290,91 @@ theorem observed_columns_determine_different_keys :
 
 end Refinement
 
+namespace Scale
+
+/-! A projection of an evolving relation can be dropped after a large
+change in population. We charge materialisation in units of occurrences.
+Maintaining an existing posting, testing its key and producing the answers
+are separate costs. All intermediate lookups, including a lookup after a
+drop, may request an arbitrary projection. The accounting is per key. -/
+
+structure State where
+  size : Nat
+  resident : Option Nat
+
+structure Visit where
+  size : Nat
+  requested : Bool
+
+/-- Both growth and shrinkage matter. Renew the reference size on use. -/
+def retain (reference current : Nat) : Bool :=
+  decide (current < 2 * reference ∧ reference < 2 * current)
+
+def moved (a b : Nat) : Nat := (a - b) + (b - a)
+
+def remaining (s : State) (v : Visit) : Option Nat :=
+  s.resident.filter (fun r => retain r v.size)
+
+def after (s : State) (v : Visit) : State :=
+  ⟨v.size, if v.requested then some v.size else remaining s v⟩
+
+def price (s : State) (v : Visit) : Nat :=
+  if v.requested && (remaining s v).isNone then v.size else 0
+
+/-- A cold key may need one whole scan. A resident key accumulates
+credit only as its population moves away from the last read. -/
+def credit (s : State) : Nat :=
+  match s.resident with
+  | none => s.size
+  | some r => 2 * moved r s.size
+
+theorem single (s : State) (v : Visit) :
+    price s v + credit (after s v) ≤ credit s + 2 * moved s.size v.size := by
+  rcases s with ⟨a, anchor⟩
+  rcases v with ⟨b, use⟩
+  cases anchor with
+  | none => cases use <;> simp [price, after, credit, remaining, moved] <;> omega
+  | some r =>
+    by_cases h : b < 2 * r ∧ r < 2 * b <;> cases use <;>
+      simp [price, after, credit, remaining, Option.filter, retain, moved, h] <;> omega
+
+def cost : State → List Visit → Nat
+  | _, [] => 0
+  | s, v :: vs => price s v + cost (after s v) vs
+
+def variation : Nat → List Visit → Nat
+  | _, [] => 0
+  | n, v :: vs => moved n v.size + variation v.size vs
+
+/-- Over any schedule, an initial scan and twice the total population
+variation suffice. A size-preserving replacement needs no rebuild if
+its changed occurrences are maintained in the posting. -/
+theorem amortized (vs : List Visit) (s : State) :
+    cost s vs ≤ credit s + 2 * variation s.size vs := by
+  induction vs generalizing s with
+  | nil => simp [cost]
+  | cons v vs ih =>
+    have step := single s v
+    have tail := ih (after s v)
+    change cost (after s v) vs ≤ credit (after s v) + 2 * variation v.size vs at tail
+    rw [cost, variation]
+    omega
+
+/-- With this retirement rule the multiplier cannot be lowered. Read
+once, grow by exactly the initial population and ask for the key again. -/
+theorem sharp (n : Nat) (positive : 0 < n) :
+    let visits : List Visit := [⟨n, true⟩, ⟨2 * n, true⟩]
+    cost ⟨n, none⟩ visits = n + 2 * variation n visits ∧
+      n + variation n visits < cost ⟨n, none⟩ visits := by
+  simp [cost, price, after, remaining, retain, variation, moved, Option.filter]
+  omega
+
+example : cost ⟨4, none⟩ [⟨4, true⟩, ⟨5, false⟩, ⟨6, true⟩, ⟨6, true⟩] = 4 := by
+  decide +kernel
+
+example : cost ⟨4, none⟩ [⟨4, true⟩, ⟨2, false⟩, ⟨3, true⟩] = 7 := by
+  decide +kernel
+
+end Scale
+
 end Mettapedia.Machines.Cursor.ProjectionRent

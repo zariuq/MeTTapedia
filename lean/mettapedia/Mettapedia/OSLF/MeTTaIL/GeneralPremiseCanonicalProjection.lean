@@ -199,7 +199,10 @@ mutual
         subst actual
         exact instantiateArgsAt?_canonical values canonical checked read
   termination_by sizeOf schema
-  decreasing_by all_goals subst_vars; all_goals simp_wf; all_goals omega
+  decreasing_by
+    all_goals subst_vars
+    all_goals simp_wf
+    all_goals omega
 
   theorem instantiateArgsAt?_canonical
       {context : Context} {assignment : Assignment} {depth index : Nat}
@@ -223,7 +226,10 @@ mutual
         exact ⟨instantiateAt?_canonical values canonical.1 checked.1 headRead,
           instantiateArgsAt?_canonical values canonical.2 checked.2 tailRead⟩
   termination_by sizeOf schemas
-  decreasing_by all_goals subst_vars; all_goals simp_wf; all_goals omega
+  decreasing_by
+    all_goals subst_vars
+    all_goals simp_wf
+    omega
 end
 
 end Mettapedia.OSLF.MeTTaIL.GeneralPremise

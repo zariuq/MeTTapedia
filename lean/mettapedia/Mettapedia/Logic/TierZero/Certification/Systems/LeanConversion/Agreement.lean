@@ -88,29 +88,32 @@ variable {pg : ProjGuardPolicy} {U : Nat} {s : Lean.DefinitionSafety}
 
 /-- The extended page supplies the local definition. Conversion supplies
 the argument Prop, giving a function Prop → Prop. Replacing the let by
-an application would leave the body without the binder's known value. -/
-theorem let_and_application :
-    let c : Context := ⟨Refusals.env,pg,[],U,s,[]⟩
+an application would leave the body without the binder's known value.
+This holds for both environments of `Refusals`, with the sort of the
+declared type written or `hidden` behind a definition. -/
+theorem let_and_application (hidden : Bool) :
+    let c : Context := ⟨Refusals.env hidden,pg,[],U,s,[]⟩
     let a := Expr.sort (.succ (.succ .zero))
     let v := Expr.sort (.succ .zero)
     let e := Expr.letE a v Refusals.body
     let app := Expr.app (.lam a Refusals.body) v
     let prop := Expr.sort .zero
-    c.Translated Refusals.eqs (.app e prop) (.app e prop) (.forallE prop prop) ∧
-      ∀ B, ¬ c.Contribution Refusals.eqs app app B := by
+    c.Translated (Refusals.eqs hidden) (.app e prop) (.app e prop) (.forallE prop prop) ∧
+      ∀ B, ¬ c.Contribution (Refusals.eqs hidden) app app B := by
   intro c a v e app prop
   let T := Expr.forallE v (.forallE (.bvar 0) (.bvar 1))
-  have rules : ∀ df ∈ c.rules, Refusals.eqs df := by simp [c]
-  have head : c.Contribution Refusals.eqs e e T := .inr (.inl Refusals.let_typed)
+  have rules : ∀ df ∈ c.rules, Refusals.eqs hidden df := by simp [c]
+  have head : c.Contribution (Refusals.eqs hidden) e e T := .inr (.inl Refusals.let_typed)
   constructor
   · have check : c.accepts 0 4 prop prop v := (c.accepts_iff ..).mpr rfl
-    have arg : c.Contribution Refusals.eqs prop prop v := .inl (.answer check)
-    have args : ApplicationSpine (c.Contribution Refusals.eqs) T [prop] [prop] (.forallE prop prop) :=
+    have arg : c.Contribution (Refusals.eqs hidden) prop prop v := .inl (.answer check)
+    have args : ApplicationSpine (c.Contribution (Refusals.eqs hidden)) T [prop] [prop] (.forallE prop prop) :=
       .arg arg .nil
-    exact (Context.assembled_on_page Refusals.env_closed rules head args).2
+    exact (Context.assembled_on_page (Refusals.env_closed hidden) rules head args).2
   · intro B bad
     exact Refusals.no_application (pg := pg) (U := U) (safety := s) B
-      ((derivable_iff Refusals.env_closed [] app app B).mpr (bad.typed Refusals.env_closed rules))
+      ((derivable_iff (Refusals.env_closed hidden) [] app app B).mpr
+        (bad.typed (Refusals.env_closed hidden) rules))
 
 /-- An axiom named Nat cannot underwrite a numeral. This excludes every
 comparison partner and every search budget for the given environment. -/

@@ -225,11 +225,11 @@ variable {t : WTerm A} {I N : Set A}
 
 theorem value_of_holds (h : t.lit.Holds I N) : t.value I N = t.weight := by
   classical
-  exact if_pos h
+  exact ite_eq_left h
 
 theorem value_of_not_holds (h : ¬ t.lit.Holds I N) : t.value I N = 0 := by
   classical
-  exact if_neg h
+  exact ite_eq_right h
 
 theorem value_mono_left {I' : Set A} (hI : I ⊆ I') : t.value I N ≤ t.value I' N := by
   by_cases h : t.lit.Holds I N
@@ -267,6 +267,86 @@ theorem weightIn_take_succ {ts : List (WTerm A)} {i : ℕ} {t : WTerm A} (h : ts
   rw [List.take_add_one, h, Option.toList_some, weightIn_append, weightIn_cons, weightIn_nil, add_zero]
 
 end Weight
+
+/-! ## Binary thresholds
+
+An alternative to enumerating the attainable weights. One column takes
+the low bits together with the incoming unary carries. Sorting Boolean
+wires with disjunction and conjunction puts as many true wires first as
+the column total. For an even bound keep the second, fourth, ... wires.
+For an odd bound keep the first, third, ... wires. -/
+
+namespace Threshold
+
+/-- A monotone comparator preserves the number of true inputs. -/
+theorem compare_count (a b : Bool) :
+    (a || b).toNat + (a && b).toNat = a.toNat + b.toNat := by
+  cases a <;> cases b <;> decide
+
+/-- The selected wire of rank i (zero based) is true exactly when
+the next column has at least i+1 carries. -/
+theorem carry_rank (ones bound i : ℕ) :
+    2 * i + (1 - bound % 2) < ones ↔ i < (ones + bound % 2) / 2 := by
+  omega
+
+/-- Apply the column transformation to a list of contributions. The
+final test uses only presence, irrespective of how large a weight is. -/
+def accepts (values : List ℕ) (bound carry : ℕ) : Bool :=
+  if bound = 0 then true
+  else if bound = 1 then carry != 0 || values.any (· != 0)
+  else accepts (values.map (· / 2)) ((bound + 1) / 2)
+    ((carry + (values.map (· % 2)).sum + bound % 2) / 2)
+termination_by bound
+decreasing_by omega
+
+private theorem columns (values : List ℕ) :
+    values.sum = 2 * (values.map (· / 2)).sum + (values.map (· % 2)).sum := by
+  induction values with
+  | nil => simp
+  | cons n xs ih =>
+    simp only [List.map_cons, List.sum_cons]
+    omega
+
+private theorem present (values : List ℕ) :
+    values.any (· != 0) = true ↔ 0 < values.sum := by
+  induction values with
+  | nil => simp
+  | cons n xs ih =>
+    rw [List.any_cons, Bool.or_eq_true, ih, List.sum_cons, bne_iff_ne]
+    omega
+
+theorem accepts_iff (values : List ℕ) (bound carry : ℕ) :
+    accepts values bound carry = true ↔ bound ≤ carry + values.sum := by
+  induction bound using Nat.strong_induction_on generalizing values carry with
+  | ind bound ih =>
+    rw [accepts]
+    split
+    · simp_all
+    split
+    · rw [Bool.or_eq_true, present, bne_iff_ne]
+      omega
+    · rw [ih _ (by omega)]
+      have := columns values
+      omega
+
+/-- Enough columns are given by any power of two covering the bound.
+There is never a need to add the weights in a bounded integer type. -/
+theorem bound_after_column {bound bits : ℕ} (size : bound ≤ 2 ^ (bits + 1)) :
+    (bound + 1) / 2 ≤ 2 ^ bits := by
+  rw [pow_succ] at size
+  omega
+
+theorem holds_iff (r : WRule A) (I N : Set A) :
+    accepts (r.body.map (·.value I N)) r.bound 0 = true ↔ r.bound ≤ weightIn r.body I N := by
+  rw [accepts_iff, zero_add, weightIn]
+
+theorem odd_carry_required :
+    accepts [1, 2] 3 0 = true ∧ accepts [1, 2] 4 0 = false ∧
+      (3 + 1) / 2 > (1 : ℕ) + 1 / 2 := by
+  rw [accepts_iff, ← Bool.not_eq_true, accepts_iff]
+  decide
+
+end Threshold
 
 /-- **The counter's values**: `reach L ts I N i` holds the weights, capped at `L`, of the sets
 of true literals among the first `i` of `ts`. The counter atom `c(r, i, k)` of the
@@ -468,9 +548,9 @@ theorem weightIn_eq_posTerms_add_negWeight (ts : List (WTerm A)) (I S : Set A) [
         simp [negWeight]
       rw [hp, hn, weightIn_cons, ih]
       by_cases hb : b ∈ S
-      · rw [WTerm.value_of_not_holds (t := ⟨.neg b, w⟩) (I := I) (N := S) (fun h => h hb), if_pos hb]
+      · rw [WTerm.value_of_not_holds (t := ⟨.neg b, w⟩) (I := I) (N := S) (fun h => h hb), ite_eq_left hb]
         omega
-      · rw [WTerm.value_of_holds (t := ⟨.neg b, w⟩) (I := I) (N := S) hb, if_neg hb]
+      · rw [WTerm.value_of_holds (t := ⟨.neg b, w⟩) (I := I) (N := S) hb, ite_eq_right hb]
         dsimp only
         omega
 
@@ -1090,8 +1170,8 @@ theorem weightFin_eq (ts : List (WTerm A)) (I N : Finset A) : weightFin ts I N =
     simp only [weightFin, List.map_cons, List.sum_cons]
     congr 1
     by_cases h : t.lit.Holds ↑I ↑N
-    · rw [if_pos ((t.lit.holdsFin_iff I N).mpr h), WTerm.value_of_holds h]
-    · rw [if_neg (mt (t.lit.holdsFin_iff I N).mp h), WTerm.value_of_not_holds h]
+    · rw [ite_eq_left ((t.lit.holdsFin_iff I N).mpr h), WTerm.value_of_holds h]
+    · rw [ite_eq_right (mt (t.lit.holdsFin_iff I N).mp h), WTerm.value_of_not_holds h]
 
 /-- The executable body test. -/
 def WRule.bodyHoldsFin (ρ : WRule A) (I N : Finset A) : Bool := decide (ρ.bound ≤ weightFin ρ.body I N)
@@ -1130,13 +1210,13 @@ theorem coe_stepFin (I N : Finset A) : (↑(W.stepFin I N) : Set A) = W.step ↑
   constructor
   · rintro ⟨ρ, hρ, ha⟩
     by_cases body : ρ.bodyHoldsFin I N = true
-    · rw [if_pos body] at ha
+    · rw [ite_eq_left body] at ha
       exact ⟨ρ, hρ, WHead.mem_offered.mp ha, (ρ.bodyHoldsFin_iff I N).mp body⟩
-    · rw [if_neg body] at ha
+    · rw [ite_eq_right body] at ha
       exact absurd ha List.not_mem_nil
   · rintro ⟨ρ, hρ, offers, body⟩
     refine ⟨ρ, hρ, ?_⟩
-    rw [if_pos ((ρ.bodyHoldsFin_iff I N).mpr body)]
+    rw [ite_eq_left ((ρ.bodyHoldsFin_iff I N).mpr body)]
     exact WHead.mem_offered.mpr offers
 
 theorem stepFin_subset_heads (I N : Finset A) : W.stepFin I N ⊆ W.heads := by
@@ -1294,7 +1374,7 @@ theorem mem_stableModelsNeg (M : Finset A) : M ∈ P.stableModelsNeg ↔ P.Stabl
       simp [hb]
     have lfp : P.lfpFin (P.negAtoms.filter fun b => decide (b ∈ M)).toFinset = M := by
       rw [← Finset.coe_inj, P.coe_lfpFin, P.glOp_congr_negAtoms agree, ← stable]
-    rw [lfp, if_pos]
+    rw [lfp, ite_eq_left]
     ext b
     simp [and_comm]
 

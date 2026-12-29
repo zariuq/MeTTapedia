@@ -9,9 +9,11 @@ public import Mathlib.MeasureTheory.Constructions.UnitInterval
 
 The agent of this module holds one definite view.  Question by question it reads an endless list of random
 draws, prepared once and for all; a draw proposes an answer together with a height between zero and one.
-The agent holds the first proposal whose height is below the weight of the proposed answer
-(`NestedWeights`).  When views are excluded, weights go down, and the agent changes its mind only when the
-proposal that it holds does not pass any more.
+The agent holds the first proposal that continues what it holds for the earlier questions and whose height is
+below the weight of the proposed answer (`NestedWeights`), as a fraction of the largest possible weight.  When
+views are excluded, weights go down, and the agent changes its mind only when the proposal that it holds does
+not pass any more.  At one question this is known as correlated sampling (Kleinberg and Tardos 2002, Holenstein
+2007), and as the shrinking dartboard (Geulen, Vöcking and Winkler 2010).
 
 * `prob_held`: at every stage the first `k` answers have the probabilities `belief`.
 * `prob_change_le`: from one stage to the next they change with probability at most the sum of the expected

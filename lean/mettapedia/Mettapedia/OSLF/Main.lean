@@ -7,6 +7,10 @@ public import Mettapedia.OSLF.MeTTaIL.Match
 public import Mettapedia.OSLF.MeTTaIL.ScopedSyntax
 public import Mettapedia.OSLF.MeTTaIL.Engine
 public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Mettapedia.OSLF.MeTTaIL.ScopedRoot
+public import Mettapedia.OSLF.Framework.ScopedTypeSynthesis
+public import Mettapedia.OSLF.Framework.SchematicReduction
+public import Mettapedia.OSLF.Framework.ScopedFrontier
 public import Mettapedia.OSLF.MeTTaIL.MatchSpec
 public import Mettapedia.OSLF.MeTTaIL.MatchEvidence
 public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Types
@@ -120,6 +124,7 @@ public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SubstitutionInterp
 public import Mettapedia.GSLT.Logic.HennessyMilnerAdequacy
 public import Mettapedia.GSLT.Logic.HigherOrderHML
 public import Mettapedia.GSLT.Logic.HigherOrderHMLControls
+public import Mettapedia.GSLT.Logic.HigherOrderModalControls
 public import Mettapedia.GSLT.Logic.MinimalEnablingContext
 public import Mettapedia.OSLF.Framework.HennessyMilnerNativeTypes
 public import Mettapedia.OSLF.Framework.HigherOrderNativeTypeControls
@@ -317,6 +322,9 @@ public import Mettapedia.OSLF.Syntax.RewriteEventGraphObject
 public import Mettapedia.OSLF.Syntax.ContextualRootEvents
 public import Mettapedia.OSLF.Syntax.ContextualLocatedEvents
 public import Mettapedia.OSLF.Syntax.ContextualEquationClassEvents
+public import Mettapedia.OSLF.Syntax.RuleAvailabilityControls
+public import Mettapedia.OSLF.Syntax.CollectionInhabitantControls
+public import Mettapedia.OSLF.Syntax.JudgmentPredicateControls
 public import Mettapedia.OSLF.Syntax.ContextualEventHistoryComparison
 public import Mettapedia.OSLF.Syntax.ContextualReductionSubobject
 public import Mettapedia.OSLF.Syntax.FreeBindingTermsRho
@@ -488,7 +496,7 @@ public import Mettapedia.OSLF.Syntax.RhoCommunicationEncoding
 public import Mettapedia.OSLF.Syntax.RhoCombinedInterpretedStep
 public import Mettapedia.OSLF.Syntax.RhoScopedCombinedComparison
 public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SubstitutionCaptureCanary
-public import Mettapedia.OSLF.Syntax.ProcAsBindingSignature
+public import Mettapedia.OSLF.Syntax.ProcDeliveryControls
 public import Mettapedia.OSLF.Syntax.SignatureMorphism
 public import Mettapedia.OSLF.Syntax.SignatureMorphismReadback
 public import Mettapedia.OSLF.Syntax.DeclaredBindingControls
@@ -498,6 +506,7 @@ public import Mettapedia.OSLF.Syntax.RhoSortErasure
 public import Mettapedia.OSLF.Syntax.TheoryMorphism
 public import Mettapedia.OSLF.Syntax.PositionEnumeration
 public import Mettapedia.OSLF.Syntax.EquationalQuotient
+public import Mettapedia.OSLF.Syntax.DeepPositionControls
 public import Mettapedia.OSLF.Syntax.EquationTransport
 public import Mettapedia.OSLF.Syntax.PatternAsBindingSignature
 public import Mettapedia.OSLF.Syntax.StepRelationCaptureWitness
@@ -536,12 +545,27 @@ public import Mettapedia.OSLF.Syntax.LawvereContextBoundary
 public import Mettapedia.OSLF.MeTTaIL.DepthAlignmentAudit
 public import Mettapedia.GSLT.Logic.ImageFinitenessNecessary
 public import Mettapedia.OSLF.Syntax.TransitionsAreEvents
+public import Mettapedia.OSLF.Syntax.LocatedEventCategory
+public import Mettapedia.OSLF.Syntax.QuotientContextCategory
+public import Mettapedia.OSLF.Syntax.LocatedPaths
+public import Mettapedia.OSLF.Syntax.IndependentOccurrences
+public import Mettapedia.OSLF.Syntax.OccurrenceSchedules
+public import Mettapedia.OSLF.Syntax.OccurrenceScheduleControls
+public import Mettapedia.OSLF.Syntax.SelectedModalities
+public import Mettapedia.OSLF.Syntax.LocatedReactions
+public import Mettapedia.OSLF.Syntax.ParallelContextInventory
+public import Mettapedia.OSLF.Syntax.ParallelLeastLabels
+public import Mettapedia.OSLF.Syntax.GeneratedModalAdequacy
+public import Mettapedia.OSLF.Syntax.GeneratedModalControls
+public import Mettapedia.OSLF.Syntax.RhoScopedPayloadControls
 public import Mettapedia.OSLF.MeTTaIL.ScopedStepPremise
 public import Mettapedia.OSLF.MeTTaIL.ScopedRuleExecution
 public import Mettapedia.GSLT.LanguageDef.TypedScopedStepPremise
 public import Mettapedia.GSLT.LanguageDef.TypedScopedStepPremiseControls
 public import Mettapedia.GSLT.LanguageDef.CanonicalScopedPremiseControls
 public import Mettapedia.GSLT.LanguageDef.CanonicalScopedPremise
+public import Mettapedia.GSLT.LanguageDef.CollectionRunControls
+public import Mettapedia.GSLT.Compilation.Correctness.TypedRuleExamples
 public import Mettapedia.OSLF.Syntax.ScopedPremiseElaborationExecution
 public import Mettapedia.OSLF.Syntax.CanonicalScopedRuleExecution
 public import Mettapedia.OSLF.Syntax.CanonicalContextOracle
@@ -643,6 +667,8 @@ OSLF/
 │   ├── CategoryBridge.lean        -- Categorical lift: GaloisConnection → Adjunction
 │   ├── FULLStatus.lean            -- FULL-OSLF done/missing tracker
 │   ├── TypeSynthesis.lean         -- LanguageDef → OSLFTypeSystem (auto Galois)
+│   ├── ScopedTypeSynthesis.lean   -- Fixed-input interpreted rules modulo equations
+│   ├── SchematicReduction.lean    -- Framed guard requests and locally complete edge decisions
 │   ├── GeneratedTyping.lean       -- Generated typing rules from grammar
 │   ├── LambdaInstance.lean        -- Lambda calculus OSLF instance (2nd example)
 │   ├── PetriNetInstance.lean      -- Petri net OSLF instance (3rd, binder-free)
@@ -660,7 +686,9 @@ OSLF/
 │   ├── Substitution.lean    -- Capture-avoiding substitution
 │   ├── Match.lean           -- Generic pattern matching (multiset, locally nameless)
 │   ├── Engine.lean          -- Root-rule and base-premise evaluators
-│   ├── ContextualStep.lean  -- Least relation generated by authored contextual rules
+│   ├── ContextualStep.lean  -- Raw contextual relation for comparison
+│   ├── ScopedReduction.lean -- Scoped fixed-input reduction with premise sites and bounded witnesses
+│   ├── ScopedRoot.lean      -- Single-layer conditional rules
 │   └── MatchSpec.lean       -- Relational matching spec (proven ↔ executable)
 ├── Languages/ProcessCalculi/RhoCalculus/
 │   ├── Types.lean           -- Namespaces, codespaces, bisimulation
@@ -754,32 +782,63 @@ export Mettapedia.OSLF.MeTTaIL.Engine (
   RelationEnv
   premiseHoldsWithEnv
   premisesHoldWithEnv
-  applyRuleWithPremisesUsing
-  rewriteStepWithPremisesUsing
   premiseHolds
   premisesHold
-  applyRuleWithPremises
-  rewriteStepWithPremises
 )
 
 export Mettapedia.OSLF.MeTTaIL.ContextualStep (
   BasePremiseEvaluator
   engineBasePremises
-  premiseStepUsing
+)
+
+-- Framed queries can move variables inside a guard and supply missing
+-- inputs. A negative decision needs a local coverage certificate.
+export Mettapedia.OSLF.Framework.SchematicReduction (
+  schematicReducts
+  schematicReducts?
+  schematicReducts_exact
+  schematicStep?
+  schematicStep_exact
+  schematicStep_eventual
+  schematicReducts_iff_fixed
+  checkSchematicUsing
+  checkSchematicUsing_sound
+)
+
+-- Fixed relation inputs. The raw comparison theorems remain in
+-- MeTTaIL.ContextualStep and need scope alignment to describe these results.
+export Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed (Step)
+export Mettapedia.OSLF.MeTTaIL.ReferenceStep (ReferenceProfile ruleAligned)
+export Mettapedia.OSLF.MeTTaIL.ScopedReduction (
+  applyRuleWithPremisesUsing
+  rewriteStepWithPremisesUsing
+  applyRuleWithPremises
+  rewriteStepWithPremises
+  root_iff_stepAt
+  premiseUsing
   premisesUsing
   applyRuleUsing
   rewriteAt
-  PremiseAt
-  PremisesAt
+  reductsUsing
+  reducts
+  normalizeFirstAt
+  normalizeFirstUsing
+  normalizeFirst
   StepAt
-  Step
-  mem_rewriteAt_iff_stepAt
-  NoncontextualPremises
-  RootStep
-  step_of_rule
-  step_of_single_congruence_rule
-  step_iff_rootStep_of_noncontextualRules
-  exists_mem_rewriteAt_iff_step
+  mem_reducts_iff_stepAt
+  step_iff
+  rewriteAt_eq_of_aligned
+  root_eq_of_aligned
+)
+
+export Mettapedia.OSLF.Framework.ScopedTypeSynthesis (
+  scopedGSLTUsing
+  scopedSemanticReducesUsing
+  scopedOSLFUsing
+  scopedGaloisUsing
+  scopedSemanticReducesUsing_eq_of_aligned
+  scoped_root_stable
+  mem_scoped_root_iff_step
 )
 
 export Mettapedia.OSLF.MeTTaIL.MatchSpec (
@@ -1434,6 +1493,9 @@ export Mettapedia.OSLF.Formula (
   checkLangUsing
   checkLang
   check_sat_sound
+  scopedLangFormulaSemUsing
+  scopedLangFormulaSemUsing_eq_of_aligned
+  checkLangUsing_scoped_sound
   checkLangUsing_sat_sound
   checkLangUsing_sat_sound_sort_fiber
   checkLangUsing_sat_sound_sort_fiber_mem_iff
@@ -1448,6 +1510,7 @@ export Mettapedia.OSLF.Formula (
   checkWithPred_sat_sound
   checkLangUsingWithPred
   checkLangWithPred
+  checkLangUsingWithPred_scoped_sound
   checkLangUsingWithPred_sat_sound
   checkLangUsingWithPred_sat_sound_graph_box
   checkLangUsingWithPred_sat_sound_graphObj_dia

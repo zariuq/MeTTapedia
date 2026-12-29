@@ -24,7 +24,7 @@ namespace Mettapedia.Languages.MeTTa.OSLFCore.ByteString
 open Mettapedia.Data.String
 
 /-- Reserved for byte sequences which have no ordinary UTF-8 String image. -/
-@[expose] def tag : String := "NativeStringBytesV1"
+def tag : String := "NativeStringBytesV1"
 
 private def payload (bytes : List UInt8) : String :=
   String.ofList (bytes.map Char.ofUInt8)
@@ -84,7 +84,7 @@ private theorem payload_readPayload (value : String) (bytes : List UInt8)
   exact readPayloadChars_reflects value.toList bytes decoded
 
 /-- The unique image of a native string's complete explicit-length byte buffer. -/
-@[expose] def encode (bytes : List UInt8) : Atom :=
+def encode (bytes : List UInt8) : Atom :=
   match Utf8.decode ⟨bytes.toArray⟩ with
   | .ok characters => .grounded (.string (String.ofList characters.toList))
   | .error _ => .grounded (.custom tag (String.ofList (bytes.map Char.ofUInt8)))
@@ -95,7 +95,7 @@ theorem encode_is_grounded (bytes : List UInt8) :
   unfold encode
   split <;> exact ⟨_, rfl⟩
 
-@[expose] def decode : Atom → Option (List UInt8)
+def decode : Atom → Option (List UInt8)
   | .grounded (.string value) => some value.toUTF8.data.toList
   | .grounded (.custom name value) =>
       if name = tag then do
@@ -107,7 +107,7 @@ theorem encode_is_grounded (bytes : List UInt8) :
   | _ => none
 
 /-- Native text arguments also accept a symbol's exact UTF-8 spelling. -/
-@[expose] def text (atom : Atom) : Option (List UInt8) :=
+def text (atom : Atom) : Option (List UInt8) :=
   match atom with
   | .symbol name => some name.toUTF8.data.toList
   | _ => decode atom

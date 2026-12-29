@@ -113,7 +113,7 @@ mutual
     | subst _ _ => simp [patternEquation, decode] at accepted
     | collection _ _ _ => simp [patternEquation, decode] at accepted
   termination_by sizeOf pattern
-  decreasing_by all_goals assumption
+  decreasing_by assumption
 
   theorem encodeList_of_decodeList {patterns : List Pattern} {values : List SExpr}
       (accepted : decodeList patterns = some values) : encodeList values = patterns := by

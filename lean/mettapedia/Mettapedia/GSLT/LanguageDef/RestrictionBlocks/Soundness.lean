@@ -849,8 +849,7 @@ theorem decompose_other {free : FreeTypeContext} {bound : List TypeExpr} {term :
     simp only [TypeExpr.base.injEq] at typeIs
     exact other (typeIs.trans (laws.unitShape rule member labelIs.symm))
   · rintro binder body rfl
-    obtain ⟨-, typeIs, -⟩ := laws.restriction_typed typed
-    exact other (by simpa using typeIs)
+    exact other (TypeExpr.base.inj (laws.restriction_typed typed).2)
   · rintro elements rfl
     exact other (laws.bag_members typed).2.1
   · rintro label argument rfl listed

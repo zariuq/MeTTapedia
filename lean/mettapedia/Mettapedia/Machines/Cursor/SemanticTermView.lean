@@ -61,9 +61,8 @@ termination_by sizeOf value
 decreasing_by
   all_goals simp_wf
   all_goals try omega
-  all_goals
-    have smaller := List.sizeOf_lt_of_mem item.property
-    omega
+  have smaller := List.sizeOf_lt_of_mem item.property
+  omega
 
 theorem denote_block (items : List Stored) (rest : Stored) :
     (Stored.block items rest).denote = (items.map Stored.denote).foldr Term.pair rest.denote := by

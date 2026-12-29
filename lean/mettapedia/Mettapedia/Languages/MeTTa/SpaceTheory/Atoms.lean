@@ -121,7 +121,7 @@ theorem definition?_iff {a lhs rhs : Atom} :
     next l r same =>
       cases parsed
       simpa only [same, Content.syntax] using (content_syntax a).symm
-    all_goals contradiction
+    contradiction
   · rintro rfl
     rfl
 

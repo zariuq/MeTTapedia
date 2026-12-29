@@ -2,7 +2,7 @@ module
 
 public import Mettapedia.GSLT.Compilation.Correctness.ScopedFreshness
 public import Mettapedia.Validation.GSLT.DisplayScopes
-public import Mettapedia.GSLT.Compilation.Correctness.ConditionalSearch
+public import Mettapedia.GSLT.Compilation.Correctness.ResidualQueryLibrary
 
 /-!
 # Freshness across a theory application and shadowing binders
@@ -67,7 +67,10 @@ def explicit (docs : Files Document) : Decode (List (String × Bool)) := do
     l.rewrites.map (·.premises) == List.replicate 2 [.freshness ⟨"a",.fvar "p"⟩]
   return [
     ("selected source",retained e.language),
-    ("selected core",retained core.language),
+    ("selected core",OrderedQueries.noPrimitive core.language &&
+      core.language.rewrites.map (·.premises) == List.replicate 2
+        [.relationQuery (OrderedQueries.key core.namespaceWidth "a") [.fvar "p"]] &&
+      retained core.presentation),
     ("installed calls",retained c.chosen.language),
     ("same free name",!fire false "x" true),
     ("distinct free names",fire false "y" true),
@@ -153,7 +156,7 @@ def literals (docs : Files Document) : Decode (List (String × Bool)) := do
   let profile := fun (l : LanguageDef) =>
     l.rewrites.map (fun r => r.premises.length) == [1,1,2,2,0,1,1,0,1]
   return [
-    ("core guards",profile core.language),
+    ("core guards",profile core.language && OrderedQueries.noPrimitive core.language),
     ("issued guards",profile c.chosen.language),
     ("sibling free",!sibling a),("sibling unrelated",sibling b),
     ("output free",!output a),("output unrelated",output b),
@@ -206,6 +209,8 @@ def equations (docs : Files Document) : Decode (List (String × Bool)) := do
   let c ← (← proposal e).issue
   let l := c.chosen.language
   let [law] := l.equations | throw "wrong number of equations"
+  let lib := core.library .empty
+  let [clause] := lib.laws | throw "wrong number of issued equations"
   let accepts := fun x (rev : Bool) =>
     let body := varTerm (.fvar x)
     let tied := lam (varTerm (.bvar 0))
@@ -213,11 +218,11 @@ def equations (docs : Files Document) : Decode (List (String × Bool)) := do
     let rhs := pair tied body
     let (a,b,side) := if rev then (rhs,lhs,ScopedEquationExecution.Orientation.reverse)
       else (lhs,rhs,.forward)
-    let offers := ConditionalSearch.outputs (ScopedPremiseCorrespondence.RequestInputs.translate
-        .schematic .empty l) [] ScopedSearch.unchanged 8 0 a (EquationFirings.orient law side .schematic)
+    let offers := ConditionalSearch.outputs lib.image [] ScopedSearch.unchanged 8 0 a (clause.atSide side)
     offers.any (Frame.agrees b)
   return [
-    ("core retains equation guard",core.language.equations.map (·.premises.length) == [1]),
+    ("core retains equation guard",core.language.equations.map (·.premises.length) == [1] &&
+      OrderedQueries.noPrimitive core.language),
     ("retained equation guard",law.premises == [.freshness ⟨"a",.fvar "p"⟩]),
     ("free name at left",!accepts "a" false),("different name at left",accepts "b" false),
     ("free name at right",!accepts "a" true),("different name at right",accepts "b" true)]

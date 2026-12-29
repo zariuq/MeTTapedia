@@ -207,7 +207,7 @@ derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.LayoutCodes.Trie
 namespace Trie
 
 def depth : Trie → Nat
-  | .leaf a => 0
+  | .leaf _ => 0
   | .node a a_1 => max a.depth a_1.depth + 1
 
 /-- Every case with its prefix: the value of its path and the path's length. -/

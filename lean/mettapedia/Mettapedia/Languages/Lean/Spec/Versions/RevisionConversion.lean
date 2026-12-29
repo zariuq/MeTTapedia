@@ -185,15 +185,17 @@ inductive Derives (t : Theory) (U : Nat) (safety : DefinitionSafety) :
         (.const stringName []) →
       Derives t U safety Γ (.lit (.strVal s)) (strLitToConstructor s)
         (.const stringName [])
-  | projDF {Γ tn indU nP nI nN allNms isRec isRefl uInd ctorNm ctorU nF uCtor
+  | projDF {Γ tn indU T nP nI nN allNms isRec isRefl uInd ctorNm ctorU nF uCtor
             i ls params indices s₁ s₂ fieldLvl fieldTy}
-      {ΓT ΔC : List Expr} {lT : VLevel} {BC : Expr}
+      {ΓT ΔC : List Expr} {lT vT : VLevel} {BC : Expr}
       {rTys stepDoms stepBodies : List Expr} {finalBody : Expr} :
       t.allow Features.projections tn →
-      t.visible.lookup tn = some (.inductInfo tn indU (Expr.forallTel ΓT (.sort lT)) nP nI nN allNms
-        [ctorNm] isRec isRefl uInd) →
+      t.visible.lookup tn =
+        some (.inductInfo tn indU T nP nI nN allNms [ctorNm] isRec isRefl uInd) →
       t.visible.lookup ctorNm = some (.ctorInfo ctorNm ctorU (Expr.forallTel ΔC BC) tn 0 nP nF uCtor) →
-      ΓT.length = nP + nI →
+      T.ArityForm indU (nP + nI) ΓT lT →
+      (T.arity? (nP + nI) = none →
+        Derives t U safety Γ (T.instL ls) ((Expr.forallTel ΓT (.sort lT)).instL ls) (.sort vT)) →
       ΔC.length = nP + nF →
       i < nF →
       params.length = nP →
@@ -227,14 +229,13 @@ inductive Derives (t : Theory) (U : Nat) (safety : DefinitionSafety) :
       Derives t U safety Γ fieldTy fieldTy (.sort fieldLvl) →
       t.fieldGuard (lT.inst ls) fieldLvl →
       Derives t U safety Γ (.proj tn i s₁) (.proj tn i s₂) fieldTy
-  | projBeta {Γ tn indU nP nI nN allNms isRec isRefl uInd ctorNm ctorU nF uCtor
+  | projBeta {Γ tn indU T nP nI nN allNms isRec isRefl uInd ctorNm ctorU nF uCtor
               i ls args fieldTy val}
-      {ΓT ΔC : List Expr} {lT : VLevel} {BC : Expr} {aTys aDoms aBodies : List Expr} :
+      {ΔC : List Expr} {BC : Expr} {aTys aDoms aBodies : List Expr} :
       t.allow Features.projections tn →
-      t.visible.lookup tn = some (.inductInfo tn indU (Expr.forallTel ΓT (.sort lT)) nP nI nN allNms
-        [ctorNm] isRec isRefl uInd) →
+      t.visible.lookup tn =
+        some (.inductInfo tn indU T nP nI nN allNms [ctorNm] isRec isRefl uInd) →
       t.visible.lookup ctorNm = some (.ctorInfo ctorNm ctorU (Expr.forallTel ΔC BC) tn 0 nP nF uCtor) →
-      ΓT.length = nP + nI →
       ΔC.length = nP + nF →
       ls.length = ctorU →
       i < nF →
@@ -260,13 +261,12 @@ inductive Derives (t : Theory) (U : Nat) (safety : DefinitionSafety) :
         fieldTy →
       Derives t U safety Γ val val fieldTy →
       Derives t U safety Γ (.proj tn i ((Expr.const ctorNm ls).appN args)) val fieldTy
-  | structEta {Γ tn indU nP nN allNms isRefl uInd ctorNm ctorU nF uCtor ls params e}
-      {ΓT ΔC : List Expr} {lT : VLevel} {BC : Expr} :
+  | structEta {Γ tn indU T nP nN allNms isRefl uInd ctorNm ctorU nF uCtor ls params e}
+      {ΔC : List Expr} {BC : Expr} :
       t.allow Features.eta tn →
-      t.visible.lookup tn = some (.inductInfo tn indU (Expr.forallTel ΓT (.sort lT)) nP 0 nN allNms
-        [ctorNm] false isRefl uInd) →
+      t.visible.lookup tn =
+        some (.inductInfo tn indU T nP 0 nN allNms [ctorNm] false isRefl uInd) →
       t.visible.lookup ctorNm = some (.ctorInfo ctorNm ctorU (Expr.forallTel ΔC BC) tn 0 nP nF uCtor) →
-      ΓT.length = nP →
       ΔC.length = nP + nF →
       ls.length = indU →
       params.length = nP →
@@ -287,6 +287,49 @@ inductive Derives (t : Theory) (U : Nat) (safety : DefinitionSafety) :
       Derives t U safety Γ y y A →
       Derives t U safety (GenericPair.context Γ A) (.bvar 1) (.bvar 0) (A.liftN 2) →
       Derives t U safety Γ x y A
+
+/-- **Projection typing where the type former's declared type is written as a telescope over a
+sort**: the form of `Derives.projDF` in which nothing is asked of that type. -/
+theorem Derives.projLiteral {t : Theory} {U : Nat} {safety : DefinitionSafety} {Γ : List LocalDecl}
+    {tn : Name} {indU nP nI nN : Nat} {allNms : List Name} {isRec isRefl uInd : Bool}
+    {ctorNm : Name} {ctorU nF : Nat} {uCtor : Bool} {i : Nat} {ls : List VLevel}
+    {params indices : List Expr} {s₁ s₂ : Expr} {fieldLvl : VLevel} {fieldTy : Expr}
+    {ΓT ΔC : List Expr} {lT : VLevel} {BC : Expr} {rTys stepDoms stepBodies : List Expr}
+    {finalBody : Expr}
+    (grant : t.allow Features.projections tn)
+    (hl : t.visible.lookup tn = some (.inductInfo tn indU (Expr.forallTel ΓT (.sort lT)) nP nI nN
+      allNms [ctorNm] isRec isRefl uInd))
+    (hlc : t.visible.lookup ctorNm =
+      some (.ctorInfo ctorNm ctorU (Expr.forallTel ΔC BC) tn 0 nP nF uCtor))
+    (hΓT : ΓT.length = nP + nI) (hΔC : ΔC.length = nP + nF) (hi : i < nF)
+    (hparams : params.length = nP) (hindices : indices.length = nI)
+    (hls1 : ls.length = indU) (hls2 : ls.length = ctorU) (hlsScope : ∀ l ∈ ls, l.WF U)
+    (hctorScope : (Expr.forallTel ΔC BC).LevelWF ctorU)
+    (hsort : Derives t U safety Γ ((Expr.const tn ls).appN (params ++ indices))
+      ((Expr.const tn ls).appN (params ++ indices)) (.sort (lT.inst ls)))
+    (hs : Derives t U safety Γ s₁ s₂ ((Expr.const tn ls).appN (params ++ indices)))
+    (hrl : rTys.length = nP + i + 1) (hdl : stepDoms.length = nP + i)
+    (hbl : stepBodies.length = nP + i)
+    (hr0 : rTys[0]? = some ((Expr.forallTel ΔC BC).instL ls))
+    (hsteps : ∀ k : Fin (nP + i),
+      rTys[k.val]? = some (.forallE (stepDoms.getD k.val (.sort .zero))
+        (stepBodies.getD k.val (.sort .zero))))
+    (hnext : ∀ k : Fin (nP + i),
+      rTys[k.val + 1]? = some ((stepBodies.getD k.val (.sort .zero)).inst
+        ((params ++ (List.range i).map (fun j => Expr.proj tn j s₁)).getD k.val (.sort .zero))))
+    (hdep : ∀ k : Fin (nP + i),
+      nP ≤ k.val → ¬ projStructNeverProp t.guard (lT.inst ls) →
+      (stepBodies.getD k.val (.sort .zero)).hasLooseBVar 0 = true →
+      Derives t U safety Γ (stepDoms.getD k.val (.sort .zero)) (stepDoms.getD k.val (.sort .zero))
+        (.sort .zero))
+    (hfin : rTys[nP + i]? = some (.forallE fieldTy finalBody))
+    (hfield : Derives t U safety Γ fieldTy fieldTy (.sort fieldLvl))
+    (hallowed : t.fieldGuard (lT.inst ls) fieldLvl) :
+    Derives t U safety Γ (.proj tn i s₁) (.proj tn i s₂) fieldTy :=
+  .projDF (vT := .zero) grant hl hlc (.literal hΓT)
+    (fun h => nomatch (Expr.arity?_literal hΓT).symm.trans h)
+    hΔC hi hparams hindices hls1 hls2 hlsScope hctorScope hsort hs hrl hdl hbl hr0 hsteps hnext hdep
+    hfin hfield hallowed
 
 namespace Derives
 
@@ -319,18 +362,18 @@ theorem forget (closed : t.revision = .v438 → EnvClosed t.visible t.equations)
   | zeta _ _ ihv ihb => exact .zeta rfl ihv ihb
   | natLitDF hn _ ih => exact .natLitDF rfl hn ih
   | strLitDF _ hs _ ih => exact .strLitDF rfl hs ih
-  | projDF _ hl hlc hΓT hΔC hi hparams hindices hls1 hls2 hlsScope hctorScope _ _
+  | projDF _ hl hlc hΓT _ hΔC hi hparams hindices hls1 hls2 hlsScope hctorScope _ _
       hrTys hstepDoms hstepBodies hr0 hsteps hrnext _ hfinal _ hallowed
-      ihsort ihs ihdep ihfield =>
-    exact .projDF rfl hl hlc hΓT hΔC hi hparams hindices hls1 hls2 hlsScope hctorScope
+      ihT ihsort ihs ihdep ihfield =>
+    exact .projDF rfl hl hlc hΓT ihT hΔC hi hparams hindices hls1 hls2 hlsScope hctorScope
       ihsort ihs hrTys hstepDoms hstepBodies hr0 hsteps hrnext ihdep hfinal ihfield
       (Theory.field_sound hallowed)
-  | projBeta _ hl hlc hΓT hΔC hls hi hargs hval haTys haDoms haBodies ha0 hasteps hanext
+  | projBeta _ hl hlc hΔC hls hi hargs hval haTys haDoms haBodies ha0 hasteps hanext
       _ _ _ ihargs ih1 ih2 =>
-    exact .projBeta rfl hl hlc hΓT hΔC hls hi hargs hval haTys haDoms haBodies ha0 hasteps
+    exact .projBeta rfl hl hlc hΔC hls hi hargs hval haTys haDoms haBodies ha0 hasteps
       hanext ihargs ih1 ih2
-  | structEta _ hl hlc hΓT hΔC hls hparams _ _ ihe ihs =>
-    exact .structEta rfl hl hlc hΓT hΔC hls hparams ihe ihs
+  | structEta _ hl hlc hΔC hls hparams _ _ ihe ihs =>
+    exact .structEta rfl hl hlc hΔC hls hparams ihe ihs
   | unique rev _ _ _ lhs rhs generic =>
     exact GenericPair.specialize (closed rev) generic lhs rhs
 
@@ -356,18 +399,18 @@ theorem ofEarlier (proof : TypedDefEq true pg E eqs U s Γ x y T) :
   | zeta _ _ _ ihv ihb => exact .zeta ihv ihb
   | natLitDF _ hn _ ih => exact .natLitDF hn ih
   | strLitDF _ hs _ ih => exact .strLitDF rfl hs ih
-  | projDF _ hl hlc hΓT hΔC hi hparams hindices hls1 hls2 hlsScope hctorScope _ _
+  | projDF _ hl hlc hΓT _ hΔC hi hparams hindices hls1 hls2 hlsScope hctorScope _ _
       hrTys hstepDoms hstepBodies hr0 hsteps hrnext _ hfinal _ hallowed
-      ihsort ihs ihdep ihfield =>
-    exact .projDF rfl hl hlc hΓT hΔC hi hparams hindices hls1 hls2 hlsScope hctorScope
+      ihT ihsort ihs ihdep ihfield =>
+    exact .projDF rfl hl hlc hΓT ihT hΔC hi hparams hindices hls1 hls2 hlsScope hctorScope
       ihsort ihs hrTys hstepDoms hstepBodies hr0 hsteps hrnext ihdep hfinal ihfield
       hallowed
-  | projBeta _ hl hlc hΓT hΔC hls hi hargs hval haTys haDoms haBodies ha0 hasteps hanext
+  | projBeta _ hl hlc hΔC hls hi hargs hval haTys haDoms haBodies ha0 hasteps hanext
       _ _ _ ihargs ih1 ih2 =>
-    exact .projBeta rfl hl hlc hΓT hΔC hls hi hargs hval haTys haDoms haBodies ha0 hasteps
+    exact .projBeta rfl hl hlc hΔC hls hi hargs hval haTys haDoms haBodies ha0 hasteps
       hanext ihargs ih1 ih2
-  | structEta _ hl hlc hΓT hΔC hls hparams _ _ ihe ihs =>
-    exact .structEta rfl hl hlc hΓT hΔC hls hparams ihe ihs
+  | structEta _ hl hlc hΔC hls hparams _ _ ihe ihs =>
+    exact .structEta rfl hl hlc hΔC hls hparams ihe ihs
 
 theorem legacy_iff :
     Derives (.legacy pg E eqs) U s Γ x y T ↔ TypedDefEq true pg E eqs U s Γ x y T := by

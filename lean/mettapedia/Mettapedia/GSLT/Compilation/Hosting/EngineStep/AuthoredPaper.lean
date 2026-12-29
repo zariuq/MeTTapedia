@@ -130,7 +130,7 @@ def readEntries (forms : List TCalcSpec.Text.Entry) : Except String Paper := do
     | .app "admit-step" (.app name [] :: inputs) =>
       steps := (name, inputs) :: steps
     | .app keyword _ =>
-      unless ["store", "prefix"].contains keyword do
+      unless ["space", "prefix"].contains keyword do
         throw s!"unsupported paper declaration {keyword}"
     | _ => throw "expected a paper declaration"
   let ports := modes ++ hosts

@@ -123,9 +123,9 @@ theorem unifyBounded_sound :
           | var other =>
               simp only [unifyBounded] at bounded
               by_cases same : v = other
-              · simp only [same, if_true] at bounded ⊢
+              · simp only [same, ite_true] at bounded ⊢
                 exact unifyBounded_sound fuel rest result bounded
-              · simp only [same, if_false] at bounded ⊢
+              · simp only [same, ite_false] at bounded ⊢
                 rw [Option.map_eq_some_iff] at bounded
                 obtain ⟨inner, innerBounded, rfl⟩ := bounded
                 rw [unifyBounded_sound fuel _ inner innerBounded]
@@ -168,9 +168,9 @@ theorem unifyBounded_sound :
           | const d =>
               simp only [unifyBounded] at bounded
               by_cases same : c = d
-              · simp only [same, if_true] at bounded ⊢
+              · simp only [same, ite_true] at bounded ⊢
                 exact unifyBounded_sound fuel rest result bounded
-              · simp only [same, if_false, Option.some.injEq] at bounded ⊢
+              · simp only [same, ite_false, Option.some.injEq] at bounded ⊢
                 exact bounded
           | app f ts =>
               simp only [unifyBounded, Option.some.injEq] at bounded
@@ -199,9 +199,9 @@ theorem unifyBounded_sound :
               simp only [unifyBounded] at bounded
               by_cases same : f = g
               · subst same
-                simp only [dif_pos] at bounded ⊢
+                simp only [dite_eq_left] at bounded ⊢
                 exact unifyBounded_sound fuel _ result bounded
-              · simp only [same, dif_neg, not_false_eq_true, Option.some.injEq] at bounded ⊢
+              · simp only [same, dite_eq_right, not_false_eq_true, Option.some.injEq] at bounded ⊢
                 exact bounded
 
 end Evaluation

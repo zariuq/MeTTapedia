@@ -14,43 +14,10 @@ namespace Mettapedia.Languages.Lean.Spec.Nested
 
 open Lean4Lean Expr
 
-/-- Number of arguments of a Lean kernel type annotation (`src/kernel/expr.cpp`:
-`consume_type_annotations`, invoked in `src/kernel/inductive.cpp`:
-`add_inductive_fn::check_constructors` and `add_inductive_fn::mk_rec_infos`, mirrored in
-`Lean4Lean/Inductive/Add.lean`: `consumeFieldAnnotations` and `deepWhnfField`). -/
-def annotationArity (n : Name) : Nat :=
-  if nameEqB n ``optParam || nameEqB n ``autoParam then 2
-  else if nameEqB n ``outParam || nameEqB n ``semiOutParam then 1
-  else 0
-
-/-- Strip head kernel type annotations (`optParam`, `autoParam`, `outParam`, `semiOutParam`),
-mirroring `consume_type_annotations` in `src/kernel/expr.cpp` / `src/kernel/inductive.cpp`. -/
-def consumeTypeAnnotations : Expr → Expr
-  | .app (.app (.const n ls) a) b =>
-    if annotationArity n = 2 then consumeTypeAnnotations a else .app (.app (.const n ls) a) b
-  | .app (.const n ls) a =>
-    if annotationArity n = 1 then consumeTypeAnnotations a else .app (.const n ls) a
-  | e => e
-
 /-- All the products above a candidate recursive occurrence. -/
 def products : Expr → List Expr × Expr
   | .forallE A b => (A :: (products b).1, (products b).2)
   | e => ([], e)
-
-/-- Reduce a constructor field's `∀` spine to weak head normal form and strip head type
-annotations on each domain binder, mirroring `add_inductive_fn::check_positivity`,
-`add_inductive_fn::is_rec_argument`, and `add_inductive_fn::mk_rec_infos` in
-`src/kernel/inductive.cpp` (`Lean4Lean/Inductive/Add.lean`: `deepWhnfField`). -/
-def deepWhnfField (whnf : List Expr → Expr → Check.Res Expr) :
-    Nat → List Expr → Expr → Check.Res (List Expr × Expr)
-  | 0, _, _ => .out
-  | n + 1, Γ, A =>
-    (whnf Γ A).bind fun A' =>
-      match A' with
-      | .forallE D B =>
-        let D' := consumeTypeAnnotations D
-        (deepWhnfField whnf n (D' :: Γ) B).map fun (xs, body) => (D' :: xs, body)
-      | body => .ok ([], body)
 
 /-- Read a recursive field from its actual rewritten domain. A recursive occurrence has a
 strictly positive telescope (after weak-head reduction via `whnf`, as in `src/kernel/inductive.cpp`:
@@ -60,21 +27,26 @@ def classify (src : InductDecl) (names : List Name)
     (whnf : List Expr → Expr → Check.Res Expr) (depth k : Nat) (Γ : List Expr) (A : Expr) :
     Except Error FieldKind :=
   if A.mentions names then
-    match deepWhnfField whnf depth Γ (consumeTypeAnnotations A) with
+    match Block.deepWhnfField whnf depth Γ (consumeTypeAnnotations A) with
     | .out => .error .inference
     | .no => .error .positivity
     | .ok (xs, result) =>
-      match result.unApp.1 with
-      | .const I _ =>
-        let j := names.findIdx (nameEqB I)
-        let is := result.unApp.2.drop src.nparams
-        if j < names.length ∧ (∀ x ∈ xs, x.mentions names = false) ∧
-            (∀ i ∈ is, i.mentions names = false) ∧
-            result = appN (.const I (VLevel.params src.uvars))
-              (bvarsFrom (k + xs.length) src.nparams ++ is) then
-          .ok (.recursive xs j is)
-        else .error .positivity
-      | _ => .error .positivity
+      -- A source family may disappear under reduction. A temporary
+      -- family records actual use of a discovered nested application.
+      if A.mentions (names.drop src.ntypes) = false ∧
+          (forallTel xs result).mentions names = false then .ok .nonrecursive
+      else
+        match result.unApp.1 with
+        | .const I _ =>
+          let j := names.findIdx (nameEqB I)
+          let is := result.unApp.2.drop src.nparams
+          if j < names.length ∧ (∀ x ∈ xs, x.mentions names = false) ∧
+              (∀ i ∈ is, i.mentions names = false) ∧
+              result = appN (.const I (VLevel.params src.uvars))
+                (bvarsFrom (k + xs.length) src.nparams ++ is) then
+            .ok (.recursive xs j is)
+          else .error .positivity
+        | _ => .error .positivity
   else .ok .nonrecursive
 
 /-- Field levels come from delta-aware sort inference (`Check.sortOf`, matching

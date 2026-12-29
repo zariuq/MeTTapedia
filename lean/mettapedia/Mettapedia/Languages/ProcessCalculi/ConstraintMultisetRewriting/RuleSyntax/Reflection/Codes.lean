@@ -199,9 +199,9 @@ theorem nf_subst_fill (σ : ℕ → Expr) (e : Expr) : ∀ {c : Expr}, c.closed 
 theorem nf_subst_inst (σ : ℕ → Expr) (c e : Expr) :
     nf (subst σ (inst c e)) = inst (nf (subst σ c)) (nf (subst σ e)) := by
   by_cases closedC : c.closed
-  · rw [inst, if_pos closedC, nf_subst_fill σ e closedC, subst_of_closed σ closedC,
-      nf_of_closed closedC, inst, if_pos closedC]
-  · rw [inst, if_neg closedC]
+  · rw [inst, ite_eq_left closedC, nf_subst_fill σ e closedC, subst_of_closed σ closedC,
+      nf_of_closed closedC, inst, ite_eq_left closedC]
+  · rw [inst, ite_eq_right closedC]
     rfl
 
 /-- **Substitution commutes with normal forms.** -/
@@ -322,7 +322,7 @@ theorem fill_quote (e : Expr) : ∀ {t : Expr}, t.dropFree →
 theorem nf_drop_quote {t : Expr} (free : t.dropFree) (e : Expr) :
     nf (drop (quote t) e) = subst (fun v => pick v (nf e)) t := by
   show inst (nf (quote t)) (nf e) = _
-  rw [nf_of_closed (quote_closed free), inst, if_pos (quote_closed free), fill_quote _ free]
+  rw [nf_of_closed (quote_closed free), inst, ite_eq_left (quote_closed free), fill_quote _ free]
 
 /-- On drop-free terms, normal forms go inside substitutions. -/
 theorem nf_subst_dropFree (σ : ℕ → Expr) : ∀ {t : Expr}, t.dropFree →

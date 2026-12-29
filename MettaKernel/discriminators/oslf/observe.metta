@@ -1,0 +1,20 @@
+; A view of the generated finite readings. The aliases name classes
+; in one reading only. Compare their representatives across readings.
+!(import! &self ./measurements.metta)
+
+(= (observed $view $tag)
+   (oslf-state $view (oslf-class $view $tag)))
+(= (key $view $tag)
+   (let (State $t $_proofs $_classes) (observed $view $tag) $t))
+(= (successors $view $tag)
+   (let (State $_t $_proofs $children) (observed $view $tag) $children))
+(= (proofs $view $tag)
+   (let (State $_t $n $_children) (observed $view $tag) $n))
+(= (sees $view $tag $test)
+   (oslf-sees $view (oslf-class $view $tag) $test))
+(= (same-class $view $p $q) (== (oslf-class $view $p) (oslf-class $view $q)))
+(= (step-keys $view $tag)
+   (map-keys $view (successors $view $tag)))
+(= (map-keys $view Nil) Nil)
+(= (map-keys $view (Cons $x $xs))
+   (Cons (key $view $x) (map-keys $view $xs)))

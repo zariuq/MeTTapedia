@@ -2,6 +2,7 @@ module
 
 public import Mettapedia.GSLT.Compilation.Correctness.ContextualOrdinary
 public import Mettapedia.GSLT.Compilation.Correctness.IndexedSourceAdmission
+public import Mettapedia.GSLT.Compilation.Correctness.InheritedHeads
 
 /-!
 # Opening the inferred telescope of a supplied indexed signature
@@ -130,7 +131,7 @@ def site (p : IndexedSource.Program) {k : IndexedSource.Kind}
         [] none (read a) (read b) : ParametricDecode.Hypothesis TypeExpr)
     | _ => throw "a specialized movement needs a step premise"
   let raw := MovementTelescopes.Movement.mk x.1.origin.name [] ps law
-    (read r.written.left) (read r.written.right)
+    (read r.written.left) (read r.written.right) []
   let original := Site.mk origin (.movement raw) 1
   if (position original).isSome && r.written.typeContext.isEmpty then return original
   let args ← fields (p.entry.operations.map (·.name)) r.clause.frame
@@ -164,6 +165,7 @@ def select (library : JudgmentTelescopes.Library) (root : Atom) (name : Option S
   let some (path,_) := target <|> m.entry | throw "missing indexed entry"
   let lib ← library.mapM fun (key,file) => do return (key,← LbnfDecode.decode file)
   let p ← IndexedSource.prepare lib m target .staticInclusion forms
+  DependentFormation.Inherited.checkScopes library root name
   selection path p
 
 /-- The declarations identifying a sort family can share a module
@@ -185,6 +187,7 @@ def mixed (library : JudgmentTelescopes.Library) (root : Atom) (pick : Option St
       return Sum.inr (← ParametricScopes.sectionOf b)
     return (name,parts)
   unless blocks.any fun b => b.2.any Sum.isLeft do throw "expected an indexed family"
+  DependentFormation.Inherited.check library root pick
   let lib ← library.mapM fun (key,file) => do return (key,← LbnfDecode.decode file)
   let deps := lib.map fun (name,m) => (name,ParametricAssembly.Dependency.ordinary m lib)
   let p ← IndexedSchemes.compile ⟨spine,blocks⟩ deps lib

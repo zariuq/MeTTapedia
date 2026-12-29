@@ -1,6 +1,7 @@
 module
 
 public import Mettapedia.GSLT.LanguageDef.GSLTIL
+public import Mettapedia.OSLF.Framework.ScopedFrontier
 public import Mettapedia.OSLF.MeTTaIL.PatternCode
 public import Mathlib.Computability.Primrec.List
 public import Mathlib.Data.Set.Finite.Basic
@@ -30,6 +31,11 @@ open Mettapedia.GSLT
 open Mettapedia.GSLT.Ultrainfinite
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Engine
+
+/-- The command language itself is aligned. This comparison concerns
+the commands independently of the scope discipline of a guest. -/
+theorem command_alignment : Mettapedia.OSLF.MeTTaIL.ReferenceStep.ReferenceProfile language :=
+  List.all_eq_true.mp (by decide +kernel)
 
 /-- Structural encoding of the command wrapper, independent of how the
 fibre's state was produced. -/
@@ -143,8 +149,7 @@ theorem path_reflected (source : GSLT) (stage : Pattern)
 /-! ## LangDef fibres from their authored executor
 
 These comparisons derive query qualification from the existing LangDef
-matcher and premise executor. The source is the canonical `langGSLTUsing`,
-not an independently supplied relation or a sampled finite edge catalog.
+matcher and scoped premise executor. The source is `scopedGSLTUsing`.
 Recursive reduction premises and generated equation saturation require a
 stronger complete query and are not silently erased by this specialization.
 -/
@@ -152,16 +157,17 @@ stronger complete query and are not silently erased by this specialization.
 open Mettapedia.GSLT.IndexedOperational
 open Mettapedia.GSLT.LanguageDef.EquationSemantics
 open Mettapedia.OSLF.MeTTaIL.ContextualStep
-open Mettapedia.OSLF.Framework.TypeSynthesis
+open Mettapedia.OSLF.Framework.ScopedTypeSynthesis
+open Mettapedia.OSLF.MeTTaIL
 
 theorem language_query_qualified
     (relations : RelationEnv) (lang : LanguageDef)
     (equationFree : lang.isEquationFree = true)
     (nonrecursive : ∀ rule ∈ lang.rewrites, NoncontextualPremises rule.premises)
     (source answer : Pattern) :
-    answer ∈ rewriteStepWithPremisesUsing relations lang source ↔
-      ∃ next, (langGSLTUsing relations lang).Step source next ∧ answer = next := by
-  rw [mem_rootFrontier_iff_langGSLTUsing_step relations lang equationFree nonrecursive]
+    answer ∈ ScopedReduction.rewriteStepWithPremisesUsing relations lang source ↔
+      ∃ next, (scopedGSLTUsing relations lang).Step source next ∧ answer = next := by
+  rw [mem_scoped_root_iff_step relations lang equationFree nonrecursive]
   constructor
   · intro step
     exact ⟨answer, step, rfl⟩
@@ -175,10 +181,10 @@ theorem language_stepCover
     (relations : RelationEnv) (lang : LanguageDef) (stage : Pattern)
     (equationFree : lang.isEquationFree = true)
     (nonrecursive : ∀ rule ∈ lang.rewrites, NoncontextualPremises rule.premises) :
-    StepCover (langGSLTUsing relations lang)
-      (theory stage (rewriteStepWithPremisesUsing relations lang)) (atPattern stage) :=
-  stepCover (langGSLTUsing relations lang) stage id
-    (rewriteStepWithPremisesUsing relations lang)
+    StepCover (scopedGSLTUsing relations lang)
+      (theory stage (ScopedReduction.rewriteStepWithPremisesUsing relations lang)) (atPattern stage) :=
+  stepCover (scopedGSLTUsing relations lang) stage id
+    (ScopedReduction.rewriteStepWithPremisesUsing relations lang)
     (language_query_qualified relations lang equationFree nonrecursive)
 
 /-- Equation preservation and local behavioral coverage in the existing
@@ -188,15 +194,16 @@ def language_coveredTranslation
     (relations : RelationEnv) (lang : LanguageDef) (stage : Pattern)
     (equationFree : lang.isEquationFree = true)
     (nonrecursive : ∀ rule ∈ lang.rewrites, NoncontextualPremises rule.premises) :
-    CoveredTranslation (langGSLTUsing relations lang)
-      (theory stage (rewriteStepWithPremisesUsing relations lang)) where
+    CoveredTranslation (scopedGSLTUsing relations lang)
+      (theory stage (ScopedReduction.rewriteStepWithPremisesUsing relations lang)) where
   mapTerm := atPattern stage
   mapEquiv := by
     intro left right equivalent
     have same : left = right :=
-      (gsltModuloEquations_equiv_iff_eq_of_no_generators equationFree left right).mp equivalent
+      (gsltModuloEquations_equiv_iff_eq_of_no_generators
+        (base := engineBasePremises relations) equationFree left right).mp equivalent
     subst right
-    exact (theory stage (rewriteStepWithPremisesUsing relations lang)).equations.refl _
+    exact (theory stage (ScopedReduction.rewriteStepWithPremisesUsing relations lang)).equations.refl _
   cover := language_stepCover relations lang stage equationFree nonrecursive
 
 theorem language_step_iff
@@ -204,17 +211,17 @@ theorem language_step_iff
     (equationFree : lang.isEquationFree = true)
     (nonrecursive : ∀ rule ∈ lang.rewrites, NoncontextualPremises rule.premises)
     (source target : Pattern) :
-    (theory stage (rewriteStepWithPremisesUsing relations lang)).Step
+    (theory stage (ScopedReduction.rewriteStepWithPremisesUsing relations lang)).Step
       (atPattern stage source) target ↔
-        ∃ next, (langGSLTUsing relations lang).Step source next ∧
+        ∃ next, (scopedGSLTUsing relations lang).Step source next ∧
           target = atPattern stage next := by
   rw [step_at_iff]
   constructor
   · rintro ⟨next, member, same⟩
-    exact ⟨next, (mem_rootFrontier_iff_langGSLTUsing_step
+    exact ⟨next, (mem_scoped_root_iff_step
       relations lang equationFree nonrecursive source next).mp member, same⟩
   · rintro ⟨next, step, same⟩
-    exact ⟨next, (mem_rootFrontier_iff_langGSLTUsing_step
+    exact ⟨next, (mem_scoped_root_iff_step
       relations lang equationFree nonrecursive source next).mpr step, same⟩
 
 /-- An arbitrary command path reflects to the actual source endpoint. -/
@@ -223,11 +230,11 @@ theorem language_paths_reflect
     (equationFree : lang.isEquationFree = true)
     (nonrecursive : ∀ rule ∈ lang.rewrites, NoncontextualPremises rule.premises)
     (initial : Pattern) {target : Pattern}
-    (path : (theory stage (rewriteStepWithPremisesUsing relations lang)).MultiStep
+    (path : (theory stage (ScopedReduction.rewriteStepWithPremisesUsing relations lang)).MultiStep
       (atPattern stage initial) target) :
     ∃ final, target = atPattern stage final ∧
-      (langGSLTUsing relations lang).MultiStep initial final :=
-  path_reflected (langGSLTUsing relations lang) stage id _
+      (scopedGSLTUsing relations lang).MultiStep initial final :=
+  path_reflected (scopedGSLTUsing relations lang) stage id _
     (language_stepCover relations lang stage equationFree nonrecursive) initial path
 
 theorem language_paths_preserved
@@ -235,10 +242,10 @@ theorem language_paths_preserved
     (equationFree : lang.isEquationFree = true)
     (nonrecursive : ∀ rule ∈ lang.rewrites, NoncontextualPremises rule.premises)
     {initial final : Pattern}
-    (path : (langGSLTUsing relations lang).MultiStep initial final) :
-    (theory stage (rewriteStepWithPremisesUsing relations lang)).MultiStep
+    (path : (scopedGSLTUsing relations lang).MultiStep initial final) :
+    (theory stage (ScopedReduction.rewriteStepWithPremisesUsing relations lang)).MultiStep
       (atPattern stage initial) (atPattern stage final) :=
-  path_preserved (langGSLTUsing relations lang) stage id _
+  path_preserved (scopedGSLTUsing relations lang) stage id _
     (language_stepCover relations lang stage equationFree nonrecursive) path
 
 theorem language_normal_iff
@@ -246,8 +253,8 @@ theorem language_normal_iff
     (equationFree : lang.isEquationFree = true)
     (nonrecursive : ∀ rule ∈ lang.rewrites, NoncontextualPremises rule.premises)
     (state : Pattern) :
-    (langGSLTUsing relations lang).IsNormalForm state ↔
-      (theory stage (rewriteStepWithPremisesUsing relations lang)).IsNormalForm
+    (scopedGSLTUsing relations lang).IsNormalForm state ↔
+      (theory stage (ScopedReduction.rewriteStepWithPremisesUsing relations lang)).IsNormalForm
         (atPattern stage state) :=
   (language_stepCover relations lang stage equationFree nonrecursive).normal_iff state
 

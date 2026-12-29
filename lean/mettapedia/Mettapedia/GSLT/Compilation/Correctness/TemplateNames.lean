@@ -1,5 +1,6 @@
 module
 
+public import Mettapedia.OSLF.MeTTaIL.RemainderProjection
 public import Mettapedia.GSLT.Compilation.Correctness.FrameNames
 public import Mettapedia.GSLT.Compilation.Correctness.RequestInputs
 
@@ -82,16 +83,6 @@ end
 
 open ScopedPatterns (useBindings Port Capture moved useValues Application application)
 
-theorem elements {op op' : Capture} (h : ∀ v, op'.read (renameFVars σ v) = (op.read v).map (renameFVars σ))
-    (ts : List Pattern) :
-    (ts.map (renameFVars σ)).mapM op'.read = (ts.mapM op.read).map (List.map (renameFVars σ)) := by
-  induction ts with
-  | nil => rfl
-  | cons t ts ih =>
-    rw [List.map_cons,List.mapM_cons,List.mapM_cons,ih,h]
-    simp only [Option.bind_eq_bind,Option.bind_map,Option.map_bind,
-      Function.comp_def,Option.pure_def,Option.map_some,List.map_cons]
-
 theorem stored {op op' : Capture} (h : ∀ v, op'.read (renameFVars σ v) = (op.read v).map (renameFVars σ))
     (bs : Bindings) (x : String) :
     (σ x = x → (useBindings (values σ bs)).value ⟨x,op'⟩ =
@@ -106,13 +97,15 @@ theorem stored {op op' : Capture} (h : ∀ v, op'.read (renameFVars σ v) = (op.
   | some p =>
     obtain ⟨_,v⟩ := p
     refine ⟨fun _ => h v,fun k => ?_⟩
-    cases v <;> simp only [Option.map_some,entry,renameFVars] <;> try rfl
-    rename_i xs rest
-    cases rest <;> try rfl
-    dsimp only
-    split
-    · simp only [elements h xs,Option.map_map,Function.comp_def,pieces]
-    · rfl
+    refine restContribution_map (renameFVars σ) k x ?_ ?_ h v
+    · intro p
+      cases p <;> simp only [renameFVars, boundHead]
+    · intro p
+      cases p <;> simp only [renameFVars] <;> try rfl
+      rename_i actual xs tail
+      cases tail <;> try rfl
+      simp only [closedElements]
+      split <;> rfl
 
 variable (σ)
 

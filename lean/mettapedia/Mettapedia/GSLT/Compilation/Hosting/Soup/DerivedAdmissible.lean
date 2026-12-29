@@ -2,7 +2,8 @@ module
 
 public import Mettapedia.GSLT.Compilation.Hosting.Soup.BagLaws
 public import Mettapedia.GSLT.Compilation.Hosting.Soup.FirstOrder
-public import Mettapedia.GSLT.Compilation.Hosting.Soup.SpecializationLaws
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.Criteria
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.Accepted
 
 /-!
 # Accepted and derived: admissible, hence hosted
@@ -12,17 +13,12 @@ names, with no dropped quote, and whose sorts all have closed terms, **every pre
 derives to an admissible presentation** (`derive_admissible`), so the soup compiler hosts its soup semantics
 (`derive_hosts`).
 
-* **Taken members** (`readFrom_takes`): a taken member is read as a former applied to arguments or as a bare unknown
-  of the soup sort. The former is not the bag or the unit: the recognizer refuses such a member
-  (`recognize_takes`, `Refusal.takesNonMember`), and formers have distinct names. The derivation specializes every
-  bare unknown at the formers of members (`memberHeads`), so every taken member of the derived presentation is
-  headed (`specializeAll_headed`).
+* **Taken members** (`readFrom_headed`): every taken member is read as a former applied to arguments. The former is not
+  the bag or the unit: the recognizer refuses such a member, and it refuses a bare unknown (`recognize_takes`), and
+  formers have distinct names.
 * **Made members** (`readFrom_bound`): an unknown a made member mentions is found in the frame, which holds the
   unknowns where they first stand in the taken members; in a first-order signature that position is rigid. So the
-  reaction as read is determined (`Presentation.determines_of_rigid`), and so is each of its specializations
-  (`Presentation.determines_of_instance`).
-* **The same soup semantics** (`soupSource_specializations`, `derive_soupSource`): when every member is headed by a
-  former of the list, the specializations react on soups exactly as the reactions read.
+  reaction as read is determined (`Presentation.determines_of_rigid`).
 * **A bare taken unknown is never admissible** (`Presentation.not_admissible_of_bare`): an instance at the unit takes
   no member.
 * The term signature of a first-order presentation meets every condition (`termLexicon_admissible`); prefix CCS
@@ -75,88 +71,6 @@ theorem option_mapM_some {α β : Type} (f : α → Option β) : ∀ {l : List �
                 · exact ⟨b, List.mem_cons_self, hf⟩
                 · obtain ⟨d, member, image⟩ := forth c inside
                   exact ⟨d, List.mem_cons_of_mem _ member, image⟩
-
-/-- What a list computed in `Except` holds comes from the list. -/
-theorem except_mapM_ok {ε α β : Type} (f : α → Except ε β) : ∀ {l : List α} {l' : List β}, l.mapM f = .ok l' →
-    ∀ b ∈ l', ∃ a ∈ l, f a = .ok b
-  | [], l', h, b, inside => by
-      simp only [List.mapM_nil] at h
-      cases h
-      exact absurd inside List.not_mem_nil
-  | a :: l, l', h, b, inside => by
-      rw [List.mapM_cons] at h
-      cases hf : f a with
-      | error e => simp [hf] at h; cases h
-      | ok c =>
-          cases hl : l.mapM f with
-          | error e => simp [hf, hl] at h; cases h
-          | ok cs =>
-              simp only [hf, hl] at h
-              cases h
-              rcases List.mem_cons.mp inside with rfl | inside
-              · exact ⟨a, List.mem_cons_self, hf⟩
-              · obtain ⟨d, member, image⟩ := except_mapM_ok f hl b inside
-                exact ⟨d, List.mem_cons_of_mem _ member, image⟩
-
-/-! ## What the recognizer checks of taken members -/
-
-/-- Every check of a list that passes passes. -/
-theorem firstError_ok : ∀ {l : List (Except Refusal Unit)}, firstError l = .ok () → ∀ e ∈ l, e = .ok ()
-  | [], _, _, inside => absurd inside List.not_mem_nil
-  | .error _ :: _, h, _, _ => by simp [firstError] at h
-  | .ok () :: rest, h, e, inside => by
-      rcases List.mem_cons.mp inside with rfl | inside
-      · rfl
-      · exact firstError_ok (l := rest) h e inside
-
-theorem memberOccurrences_takes {L : LanguageDef} {soupSort bag unit rule : String} {take : List Pattern}
-    {occurrences : List Occurrence} (h : memberOccurrences L soupSort bag unit rule take = .ok occurrences) :
-    firstError (take.map (takenHead bag unit rule)) = .ok () := by
-  unfold memberOccurrences at h
-  split at h
-  · cases h
-  · assumption
-
-theorem reactionOf_takes {L : LanguageDef} {soupSort bag unit : String} {congruent : Bool} {r : RewriteRule}
-    {read : ReactionShape × List Occurrence} (h : reactionOf L soupSort bag unit congruent r = .ok (some read)) :
-    ∀ p ∈ read.1.take, takenHead bag unit read.1.rule p = .ok () := by
-  unfold reactionOf at h
-  split at h
-  · cases h
-  · cases h
-  · split at h
-    · cases h
-    · split at h
-      · cases h
-      · rename_i occurrences found
-        split at h
-        · cases h
-        · cases h
-          intro p inside
-          exact firstError_ok (memberOccurrences_takes found) _ (List.mem_map_of_mem inside)
-
-/-- **No taken member of an accepted presentation is headed by the bag or its unit.** -/
-theorem recognize_takes {L : LanguageDef} {shape : Shape} (accepted : recognize L = .ok shape) :
-    ∀ x ∈ shape.reactions, ∀ p ∈ x.take, takenHead shape.bag shape.unit x.rule p = .ok () := by
-  unfold recognize at accepted
-  split at accepted
-  · cases accepted
-  · rename_i soupSort bag unit _
-    dsimp only at accepted
-    split at accepted
-    · cases accepted
-    · rename_i read readEq
-      split at accepted
-      · cases accepted
-      · split at accepted
-        · cases accepted
-        · cases accepted
-          intro x inside p taken
-          simp only [List.mem_map, List.mem_filterMap, id] at inside
-          obtain ⟨⟨x', occurrences⟩, ⟨y, member, rfl⟩, rfl⟩ := inside
-          obtain ⟨r, -, hr⟩ := except_mapM_ok _ readEq _ member
-          exact reactionOf_takes hr p taken
-  · cases accepted
 
 /-! ## Typed members -/
 
@@ -371,25 +285,17 @@ theorem readFrom_bound (firstOrder : ∀ (s : S.Srt) (o : S.Op s), ∀ a ∈ S.a
     · cases read
   · cases read
 
-/-- **A taken member is read as a bare unknown of the soup sort or as a former applied to arguments**, when the
-lexicon has no dropped quote. -/
+/-- **A taken member is read as a former applied to arguments**, or it is a bare unknown, when the lexicon has no
+dropped quote. -/
 theorem typed_take_cases (noDrop : X.dropQuote = none) {twins : List TwinPair} {reflective : Bool} {p : Pattern}
     {r : Raw S} (raw : toRaw X twins reflective p = some r) {V : Type} {D : V → MetaArity S}
     {index : String → Option V} {proc : S.Srt} {t : Term (signature S D) [] proc}
     (typedT : typed D index [] proc r = some t) :
-    (∃ i, bareOf t = some i ∧ D i = ([], proc)) ∨
+    (∃ x, p = .fvar x) ∨
       ∃ c args o args', p = .apply c args ∧ X.former c = some ⟨proc, o⟩ ∧
         t = Term.op (S := signature S D) (.inl o) args' := by
   cases p with
-  | fvar x =>
-      simp only [toRaw, Option.some.injEq] at raw
-      subst raw
-      simp only [typed] at typedT
-      split at typedT
-      · rename_i i _
-        obtain ⟨hΓ, hs, he⟩ := retype_some D typedT
-        exact .inl ⟨i, (termCongr D hΓ hs he bareOf).symm, Prod.ext hΓ hs⟩
-      · cases typedT
+  | fvar x => exact .inl ⟨x, rfl⟩
   | apply c args =>
       simp only [toRaw] at raw
       split at raw
@@ -489,12 +395,13 @@ theorem memberHeads_ne {L : LanguageDef} {shape : Shape} {B : BagFormer S} (form
     · cases hg
 
 include injective in
-/-- **Every taken member is read headed or as a bare unknown of the soup sort**, when the recognizer passed it. -/
+/-- **Every taken member is read headed**, or some taken member is a bare unknown, when no member is headed by the bag
+or its unit. -/
 theorem readFrom_takes (noDrop : X.dropQuote = none) {twins : List TwinPair} {reflective : Bool} {B : BagFormer S}
     {shape : Shape} (former : formerFrom X shape = some B) {x : ReactionShape}
-    (checked : ∀ p ∈ x.take, takenHead shape.bag shape.unit x.rule p = .ok ()) {r : ReadReaction S B.proc}
+    (checked : ∀ c args, .apply c args ∈ x.take → c ≠ shape.bag ∧ c ≠ shape.unit) {r : ReadReaction S B.proc}
     (read : readFrom X twins reflective B.proc x = some r) :
-    ∀ t ∈ r.take, B.Headed t ∨ ∃ i, bareOf t = some i ∧ r.arity i = ([], B.proc) := by
+    ∀ t ∈ r.take, B.Headed t ∨ ∃ y, .fvar y ∈ x.take := by
   obtain ⟨bagFormer, unitFormer⟩ := formerFrom_formers X former
   unfold readFrom at read
   split at read
@@ -506,22 +413,32 @@ theorem readFrom_takes (noDrop : X.dropQuote = none) {twins : List TwinPair} {re
       intro t inside
       obtain ⟨raw, rawIn, typedT⟩ := (option_mapM_some _ typedTake).1 t inside
       obtain ⟨p, pIn, rawEq⟩ := (option_mapM_some _ takeEq).1 raw rawIn
-      rcases typed_take_cases X noDrop rawEq typedT with bare | ⟨c, args, o, args', rfl, found, rfl⟩
-      · exact .inr bare
-      · have passed := checked _ pIn
-        simp only [takenHead] at passed
-        split at passed
-        · cases passed
-        · rename_i labels
-          refine .inl ⟨o, args', rfl, fun same => ?_, fun same => ?_⟩
-          · subst same
-            have := injective _ _ _ found bagFormer
-            simp [this] at labels
-          · subst same
-            have := injective _ _ _ found unitFormer
-            simp [this] at labels
+      rcases typed_take_cases X noDrop rawEq typedT with ⟨y, rfl⟩ | ⟨c, args, o, args', rfl, found, rfl⟩
+      · exact .inr ⟨y, pIn⟩
+      · obtain ⟨notBag, notUnit⟩ := checked c args pIn
+        refine .inl ⟨o, args', rfl, fun same => ?_, fun same => ?_⟩
+        · subst same
+          exact notBag (injective _ _ _ found bagFormer)
+        · subst same
+          exact notUnit (injective _ _ _ found unitFormer)
     · cases read
   · cases read
+
+include injective in
+/-- **Every taken member of an accepted presentation is read headed.** -/
+theorem readFrom_headed (noDrop : X.dropQuote = none) {twins : List TwinPair} {reflective : Bool} {B : BagFormer S}
+    {L : LanguageDef} {shape : Shape} (recognized : recognize L = .ok shape) (former : formerFrom X shape = some B)
+    {x : ReactionShape} (inside : x ∈ shape.reactions) {r : ReadReaction S B.proc}
+    (read : readFrom X twins reflective B.proc x = some r) : ∀ t ∈ r.take, B.Headed t := by
+  have heads := recognize_takes recognized x inside
+  intro t taken
+  refine (readFrom_takes X injective noDrop former (fun c args found => ?_) read t taken).resolve_right ?_
+  · obtain ⟨_, _, same, other⟩ := heads _ found
+    cases same
+    exact other
+  · rintro ⟨y, found⟩
+    obtain ⟨_, _, same, _⟩ := heads _ found
+    cases same
 
 /-- The similarity of the term model is syntactic. -/
 theorem syntactic_isSyntactic (S : Signature) : (syntactic S).Syntactic := fun _ _ same => same
@@ -546,19 +463,14 @@ theorem derive_admissible (firstOrder : ∀ (s : S.Srt) (o : S.Op s), ∀ a ∈ 
     obtain ⟨reads, readsEq, rfl⟩ := derived
     refine (Presentation.respectsBag_of_syntactic _ (syntactic_isSyntactic S)).admissible inhabited ?_ ?_
     · intro y member h t taken
-      obtain ⟨r, rIn, yIn⟩ := List.mem_flatMap.mp member
+      obtain ⟨r, rIn, rfl⟩ := List.mem_map.mp member
       obtain ⟨x, xIn, readX⟩ := (option_mapM_some _ readsEq).1 r rIn
-      exact (specializeAll_headed B _ (memberHeads_ne X injective former) _ r.arity r.take r.make r.spelling
-        (readFrom_takes X injective noDrop former (recognize_takes recognized x xIn) readX)
-        List.countP_le_length y yIn t taken).isMember h
+      exact (readFrom_headed X injective noDrop recognized former xIn readX t taken).isMember h
     · intro y member
-      obtain ⟨r, rIn, yIn⟩ := List.mem_flatMap.mp member
+      obtain ⟨r, rIn, rfl⟩ := List.mem_map.mp member
       obtain ⟨x, xIn, readX⟩ := (option_mapM_some _ readsEq).1 r rIn
-      obtain ⟨σ, onTake, onMake⟩ := specializeAll_instance _ _ _ _ _ _ y yIn
-      have determined := Presentation.determines_of_rigid
-        (⟨B, reads.flatMap (ReadReaction.specializations (memberHeads X L shape B.proc)), syntactic S⟩ :
-          Presentation S) (syntactic_isSyntactic S) r.reaction (readFrom_bound X firstOrder readX)
-      exact Presentation.determines_of_instance _ (x := r.reaction) σ onTake onMake determined
+      exact Presentation.determines_of_rigid (⟨B, reads.map ReadReaction.reaction, syntactic S⟩ : Presentation S)
+        (syntactic_isSyntactic S) r.reaction (readFrom_bound X firstOrder readX)
 
 include injective in
 /-- **The soup compiler hosts every state of the soup semantics of every accepted presentation.** -/
@@ -571,93 +483,56 @@ theorem derive_hosts (firstOrder : ∀ (s : S.Srt) (o : S.Op s), ∀ a ∈ S.ari
 
 end Reading
 
-/-! ## The same soup semantics -/
-
-/-- **The specializations react on soups as the reactions read**, when every member is headed by a former of the
-list and the similarity is syntactic. -/
-theorem soupSource_specializations [DecidableEq S.Srt] (B : BagFormer S) (heads : List (S.Op B.proc))
-    (K : Similarity S) (syntacticK : K.Syntactic)
-    (complete : ∀ v : ClosedTerm S B.proc, B.IsMember v →
-      ∃ o ∈ heads, ∃ args, v = Term.op (S := signature S (noUnknowns S)) (.inl o) args)
-    (reads : List (ReadReaction S B.proc)) :
-    soupSource ⟨B, reads.flatMap (ReadReaction.specializations heads), K⟩ =
-      soupSource ⟨B, reads.map ReadReaction.reaction, K⟩ := by
-  let Q : Presentation S := ⟨B, reads.map ReadReaction.reaction, K⟩
-  have same : ∀ u w : ClosedTerm S B.proc,
-      (⟨B, reads.flatMap (ReadReaction.specializations heads), K⟩ : Presentation S).Reacts (Q.soup u) (Q.soup w) ↔
-        Q.Reacts (Q.soup u) (Q.soup w) := by
-    intro u w
-    constructor
-    · intro reacts
-      refine Q.reacts_of_instances _ (fun y member => ?_) reacts
-      obtain ⟨r, rIn, yIn⟩ := List.mem_flatMap.mp member
-      obtain ⟨σ, onTake, onMake⟩ := specializeAll_instance _ _ _ _ _ _ y yIn
-      exact ⟨r.reaction, List.mem_map_of_mem rIn, σ, onTake, onMake⟩
-    · intro reacts
-      generalize hA : Q.soup u = A at reacts
-      generalize hA' : Q.soup w = A' at reacts
-      obtain ⟨x, member, h, rest⟩ := reacts
-      obtain ⟨r, rIn, rfl⟩ := List.mem_map.mp member
-      have members : ∀ t ∈ r.take, B.IsMember (instantiate h t) := by
-        intro t taken
-        have inSoup : Q.classOf (instantiate h t) ∈ Q.soup u := by
-          rw [hA]
-          exact Multiset.mem_add.mpr (.inl (Multiset.mem_coe.mpr (List.mem_map_of_mem taken)))
-        obtain ⟨m, mIn, sameClass⟩ := Multiset.mem_map.mp inSoup
-        rw [← Q.similar_eq syntacticK (Q.classOf_eq_iff.mp sameClass)]
-        exact B.isMember_of_mem_members mIn
-      obtain ⟨y, yIn, h', onTake, onMake⟩ :=
-        specializeAll_covers B heads complete _ r.arity r.take r.make r.spelling h members
-      have taken : (⟨B, reads.flatMap (ReadReaction.specializations heads), K⟩ : Presentation S).takenClasses y h' =
-          Q.takenClasses r.reaction h := by
-        simp only [Presentation.takenClasses]
-        congr 1
-        have e := congrArg (List.map Q.classOf) onTake
-        simp only [List.map_map] at e
-        exact e
-      have made : (⟨B, reads.flatMap (ReadReaction.specializations heads), K⟩ : Presentation S).madeSoup y h' =
-          Q.madeSoup r.reaction h := by
-        simp only [Presentation.madeSoup]
-        congr 1
-        have e := congrArg (List.map Q.soup) onMake
-        simp only [List.map_map] at e
-        exact e
-      have step := Presentation.Reacts.mk (P := ⟨B, reads.flatMap (ReadReaction.specializations heads), K⟩) y
-        (List.mem_flatMap.mpr ⟨r, rIn, yIn⟩) h' rest
-      rw [taken, made] at step
-      exact step
-  have theories : soupTheory ⟨B, reads.flatMap (ReadReaction.specializations heads), K⟩ = soupTheory Q := by
-    unfold soupTheory
-    congr 1
-    funext u w
-    exact propext (same u w)
-  exact congrArg quotientTheory theories
-
-/-- **The derived presentation has the soup semantics of the presentation as read**, when every member is headed
-by a former of a member. -/
-theorem derive_soupSource [DecidableEq S.Srt] (X : Lexicon S) {L : LanguageDef} {profile : ReflectionProfile}
-    {shape : Shape} (accepted : verdict L = .accepted shape)
-    (complete : ∀ B : BagFormer S, formerFrom X shape = some B → ∀ v : ClosedTerm S B.proc, B.IsMember v →
-      ∃ o ∈ memberHeads X L shape B.proc, ∃ args, v = Term.op (S := signature S (noUnknowns S)) (.inl o) args)
-    {P Q : Presentation S} (derived : derive X L profile (syntactic S) = some P)
-    (read : readPresentation X L profile (syntactic S) = some Q) : soupSource P = soupSource Q := by
-  have recognized := recognize_of_accepted accepted
-  unfold derive readAll at derived
-  unfold readPresentation readAll at read
-  rw [recognized] at derived read
-  dsimp only at derived read
-  split at derived
-  · cases derived
-  · rename_i B former
-    rw [former] at read
-    simp only [Option.map_map, Option.map_eq_some_iff, Function.comp_apply] at derived read
-    obtain ⟨reads, readsEq, rfl⟩ := derived
-    obtain ⟨reads', readsEq', rfl⟩ := read
-    rw [readsEq] at readsEq'
-    cases readsEq'
-    exact soupSource_specializations B _ _ (syntactic_isSyntactic S) (complete B former) reads
-
 /-! ## A bare taken unknown is never admissible -/
+
+section Bare
+
+variable {T : Signature} {s : T.Srt}
+
+/-- A term at an arity that is `([], s)`, at the empty context. -/
+def fromArity : (a : List T.Srt × T.Srt) → a = ([], s) → Term T a.1 a.2 → Term T [] s
+  | _, rfl, t => t
+
+/-- A term at the empty context, at an arity that is `([], s)`. -/
+def toArity : (a : List T.Srt × T.Srt) → a = ([], s) → Term T [] s → Term T a.1 a.2
+  | _, rfl, t => t
+
+theorem fromArity_toArity (a : List T.Srt × T.Srt) (e : a = ([], s)) (t : Term T [] s) :
+    fromArity a e (toArity a e t) = t := by
+  cases e
+  rfl
+
+/-- A substitution into the empty context, at no parameters, changes nothing. -/
+theorem bind_fromArity : ∀ (a : List T.Srt × T.Srt) (e : a = ([], a.2)) (σ : Sub T a.1 []) (u : Term T a.1 a.2),
+    bind σ u = fromArity a e u
+  | (_, _), rfl, σ, u => by
+      have identity : σ = fun _ v => Term.var v := funext fun _ => funext fun v => nomatch v
+      rw [identity, bind_id]
+      rfl
+
+variable {V : Type} {D : V → MetaArity S}
+
+/-- **The unknown a term is**, when its head is an unknown. -/
+def bareOf : {Γ : Ctx S} → {s : S.Srt} → Term (signature S D) Γ s → Option V
+  | _, _, .op (.inr (.mk i)) _ => some i
+  | _, _, _ => none
+
+/-- **An instance of a bare unknown of no parameters is the value of the unknown.** -/
+theorem instantiate_bare {proc : S.Srt} (t : Term (signature S D) [] proc) {i : V} (e : D i = ([], proc))
+    (bare : bareOf t = some i) {W : Type} {D' : W → MetaArity S} (h : Assignment D D') :
+    instantiate h t = fromArity (T := signature S D') (D i) e (h i) := by
+  cases t with
+  | var v => nomatch v
+  | op o args =>
+      cases o with
+      | inl o => cases bare
+      | inr x =>
+          cases x with
+          | mk j =>
+              cases bare
+              exact bind_fromArity (T := signature S D') (D _) e _ _
+
+end Bare
 
 /-- A closed term at any context. -/
 def weaken {T : Signature} {Δ : Ctx T} {s : T.Srt} (t : Term T [] s) : Term T Δ s :=
@@ -756,15 +631,13 @@ def ccsPrefixTerm : Presentation (termSignature ccsPrefix ccsPrefixShape) :=
 theorem ccsPrefixTerm_admissible : ccsPrefixTerm.Admissible :=
   termLexicon_admissible ccsPrefix ccsPrefixShape ccsPrefix_accepted (Option.some_get _).symm
 
-#print axioms recognize_takes
 #print axioms rigid_of_sites
 #print axioms mentioned_indexed
 #print axioms readFrom_bound
 #print axioms readFrom_takes
+#print axioms readFrom_headed
 #print axioms derive_admissible
 #print axioms derive_hosts
-#print axioms soupSource_specializations
-#print axioms derive_soupSource
 #print axioms Presentation.not_admissible_of_bare
 #print axioms termLexicon_admissible
 #print axioms ccsPrefixTerm_admissible

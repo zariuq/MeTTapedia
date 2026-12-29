@@ -1,6 +1,8 @@
 module
 
+public import Mettapedia.Logic.TierZero.Adequacy.LeanComputationSource.Focus
 public import Mettapedia.GSLT.Compilation.Correctness.CodedDerivations.AlikeJudgments
+public import Mettapedia.Logic.TierZero.Adequacy.LeanComputationSource.ExpressionSyntax
 public import Mettapedia.Logic.TierZero.Adequacy.LeanComputationSource.Files
 public meta import Mettapedia.GSLT.Compilation.Correctness.CodedDerivations.WrittenValues
 public meta import Mettapedia.Logic.TierZero.Adequacy.LeanComputationSource.Text
@@ -24,7 +26,7 @@ constant is an axiom make no difference to anything that is derived later.
   example without the proofs of theorems.
 
 The inferences of the logic are read in numbers. For most of them it is enough that no premise is `issued` or `says`
-(`asked_places`). Twenty others ask what a name says, but only for a scheme that is alike to no other one, such as an
+(`asked_places`). Twenty-five others ask what a name says, but only for a scheme that is alike to no other one, such as an
 inductive type or a definition (`shown_places`). Four remain and are treated one by one: `Start`, `Level`, `SameStart`
 and `Constant`.
 -/
@@ -56,94 +58,7 @@ open scoped Mettapedia.GSLT.Compilation.Correctness.CodedDerivations.Values
 
 namespace UnseenValues
 
-/-! ## Schemes and values as terms -/
-
-/-- The operation of the logic with this name. -/
-scoped macro "operation% " name:str : term =>
-  `((⟨evaluated% (operationNames.idxOf $name), by decide +kernel⟩ : Fin 90))
-
-/-- The judgment of the logic with this name. -/
-scoped macro "judgment% " name:str : term =>
-  `((⟨evaluated% (judgmentNames.idxOf $name), by decide +kernel⟩ : Fin 65))
-
-theorem expr_arity : H "Expr" = some 0 := by decide +kernel
-theorem level_arity : H "Level" = some 0 := by decide +kernel
-theorem head_arity : H "Head" = some 0 := by decide +kernel
-theorem value_arity : H "Value" = some 0 := by decide +kernel
-
-variable {U : Type}
-
-/-- The expressions. -/
-abbrev expr : Ty H U := .con "Expr" [] expr_arity
-/-- The universe levels. -/
-abbrev level : Ty H U := .con "Level" [] level_arity
-/-- What a constant is known by: a declared name at levels, or a part of an inductive type. -/
-abbrev head : Ty H U := .con "Head" [] head_arity
-/-- The values of constants. -/
-abbrev value : Ty H U := .con "Value" [] value_arity
-
-variable {F : Frame (Constructor.signature Terms U)} {Γ : List (Ty H U)}
-
-section
-variable (τ : Parameter [] → Ty H U)
-
-def sayingAt (A : T F Γ expr) (V : T F Γ value) : T F Γ scheme :=
-  .op (.inl ⟨.declared ⟨.inl (operation% "Says"), τ⟩, rfl⟩) (.cons A (.cons V .nil))
-def forLevelsAt (S : T F (level :: Γ) scheme) : T F Γ scheme :=
-  .op (.inl ⟨.declared ⟨.inl (operation% "ForLevels"), τ⟩, rfl⟩)
-    (show Args (ParametricSource.ParameterTerms Terms F) [([level], scheme)] Γ from .cons S .nil)
-def assumedAt : T F Γ value := .op (.inl ⟨.declared ⟨.inl (operation% "Assumed"), τ⟩, rfl⟩) .nil
-def definedAt (v : T F Γ expr) : T F Γ value :=
-  .op (.inl ⟨.declared ⟨.inl (operation% "Defined"), τ⟩, rfl⟩) (.cons v .nil)
-def provedAt (v : T F Γ expr) : T F Γ value :=
-  .op (.inl ⟨.declared ⟨.inl (operation% "Proved"), τ⟩, rfl⟩) (.cons v .nil)
-def hiddenAt (v : T F Γ expr) : T F Γ value :=
-  .op (.inl ⟨.declared ⟨.inl (operation% "Hidden"), τ⟩, rfl⟩) (.cons v .nil)
-def primitiveAt : T F Γ value := .op (.inl ⟨.declared ⟨.inl (operation% "Primitive"), τ⟩, rfl⟩) .nil
-def declaredAt (c : T F Γ name) : T F Γ head :=
-  .op (.inl ⟨.declared ⟨.inl (operation% "Declared"), τ⟩, rfl⟩) (.cons c .nil)
-def atLevelAt (h : T F Γ head) (l : T F Γ level) : T F Γ head :=
-  .op (.inl ⟨.declared ⟨.inl (operation% "AtLevel"), τ⟩, rfl⟩) (.cons h (.cons l .nil))
-def constAt (h : T F Γ head) : T F Γ expr :=
-  .op (.inl ⟨.declared ⟨.inl (operation% "Const"), τ⟩, rfl⟩) (.cons h .nil)
-
-def saysAt (h : T F Γ head) (S : T F Γ scheme) : J F Γ :=
-  ⟨⟨.inl (judgment% "says"), τ⟩, .cons h (.cons S .nil)⟩
-def sameHeadAt (h k : T F Γ head) : J F Γ := ⟨⟨.inl (judgment% "same"), τ⟩, .cons h (.cons k .nil)⟩
-def convertAt (a b A : T F Γ expr) : J F Γ :=
-  ⟨⟨.inl (judgment% "eq"), τ⟩, .cons a (.cons b (.cons A .nil))⟩
-def sameLevelAt (l m : T F Γ level) : J F Γ := ⟨⟨.inl (judgment% "level"), τ⟩, .cons l (.cons m .nil)⟩
-end
-
-/-- `Says A V`: the constant has the type `A` and the value `V`. -/
-abbrev saying (A : T F Γ expr) (V : T F Γ value) : T F Γ scheme := sayingAt noSorts A V
-/-- `ForLevels ^u. S`: the scheme `S` for every level `u`. -/
-abbrev forLevels (S : T F (level :: Γ) scheme) : T F Γ scheme := forLevelsAt noSorts S
-/-- `Assumed`: the constant is an axiom. -/
-abbrev assumed : T F Γ value := assumedAt noSorts
-/-- `Defined v`: the constant is defined by `v`. -/
-abbrev defined (v : T F Γ expr) : T F Γ value := definedAt noSorts v
-/-- `Proved v`: the constant is a theorem with the proof `v`. -/
-abbrev proved (v : T F Γ expr) : T F Γ value := provedAt noSorts v
-/-- `Hidden v`: the constant is opaque. -/
-abbrev hidden (v : T F Γ expr) : T F Γ value := hiddenAt noSorts v
-/-- `Primitive`: the constant belongs to an inductive type or to a quotient. -/
-abbrev primitive : T F Γ value := primitiveAt noSorts
-/-- `Declared c`. -/
-abbrev declared (c : T F Γ name) : T F Γ head := declaredAt noSorts c
-/-- `AtLevel h l`. -/
-abbrev atLevel (h : T F Γ head) (l : T F Γ level) : T F Γ head := atLevelAt noSorts h l
-/-- `Const h`: the constant as an expression. -/
-abbrev const (h : T F Γ head) : T F Γ expr := constAt noSorts h
-
-/-- `says(h, S)`: `h` is known by the scheme `S`. -/
-abbrev headSays (h : T F Γ head) (S : T F Γ scheme) : J F Γ := saysAt noSorts h S
-/-- `same(h, k)`: `h` and `k` are the same up to equal levels. -/
-abbrev sameHead (h k : T F Γ head) : J F Γ := sameHeadAt noSorts h k
-/-- `a ≡ b : A`. -/
-abbrev convert (a b A : T F Γ expr) : J F Γ := convertAt noSorts a b A
-/-- `l ≈ m`. -/
-abbrev sameLevel (l m : T F Γ level) : J F Γ := sameLevelAt noSorts l m
+variable {U : Type} {F : Frame (Constructor.signature Terms U)} {Γ : List (Ty H U)}
 
 /-! ## Schemes that are alike -/
 
@@ -473,9 +388,10 @@ def handled : List Nat := evaluated% (["Start", "Level", "SameStart", "Constant"
 
 /-- The places of the inferences that ask what a name says, but only for a scheme that is alike to no other. -/
 def shownPlaces : List Nat := evaluated% (["Unfold", "TypeMember", "ConstructorMember", "RecursorMember", "Computation",
-  "InstanceStart", "NestedCopy", "DeclareQuotient", "QuotientMember", "ClassMember", "LiftMember", "InductionMember",
-  "LiftOfClass", "Numerals", "Sequence", "SequenceValue", "EqualPropositions", "Choice", "EqualClasses",
-  "DeclareRule"].map names.idxOf)
+  "InstanceStart", "NestedCopy", "MajorNested", "EarlierRecord", "DeclareQuotient", "QuotientMember", "ClassMember",
+  "LiftMember", "InductionMember",
+  "LiftOfClass", "Numerals", "Sequence", "SequenceRepresentation", "EqualPropositions", "Choice", "EqualClasses",
+  "DeclareEncoding", "Encoding", "EncodingRepresentation", "DeclareRule"].map names.idxOf)
 
 /-- Whether no premise of an inference in numbers is `issued` or `says`. -/
 def asksNone (c : InferenceCode) : Bool :=
@@ -496,9 +412,9 @@ def shownPasses (n : Nat) : Bool :=
   | some i => if inside : i < logicText.rules.length then testedAt logicText premisesPass ⟨i, inside⟩ else false
   | none => false
 
-kernel_checks shown_places : shownPasses below 20
+kernel_checks shown_places : shownPasses below 25
 
-theorem judgments_count : logicText.judgments.length = 65 := by kernel_reflexivity
+theorem judgments_count : logicText.judgments.length = LogicRange.judgmentCount := by kernel_reflexivity
 
 /-! ## The four inferences -/
 
@@ -562,18 +478,6 @@ theorem handled_holds (holds : ∀ r ∈ found logicText, r.Holds B C D) :
       r.Holds (d := withRules logicText handledRules) B C D := by
   rw [handled_part]
   exact List.forall_mem_map.mpr fun r mem => holds r (mem_of_part mem)
-
-/-- The unknowns of a reading, supplied at sorts. -/
-abbrev Given (r : Reading (withRules logicText handledRules)) (σ : Parameter r.names → Ty H V)
-    (B : Frame (Constructor.signature Terms V)) (Ω : List (Ty H V)) :=
-  OpenAssignment ((SortInstantiation.change Terms Judged σ).frame (unknowns r.scope)).arity B.arity Ω
-
-variable (C D) in
-/-- The set `D` passes from the premises of an inference to its conclusion, at the chosen sorts and terms. -/
-abbrev Goes (hs : Facts Judged B Ω) (r : Reading (withRules logicText handledRules)) (σ : Parameter r.names → Ty H V)
-    (θ : Given r σ B Ω) : Prop :=
-  (∀ p ∈ r.body.1, GuardedPremises.Requires C σ θ D p (unit B) (empty B) hs) →
-    D ⟨Ω, hs, GuardedPremises.supply θ (unit B) (empty B) (SortInstantiation.atContext σ r.body.2)⟩
 
 variable (hs : Facts Judged B Ω) (σ : Parameter [] → Ty H V)
 
@@ -694,7 +598,7 @@ theorem respects_of_asksNone {r : Reading logicText} (fit : fitting r = true)
       rw [Bool.not_eq_true', Bool.or_eq_false_iff] at passes
       exact ⟨ne_of_beq_false passes.1, ne_of_beq_false passes.2⟩
   | .inr c =>
-      have large : 65 ≤ numbers.judgment (.inr c) := judgments_count ▸ Nat.le_add_right _ _
+      have large : LogicRange.judgmentCount ≤ numbers.judgment (.inr c) := judgments_count ▸ Nat.le_add_right _ _
       exact ⟨(Nat.lt_of_lt_of_le (by decide) large).ne', (Nat.lt_of_lt_of_le (by decide) large).ne'⟩
 
 set_option smartUnfolding false in
@@ -716,7 +620,7 @@ theorem respects (r : Reading logicText) (mem : r ∈ found logicText) : (likene
     rw [handled_part] at all
     exact all _ (List.mem_map_of_mem (List.mem_filterMap.mpr ⟨i, List.contains_iff_mem.mp here, there⟩))
   · obtain ⟨n, at_⟩ := List.getElem?_of_mem (List.contains_iff_mem.mp here)
-    have small : n < 20 := (List.getElem?_eq_some_iff.mp at_).1.trans_le (by decide)
+    have small : n < 25 := (List.getElem?_eq_some_iff.mp at_).1.trans_le (by decide)
     have passes := shown_places n small
     obtain ⟨inside, read⟩ := reading_found logic_coded.1 there
     unfold shownPasses at passes

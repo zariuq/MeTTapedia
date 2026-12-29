@@ -41,15 +41,15 @@ variable (P : Program) (host : LanguageDef) (env : Engine.RelationEnv)
 abbrev Replies (γ : P.Caller) := List (Reply (P.joint host env) γ)
 
 def install {γ : P.Caller} (rs : P.Replies host env γ) :=
-  Reply.supply (ScopedContexts.compile env host) rs
+  Reply.supply host (ResidualQueries.Scoped.program env host) rs
 
 private theorem finite (γ : P.Caller) (test : ∀ {k}, PathsModulo.Library k → Prop) :
     let G := P.joint host env
-    (∃ b : (G.supply G.established γ).Batch, test (ScopedContexts.compile b.provider host)) ↔
+    (∃ b : (G.supply G.established γ).Batch, test (ResidualQueries.Scoped.program b.provider host)) ↔
       ∃ rs : P.Replies host env γ, test (P.install host env rs) := by
   simp only [install,Reply.compile]
   exact (JointDerivation.System.batches (G := P.joint host env) (γ := γ)
-    (fun b => test (ScopedContexts.compile b.provider host))).symm
+    (fun b => test (ResidualQueries.Scoped.program b.provider host))).symm
 
 def Executed : P.Question → Prop
   | .claim j => P.Derives host env j
@@ -69,16 +69,19 @@ theorem executed_iff (q : P.Question) :
   | claim j => exact (P.claim_valid host env j).symm
   | equal γ s t =>
     refine (P.finite host env γ (fun lib => ConditionalExecution.conversion lib s t)).symm.trans ?_
+    simp only [ResidualQueries.Scoped.conversion_eq]
     exact Iff.trans (exists_congr fun b =>
       ConditionalExecution.conversion_iff b.provider host .schematic s t) (G.valid_at (.equal γ s t)).symm
   | contract γ s w t =>
     refine (P.finite host env γ
       (fun lib => ConditionalExecution.contraction lib focus s w t)).symm.trans ?_
+    simp only [ResidualQueries.Scoped.contraction_eq]
     exact Iff.trans (exists_congr fun b =>
       ConditionalExecution.contraction_iff b.provider host .schematic focus s w t)
       (G.valid_at (.contract γ s w t)).symm
   | step γ s t =>
     refine (P.finite host env γ (fun lib => ConditionalExecution.step lib focus s t)).symm.trans ?_
+    simp only [ResidualQueries.Scoped.step_eq]
     exact Iff.trans (exists_congr fun b =>
       ConditionalExecution.declared_step b.provider host focus s t) (G.valid_at (.step γ s t)).symm
   | path γ s t =>
@@ -89,7 +92,7 @@ theorem executed_iff (q : P.Question) :
     intro b
     have same := funext fun x => funext fun y => propext
       (ConditionalExecution.declared_step b.provider host focus x y)
-    rw [same]
+    rw [ResidualQueries.Scoped.step_eq,same]
     rfl
 
 end Program

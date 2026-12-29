@@ -1,5 +1,7 @@
 module
 
+import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationAssembly
+
 public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllMethodComponents
 
 import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplay
@@ -203,17 +205,6 @@ set_option maxHeartbeats 3000000 in
 private theorem type6_eq : type6 = allTypeControl := by
   rfl
 
-private theorem check_application_of {Head : Type} {RootCode : Nat → Type}
-    (R : Rules Head) (choices : FormationSensitiveElaboration.Choices Head RootCode) [DecidableEq Head]
-    (fuel : Nat) {n : Nat} (context : Ctx Head n) (function argument expected : Tm Head n)
-    (inferred : FormationSensitiveElaboration.Inferred Head RootCode n)
-    (result : FormationSensitiveElaboration.Code Head RootCode n)
-    (prior : FormationSensitiveElaboration.synth R choices fuel context (.app function argument) = some inferred)
-    (aligned : FormationSensitiveElaboration.align R choices fuel context (.app function argument)
-      inferred.type expected inferred.evidence = some result) :
-    FormationSensitiveElaboration.check R choices (fuel+1) context (.app function argument) expected = some result := by
-  simp only [FormationSensitiveElaboration.check,prior,aligned,Option.bind_eq_bind,Option.bind_some]
-
 private theorem final_aligned : FormationSensitiveElaboration.align NativeVectorAll.rules NativeVectorAll.choices
     127 contextAPWNV source6 type6 allTypeControl code6 = some code6 := by
   rw [type6_eq]
@@ -230,9 +221,12 @@ private theorem final_check_origin :
   change FormationSensitiveElaboration.align NativeVectorAll.rules NativeVectorAll.choices
     127 contextAPWNV (.app source5 (.var 0)) type6 allTypeControl code6 = some code6 at aligned
   unfold source6
+  have notLambda : ∀ body, source5 ≠ .lam body := by
+    intro body h
+    cases h
   with_reducible
-    exact check_application_of NativeVectorAll.rules NativeVectorAll.choices
-      127 contextAPWNV source5 (.var 0) allTypeControl ⟨type6,code6⟩ code6 prior aligned
+    exact FormationSensitiveElaboration.check_application_of NativeVectorAll.rules NativeVectorAll.choices
+      127 contextAPWNV source5 (.var 0) allTypeControl notLambda ⟨type6,code6⟩ code6 prior aligned
 
 private theorem termReplayAccepted_of_origin {Head : Type} (R : Rules Head) [DecidableEq Head]
     [DecidableRel R.headTyping] [DecidablePred R.isUniverse]

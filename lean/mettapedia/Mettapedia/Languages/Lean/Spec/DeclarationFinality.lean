@@ -135,13 +135,13 @@ theorem claims (le : f ≤ g) (d : InductDecl) :
     let ok := fun k => checkB ext pg E ET eqL s k d
     let dg := fun k => if ok k then Diagnosis.side else
       diagClaims ext pg E ET eqL s k
-        (Block.blockClaims (sortOf ext pg E eqL s k) (sortOf ext pg ET eqL s k) d)
+        (Block.blockClaims (sortOf ext pg E eqL s k) (fieldOracle ext pg ET eqL s k) d)
     Stable (ok f) (ok g) (dg f) (dg g) := by
   dsimp only
   by_cases b : checkB ext pg E ET eqL s f d = true
   · simp only [checkB_true_mono le b, b, ite_true]; exact .same _ _
   simp only [Bool.not_eq_true _ |>.mp b, Bool.false_eq_true, ite_false]
-  cases h : Block.blockClaims (sortOf ext pg E eqL s f) (sortOf ext pg ET eqL s f) d with
+  cases h : Block.blockClaims (sortOf ext pg E eqL s f) (fieldOracle ext pg ET eqL s f) d with
   | out => exact .inl ⟨rfl, rfl⟩
   | no =>
     simp [checkB_eq_false_of_no le h, blockClaims_no_mono le h, diagClaims]
@@ -246,10 +246,11 @@ theorem verdict_ok_iff : verdict ext pg policy E eqL arithL f d = .ok () ↔
 
 theorem final_ok_sound {eqs : Equation → Prop} (hL : ∀ df ∈ eqL, eqs df)
     (hA : ∀ U s, ∀ op ∈ arithL, op.Family ext pg E eqs U s)
-    (h : Res.Final (fun k => verdict ext pg policy E eqL arithL k d) (.ok ())) :
+    (h : Res.Final (fun k => verdict ext pg policy E eqL arithL k d) (.ok ()))
+    (written : d.parametersB = true) :
     TypedDeclStep ext pg policy (E, eqs) (d.env E, d.eqs eqs) := by
   obtain ⟨_, k, hk⟩ := h
-  exact checkDecl_sound hL hA (verdict_ok_iff.mp hk)
+  exact checkDecl_sound hL hA (verdict_ok_iff.mp hk) written
 
 /-- A final answer is exactly a non-exhausted answer on a whole tail of the search. -/
 theorem final_iff_eventually {a : Res Unit} :
@@ -273,12 +274,14 @@ theorem no_admission (hn : verdict ext pg policy E eqL arithL f d = .no) (n : Na
       ⟨by nofun, f, hn⟩ ⟨by nofun, n, verdict_ok_iff.mpr ok⟩
   contradiction
 
-/-- Each declaration may finish at its own fuel in its own prefix environment. -/
+/-- Each declaration may finish at its own fuel in its own prefix environment. The parameters of an
+inductive block are written in the type of its first type former. -/
 def AdmittedInOrder (ext : Bool) (pg : ProjGuardPolicy) (policy : AxiomPolicy) :
     List ConstInfo → Bool → List Equation → List Decl → Prop
   | _, _, _, [] => True
   | rcis, q, eqL, d :: ds =>
-    Res.Final (fun k => verdict ext pg policy (envOf rcis q) eqL [] k d) (.ok ()) ∧
+    (Res.Final (fun k => verdict ext pg policy (envOf rcis q) eqL [] k d) (.ok ()) ∧
+      d.parametersB = true) ∧
     AdmittedInOrder ext pg policy (d.infos.reverse ++ rcis) (q || d.isQuot) (eqL ++ d.eqns) ds
 
 theorem checkDecls_mono (le : f ≤ g) {rcis : List ConstInfo} {q : Bool} {ds : List Decl}
@@ -288,7 +291,7 @@ theorem checkDecls_mono (le : f ≤ g) {rcis : List ConstInfo} {q : Bool} {ds : 
   | nil => rfl
   | cons d ds ih =>
     simp only [checkDecls, Bool.and_eq_true] at h ⊢
-    exact ⟨checkDecl_mono le h.1, ih h.2⟩
+    exact ⟨⟨checkDecl_mono le h.1.1, h.1.2⟩, ih h.2⟩
 
 /-- A finite sequence admits one common fuel exactly when all its members
 eventually succeed. No global fuel bound is required. -/
@@ -300,11 +303,11 @@ theorem admittedInOrder_iff {rcis : List ConstInfo} {q : Bool} {ds : List Decl} 
   | cons d ds ih =>
     simp only [AdmittedInOrder, ih, Res.Final, checkDecls, Bool.and_eq_true, verdict_ok_iff]
     constructor
-    · rintro ⟨⟨_, i, hi⟩, j, hj⟩
-      exact ⟨max i j, checkDecl_mono (Nat.le_max_left _ _) hi,
+    · rintro ⟨⟨⟨_, i, hi⟩, written⟩, j, hj⟩
+      exact ⟨max i j, ⟨checkDecl_mono (Nat.le_max_left _ _) hi, written⟩,
         checkDecls_mono (Nat.le_max_right _ _) hj⟩
-    · rintro ⟨k, hd, ht⟩
-      exact ⟨⟨by nofun, k, hd⟩, k, ht⟩
+    · rintro ⟨k, ⟨hd, written⟩, ht⟩
+      exact ⟨⟨⟨by nofun, k, hd⟩, written⟩, k, ht⟩
 
 namespace Controls
 

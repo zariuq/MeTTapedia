@@ -1,7 +1,7 @@
 module
 
 public import Mettapedia.GSLT.Dynamics.WeightCost
-public import Mathlib.Data.Complex.Basic
+public import Mathlib.Basic.Complex.Basic
 
 /-!
 # Finite-Support Path Integrals over GSLTs

@@ -146,29 +146,151 @@ def substJoinClauses (s : Subst) : List JoinClause -> List JoinClause
   | [] => []
   | clause :: rest => substJoinClause s clause :: substJoinClauses s rest
 
-def substProc (s : Subst) : Proc -> Proc
+namespace Hygiene
+
+def nameVars : Name → List Nat
+  | .var x => [x]
+  | _ => []
+
+def dataVars : Data → List Nat
+  | .var x => [x]
+  | .name n => nameVars n
+  | .tuple ds => ds.flatMap dataVars
+  | .atom _ => []
+
+def clauseVars (cs : List JoinClause) : List Nat :=
+  cs.flatMap (fun c => nameVars c.channel) ++ joinClausesVars cs
+
+/-- All indices, including declarations. A fresh index cannot hide an
+existing free occurrence or coincide with a nested declaration. -/
+def indices : Proc → List Nat
+  | .nil => []
+  | .par ps => ps.flatMap indices
+  | .send n d => nameVars n ++ dataVars d
+  | .recv n q p | .contract n q p => nameVars n ++ patVars q ++ indices p
+  | .join cs p | .pjoin cs p => clauseVars cs ++ indices p
+  | .join2 m q n r p | .pjoin2 m q n r p =>
+      nameVars m ++ patVars q ++ nameVars n ++ patVars r ++ indices p
+  | .quote p | .drop p => indices p
+  | .fresh x p => x :: indices p
+
+def rangeVars (s : Subst) : List Nat := s.flatMap fun entry => dataVars entry.2
+
+structure Plan where
+  avoid : List Nat
+  base : Nat
+
+def plan (s : Subst) (p : Proc) : Plan :=
+  let risk := rangeVars s
+  ⟨risk, (indices p ++ risk).foldr max 0 + 1⟩
+
+/-- Reserve the upper interval for the binders in conflict. The map is
+injective even outside the syntax of the input. -/
+def Plan.binder (a : Plan) (x : Nat) : Nat :=
+  if x ∈ a.avoid ∨ a.base ≤ x then a.base + x else x
+
+def Plan.resolve (a : Plan) (bound : List Nat) (x : Nat) : Nat :=
+  if x ∈ bound then a.binder x else x
+
+def renameName (f : Nat → Nat) : Name → Name
+  | .var x => .var (f x)
+  | n => n
+
+def renameData (f : Nat → Nat) : Data → Data
+  | .var x => .var (f x)
+  | .name n => .name (renameName f n)
+  | .tuple ds => .tuple (ds.map (renameData f))
+  | .atom a => .atom a
+
+def renamePat (f : Nat → Nat) : Pat → Pat
+  | .bind x => .bind (f x)
+  | .tuple ps => .tuple (ps.map (renamePat f))
+  | .wild => .wild
+  | .atom x => .atom x
+
+def renameClauses (a : Plan) (bound : List Nat) (cs : List JoinClause) : List JoinClause :=
+  cs.map fun c => ⟨renameName (a.resolve bound) c.channel, renamePat a.binder c.pattern⟩
+
+/-- Alpha-renaming is a change of spelling only at bound occurrences.
+A join binds all its patterns simultaneously, never in the channels.
+A top-level quotation is opaque. A quotation below a binder keeps its
+references to that binder, but receives no substitution. -/
+def prepare (a : Plan) (bound : List Nat) : Proc → Proc
+  | .nil => .nil
+  | .par ps => .par (ps.map (prepare a bound))
+  | .send n d => .send (renameName (a.resolve bound) n) (renameData (a.resolve bound) d)
+  | .recv n q p => .recv (renameName (a.resolve bound) n) (renamePat a.binder q)
+      (prepare a (patVars q ++ bound) p)
+  | .contract n q p => .contract (renameName (a.resolve bound) n) (renamePat a.binder q)
+      (prepare a (patVars q ++ bound) p)
+  | .join cs p => .join (renameClauses a bound cs) (prepare a (joinClausesVars cs ++ bound) p)
+  | .pjoin cs p => .pjoin (renameClauses a bound cs) (prepare a (joinClausesVars cs ++ bound) p)
+  | .join2 m q n r p => .join2 (renameName (a.resolve bound) m) (renamePat a.binder q)
+      (renameName (a.resolve bound) n) (renamePat a.binder r)
+      (prepare a (patVars q ++ patVars r ++ bound) p)
+  | .pjoin2 m q n r p => .pjoin2 (renameName (a.resolve bound) m) (renamePat a.binder q)
+      (renameName (a.resolve bound) n) (renamePat a.binder r)
+      (prepare a (patVars q ++ patVars r ++ bound) p)
+  | .quote p => .quote (if bound.isEmpty then p else prepare a bound p)
+  | .drop p => .drop (prepare a bound p)
+  | .fresh x p => .fresh (a.binder x) (prepare a (x :: bound) p)
+
+/-- Substitution on a process whose live declarations are already apart
+from the free variables of the images. -/
+def applyPrepared (s : Subst) : Proc -> Proc
   | Proc.nil => Proc.nil
-  | Proc.par ps => Proc.par (ps.map (substProc s))
+  | Proc.par ps => Proc.par (ps.map (applyPrepared s))
   | Proc.send ch data => Proc.send (substName s ch) (substData s data)
   | Proc.recv ch pat body =>
-      Proc.recv (substName s ch) pat (substProc (eraseVars (patVars pat) s) body)
+      Proc.recv (substName s ch) pat (applyPrepared (eraseVars (patVars pat) s) body)
   | Proc.contract ch pat body =>
-      Proc.contract (substName s ch) pat (substProc (eraseVars (patVars pat) s) body)
+      Proc.contract (substName s ch) pat (applyPrepared (eraseVars (patVars pat) s) body)
   | Proc.join clauses body =>
       Proc.join (substJoinClauses s clauses)
-        (substProc (eraseVars (joinClausesVars clauses) s) body)
+        (applyPrepared (eraseVars (joinClausesVars clauses) s) body)
   | Proc.pjoin clauses body =>
       Proc.pjoin (substJoinClauses s clauses)
-        (substProc (eraseVars (joinClausesVars clauses) s) body)
+        (applyPrepared (eraseVars (joinClausesVars clauses) s) body)
   | Proc.join2 c1 p1 c2 p2 body =>
       let s' := eraseVars (patVars p2) (eraseVars (patVars p1) s)
-      Proc.join2 (substName s c1) p1 (substName s c2) p2 (substProc s' body)
+      Proc.join2 (substName s c1) p1 (substName s c2) p2 (applyPrepared s' body)
   | Proc.pjoin2 c1 p1 c2 p2 body =>
       let s' := eraseVars (patVars p2) (eraseVars (patVars p1) s)
-      Proc.pjoin2 (substName s c1) p1 (substName s c2) p2 (substProc s' body)
+      Proc.pjoin2 (substName s c1) p1 (substName s c2) p2 (applyPrepared s' body)
   | Proc.quote p => Proc.quote p
-  | Proc.drop p => Proc.drop (substProc s p)
-  | Proc.fresh x body => Proc.fresh x (substProc (eraseVar x s) body)
+  | Proc.drop p => Proc.drop (applyPrepared s p)
+  | Proc.fresh x body => Proc.fresh x (applyPrepared (eraseVar x s) body)
+
+end Hygiene
+
+/-- Capture-free simultaneous substitution. The frequent closed-message
+case needs no alpha-renaming. -/
+def substProc (s : Subst) (p : Proc) : Proc :=
+  Hygiene.applyPrepared s
+    (if (Hygiene.rangeVars s).isEmpty then p else Hygiene.prepare (Hygiene.plan s p) [] p)
+
+theorem Hygiene.renameData_id (d : Data) : Hygiene.renameData id d = d := by
+  induction d using Data.rec (motive_2 := fun ds => ds.map (Hygiene.renameData id) = ds) with
+  | atom _ | var _ => simp [Hygiene.renameData]
+  | nil => rfl
+  | name n => cases n <;> simp [Hygiene.renameData, Hygiene.renameName]
+  | cons _ _ ih ihs => simp [ih,ihs]
+  | tuple ds ih => simp [Hygiene.renameData,ih]
+
+theorem substProc_send (s : Subst) (n : Name) (d : Data) :
+    substProc s (.send n d) = .send (substName s n) (substData s d) := by
+  have empty (a : Hygiene.Plan) : a.resolve [] = id := by
+    funext x
+    simp [Hygiene.Plan.resolve]
+  unfold substProc
+  split
+  · simp [Hygiene.applyPrepared]
+  · simp only [Hygiene.prepare, empty, Hygiene.renameData_id, Hygiene.applyPrepared]
+    cases n <;> rfl
+
+theorem substProc_nil (s : Subst) : substProc s .nil = .nil := by
+  unfold substProc
+  split <;> simp [Hygiene.applyPrepared, Hygiene.prepare]
 
 mutual
 def matchPat : Pat -> Data -> Option Subst
@@ -437,43 +559,71 @@ theorem Step_preserves_wf {p q : Proc} :
       simp [procWF, procListWF, hresult]
       simpa [procWF] using hpjoin
 
-def firstStep : Proc -> Option Proc
-  | Proc.drop (Proc.quote p) => some p
-  | Proc.par [Proc.send ch msg, Proc.recv ch' pat body] =>
-      if nameEq ch ch' then
-        matchPat pat msg >>= fun s => checkedSubstProc s body
-      else
-        none
-  | Proc.par [Proc.recv ch pat body, Proc.send ch' msg] =>
-      if nameEq ch ch' then
-        matchPat pat msg >>= fun s => checkedSubstProc s body
-      else
-        none
-  | Proc.par [Proc.send ch msg, Proc.contract ch' pat body] =>
-      if nameEq ch ch' then
-        matchPat pat msg >>= fun s =>
-          (checkedSubstProc s body).map
-            (fun result => Proc.par [Proc.contract ch pat body, result])
-      else
-        none
-  | Proc.par [Proc.send c1 d1, Proc.send c2 d2, Proc.join2 c1' p1 c2' p2 body] =>
-      if nameEq c1 c1' && nameEq c2 c2' then
-        match matchPat p1 d1, matchPat p2 d2 with
-        | some s1, some s2 => mergeSubst s1 s2 >>= fun s => checkedSubstProc s body
-        | _, _ => none
-      else
-        none
-  | Proc.par [Proc.send c1 d1, Proc.send c2 d2, Proc.pjoin2 c1' p1 c2' p2 body] =>
-      if nameEq c1 c1' && nameEq c2 c2' then
-        match matchPat p1 d1, matchPat p2 d2 with
-        | some s1, some s2 =>
-            mergeSubst s1 s2 >>= fun s =>
-              (checkedSubstProc s body).map
-                (fun result => Proc.par [Proc.pjoin2 c1' p1 c2' p2 body, result])
-        | _, _ => none
-      else
-        none
+/-- A root match is independent of the representation of the continuation.
+A persistent receiver is returned alongside the instantiated body. -/
+inductive RootAction where
+  | blocked
+  | unquote (body : Proc)
+  | deliver (body : Proc) (keep : Option Proc) (assignment : Option Subst)
+
+def RootAction.perform : RootAction → Option Proc
+  | .blocked => none
+  | .unquote p => some p
+  | .deliver body none found => found.bind (fun s => checkedSubstProc s body)
+  | .deliver body (some r) found =>
+      (found.bind (fun s => checkedSubstProc s body)).map (fun p => .par [r,p])
+
+def matchOne (c c' : Name) (pat : Pat) (msg : Data) : Option Subst :=
+  if nameEq c c' then matchPat pat msg else none
+
+def matchPair (c c' : Name) (p : Pat) (d : Data) (k k' : Name) (q : Pat) (e : Data) :
+    Option Subst := do
+  let s ← matchOne c c' p d
+  let t ← matchOne k k' q e
+  mergeSubst s t
+
+/-- All the components before an arbitrary join must be sends. In
+particular, no unrelated process is silently lost at the root. -/
+def decodeMessages : List Proc → Option (List (Name × Data))
+  | [] => some []
+  | .send n d :: ps => (decodeMessages ps).map ((n,d) :: ·)
   | _ => none
+
+/-- The receiver is last in a join. Inspect that end first, then recover
+the messages in their original order, including repeated occurrences. -/
+def parallelMatch : List Proc → RootAction
+  | [.recv c' pat body,.send c d] | [.send c d,.recv c' pat body] =>
+      .deliver body none (matchOne c c' pat d)
+  | [.contract c' pat body,.send c d] =>
+      .deliver body (some (.contract c' pat body)) (matchOne c c' pat d)
+  | [.join2 c' p k' q body,.send k e,.send c d] =>
+      .deliver body none (matchPair c c' p d k k' q e)
+  | [.pjoin2 c' p k' q body,.send k e,.send c d] =>
+      .deliver body (some (.pjoin2 c' p k' q body)) (matchPair c c' p d k k' q e)
+  | .join cs body :: rest =>
+      .deliver body none ((decodeMessages rest.reverse).bind (matchJoinMessages cs))
+  | .pjoin cs body :: rest =>
+      .deliver body (some (.pjoin cs body))
+        ((decodeMessages rest.reverse).bind (matchJoinMessages cs))
+  | _ => .blocked
+
+def rootMatch : Proc → RootAction
+  | .drop (.quote p) => .unquote p
+  | .par ps => parallelMatch ps.reverse
+  | _ => .blocked
+
+def firstStep (p : Proc) : Option Proc := (rootMatch p).perform
+
+/-- Ordinary receive with the sender written first. -/
+theorem firstStep_recv (c c' : Name) (d : Data) (pat : Pat) (p : Proc) :
+    firstStep (.par [.send c d, .recv c' pat p]) =
+      if nameEq c c' then matchPat pat d >>= fun s => checkedSubstProc s p else none := by
+  simp [firstStep,rootMatch,parallelMatch,RootAction.perform,matchOne]
+  split <;> rfl
+
+theorem firstStep_recv_swap (c c' : Name) (d : Data) (pat : Pat) (p : Proc) :
+    firstStep (.par [.recv c' pat p, .send c d]) =
+      firstStep (.par [.send c d, .recv c' pat p]) := rfl
 
 mutual
 def patEq : Pat -> Pat -> Bool
@@ -544,260 +694,91 @@ theorem nameEq_true {a b : Name} : nameEq a b = true -> a = b := by
   · cases h
     rfl
 
-theorem firstStep_sound : ∀ {p q : Proc}, firstStep p = some q -> Step p q
-  | Proc.drop (Proc.quote p), q, h => by
-      simp [firstStep] at h
-      cases h
-      exact Step.dropQuote
-  | Proc.par [Proc.send ch msg, Proc.recv ch' pat body], q, h => by
-      by_cases hname : nameEq ch ch' = true
-      case pos =>
-        cases hmatch : matchPat pat msg with
-        | none =>
-            simp [firstStep, hname, hmatch] at h
-        | some s =>
-            cases hcheck : checkedSubstProc s body with
-            | none =>
-                simp [firstStep, hname, hmatch, hcheck] at h
-            | some result =>
-                simp [firstStep, hname, hmatch, hcheck] at h
-                cases h
-                cases nameEq_true hname
-                exact Step.recvComm hmatch hcheck
-      case neg =>
-        simp [firstStep, hname] at h
-  | Proc.par [Proc.recv ch pat body, Proc.send ch' msg], q, h => by
-      by_cases hname : nameEq ch ch' = true
-      case pos =>
-        cases hmatch : matchPat pat msg with
-        | none =>
-            simp [firstStep, hname, hmatch] at h
-        | some s =>
-            cases hcheck : checkedSubstProc s body with
-            | none =>
-                simp [firstStep, hname, hmatch, hcheck] at h
-            | some result =>
-                simp [firstStep, hname, hmatch, hcheck] at h
-                cases h
-                cases nameEq_true hname
-                exact Step.recvCommSwap hmatch hcheck
-      case neg =>
-        simp [firstStep, hname] at h
-  | Proc.par [Proc.send ch msg, Proc.contract ch' pat body], q, h => by
-      by_cases hname : nameEq ch ch' = true
-      case pos =>
-        cases hmatch : matchPat pat msg with
-        | none =>
-            simp [firstStep, hname, hmatch] at h
-        | some s =>
-            cases hcheck : checkedSubstProc s body with
-            | none =>
-                simp [firstStep, hname, hmatch, hcheck] at h
-            | some result =>
-                simp [firstStep, hname, hmatch, hcheck] at h
-                cases h
-                cases nameEq_true hname
-                exact Step.contractComm hmatch hcheck
-      case neg =>
-        simp [firstStep, hname] at h
-  | Proc.par [Proc.send c1 d1, Proc.send c2 d2, Proc.join2 c1' p1 c2' p2 body], q, h => by
-      by_cases hnames : (nameEq c1 c1' && nameEq c2 c2') = true
-      case pos =>
-        have hpair : nameEq c1 c1' = true ∧ nameEq c2 c2' = true := by
-          simp at hnames
-          exact hnames
-        have hc1 : c1 = c1' := nameEq_true hpair.1
-        have hc2 : c2 = c2' := nameEq_true hpair.2
-        cases hmatch1 : matchPat p1 d1 with
-        | none =>
-            simp [firstStep, hnames, hmatch1] at h
-        | some s1 =>
-            cases hmatch2 : matchPat p2 d2 with
-            | none =>
-                simp [firstStep, hnames, hmatch1, hmatch2] at h
-            | some s2 =>
-                cases hmerge : mergeSubst s1 s2 with
-                | none =>
-                    simp [firstStep, hnames, hmatch1, hmatch2, hmerge] at h
-                | some s =>
-                    cases hcheck : checkedSubstProc s body with
-                    | none =>
-                        simp [firstStep, hnames, hmatch1, hmatch2, hmerge, hcheck] at h
-                    | some result =>
-                        simp [firstStep, hnames, hmatch1, hmatch2, hmerge, hcheck] at h
-                        cases h
-                        cases hc1
-                        cases hc2
-                        exact Step.join2Comm hmatch1 hmatch2 hmerge hcheck
-      case neg =>
-        simp [firstStep, hnames] at h
-  | Proc.par [Proc.send c1 d1, Proc.send c2 d2, Proc.pjoin2 c1' p1 c2' p2 body], q, h => by
-      by_cases hnames : (nameEq c1 c1' && nameEq c2 c2') = true
-      case pos =>
-        have hpair : nameEq c1 c1' = true ∧ nameEq c2 c2' = true := by
-          simp at hnames
-          exact hnames
-        have hc1 : c1 = c1' := nameEq_true hpair.1
-        have hc2 : c2 = c2' := nameEq_true hpair.2
-        cases hmatch1 : matchPat p1 d1 with
-        | none =>
-            simp [firstStep, hnames, hmatch1] at h
-        | some s1 =>
-            cases hmatch2 : matchPat p2 d2 with
-            | none =>
-                simp [firstStep, hnames, hmatch1, hmatch2] at h
-            | some s2 =>
-                cases hmerge : mergeSubst s1 s2 with
-                | none =>
-                    simp [firstStep, hnames, hmatch1, hmatch2, hmerge] at h
-                | some s =>
-                    cases hcheck : checkedSubstProc s body with
-                    | none =>
-                        simp [firstStep, hnames, hmatch1, hmatch2, hmerge, hcheck] at h
-                    | some result =>
-                        simp [firstStep, hnames, hmatch1, hmatch2, hmerge, hcheck] at h
-                        cases h
-                        cases hc1
-                        cases hc2
-                        exact Step.pjoin2Comm hmatch1 hmatch2 hmerge hcheck
-      case neg =>
-        simp [firstStep, hnames] at h
-  | Proc.nil, _, h => by
-      simp [firstStep] at h
-  | Proc.send _ _, _, h => by
-      simp [firstStep] at h
-  | Proc.recv _ _ _, _, h => by
-      simp [firstStep] at h
-  | Proc.contract _ _ _, _, h => by
-      simp [firstStep] at h
-  | Proc.join _ _, _, h => by
-      simp [firstStep] at h
-  | Proc.pjoin _ _, _, h => by
-      simp [firstStep] at h
-  | Proc.join2 _ _ _ _ _, _, h => by
-      simp [firstStep] at h
-  | Proc.pjoin2 _ _ _ _ _, _, h => by
-      simp [firstStep] at h
-  | Proc.quote _, _, h => by
-      simp [firstStep] at h
-  | Proc.drop p, _, h => by
-      cases p <;> simp [firstStep] at h
-      case quote p =>
-        cases h
-        exact Step.dropQuote
-  | Proc.fresh _ _, _, h => by
-      simp [firstStep] at h
-  | Proc.par [], _, h => by
-      simp [firstStep] at h
-  | Proc.par [_], _, h => by
-      simp [firstStep] at h
-  | Proc.par [p1, p2], q, h => by
-      cases p1 <;> cases p2 <;> simp [firstStep] at h
-      case send.recv ch msg ch' pat body =>
-        by_cases hname : nameEq ch ch' = true
-        case pos =>
-          cases hmatch : matchPat pat msg with
-          | none =>
-              simp [hname, hmatch] at h
-          | some s =>
-              cases hcheck : checkedSubstProc s body with
-              | none =>
-                  simp [hname, hmatch, hcheck] at h
-              | some result =>
-                  simp [hname, hmatch, hcheck] at h
-                  cases h
-                  cases nameEq_true hname
-                  exact Step.recvComm hmatch hcheck
-        case neg =>
-          simp [hname] at h
-      case recv.send ch pat body ch' msg =>
-        by_cases hname : nameEq ch ch' = true
-        case pos =>
-          cases hmatch : matchPat pat msg with
-          | none =>
-              simp [hname, hmatch] at h
-          | some s =>
-              cases hcheck : checkedSubstProc s body with
-              | none =>
-                  simp [hname, hmatch, hcheck] at h
-              | some result =>
-                  simp [hname, hmatch, hcheck] at h
-                  cases h
-                  cases nameEq_true hname
-                  exact Step.recvCommSwap hmatch hcheck
-        case neg =>
-          simp [hname] at h
-      case send.contract ch msg ch' pat body =>
-        by_cases hname : nameEq ch ch' = true
-        case pos =>
-          cases hmatch : matchPat pat msg with
-          | none =>
-              simp [hname, hmatch] at h
-          | some s =>
-              cases hcheck : checkedSubstProc s body with
-              | none =>
-                  simp [hname, hmatch, hcheck] at h
-              | some result =>
-                  simp [hname, hmatch, hcheck] at h
-                  cases h
-                  cases nameEq_true hname
-                  exact Step.contractComm hmatch hcheck
-        case neg =>
-          simp [hname] at h
-  | Proc.par [p1, p2, p3], q, h => by
-      cases p1 <;> cases p2 <;> cases p3 <;> simp [firstStep] at h
-      case send.send.join2 c1 d1 c2 d2 j1 pat1 j2 pat2 body =>
-        rcases h with ⟨⟨hname1, hname2⟩, hrest⟩
-        have hc1 := nameEq_true hname1
-        have hc2 := nameEq_true hname2
-        cases hmatch1 : matchPat pat1 d1 with
-        | none =>
-            simp [hmatch1] at hrest
-        | some s1 =>
-            cases hmatch2 : matchPat pat2 d2 with
-            | none =>
-                simp [hmatch1, hmatch2] at hrest
-            | some s2 =>
-                cases hmerge : mergeSubst s1 s2 with
-                | none =>
-                    simp [hmatch1, hmatch2, hmerge] at hrest
-                | some s =>
-                    cases hcheck : checkedSubstProc s body with
-                    | none =>
-                        simp [hmatch1, hmatch2, hmerge, hcheck] at hrest
-                    | some result =>
-                        simp [hmatch1, hmatch2, hmerge, hcheck] at hrest
-                        cases hrest
-                        cases hc1
-                        cases hc2
-                        exact Step.join2Comm hmatch1 hmatch2 hmerge hcheck
-      case send.send.pjoin2 c1 d1 c2 d2 j1 pat1 j2 pat2 body =>
-        rcases h with ⟨⟨hname1, hname2⟩, hrest⟩
-        have hc1 := nameEq_true hname1
-        have hc2 := nameEq_true hname2
-        cases hmatch1 : matchPat pat1 d1 with
-        | none =>
-            simp [hmatch1] at hrest
-        | some s1 =>
-            cases hmatch2 : matchPat pat2 d2 with
-            | none =>
-                simp [hmatch1, hmatch2] at hrest
-            | some s2 =>
-                cases hmerge : mergeSubst s1 s2 with
-                | none =>
-                    simp [hmatch1, hmatch2, hmerge] at hrest
-                | some s =>
-                    cases hcheck : checkedSubstProc s body with
-                    | none =>
-                        simp [hmatch1, hmatch2, hmerge, hcheck] at hrest
-                    | some result =>
-                        simp [hmatch1, hmatch2, hmerge, hcheck] at hrest
-                        cases hrest
-                        cases hc1
-                        cases hc2
-                        exact Step.pjoin2Comm hmatch1 hmatch2 hmerge hcheck
-  | Proc.par (_ :: _ :: _ :: _ :: _), _, h => by
-      simp [firstStep] at h
+theorem nameEq_iff {a b : Name} : nameEq a b = true ↔ a = b := by
+  refine ⟨nameEq_true,?_⟩
+  rintro rfl
+  cases a <;> simp [nameEq]
+
+theorem decode_sends (ms : List (Name × Data)) :
+    decodeMessages (ms.map (fun m => Proc.send m.1 m.2)) = some ms := by
+  induction ms with
+  | nil => rfl
+  | cons m ms ih => simp only [List.map_cons,decodeMessages,ih,Option.map_some]
+
+theorem sends_of_decode {ps : List Proc} {ms : List (Name × Data)}
+    (h : decodeMessages ps = some ms) :
+    ps = ms.map (fun m => Proc.send m.1 m.2) := by
+  induction ps generalizing ms with
+  | nil => cases h; rfl
+  | cons p ps ih =>
+    cases p <;> try contradiction
+    rw [decodeMessages,Option.map_eq_some_iff] at h
+    obtain ⟨_,tail,rfl⟩ := h
+    rw [List.map_cons,ih tail]
+
+theorem matchOne_iff {c c' : Name} {pat : Pat} {msg : Data} {s : Subst} :
+    matchOne c c' pat msg = some s ↔ c = c' ∧ matchPat pat msg = some s := by
+  simp [matchOne,nameEq_iff]
+
+theorem matchPair_iff {c c' k k' : Name} {p q : Pat} {d e : Data} {u : Subst} :
+    matchPair c c' p d k k' q e = some u ↔
+      ∃ s, (c = c' ∧ matchPat p d = some s) ∧
+        ∃ t, (k = k' ∧ matchPat q e = some t) ∧ mergeSubst s t = some u := by
+  simp only [matchPair,Option.bind_eq_bind,Option.bind_eq_some_iff,matchOne_iff]
+
+theorem parallelMatch_sound {ps : List Proc} {q : Proc}
+    (h : (parallelMatch ps).perform = some q) : Step (.par ps.reverse) q := by
+  unfold parallelMatch at h
+  split at h <;> simp only [RootAction.perform,Option.map_eq_some_iff,
+    Option.bind_eq_some_iff,matchOne_iff,matchPair_iff] at h
+  · obtain ⟨_,⟨rfl,matched⟩,checked⟩ := h
+    exact .recvComm matched checked
+  · obtain ⟨_,⟨rfl,matched⟩,checked⟩ := h
+    exact .recvCommSwap matched checked
+  · obtain ⟨_,⟨_,⟨rfl,matched⟩,checked⟩,rfl⟩ := h
+    exact .contractComm matched checked
+  · obtain ⟨_,⟨_,⟨rfl,left⟩,_,⟨rfl,right⟩,merged⟩,checked⟩ := h
+    exact .join2Comm left right merged checked
+  · obtain ⟨_,⟨_,⟨_,⟨rfl,left⟩,_,⟨rfl,right⟩,merged⟩,checked⟩,rfl⟩ := h
+    exact .pjoin2Comm left right merged checked
+  · obtain ⟨s,⟨ms,read,matched⟩,checked⟩ := h
+    rw [List.reverse_cons,sends_of_decode read]
+    exact .joinComm (Option.bind_eq_some_iff.mpr ⟨s,matched,checked⟩)
+  · obtain ⟨_,⟨s,⟨ms,read,matched⟩,checked⟩,rfl⟩ := h
+    rw [List.reverse_cons,sends_of_decode read]
+    exact .pjoinComm (Option.bind_eq_some_iff.mpr ⟨s,matched,checked⟩)
+  · contradiction
+
+theorem firstStep_sound {p q : Proc} (h : firstStep p = some q) : Step p q := by
+  cases p <;> try contradiction
+  case par ps =>
+    simpa only [List.reverse_reverse] using parallelMatch_sound (ps := ps.reverse) h
+  case drop p =>
+    cases p <;> try contradiction
+    cases h
+    exact .dropQuote
+
+/-- Every root rule, including a join of any arity, can be executed. -/
+theorem firstStep_complete {p q : Proc} (h : Step p q) : firstStep p = some q := by
+  cases h with
+  | dropQuote => rfl
+  | recvComm hp hc | recvCommSwap hp hc | contractComm hp hc =>
+    simp [firstStep,rootMatch,parallelMatch,RootAction.perform,matchOne,nameEq_iff,hp,hc]
+  | join2Comm h₁ h₂ hm hc | pjoin2Comm h₁ h₂ hm hc =>
+    simp [firstStep,rootMatch,parallelMatch,RootAction.perform,matchPair,matchOne,nameEq_iff,h₁,h₂,hm,hc]
+  | joinComm outcome =>
+    simpa [firstStep,rootMatch,parallelMatch,RootAction.perform,decode_sends,joinBodyAfterMessages]
+      using outcome
+  | @pjoinComm cs ms body result outcome =>
+    have persist := congrArg (Option.map (fun p => Proc.par [.pjoin cs body,p])) outcome
+    simpa [firstStep,rootMatch,parallelMatch,RootAction.perform,decode_sends,joinBodyAfterMessages]
+      using persist
+
+theorem firstStep_iff {p q : Proc} : firstStep p = some q ↔ Step p q :=
+  ⟨firstStep_sound,firstStep_complete⟩
+
+theorem Step.deterministic {p q r : Proc} (h : Step p q) (k : Step p r) : q = r :=
+  Option.some.inj ((firstStep_complete h).symm.trans (firstStep_complete k))
 
 inductive StructuralCongruence : Proc -> Proc -> Prop where
   | refl (p : Proc) : StructuralCongruence p p
@@ -1505,7 +1486,7 @@ example :
   exact Step.recvComm
     (ch := ch) (msg := hello) (pat := Pat.bind 0)
     (body := pingBody) (s := [(0, hello)]) rfl
-    (by simp [checkedSubstProc, pingBody, out, hello, substProc,
+    (by simp [checkedSubstProc, pingBody, out, hello, substProc_send,
               substName, substData, lookup, procWF, dataWF, nameWF])
 
 example :
@@ -1516,7 +1497,7 @@ example :
     (Step.recvCommSwap
       (ch := ch) (msg := hello) (pat := Pat.bind 0)
       (body := pingBody) (s := [(0, hello)]) rfl
-      (by simp [checkedSubstProc, pingBody, out, hello, substProc,
+      (by simp [checkedSubstProc, pingBody, out, hello, substProc_send,
                 substName, substData, lookup, procWF, dataWF, nameWF]))
 
 theorem nameEq_fresh_not_free (n : Nat) (s : String) :
@@ -1533,15 +1514,17 @@ theorem substName_fresh_opaque (s : Subst) (n : Nat) :
 
 theorem substProc_quote_opaque (s : Subst) (p : Proc) :
     substProc s (Proc.quote p) = Proc.quote p := by
-  simp [substProc]
+  unfold substProc
+  split <;> simp [Hygiene.applyPrepared, Hygiene.prepare]
 
 theorem substProc_drop_quote_opaque (s : Subst) (p : Proc) :
     substProc s (Proc.drop (Proc.quote p)) = Proc.drop (Proc.quote p) := by
-  simp [substProc]
+  unfold substProc
+  split <;> simp [Hygiene.applyPrepared, Hygiene.prepare]
 
 example : optionProcEq (firstStep pingProc) (some (Proc.send out hello)) = true := by
-  simp [pingProc, pingBody, firstStep, matchPat, checkedSubstProc,
-    substProc, substName, substData, lookup, procWF, dataWF, nameWF,
+  simp [pingProc, pingBody, firstStep_recv, matchPat, checkedSubstProc,
+    substProc_send, substName, substData, lookup, procWF, dataWF, nameWF,
     optionProcEq, procEq, dataEq, nameEq, ch, out, hello]
 
 example :
@@ -1556,20 +1539,20 @@ example :
     substProc [(0, Data.atom "ok")]
       (Proc.quote (Proc.send out (Data.var 0))) =
     Proc.quote (Proc.send out (Data.var 0)) := by
-  simp [substProc]
+  exact substProc_quote_opaque _ _
 
 example :
     substProc [(0, Data.atom "ok")]
       (Proc.drop (Proc.quote (Proc.send out (Data.var 0)))) =
     Proc.drop (Proc.quote (Proc.send out (Data.var 0))) := by
-  simp [substProc]
+  exact substProc_drop_quote_opaque _ _
 
 example :
     optionProcEq
       (checkedSubstProc [(0, Data.name out)]
         (Proc.send (Name.var 0) hello))
       (some (Proc.send out hello)) = true := by
-  simp [checkedSubstProc, substProc, substName, substData, lookup,
+  simp [checkedSubstProc, substProc_send, substName, substData, lookup,
     procWF, dataWF, nameWF, optionProcEq, procEq, dataEq, nameEq, out, hello]
 
 example :
@@ -1577,7 +1560,7 @@ example :
       (checkedSubstProc [(0, Data.atom "not-name")]
         (Proc.send (Name.var 0) hello))
       none = true := by
-  simp [checkedSubstProc, substProc, substName, substData, lookup,
+  simp [checkedSubstProc, substProc_send, substName, substData, lookup,
     procWF, dataWF, nameWF, optionProcEq, hello]
 
 example :
@@ -1588,7 +1571,7 @@ example :
         (Proc.send (Name.var 0) hello))
       (some (Proc.send out hello)) = true := by
   simp [joinBodyAfterMessages, matchJoinMessages, matchPat, mergeSubst,
-    extendConsistent, checkedSubstProc, substProc, substName, substData,
+    extendConsistent, checkedSubstProc, substProc_send, substName, substData,
     lookup, procWF, dataWF, nameWF, optionProcEq, procEq, dataEq, nameEq,
     ch, out, hello]
 
@@ -1600,7 +1583,7 @@ example :
         (Proc.send (Name.var 0) hello))
       none = true := by
   simp [joinBodyAfterMessages, matchJoinMessages, matchPat, mergeSubst,
-    extendConsistent, checkedSubstProc, substProc, substName, substData,
+    extendConsistent, checkedSubstProc, substProc_send, substName, substData,
     lookup, procWF, dataWF, nameWF, optionProcEq, nameEq, ch, hello]
 
 example :
@@ -1668,8 +1651,9 @@ example :
     optionProcEq (firstStep persistentProc)
       (some (Proc.par [Proc.contract ch (Pat.bind 0) (Proc.send out (Data.var 0)),
                        Proc.send out hello])) = true := by
-  simp [persistentProc, firstStep, matchPat, checkedSubstProc,
-    substProc, substName, substData, lookup, procWF, dataWF, nameWF,
+  simp [persistentProc, firstStep, rootMatch, parallelMatch, RootAction.perform,
+    matchOne, matchPat, checkedSubstProc,
+    substProc_send, substName, substData, lookup, procWF, dataWF, nameWF,
     optionProcEq, procEq, procListEq, dataEq, patEq, nameEq, ch, out, hello]
 
 def joinProc : Proc :=
@@ -1682,8 +1666,9 @@ def joinProc : Proc :=
 example :
     optionProcEq (firstStep joinProc)
       (some (Proc.send out (Data.tuple [Data.atom "knife", Data.atom "spoon"]))) = true := by
-  simp [joinProc, firstStep, matchPat, mergeSubst, extendConsistent,
-    checkedSubstProc, substProc, substName, substData, lookup,
+  simp [joinProc, firstStep, rootMatch, parallelMatch, RootAction.perform,
+    matchPair, matchOne, matchPat, mergeSubst, extendConsistent,
+    checkedSubstProc, substProc_send, substName, substData, lookup,
     procWF, dataWF, dataListWF, nameWF, optionProcEq, procEq,
     dataEq, dataListEq, nameEq, left, right, out]
 
@@ -1697,8 +1682,9 @@ def sameChannelJoinProc : Proc :=
 example :
     optionProcEq (firstStep sameChannelJoinProc)
       (some (Proc.send out (Data.tuple [firstMsg, secondMsg]))) = true := by
-  simp [sameChannelJoinProc, firstStep, matchPat, mergeSubst, extendConsistent,
-    checkedSubstProc, substProc, substName, substData, lookup,
+  simp [sameChannelJoinProc, firstStep, rootMatch, parallelMatch, RootAction.perform,
+    matchPair, matchOne, matchPat, mergeSubst, extendConsistent,
+    checkedSubstProc, substProc_send, substName, substData, lookup,
     procWF, dataWF, dataListWF, nameWF, optionProcEq, procEq,
     dataEq, dataListEq, nameEq, ch, out, firstMsg, secondMsg]
 
@@ -1727,7 +1713,7 @@ example :
       (some (Proc.send out (Data.tuple [firstMsg, secondMsg]))) = true := by
   simp [joinBodyAfterMessages, sameChannelJoinClauses, matchJoinMessages,
     matchPat, mergeSubst, extendConsistent, checkedSubstProc,
-    substProc, substName, substData, lookup, procWF, dataWF, dataListWF,
+    substProc_send, substName, substData, lookup, procWF, dataWF, dataListWF,
     nameWF, optionProcEq, procEq, dataEq, dataListEq,
     nameEq, ch, out, firstMsg, secondMsg]
 
@@ -1738,7 +1724,7 @@ theorem sameChannelJoinBodyAfterMessages :
     some (Proc.send out (Data.tuple [firstMsg, secondMsg])) := by
   simp [joinBodyAfterMessages, sameChannelJoinClauses, matchJoinMessages,
     matchPat,
-    checkedSubstProc, substProc, substData, substName, lookup, mergeSubst,
+    checkedSubstProc, substProc_send, substData, substName, lookup, mergeSubst,
     extendConsistent, nameEq, procWF, dataWF, nameWF,
     dataListWF, ch, out, firstMsg, secondMsg]
 

@@ -645,32 +645,33 @@ theorem TypedDefEq.safePart {ext : Bool} {pg : ProjGuardPolicy} {E : Env}
     intro hΓ
     obtain ⟨ci, h1, h2⟩ := hs
     exact .strLitDF h ⟨ci, Env.safePart_lookup.2 ⟨h1, h2⟩, h2⟩ (ih hΓ)
-  | projDF hext hl hlc hΓT hΔC hi hparams hindices hls1 hls2 hlsScope hctorScope hsort _
+  | projDF hext hl hlc hΓT _ hΔC hi hparams hindices hls1 hls2 hlsScope hctorScope hsort _
       hrTys hstepDoms hstepBodies hr0 hsteps hrnext _ hfinal _ hallowed
-      ihsort ihs ihdep ihfield =>
+      ihT ihsort ihs ihdep ihfield =>
     intro hΓ
     have htn : E.SafeConst _ :=
       (Expr.termConsts_appN.1 (termConsts_of_typedDefEq hT hsort hΓ).1).1
     have hall := htn.allowed hl
     exact .projDF hext (Env.safePart_lookup.2 ⟨hl, hall⟩)
-      (Env.safePart_lookup.2 ⟨hlc, hS.ctorAllowed hlc rfl htn⟩) hΓT hΔC hi hparams hindices
-      hls1 hls2 hlsScope hctorScope (ihsort hΓ) (ihs hΓ) hrTys hstepDoms hstepBodies hr0
+      (Env.safePart_lookup.2 ⟨hlc, hS.ctorAllowed hlc rfl htn⟩) hΓT (fun hidden => ihT hidden hΓ)
+      hΔC hi hparams hindices hls1 hls2 hlsScope hctorScope (ihsort hΓ) (ihs hΓ) hrTys hstepDoms
+      hstepBodies hr0
       hsteps hrnext (fun k h1 h2 h3 => ihdep k h1 h2 h3 hΓ) hfinal (ihfield hΓ) hallowed
-  | projBeta hext hl hlc hΓT hΔC hls hi hargs hval haTys haDoms haBodies ha0 hasteps hanext
+  | projBeta hext hl hlc hΔC hls hi hargs hval haTys haDoms haBodies ha0 hasteps hanext
       _ h1 _ ihargs ih1 ih2 =>
     intro hΓ
     have hp := (termConsts_of_typedDefEq hT h1 hΓ).1
     have hc : E.SafeConst _ := (Expr.termConsts_appN.1 hp.2).1
     exact .projBeta hext (Env.safePart_lookup.2 ⟨hl, hp.1.allowed hl⟩)
-      (Env.safePart_lookup.2 ⟨hlc, hc.allowed hlc⟩) hΓT hΔC hls hi hargs hval haTys haDoms
+      (Env.safePart_lookup.2 ⟨hlc, hc.allowed hlc⟩) hΔC hls hi hargs hval haTys haDoms
       haBodies ha0 hasteps hanext (fun k => ihargs k hΓ) (ih1 hΓ) (ih2 hΓ)
-  | structEta hext hl hlc hΓT hΔC hls hparams _ h2 ihe ihs =>
+  | structEta hext hl hlc hΔC hls hparams _ h2 ihe ihs =>
     intro hΓ
     have hc : E.SafeConst _ :=
       (Expr.termConsts_appN.1 (termConsts_of_typedDefEq hT h2 hΓ).1).1
     have hcall := hc.allowed hlc
     exact .structEta hext (Env.safePart_lookup.2 ⟨hl, hS.inductAllowed hlc rfl hcall hl rfl⟩)
-      (Env.safePart_lookup.2 ⟨hlc, hcall⟩) hΓT hΔC hls hparams (ihe hΓ) (ihs hΓ)
+      (Env.safePart_lookup.2 ⟨hlc, hcall⟩) hΔC hls hparams (ihe hΓ) (ihs hΓ)
 
 /-- **What a safe declaration derives depends only on the safe part**: a safe derivation in
 `E'` is one in `E` once `E` declares every constant of `E'` a safe declaration may use and has
@@ -744,18 +745,18 @@ theorem TypedDefEq.safeMono {ext : Bool} {pg : ProjGuardPolicy} {E : Env}
   | strLitDF h hs _ ih =>
       obtain ⟨ci, h1, h2⟩ := hs
       exact .strLitDF h ⟨ci, h1, hc h2⟩ ih
-  | projDF hext hl hlc hΓT hΔC hi hparams hindices hls1 hls2 hlsScope hctorScope _ _
+  | projDF hext hl hlc hΓT _ hΔC hi hparams hindices hls1 hls2 hlsScope hctorScope _ _
       hrTys hstepDoms hstepBodies hr0 hsteps hrnext _ hfinal _ hallowed
-      ihsort ihs ihdep ihfield =>
-      exact .projDF hext hl hlc hΓT hΔC hi hparams hindices hls1 hls2 hlsScope
+      ihT ihsort ihs ihdep ihfield =>
+      exact .projDF hext hl hlc hΓT ihT hΔC hi hparams hindices hls1 hls2 hlsScope
         hctorScope ihsort ihs hrTys hstepDoms hstepBodies hr0 hsteps
         hrnext ihdep hfinal ihfield hallowed
-  | projBeta hext hl hlc hΓT hΔC hls hi hargs hval haTys haDoms haBodies ha0 hasteps hanext
+  | projBeta hext hl hlc hΔC hls hi hargs hval haTys haDoms haBodies ha0 hasteps hanext
       _ _ _ ihargs ih1 ih2 =>
-      exact .projBeta hext hl hlc hΓT hΔC hls hi hargs hval haTys haDoms haBodies ha0 hasteps
+      exact .projBeta hext hl hlc hΔC hls hi hargs hval haTys haDoms haBodies ha0 hasteps
         hanext ihargs ih1 ih2
-  | structEta hext hl hlc hΓT hΔC hls hparams _ _ ihe ihs =>
-      exact .structEta hext hl hlc hΓT hΔC hls hparams ihe ihs
+  | structEta hext hl hlc hΔC hls hparams _ _ ihe ihs =>
+      exact .structEta hext hl hlc hΔC hls hparams ihe ihs
 
 /-- **A derivation at `safe` is one at every safety in the environment extended by a block of
 fresh records**: what the kernel derives for a definition checked on its own, at `safe` before it

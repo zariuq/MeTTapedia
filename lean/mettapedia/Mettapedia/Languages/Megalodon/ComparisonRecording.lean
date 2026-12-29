@@ -55,7 +55,11 @@ def entry (raw : Atom) : Option (Rule × Atom) := do
   let .rule r ← ProgramText.item raw | none
   return (r,row kind p q name r.reads)
 
-def observations := source.program.facts.filterMap entry
+def observations := comparisonForms.filterMap entry
+/-- All two beta, eight unfolding and four eta observations occur. -/
+theorem observations_length : observations.length = 14 := by
+  decide +kernel
+
 def note (r : Rule) := (observations.find? (fun p => p.1 == r)).map Prod.snd
 def rules := text.rules.map (attach note)
 
@@ -63,7 +67,7 @@ def annotated (raw : Atom) : Atom := match raw, entry raw with
   | .expression xs, some (_,h) => .expression (xs ++ [form "make" [h]])
   | _, _ => raw
 
-def prefixRows := source.program.facts.map annotated
+def prefixRows := comparisonForms.map annotated
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 4000000 in
@@ -179,7 +183,7 @@ theorem loaded {expected script q} (ok : read expected script = some q) :
 including every decision about malformed settings, extra rules and input facts. -/
 theorem same_qualification (expected : Finset Atom) (tail : List Atom) :
     Query.checkRowsFor prefixRows expected (prefixRows ++ tail) =
-      Query.checkRows expected (source.program.facts ++ tail) := by
+      Query.checkRows expected (comparisonForms ++ tail) := by
   simp [Query.checkRows,Query.checkRowsFor]
 
 /-- Every representable ranked kernel question also has a recorded load. -/

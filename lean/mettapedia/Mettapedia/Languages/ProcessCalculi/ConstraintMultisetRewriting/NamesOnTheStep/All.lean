@@ -8,6 +8,18 @@ public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Na
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheStep.CodeOnlyLoading
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheStep.MicromathSoundness
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheStep.ScopeReservations
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheStep.ProtectedRegions
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheStep.FreshChoice
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheStep.ContextualNames
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheStep.ContextualSupport
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheStep.ContextualAction
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheStep.ContextualRenaming
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheStep.ContextualCode
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheStep.FreshChoiceControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheStep.ContextualCodeControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheStep.ProtectedConstructors
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheStep.ReadOnlyAuthority
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheStep.ReachabilityBoundary
 
 /-!
 # Names on the step
@@ -31,4 +43,18 @@ Two sorts of name, kept apart by construction.
   name (`CodeOnlyLoading`), with Micromath's rule set as data. Micromath on the step is sound: every
   run keeps every model of its start, reinterpreting only the names it issues, and freshness is
   necessary for that (`MicromathSoundness`).
+* `ProtectedRegions` restricts the use check to the protected alphabet.
+  `FreshChoice` relates different issuance histories and supplies across
+  finite runs when every write comes from live, retained or freshly issued
+  handles. `ContextualNames`, `ContextualSupport`, `ContextualAction` and
+  `ContextualRenaming` instantiate that comparison for contextual rules.
+  Present labels and all equations matter, including equations left by takes.
+* `ContextualCode` accounts for received and produced waiting transforms.
+  `FreshChoiceControls` and `ContextualCodeControls` separate semantic
+  opening freshness, syntactic support and external rights.
+* `ProtectedConstructors` checks a sufficient condition for preservation
+  of private constructor labels by a language modulo equations.
+  `ReachabilityBoundary` gives the undecidability boundary for service calls.
+  `ReadOnlyAuthority` attributes a surviving message to the owner or a
+  previously authorized delegate in the named-space semantics.
 -/

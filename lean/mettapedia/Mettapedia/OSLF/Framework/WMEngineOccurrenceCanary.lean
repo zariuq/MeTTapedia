@@ -25,7 +25,8 @@ namespace Mettapedia.OSLF.Framework.WMEngineOccurrenceCanary
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Engine
-open Mettapedia.OSLF.MeTTaIL.ContextualStep
+open Mettapedia.OSLF.MeTTaIL.ContextualStep (BasePremiseEvaluator engineBasePremises)
+open Mettapedia.OSLF.MeTTaIL.ScopedReduction (applyRuleUsing rewriteAt)
 open Mettapedia.OSLF.Framework.WMCalculusLanguageDef
 open Mettapedia.OSLF.Framework.RedexPosition
 open Mettapedia.GSLT.LanguageDef

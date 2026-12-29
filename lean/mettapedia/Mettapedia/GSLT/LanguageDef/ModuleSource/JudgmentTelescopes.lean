@@ -42,12 +42,17 @@ structure Header where
 
 def Header.fields (h : Header) := h.inputs ++ h.outputs
 
+/-- An occurrence in an applied sort refers to its full type term in
+the parameter telescope. No new parameter or global sort is introduced. -/
+abbrev LocalSorts := List (String × Term)
+
 structure Rule where
   name : String
   arguments : List Argument
   premises : List Judgments.Premise
   conclusion : Judgments.Call
   afterObjects : Option Nat := none
+  localSorts : LocalSorts := []
 
 def collTypeName : Mettapedia.OSLF.MeTTaIL.Syntax.CollType → String
   | .hashBag => "HashBag"
@@ -62,6 +67,27 @@ def simple : TypeExpr → Decode Term
 
 def ordinary (name : String) (s : TypeExpr) : Decode Argument := do
   return ⟨name,[],← simple s⟩
+
+/-- The sort of a whole abstraction of variable width. Its two indices
+are the common domain of its binders and the sort of its body. The
+declaration of this family is installed only where it is used. -/
+def blockName : String := "$$block"
+
+def blockFamily : Operation :=
+  ⟨blockName,[⟨"domain",[],.name "Type"⟩,⟨"body",[],.name "Type"⟩],.name "Type"⟩
+
+def blockType (a b : Term) : Term := .app (.app (.name blockName) a) b
+
+theorem blockType_injective {a b c d : Term} :
+    blockType a b = blockType c d ↔ a = c ∧ b = d := by
+  simp [blockType]
+
+def valueType : TypeExpr → Decode Term
+  | .arrow (.multiBinder a) b => return blockType (← simple a) (← simple b)
+  | a => simple a
+
+def value (name : String) (s : TypeExpr) : Decode Argument := do
+  return ⟨name,[],← valueType s⟩
 
 /-- Each named slot consumes one domain. The type remaining after
 the last slot may itself be a function. -/
@@ -89,7 +115,7 @@ theorem binder_names {xs ty bs result} (ok : binders xs ty = .ok (bs,result)) :
         exact congrArg (List.cons x) (ih h)
 
 def argument : TermParam → Decode Argument
-  | .simple name t => ordinary name t
+  | .simple name t => value name t
   | .abstractionNamed binder name (.arrow a b) =>
     return ⟨name,[⟨binder.getD "",← simple a⟩],← simple b⟩
   | .abstractionNamed binder name (.base category) =>
@@ -125,11 +151,11 @@ def observed (name : String) (op : Judgments.Observation) (vars : List String)
   return ⟨name,indices ++ inputs,outputs,op,none,false⟩
 
 def header (raw : Atom) : Decode Header := do
-  match ← node raw with
+  match ← node (← Judgments.Notation.signature raw) with
   | ("JTelescope",[name,xs]) => return ⟨← token name,← params xs,[],.ordinary,none,false⟩
   | ("JTelescopeOutputs",[name,xs,ys]) =>
     return ⟨← token name,← params xs,← params ys,.ordinary,none,false⟩
-  | ("JInputsPoly",_) | ("JOutputsPoly",_) | ("JStepPoly",_) | ("JEquationPoly",_) =>
+  | ("JInputsPoly",_) | ("JOutputsPoly",_) | ("JStepPoly",_) | ("JPathPoly",_) | ("JEquationPoly",_) =>
     let j ← ParametricDecode.judgment raw
     let fields := fun (args : List (Parametric.Field (ParametricDecode.Scoped j.names))) =>
       args.mapM fun a => return Argument.mk "" [] (← schemeSort a.body)
@@ -142,13 +168,13 @@ def header (raw : Atom) : Decode Header := do
 def rule (raw : Atom) : Decode Rule := do
   match ← node raw with
   | ("ITelescopeConclusion",[name,ctx,goal]) =>
-    return ⟨← token name,← params ctx,[],← Judgments.Decode.call goal,none⟩
+    return ⟨← token name,← params ctx,[],← Judgments.Decode.call goal,none,[]⟩
   | ("ITelescopeConditional",[name,ctx,ps,goal]) =>
     return ⟨← token name,← params ctx,← (← list ps).mapM Judgments.Decode.premise,
-      ← Judgments.Decode.call goal,none⟩
+      ← Judgments.Decode.call goal,none,[]⟩
   | _ =>
     let i ← Judgments.Decode.inference raw
-    return ⟨i.name,← i.context.mapM (fun p => ordinary p.1 p.2),i.premises,i.conclusion,none⟩
+    return ⟨i.name,← i.context.mapM (fun p => value p.1 p.2),i.premises,i.conclusion,none,[]⟩
 
 inductive Section where
   | objects (b : Block)

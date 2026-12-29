@@ -2,16 +2,17 @@ module
 
 public import Mettapedia.Machines.RefocusingQueries
 public import Mettapedia.OSLF.MeTTaIL.DerivedContexts
-public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Mettapedia.OSLF.MeTTaIL.ScopedReduction
 
 /-!
 # Authored MeTTaIL contexts as the frames of a refocusing machine
 
 The existing authored one-hole contexts supply the frames of the refocusing core
 (`Authored.signature`), with their frame-authority predicate kept. One layer of the authored
-contextual rewriting engine is an ordered candidate scan over the language's rules
+scoped rewriting engine is an ordered candidate scan over the language's rules
 (`Authored.ruleScan_simulation`), and its query-stage emissions are those of `RefocusingQueries`
-(`Authored.queryEmission_simulation`).
+(`Authored.queryEmission_simulation`). The fixed-input rule evaluator transports
+premise outputs from their capture sites when constructing the answer.
 -/
 
 
@@ -114,9 +115,11 @@ candidate; a matching rule yields its instantiated right-hand sides. The rule
 is applied at the redex itself: contextual authority comes from the authored
 frames of the traversal, so congruence premises have no recursive reducts
 there. The ordered contracta are then exactly one layer of the existing
-contextual rewriting engine. -/
+scoped rewriting engine. -/
 
-open Mettapedia.OSLF.MeTTaIL.ContextualStep (BasePremiseEvaluator applyRuleUsing rewriteAt)
+open Mettapedia.OSLF.MeTTaIL
+open ContextualStep (BasePremiseEvaluator engineBasePremises)
+open ScopedReduction (applyRuleUsing rewriteAt)
 
 /-- The ordered branching strategy whose candidates are the language's
 authored rewrite rules, over a traversal by authored frames. -/
@@ -135,7 +138,14 @@ theorem rules_contract (base : BasePremiseEvaluator)
     (rules base traversal).contract redex = rewriteAt base lang 1 (redexTerm redex) :=
   rfl
 
-/-- **One layer of the contextual rewriting engine as an ordered rule scan.**
+/-- The legacy contract on aligned rules preserves duplicates and order. -/
+theorem rules_contract_of_aligned (base : BasePremiseEvaluator) (aligned : ReferenceStep.ReferenceProfile lang)
+    (traversal : Traversal (signature lang Value Redex @valueTerm @redexTerm))
+    {kind : String} (redex : Redex kind) :
+    (rules base traversal).contract redex = ContextualStep.rewriteAt base lang 1 (redexTerm redex) := by
+  rw [rules_contract, ScopedReduction.rewriteAt_eq_of_aligned _ _ aligned]
+
+/-- **One layer of the scoped rewriting engine as an ordered rule scan.**
 The language's rules are the candidates at a term, in declaration order; a
 rule whose head does not match or whose premises fail is rejected; congruence
 premises are evaluated by the engine one context layer down. -/
@@ -150,6 +160,21 @@ theorem ruleScan_source (base : BasePremiseEvaluator) (lang : LanguageDef) (cont
       { step := rewriteAt base lang (contextFuel + 1), halted := fun _ => false } := by
   rw [ruleScan, BranchingStrategy.root_source]
   rfl
+
+theorem ruleScan_source_of_aligned (base : BasePremiseEvaluator) (lang : LanguageDef)
+    (aligned : ReferenceStep.ReferenceProfile lang) (contextFuel : ℕ) :
+    (ruleScan base lang contextFuel).source rootDecompose =
+      { step := ContextualStep.rewriteAt base lang (contextFuel + 1), halted := fun _ => false } := by
+  rw [ruleScan_source, funext (ScopedReduction.rewriteAt_eq_of_aligned base lang aligned (contextFuel + 1))]
+
+/-- The ordered source emits precisely the fixed-input reference steps
+whose witnesses fit the scan's depth. -/
+theorem ruleScan_mem_iff (env : Engine.RelationEnv) (lang : LanguageDef) (contextFuel : ℕ)
+    (source target : Pattern) :
+    target ∈ ((ruleScan (engineBasePremises env) lang contextFuel).source rootDecompose).step source ↔
+      ScopedReduction.StepAt env lang (contextFuel + 1) source target := by
+  rw [ruleScan_source]
+  exact ScopedReduction.mem_reducts_iff_stepAt _ _
 
 /-- **The rule-scan machine simulates the engine's ordered rewriting**: rule
 attempts are administration, rejected rules are erased empty blocks, and each
@@ -181,6 +206,14 @@ theorem queryEmission_source (base : BasePremiseEvaluator) (lang : LanguageDef) 
       (rewriteAt base lang (contextFuel + 1) term).map (QueryEmission.classify failure) := by
   rw [queryEmission, QueryEmission.source_agreement]
   rfl
+
+theorem queryEmission_source_of_aligned (base : BasePremiseEvaluator) (lang : LanguageDef)
+    (aligned : ReferenceStep.ReferenceProfile lang) (contextFuel : Nat)
+    {Failure : Type} (failure : Pattern → Option Failure) (term : Pattern) :
+    ((queryEmission base lang contextFuel failure).source QueryEmission.decompose).step (.pending term) =
+      (ContextualStep.rewriteAt base lang (contextFuel + 1) term).map
+        (QueryEmission.classify failure) := by
+  rw [queryEmission_source, ScopedReduction.rewriteAt_eq_of_aligned _ _ aligned]
 
 theorem queryEmission_simulation (base : BasePremiseEvaluator) (lang : LanguageDef)
     (contextFuel : Nat) {Failure : Type} (failure : Pattern → Option Failure) :

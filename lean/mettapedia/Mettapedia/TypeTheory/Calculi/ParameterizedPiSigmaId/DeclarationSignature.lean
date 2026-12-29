@@ -150,7 +150,8 @@ theorem Signature.entries_ofList_append (priorEntries suffix : List (DeclName ×
   | nil => rfl
   | cons declaration priorEntries ih =>
       by_cases same : name = declaration.1 <;>
-        simp [Signature.ofList, Signature.insert, same] at ih ⊢ <;> exact ih
+        simp [Signature.ofList, Signature.insert, same] at ih ⊢
+      exact ih
 
 theorem Signature.ofList_extends_append (priorEntries suffix : List (DeclName × Entry Head)) :
     (Signature.ofList priorEntries).Extends (Signature.ofList (priorEntries ++ suffix)) where

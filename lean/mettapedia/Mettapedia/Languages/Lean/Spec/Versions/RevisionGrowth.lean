@@ -111,18 +111,19 @@ theorem Derives.weakenTheory (more : Grows t u)
   | strLitDF rev hs _ ih =>
     exact .strLitDF (more.revision.symm.trans rev)
       ⟨_,more.visible.lookup hs.choose_spec.1,hs.choose_spec.2⟩ ih
-  | projDF grant hl hlc hΓT hΔC hi hparams hindices hls1 hls2 hlsScope hctorScope _ _
+  | projDF grant hl hlc hΓT _ hΔC hi hparams hindices hls1 hls2 hlsScope hctorScope _ _
       hrTys hstepDoms hstepBodies hr0 hsteps hrnext _ hfinal _ hallowed
-      ihsort ihs ihdep ihfield =>
-    exact .projDF (more.keep grant) (more.visible.lookup hl) (more.visible.lookup hlc) hΓT hΔC hi hparams hindices hls1 hls2 hlsScope hctorScope
-      ihsort ihs hrTys hstepDoms hstepBodies hr0 hsteps hrnext (by rw [← more.guard]; exact ihdep) hfinal ihfield
-      (more.field hallowed)
-  | projBeta grant hl hlc hΓT hΔC hls hi hargs hval haTys haDoms haBodies ha0 hasteps hanext
+      ihT ihsort ihs ihdep ihfield =>
+    exact .projDF (more.keep grant) (more.visible.lookup hl) (more.visible.lookup hlc) hΓT ihT hΔC
+      hi hparams hindices hls1 hls2 hlsScope hctorScope ihsort ihs hrTys hstepDoms hstepBodies hr0
+      hsteps hrnext (by rw [← more.guard]; exact ihdep) hfinal ihfield (more.field hallowed)
+  | projBeta grant hl hlc hΔC hls hi hargs hval haTys haDoms haBodies ha0 hasteps hanext
       _ _ _ ihargs ih1 ih2 =>
-    exact .projBeta (more.keep grant) (more.visible.lookup hl) (more.visible.lookup hlc) hΓT hΔC hls hi hargs hval haTys haDoms haBodies ha0 hasteps
-      hanext ihargs ih1 ih2
-  | structEta grant hl hlc hΓT hΔC hls hparams _ _ ihe ihs =>
-    exact .structEta (more.keep grant) (more.visible.lookup hl) (more.visible.lookup hlc) hΓT hΔC hls hparams ihe ihs
+    exact .projBeta (more.keep grant) (more.visible.lookup hl) (more.visible.lookup hlc) hΔC hls hi
+      hargs hval haTys haDoms haBodies ha0 hasteps hanext ihargs ih1 ih2
+  | structEta grant hl hlc hΔC hls hparams _ _ ihe ihs =>
+    exact .structEta (more.keep grant) (more.visible.lookup hl) (more.visible.lookup hlc) hΔC hls
+      hparams ihe ihs
   | unique rev _ _ _ lhs rhs generic =>
     exact .unique (more.revision.symm.trans rev) lhs rhs generic
 

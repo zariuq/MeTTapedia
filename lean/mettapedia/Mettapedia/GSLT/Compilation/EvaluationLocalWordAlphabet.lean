@@ -66,10 +66,10 @@ private theorem made_leaves {cmd rs out} (step : SetExecution.Instruction cmd rs
   cases step with
   | plan | beta => exact mem
   | transfer name _ _ =>
-    change z ∈ leaves (form "rule" [.symbol name,form "read" rs,form "make" [out]])
+    change z ∈ leaves (form "transform" [.symbol name,form "read" rs,form "make" [out]])
     simp [form,leaves,leavesList,mem]
   | apart name _ _ x y _ =>
-    change z ∈ leaves (form "rule" [.symbol name,form "read" rs,form "check" [form "/=" [x,y]],form "make" [out]])
+    change z ∈ leaves (form "transform" [.symbol name,form "read" rs,form "check" [form "/=" [x,y]],form "make" [out]])
     simp [form,leaves,leavesList,mem]
 
 theorem preserved {code rows} (good : FiniteRounds.checked code = true) (seed : Finset Atom)

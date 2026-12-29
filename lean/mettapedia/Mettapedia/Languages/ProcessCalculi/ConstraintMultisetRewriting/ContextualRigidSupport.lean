@@ -94,7 +94,9 @@ theorem bounded_terms [∀ sort, DecidableEq (S.Op sort)] (allowed : V → Prop)
         exact bounded_arguments allowed left right leftBound rightBound computed
       · simp only [terms, dite_eq_right same, reduceCtorEq] at computed
 termination_by Γ sort left _right => 2 * termSize left
-decreasing_by all_goals simp_all only [termSize]; omega
+decreasing_by
+  simp_all only [termSize]
+  omega
 
 theorem bounded_arguments [∀ sort, DecidableEq (S.Op sort)] (allowed : V → Prop) :
     ∀ {arities : List (MetaArity S)} {Γ : Ctx S}

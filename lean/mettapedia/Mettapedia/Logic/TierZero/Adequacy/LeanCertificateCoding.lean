@@ -131,6 +131,8 @@ def rule : RuleNameX → Pattern
   | .natLit n => .bvar n
   | .strLit s => .apply s []
   | .proj n i g => .apply "proj" [name n, .bvar i, flag g]
+  | .projAt n i g ts l => .apply "projAt"
+      [name n, .bvar i, flag g, .collection .vec (ts.map expr) none, universeTerm l]
   | .projBeta n i => .apply "projBeta" [name n, .bvar i]
   | .structEta n => .apply "structEta" [name n]
   | .level l m => .apply "level" [universeTerm l, universeTerm m]
@@ -146,6 +148,8 @@ def readRule : Pattern → RuleNameX
   | .apply "extra" [.bvar u,l,r,t,b] =>
     .extra ⟨u, readExpr l, readExpr r, readExpr t, unflag b⟩
   | .apply "proj" [n,.bvar i,g] => .proj (readName n) i (unflag g)
+  | .apply "projAt" [n,.bvar i,g,.collection .vec ts none,l] =>
+    .projAt (readName n) i (unflag g) (ts.map readExpr) (universeAt l)
   | .apply "projBeta" [n,.bvar i] => .projBeta (readName n) i
   | .apply "structEta" [n] => .structEta (readName n)
   | .apply "level" [l,m] => .level (universeAt l) (universeAt m)
@@ -154,7 +158,9 @@ def readRule : Pattern → RuleNameX
   | _ => .core ""
 
 theorem read_rule (r : RuleNameX) : readRule (rule r) = r := by
-  cases r <;> simp only [rule, readRule, name_roundtrip, level_roundtrip, read_expr, read_flag]
+  have all : readExpr ∘ expr = id := funext read_expr
+  cases r <;> simp only [rule, readRule, name_roundtrip, level_roundtrip, read_expr, read_flag,
+    List.map_map, all, List.map_id]
 
 def kid : Kid → Bool × ℕ
   | .hyp i => (false,i)

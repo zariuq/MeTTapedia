@@ -36,6 +36,37 @@ prove instance theorems.
   even when both self-couplings vanish. Reconfiguration retains the actual
   prefix endpoint. A selected amplification-to-attenuation control has a
   finite peak, while unchanged amplification keeps increasing.
+- `HabitCircles.lean` treats people whose habits answer each other. A fixed
+  coalition is trapped in a region exactly when every step open to it keeps the
+  region. A region is called vicious if nobody can leave it alone and everybody
+  would be better off, by the own standard, in another region that the habits
+  would keep; inside, the habits may go round or come to rest. Circles of timing
+  end by taking turns, circles of grudge by a joint change of all who do not
+  forgive, and a chase has no state of rest.
+- `MutualInfluence.lean` asks how many people it takes to lead all to trust
+  (`R`) and how many to lead all back to distrust (`D`). For habits that never
+  punish more trust and ignore the own last act, `R + D <= n`. Equality holds
+  exactly when influence is mutual: whoever would win me over, I would win over
+  too. This is the exchange law of matroids, and `R` is the rank. The same holds
+  with costs if people who can win each other over cost the same.
+- `Guarantees.lean` lets everybody act at the same time and freely. What a
+  coalition can force, once or again and again, is a least fixed point or a
+  greatest one over a least one, and it is what a strategy with or without
+  memory ensures. It also says how much has to be told to somebody who acts
+  without knowing: `n` doors, `M` messages and `k` attempts suffice exactly when
+  `n <= M * k`.
+- `SharedSight.lean` is about people who do not see everything. A right act for
+  every state is no guarantee for a group that cannot tell the states apart.
+  What it can guarantee is what it can force in the arena whose states are the
+  sets of states that fit what it has seen together, and whose acts are plans:
+  an act for each thing that a member may see alone.
+- `RightToLeave.lean` separates whether people can part, whether one can leave
+  whatever the others do, and whether one can afford it. Two bonds can look the
+  same for ever although one can be left and the other one cannot. It proves
+  when to leave now, later or never, and that honesty pays if a betrayed partner
+  can leave and the future counts enough.
+- `GuaranteeCertificates.lean` reduces what a coalition can force again and again
+  to a finite parity game with checked certificates.
 - `ReflexiveValenceDynamics.lean` constructs a propagation system from actual
   positive numerical executions. It distinguishes sustained structure from
   intensity: a carrier can persist while its magnitude becomes arbitrarily

@@ -165,44 +165,67 @@ theorem the_elem_rule {A a q : CTm (Head L) n} (hA : CTyped Q Γ A allSets)
   family_equation_holds (rules L) computes theElem_member _ typed
     (the_typed covers hA (elem_typed covers hA ha) hq) ha
 
+include covers in
+/-- Moving a set along conversion preserves the same membership proof.
+No equality between different membership proofs is needed. -/
+theorem the_congr {A x y p : CTm (Head L) n} (hA : CTyped Q Γ A allSets)
+    (same : CEqual Q Γ x y allSets) (hp : CTyped Q Γ p (cHolds (cIn x A))) :
+    CTyped Q Γ p (cHolds (cIn y A)) ∧ CEqual Q Γ (cThe A x p) (cThe A y p) A := by
+  have atSet : CEqual Q Γ (.app (.const inN) x) (.app (.const inN) y) (.pi allSets cProp) :=
+    .appCong (B := .pi allSets cProp) (.refl (in_typed covers)) same
+  have statement : CEqual Q Γ (cIn x A) (cIn y A) cProp :=
+    .appCong (B := cProp) atSet (.refl hA)
+  have proofs : CEqual Q Γ (cHolds (cIn x A)) (cHolds (cIn y A)) U0 :=
+    .appCong (B := U0) (.refl (holds_typed covers)) statement
+  refine ⟨.conv hp proofs (covers.contains.isUniverse (.sort _)), ?_⟩
+  have fn := CDerivable.appCong (.refl (theApp_typed covers hA)) same
+  rw [theApp_type] at fn
+  have result := CDerivable.appCong fn (.refl hp)
+  have weaken : CTm.inst0 p (CTm.rename Fin.succ A) = A := CTm.inst0_rename_wk p A
+  rw [weaken] at result
+  exact result
+
+include covers in
+/-- Assume only the return with the specific evidence produced by
+`member`, and the return to sets with arbitrary evidence. Forgetting
+which proof was used is then equivalent to reflecting conversion. The
+package need not admit the whole family of computation rules. -/
+theorem the_independent_iff_elem_reflects {A : CTm (Head L) n} (hA : CTyped Q Γ A allSets)
+    (back : ∀ {x p}, CTyped Q Γ x allSets → CTyped Q Γ p (cHolds (cIn x A)) →
+      CEqual Q Γ (cElem A (cThe A x p)) x allSets)
+    (canonical : ∀ {a}, CTyped Q Γ a A →
+      CEqual Q Γ (cThe A (cElem A a) (cMember A a)) a A) :
+    (∀ {x p q}, CTyped Q Γ x allSets → CTyped Q Γ p (cHolds (cIn x A)) →
+      CTyped Q Γ q (cHolds (cIn x A)) → CEqual Q Γ (cThe A x p) (cThe A x q) A) ↔
+    (∀ {a b}, CTyped Q Γ a A → CTyped Q Γ b A →
+      CEqual Q Γ (cElem A a) (cElem A b) allSets → CEqual Q Γ a b A) := by
+  constructor
+  · intro independent a b ha hb same
+    obtain ⟨use, change⟩ := the_congr covers hA same (member_typed covers hA ha)
+    have agree := independent (elem_typed covers hA hb) use (member_typed covers hA hb)
+    exact .trans (.symm (canonical ha)) (.trans change (.trans agree (canonical hb)))
+  · intro reflects x p q hx hp hq
+    exact reflects (the_typed covers hA hx hp) (the_typed covers hA hx hq)
+      (.trans (back hx hp) (.symm (back hx hq)))
+
 include covers computes in
-/-- **The term a set gives does not depend on the proof of its membership**: for two proofs
-that `x` is a member of `A`, `the A x p` and `the A x q` are equal terms of `A`. Derived from
-the two round trips. -/
+theorem elem_reflects {A a b : CTm (Head L) n} (hA : CTyped Q Γ A allSets)
+    (ha : CTyped Q Γ a A) (hb : CTyped Q Γ b A)
+    (same : CEqual Q Γ (cElem A a) (cElem A b) allSets) : CEqual Q Γ a b A := by
+  have member := member_typed covers hA ha
+  obtain ⟨use, change⟩ := the_congr covers hA same member
+  exact .trans (.symm (the_elem_rule covers computes hA ha member))
+    (.trans change (the_elem_rule covers computes hA hb use))
+
+include covers computes in
+/-- Two proofs of membership give convertible terms of the set. -/
 theorem the_proof_independent {A x p q : CTm (Head L) n} (hA : CTyped Q Γ A allSets)
     (hx : CTyped Q Γ x allSets) (hp : CTyped Q Γ p (cHolds (cIn x A)))
     (hq : CTyped Q Γ q (cHolds (cIn x A))) :
-    CEqual Q Γ (cThe A x p) (cThe A x q) A := by
-  have term : CTyped Q Γ (cThe A x p) A := the_typed covers hA hx hp
-  have asSet : CTyped Q Γ (cElem A (cThe A x p)) allSets := elem_typed covers hA term
-  have back : CEqual Q Γ (cElem A (cThe A x p)) x allSets :=
-    elem_the_rule covers computes hA hx hp
-  -- the two statements of membership are equal propositions, so their proofs are the same type
-  have atSet : CEqual Q Γ (.app (.const inN) x) (.app (.const inN) (cElem A (cThe A x p)))
-      (.pi allSets cProp) :=
-    .appCong (B := .pi allSets cProp) (.refl (in_typed covers)) (.symm back)
-  have statement : CEqual Q Γ (cIn x A) (cIn (cElem A (cThe A x p)) A) cProp :=
-    .appCong (B := cProp) atSet (.refl hA)
-  have proofs : CEqual Q Γ (cHolds (cIn x A)) (cHolds (cIn (cElem A (cThe A x p)) A)) U0 :=
-    .appCong (B := U0) (.refl (holds_typed covers)) statement
-  have hq' : CTyped Q Γ q (cHolds (cIn (cElem A (cThe A x p)) A)) :=
-    .conv hq proofs (covers.contains.isUniverse (.sort _))
-  -- the second round trip at the term `the A x p`
-  have first : CEqual Q Γ (cThe A (cElem A (cThe A x p)) q) (cThe A x p) A :=
-    the_elem_rule covers computes hA term hq'
-  -- congruence in the set
-  have function : CEqual Q Γ (.app (.app (.const theN) A) (cElem A (cThe A x p)))
-      (.app (.app (.const theN) A) x)
-      (.pi (cHolds (cIn (cElem A (cThe A x p)) A)) (A.rename Fin.succ)) := by
-    have congruence := CDerivable.appCong (.refl (theApp_typed covers hA)) back
-    rw [theApp_type] at congruence
-    exact congruence
-  have second : CEqual Q Γ (cThe A (cElem A (cThe A x p)) q) (cThe A x q) A := by
-    have congruence := CDerivable.appCong function (.refl hq')
-    have same : CTm.inst0 q (CTm.rename Fin.succ A) = A := CTm.inst0_rename_wk q A
-    rw [same] at congruence
-    exact congruence
-  exact .trans (.symm first) second
+    CEqual Q Γ (cThe A x p) (cThe A x q) A :=
+  (the_independent_iff_elem_reflects covers hA (elem_the_rule covers computes hA)
+    (fun ha => the_elem_rule covers computes hA ha (member_typed covers hA ha))).mpr
+      (elem_reflects covers computes hA) hx hp hq
 
 include covers computes in
 /-- Positive example: **the universe at a level, taken as a set and back as a term of the

@@ -1,6 +1,7 @@
 module
 
 public import Mettapedia.GSLT.Compilation.Correctness.ContextualOrdinary
+public import Mettapedia.GSLT.Compilation.Correctness.ContextualBlocks
 public import Mettapedia.GSLT.LanguageDef.ModuleSource.ParametricRelations
 
 /-!
@@ -55,19 +56,9 @@ def declarations (d : ParametricDecode.Context) : Decode (List Section) := do
   let b := ParametricJoins.contents d
   let sorts := b.sorts.map fun f =>
     if f.names.isEmpty then Section.objects (.types [f.head])
-    else .objects (.operations [IndexedSchemes.sortOperation f])
+    else .objects (.inductives [IndexedSchemes.familyHeader f])
   return sorts ++ [.objects (.operations (b.constructors.map IndexedSchemes.operation)),
     .judgments (← b.judgments.mapM header)]
-
-def positions (o : MovementTelescopes.Origin) (b : Atom) : Decode (List (MovementTelescopes.Origin × String)) := do
-  match ← LbnfDecode.node b with
-  | (tag,[items]) =>
-    unless ["BRewrites","BEquations","BInferences"].contains tag do return []
-    let rows ← if tag == "BInferences" then Judgments.Notation.inferences items
-               else LbnfDecode.list items
-    rows.zipIdx.mapM fun (row,i) => do
-      return ({o with position := i}, (← ParametricDecode.rule row).body.label)
-  | _ => return []
 
 def pair (d : ParametricDecode.Context) (after : Nat) (o : MovementTelescopes.Origin × String)
     (w : Written ParametricDecode.Rule) : Decode Site := do
@@ -81,13 +72,18 @@ def select (library : JudgmentTelescopes.Library) (tree : Atom) (name : Option S
   let raw ← context library (library.length + 1) plan
   let d ← ParametricRelations.supply raw
   let parts ← declarations d
-  let labels ← MovementTelescopes.foldLayers positions List.flatten library (library.length + 1) [] plan
+  let labels ← MovementTelescopes.foldLayers ParametricCarriers.positions List.flatten
+    library (library.length + 1) [] plan
   let rows := (ParametricJoins.contents d).rules
   unless labels.length = rows.length do throw "unexpected number of rules in a joined theory"
-  let sites ← (labels.zip rows).mapM fun (o,w) => pair d (MovementTelescopes.objects parts) o w
-  let sites ← MovementTelescopes.qualifiedSites library plan sites
+  let scope := MovementTelescopes.objects parts
+  let vocabulary ← ParametricCarriers.prepare d library plan
+  let groups ← (labels.zip rows).mapM fun (o,w) => do
+    let active ← ParametricCarriers.formed vocabulary o.1 (pair d scope o) w
+    return Motion.numbered o.1 scope (active.map Site.statement)
+  let sites ← MovementTelescopes.qualifiedSites library plan groups.flatten
   if unique : (sites.map Site.origin).Nodup then
-    Ordinary.protect ⟨⟨JudgmentTelescopes.locate 0 parts,sites⟩,plan.target,unique⟩
+    Ordinary.protect (← Blocks.prepare ⟨⟨JudgmentTelescopes.locate 0 parts,sites⟩,plan.target,unique⟩)
   else throw "repeated declaration position"
 
 theorem occurrence {d n o w s} (ok : pair d n o w = .ok s) :

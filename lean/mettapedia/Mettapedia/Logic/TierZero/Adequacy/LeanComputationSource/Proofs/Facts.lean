@@ -203,56 +203,63 @@ FactDoesFits: (induction 0 (DoesTake (cases 5 (cases 6 (cases 1 (first (fits (14
  (first (FactResolves #9) (cases 12 (cases 13 (DoesGoto #3 #4 (Trans #2 (Symm (first (FactFitsAgree #1) (cases 14 (#15
  (Symm (first #0 (cases 17 #20)))))))) (DefAgree (first (FactFitsAgree #1) (cases 15 (#16 (first (agree 8 1) (first #0
  (cases 18 #22)) (cases 18 (#19 #14)))))) (first (agree 8 1) (first #0 (cases 15 #19)) (cases 15 (#17 (first
- (FactFitsAgree #1) (cases 18 (#20 #14))))))))))))))))) (DoesIs #3 (Trans #2 (Symm (first (FactFitsAgree #1) (cases 5
- (#6 (Symm (first #0 (cases 8 #10))))))))) (cases 3 (cases 5 (cases 9 (cases 11 (first (FactLimited #11) (cases 13
- (cases 14 (first (FactResolves #11) (cases 15 (cases 16 (DoesLook #3 #4 #5 (DefAgree (first (FactFitsAgree #1) (cases
- 19 (#20 (first (agree (11 28) 1) (first #0 (cases 22 (#26 #17))) (cases 22 (#23 #18)))))) (first (agree (11 28) 1)
- (first #0 (cases 19 (#23 #17))) (cases 19 (#21 (first (FactFitsAgree #1) (cases 22 (#24 #18))))))) (DefJumpCases
- (first (limited 30) (FactLimited 0= 33 (first (suited 34 34 33 32) (first (soundcase 34 33 32 8) (first (goodcases 9
- 8) (first #0 (cases 22 #25)) (cases 22 (#23 #21))) (cases 22 #23)) (cases 22 (#24 (first (soundcase 34 33 32 8)
- (first (goodcases 9 8) (first #0 (cases 25 #28)) (cases 25 (#26 #21))) (cases 25 (#27 #19 #20))) #20)))) (cases 22
- (first (resolves 33 30) (FactResolves (first (suited 34 34 33 32) (first (soundcase 34 33 32 8) (first (goodcases 9
- 8) (first #0 (cases 24 #27)) (cases 24 (#25 #21))) (cases 24 #25)) (cases 24 (#26 (first (soundcase 34 33 32 8)
- (first (goodcases 9 8) (first #0 (cases 27 #30)) (cases 27 (#28 #21))) (cases 27 (#29 #19 #20))) #20)))) (cases 24
- (DefJumpAt (Trans #2 (Symm (first (FactFitsAgree #1) (cases 26 (#27 (Symm (first (jumpat 0 (10 28) 1) (first
- (jumpcases 0 9 7 8 1 (fun (10 x0))) (first #0 (cases 29 #34)) (cases 29 (#30 #17 #18 #19 #20 #21))) (cases 29
- #30)))))))) (first (jumpat 0 (10 28) 1) (first (jumpcases 0 9 7 8 1 (fun (10 x0))) (first #0 (cases 26 #31)) (cases
- 26 (#27 #17 #18 #19 #20 #21))) (cases 26 #28)))))))) (first #0 (cases 18 (#24 #17)))))))))))))) (cases 3 (cases 4
- (cases 5 (cases 6 (cases 8 (cases 9 (cases 11 (cases 12 (first (eq 3 (app (app 28 9) 10) 29) (first (FactLimited #8)
- (cases 20 (cases 21 (first (FactResolves #8) (cases 22 (cases 23 (first (FactResolves #11) (cases 24 (cases 25 (Trans
- (first #18 (cases 26 (#28 (first (FactFitsAgree #1) (cases 29 (#31 #2)))))) (Symm (Symm #17)))))))))))) (first (agree
- 29 4) (first (FactLimited #8) (cases 21 (cases 22 (first (FactResolves #8) (cases 23 (cases 24 (first (FactResolves
- #11) (cases 25 (cases 26 (DefAgree (first (FactFitsAgree #1) (cases 28 (#29 (first #18 (cases 31 (#32 #27))))))
- (first #18 (cases 28 (#30 (first (FactFitsAgree #1) (cases 31 (#33 #27)))))))))))))))) (first (FactLimited #8) (cases
- 22 (cases 23 (first (FactResolves #8) (cases 24 (cases 25 (first (FactResolves #11) (cases 26 (cases 27 (DoesOperate
- #3 #4 (Operates #12 #13 #14 #15 #16 #20 #21))))))))))))))))))))))
+ (FactFitsAgree #1) (cases 18 (#20 #14))))))))))))))))) (cases 3 (cases 6 (cases 8 (first (FactLimited #8) (cases 9
+ (cases 10 (first (FactResolves #8) (cases 11 (cases 12 (DoesCast #3 #4 (Trans #2 (Symm (first (FactFitsAgree #1)
+ (cases 17 (#18 (Symm (first #0 (cases 20 (#23 (DefAgree (first (FactFitsAgree #1) (cases 25 (#27 (first #13 (cases 28
+ (#29 #24)))))) (first #13 (cases 25 (#27 (first (FactFitsAgree #1) (cases 28 (#29 #24))))))) #14 #15
+ #16))))))))))))))))))) (DoesIs #3 (Trans #2 (Symm (first (FactFitsAgree #1) (cases 5 (#6 (Symm (first #0 (cases 8
+ #10))))))))) (cases 3 (cases 5 (cases 9 (cases 11 (first (FactLimited #11) (cases 13 (cases 14 (first (FactResolves
+ #11) (cases 15 (cases 16 (DoesLook #3 #4 #5 (DefAgree (first (FactFitsAgree #1) (cases 19 (#20 (first (agree (11 28)
+ 1) (first #0 (cases 22 (#26 #17))) (cases 22 (#23 #18)))))) (first (agree (11 28) 1) (first #0 (cases 19 (#23 #17)))
+ (cases 19 (#21 (first (FactFitsAgree #1) (cases 22 (#24 #18))))))) (DefJumpCases (first (limited 30) (FactLimited 0=
+ 33 (first (suited 34 34 33 32) (first (soundcase 34 33 32 8) (first (goodcases 9 8) (first #0 (cases 22 #25)) (cases
+ 22 (#23 #21))) (cases 22 #23)) (cases 22 (#24 (first (soundcase 34 33 32 8) (first (goodcases 9 8) (first #0 (cases
+ 25 #28)) (cases 25 (#26 #21))) (cases 25 (#27 #19 #20))) #20)))) (cases 22 (first (resolves 33 30) (FactResolves
+ (first (suited 34 34 33 32) (first (soundcase 34 33 32 8) (first (goodcases 9 8) (first #0 (cases 24 #27)) (cases 24
+ (#25 #21))) (cases 24 #25)) (cases 24 (#26 (first (soundcase 34 33 32 8) (first (goodcases 9 8) (first #0 (cases 27
+ #30)) (cases 27 (#28 #21))) (cases 27 (#29 #19 #20))) #20)))) (cases 24 (DefJumpAt (Trans #2 (Symm (first
+ (FactFitsAgree #1) (cases 26 (#27 (Symm (first (jumpat 0 (10 28) 1) (first (jumpcases 0 9 7 8 1 (fun (10 x0))) (first
+ #0 (cases 29 #34)) (cases 29 (#30 #17 #18 #19 #20 #21))) (cases 29 #30)))))))) (first (jumpat 0 (10 28) 1) (first
+ (jumpcases 0 9 7 8 1 (fun (10 x0))) (first #0 (cases 26 #31)) (cases 26 (#27 #17 #18 #19 #20 #21))) (cases 26
+ #28)))))))) (first #0 (cases 18 (#24 #17)))))))))))))) (cases 3 (cases 4 (cases 5 (cases 6 (cases 8 (cases 9 (cases
+ 11 (cases 12 (first (eq 3 (app (app 28 9) 10) 29) (first (FactLimited #8) (cases 20 (cases 21 (first (FactResolves
+ #8) (cases 22 (cases 23 (first (FactResolves #11) (cases 24 (cases 25 (Trans (first #18 (cases 26 (#28 (first
+ (FactFitsAgree #1) (cases 29 (#31 #2)))))) (Symm (Symm #17)))))))))))) (first (agree 29 4) (first (FactLimited #8)
+ (cases 21 (cases 22 (first (FactResolves #8) (cases 23 (cases 24 (first (FactResolves #11) (cases 25 (cases 26
+ (DefAgree (first (FactFitsAgree #1) (cases 28 (#29 (first #18 (cases 31 (#32 #27)))))) (first #18 (cases 28 (#30
+ (first (FactFitsAgree #1) (cases 31 (#33 #27)))))))))))))))) (first (FactLimited #8) (cases 22 (cases 23 (first
+ (FactResolves #8) (cases 24 (cases 25 (first (FactResolves #11) (cases 26 (cases 27 (DoesOperate #3 #4 (Operates #12
+ #13 #14 #15 #16 #20 #21))))))))))))))))))))))
 FactDoesEnds: (induction 0 (first (noargument (Argument 3 NoArgument)) (first #1 (cases 6 (#7 (ExpectsArgument
  ExpectsNone)))) (cases 6)) (cases 4 (cases 8 (cases 10 (first (FactLimited #10) (cases 11 (cases 12 (first
  (FactResolves #10) (cases 13 (cases 14 (DoesGoto #4 #5 (Trans #3 (Symm (first #2 (cases 15 (#16 (Symm (first #0
  (cases 18 #21)))))))) (DefAgree (first #2 (cases 16 (#17 (first (agree 8 1) (first #0 (cases 19 #23)) (cases 19 (#20
  #15)))))) (first (agree 8 1) (first #0 (cases 16 #20)) (cases 16 (#18 (first #2 (cases 19 (#21 #15)))))))))))))))))
- (DoesIs #4 (Trans #3 (Symm (first #2 (cases 6 (#7 (Symm (first #0 (cases 9 #11))))))))) (cases 4 (cases 6 (cases 10
- (cases 12 (first (FactLimited #12) (cases 14 (cases 15 (first (FactResolves #12) (cases 16 (cases 17 (DoesLook #4 #5
- #6 (DefAgree (first #2 (cases 20 (#21 (first (agree (11 28) 1) (first #0 (cases 23 (#27 #18))) (cases 23 (#24
- #19)))))) (first (agree (11 28) 1) (first #0 (cases 20 (#24 #18))) (cases 20 (#22 (first #2 (cases 23 (#25 #19)))))))
- (DefJumpCases (first (limited 30) (FactLimited 0= 33 (first (suited 34 34 33 32) (first (soundcase 34 33 32 8) (first
- (goodcases 9 8) (first #0 (cases 23 #26)) (cases 23 (#24 #22))) (cases 23 #24)) (cases 23 (#25 (first (soundcase 34
- 33 32 8) (first (goodcases 9 8) (first #0 (cases 26 #29)) (cases 26 (#27 #22))) (cases 26 (#28 #20 #21))) #21))))
- (cases 23 (first (resolves 33 30) (FactResolves (first (suited 34 34 33 32) (first (soundcase 34 33 32 8) (first
- (goodcases 9 8) (first #0 (cases 25 #28)) (cases 25 (#26 #22))) (cases 25 #26)) (cases 25 (#27 (first (soundcase 34
- 33 32 8) (first (goodcases 9 8) (first #0 (cases 28 #31)) (cases 28 (#29 #22))) (cases 28 (#30 #20 #21))) #21))))
- (cases 25 (DefJumpAt (Trans #3 (Symm (first #2 (cases 27 (#28 (Symm (first (jumpat 0 (10 28) 1) (first (jumpcases 0 9
- 7 8 1 (fun (10 x0))) (first #0 (cases 30 #35)) (cases 30 (#31 #18 #19 #20 #21 #22))) (cases 30 #31)))))))) (first
- (jumpat 0 (10 28) 1) (first (jumpcases 0 9 7 8 1 (fun (10 x0))) (first #0 (cases 27 #32)) (cases 27 (#28 #18 #19 #20
- #21 #22))) (cases 27 #29)))))))) (first #0 (cases 19 (#25 #18)))))))))))))) (cases 4 (cases 5 (cases 6 (cases 7
- (cases 9 (cases 10 (cases 12 (cases 13 (first (eq 3 (app (app 28 9) 10) 29) (first (FactLimited #9) (cases 21 (cases
- 22 (first (FactResolves #9) (cases 23 (cases 24 (first (FactResolves #12) (cases 25 (cases 26 (Trans (first #19
- (cases 27 (#29 (first #2 (cases 30 (#32 #3)))))) (Symm (Symm #18)))))))))))) (first (agree 29 4) (first (FactLimited
- #9) (cases 22 (cases 23 (first (FactResolves #9) (cases 24 (cases 25 (first (FactResolves #12) (cases 26 (cases 27
- (DefAgree (first #2 (cases 29 (#30 (first #19 (cases 32 (#33 #28)))))) (first #19 (cases 29 (#31 (first #2 (cases 32
- (#34 #28)))))))))))))))) (first (FactLimited #9) (cases 23 (cases 24 (first (FactResolves #9) (cases 25 (cases 26
- (first (FactResolves #12) (cases 27 (cases 28 (DoesOperate #4 #5 (Operates #13 #14 #15 #16 #17 #21
- #22))))))))))))))))))))))
+ (cases 4 (cases 7 (cases 9 (first (FactLimited #9) (cases 10 (cases 11 (first (FactResolves #9) (cases 12 (cases 13
+ (DoesCast #4 #5 (Trans #3 (Symm (first #2 (cases 18 (#19 (Symm (first #0 (cases 21 (#24 (DefAgree (first #2 (cases 26
+ (#28 (first #14 (cases 29 (#30 #25)))))) (first #14 (cases 26 (#28 (first #2 (cases 29 (#30 #25))))))) #15 #16
+ #17))))))))))))))))))) (DoesIs #4 (Trans #3 (Symm (first #2 (cases 6 (#7 (Symm (first #0 (cases 9 #11))))))))) (cases
+ 4 (cases 6 (cases 10 (cases 12 (first (FactLimited #12) (cases 14 (cases 15 (first (FactResolves #12) (cases 16
+ (cases 17 (DoesLook #4 #5 #6 (DefAgree (first #2 (cases 20 (#21 (first (agree (11 28) 1) (first #0 (cases 23 (#27
+ #18))) (cases 23 (#24 #19)))))) (first (agree (11 28) 1) (first #0 (cases 20 (#24 #18))) (cases 20 (#22 (first #2
+ (cases 23 (#25 #19))))))) (DefJumpCases (first (limited 30) (FactLimited 0= 33 (first (suited 34 34 33 32) (first
+ (soundcase 34 33 32 8) (first (goodcases 9 8) (first #0 (cases 23 #26)) (cases 23 (#24 #22))) (cases 23 #24)) (cases
+ 23 (#25 (first (soundcase 34 33 32 8) (first (goodcases 9 8) (first #0 (cases 26 #29)) (cases 26 (#27 #22))) (cases
+ 26 (#28 #20 #21))) #21)))) (cases 23 (first (resolves 33 30) (FactResolves (first (suited 34 34 33 32) (first
+ (soundcase 34 33 32 8) (first (goodcases 9 8) (first #0 (cases 25 #28)) (cases 25 (#26 #22))) (cases 25 #26)) (cases
+ 25 (#27 (first (soundcase 34 33 32 8) (first (goodcases 9 8) (first #0 (cases 28 #31)) (cases 28 (#29 #22))) (cases
+ 28 (#30 #20 #21))) #21)))) (cases 25 (DefJumpAt (Trans #3 (Symm (first #2 (cases 27 (#28 (Symm (first (jumpat 0 (10
+ 28) 1) (first (jumpcases 0 9 7 8 1 (fun (10 x0))) (first #0 (cases 30 #35)) (cases 30 (#31 #18 #19 #20 #21 #22)))
+ (cases 30 #31)))))))) (first (jumpat 0 (10 28) 1) (first (jumpcases 0 9 7 8 1 (fun (10 x0))) (first #0 (cases 27
+ #32)) (cases 27 (#28 #18 #19 #20 #21 #22))) (cases 27 #29)))))))) (first #0 (cases 19 (#25 #18)))))))))))))) (cases 4
+ (cases 5 (cases 6 (cases 7 (cases 9 (cases 10 (cases 12 (cases 13 (first (eq 3 (app (app 28 9) 10) 29) (first
+ (FactLimited #9) (cases 21 (cases 22 (first (FactResolves #9) (cases 23 (cases 24 (first (FactResolves #12) (cases 25
+ (cases 26 (Trans (first #19 (cases 27 (#29 (first #2 (cases 30 (#32 #3)))))) (Symm (Symm #18)))))))))))) (first
+ (agree 29 4) (first (FactLimited #9) (cases 22 (cases 23 (first (FactResolves #9) (cases 24 (cases 25 (first
+ (FactResolves #12) (cases 26 (cases 27 (DefAgree (first #2 (cases 29 (#30 (first #19 (cases 32 (#33 #28)))))) (first
+ #19 (cases 29 (#31 (first #2 (cases 32 (#34 #28)))))))))))))))) (first (FactLimited #9) (cases 23 (cases 24 (first
+ (FactResolves #9) (cases 25 (cases 26 (first (FactResolves #12) (cases 27 (cases 28 (DoesOperate #4 #5 (Operates #13
+ #14 #15 #16 #17 #21 #22))))))))))))))))))))))
 FactNumeralsOnce: (cases 0 (cases 1 (first (FactName #2 #3) (cases 4 LiterallyHere))))
 FactNumbers: (cases 0 NoProductConstant)
 FactSuccessor: (cases 0 (first (says (ConstructorOf (Member 0 First) (Next First)) (Says (pi (Const (Member 0 First))

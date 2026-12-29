@@ -7,9 +7,14 @@ public import Mettapedia.Logic.SaturatedModels.AsymmetricImages.Law1486Minimum
 public import Mettapedia.Logic.SaturatedModels.AsymmetricImages.Law1486Sizes
 public import Mettapedia.Logic.SaturatedModels.AsymmetricImages.Law1486Structure
 public import Mettapedia.Logic.SaturatedModels.ConvergentTRSModel
+public import Mettapedia.Logic.SaturatedModels.CyclicReadout.BlockedGateQuotient
+public import Mettapedia.Logic.SaturatedModels.CyclicReadout.CyclicCoverAndExtract
 public import Mettapedia.Logic.SaturatedModels.CyclicReadout.CyclicInduction
+public import Mettapedia.Logic.SaturatedModels.CyclicReadout.DynamicBehaviour
 public import Mettapedia.Logic.SaturatedModels.CyclicReadout.GameAdequacy
+public import Mettapedia.Logic.SaturatedModels.CyclicReadout.IndGrowthBoundary
 public import Mettapedia.Logic.SaturatedModels.CyclicReadout.SemanticTransfer
+public import Mettapedia.Logic.SaturatedModels.CyclicReadout.TwoVisitsSymmetry
 public import Mettapedia.Logic.SaturatedModels.EffectiveModelBoundaries
 public import Mettapedia.Logic.SaturatedModels.FiniteBijectivityCalculus
 public import Mettapedia.Logic.SaturatedModels.FiniteImages.CertChecker
@@ -105,6 +110,12 @@ public import Mettapedia.Logic.SaturatedModels.RecognizableSaturation.UnitRewrit
 public import Mettapedia.Logic.SaturatedModels.RecognizableSaturation.UnitTables
 public import Mettapedia.Logic.SaturatedModels.RegularQuotientModel
 public import Mettapedia.Logic.SaturatedModels.ResidualDemandAndRefinement
+public import Mettapedia.Logic.SaturatedModels.RevisableMemory.ArchiveReplies
+public import Mettapedia.Logic.SaturatedModels.RevisableMemory.CoarseningAndWithdrawal
+public import Mettapedia.Logic.SaturatedModels.RevisableMemory.CostedPoliciesAndDefiniteViews
+public import Mettapedia.Logic.SaturatedModels.RevisableMemory.CountingWithinBounds
+public import Mettapedia.Logic.SaturatedModels.RevisableMemory.RevisableMemoryCore
+public import Mettapedia.Logic.SaturatedModels.RevisableMemory.RhoSlotMemoryAndSymmetryCriterion
 public import Mettapedia.Logic.SaturatedModels.STAMPImplications
 public import Mettapedia.Logic.SaturatedModels.STAMPImplications1
 public import Mettapedia.Logic.SaturatedModels.STAMPImplications2
@@ -171,6 +182,8 @@ Which equational theories separate terms by finite models at all is the subject 
 * `SaturationReadout`: a tree automaton as the least model of a definite program, finite certificates
   for the justification of its answers, branches, and what survives a change of the program.
 * `CyclicReadout`: cyclic proofs, evaluation games and the modal μ-calculus over the same automata.
+* `RevisableMemory`: what has to be kept to go on answering while the program, the questions or the rights change, and
+  what the rest costs to read again.
 * `ObservedTypes`, `ObserverModelRealizability`, `ObserverCoversAndRefinement`,
   `ResidualDemandAndRefinement`, `TransitionDiscriminator`: what observations determine.
 * `ProofCalculusGSLT`, `GSLTCorrespondenceBoundaries`: the calculus for finite models as a GSLT.

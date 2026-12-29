@@ -49,9 +49,9 @@ equations justify the carrier model. Data-fibre readouts remain separate.
 
 set_option autoImplicit false
 open Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
-#module_file "../../../../../../metta/gslt/module/BinaryCollectionJoin.module"
-
 namespace Mettapedia.GSLT.LanguageDef.ModuleSource.BinaryCollectionControls
+
+#module_file "../../../../../../metta/gslt/module/BinaryCollectionJoin.module"
 
 open Mettapedia.OSLF.MeTTaIL Syntax WellSorted ReplacementTransport CanonicalBags CollectionLaws
 open BinaryCollectionLowering

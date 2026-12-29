@@ -50,7 +50,7 @@ def askedFields : List (String × List (List Bool)) :=
   [("issued", [ask 1 1]), ("says", [ask 1 1]), ("member", [ask 4 1]), ("former", [ask 5 1]), ("inside", [ask 4 1]),
     ("after", [ask 2 1]), ("nth", [ask 2 1]), ("motive", [ask 1 4, [false, false, true, false, false]]),
     ("at", [ask 1 3]), ("recursive", [ask 2 4]), ("every", [ask 4 1]), ("minor", [ask 6 1]), ("recursion", [ask 9 3]),
-    ("methods", [ask 9 3])]
+    ("methods", [ask 9 3]), ("classSort", [ask 2 1])]
 
 /-- The same, with the numbers of the judgments. -/
 def askedNumbers : List (Nat × List (List Bool)) :=

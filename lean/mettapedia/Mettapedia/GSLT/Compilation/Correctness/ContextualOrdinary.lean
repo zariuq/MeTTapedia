@@ -1,7 +1,12 @@
 module
 
 public import Mettapedia.GSLT.Compilation.Correctness.DependentMovementPrograms
+public import Mettapedia.GSLT.Compilation.Correctness.Interpretations.DenialHeaders
 public import Mettapedia.GSLT.Compilation.Correctness.ContextualCaptures
+public import Mettapedia.GSLT.Compilation.Correctness.Binding.ArgumentSlots
+public import Mettapedia.GSLT.Compilation.Correctness.Binding.IndexedParameters
+public import Mettapedia.GSLT.Compilation.Correctness.InferenceVariables
+public import Mettapedia.GSLT.Compilation.Correctness.Interpretations.ParametricInputs
 public import Mettapedia.GSLT.Compilation.Correctness.DependentGrammar
 public import Mettapedia.GSLT.Control.DeclaredFrames
 public import Mettapedia.GSLT.Compilation.Correctness.MovementReading
@@ -111,6 +116,19 @@ def grammar (src : Selection) (n : Nat) : LanguageDef :=
   let terms := blocks.flatMap (fun | .terms fs _ _ => fs | _ => [])
   LanguageDef.mk (String.intercalate "." src.target) types terms [] []
 
+/-- Fields in a condition use the same abstraction slots as fields in
+the conclusion. Local names introduced inside a condition do not
+provide binding sites for a parameter of the surrounding rule. -/
+def premiseSlots (l : LanguageDef) : ParametricDecode.Hypothesis TypeExpr → List (String × Nat) :=
+  Motion.LocalReplies.fold (R := List (String × Nat)) fun p children =>
+    let slots := Mettapedia.OSLF.MeTTaIL.CoreReduction.slotDepths l 0
+    let under := fun (x : String) => children.flatten.filter fun pair => pair.1 != x
+    match p with
+    | .call c | .assuming c _ => c.args.flatMap slots ++ children.flatten
+    | .fresh x _ _ | .each _ x _ => under x
+    | .proving _ _ _ a b => slots a ++ slots b
+    | .absent _ t => slots t
+
 /-- Read the names of a rule as constants, binders and parameters. -/
 def lexical (l : LanguageDef) (m : Movements.Movement) : Movements.Movement :=
   let names := (l.terms.filter (fun f => f.params.isEmpty)).map GrammarRule.label
@@ -126,10 +144,16 @@ def lexical (l : LanguageDef) (m : Movements.Movement) : Movements.Movement :=
     let k ← (Mettapedia.OSLF.MeTTaIL.CoreReduction.applicationDepths x v.left).min?
     guard (0 < k)
     return (x,k)
-  let expanded := Mettapedia.OSLF.MeTTaIL.CoreReduction.slotDepths l 0 v.left ++ bodies
+  let slots := Mettapedia.OSLF.MeTTaIL.CoreReduction.slotDepths l 0
+  let candidates := slots v.left ++ slots v.right ++ v.premises.flatMap (premiseSlots l) ++ bodies
+  -- A use as a whole value limits the depth available on opening a body.
+  let shared := [v.left,v.right].flatMap fun p =>
+    Captures.implicitSites [] (ArgumentSlots.term l v.context [] 0 p)
+  let expanded := candidates.map fun (x,n) =>
+    (x,shared.foldl (fun k u => if u.name == x then min k u.names.length else k) n)
   let atRoot := fun p => CollectionLiteralKinds.rekind l none
-    (Mettapedia.OSLF.MeTTaIL.CoreReduction.etaLong l expanded 0 p)
-  {v with left := atRoot v.left, right := atRoot v.right}
+    (ArgumentSlots.term l v.context expanded 0 p)
+  Movements.change {Change.identity with term := atRoot} v
 
 def header (d : LogicRelationDecl) : Decode JudgmentTelescopes.Header := do
   return {name := d.name, inputs := ← d.argTypes.mapM (JudgmentTelescopes.ordinary ""), outputs := [],
@@ -159,6 +183,67 @@ def signature? (l : LanguageDef) (h : JudgmentTelescopes.Header) : Option LogicR
 
 def declaredSignatures (src : Selection) (l : LanguageDef) : List LogicRelationDecl :=
   (JudgmentTelescopes.headers src.parts).filterMap (signature? l)
+
+def called : Judgments.Premise → List String
+  | .call c => [c.head]
+  | .assuming c ps => c.head :: ps.flatMap called
+  | .fresh _ _ ps => ps.flatMap called
+  | .proving .. => []
+termination_by p => sizeOf p
+decreasing_by all_goals simp_wf; decreasing_tactic
+
+/-- The conclusion and every premise, including calls inside local scopes
+and the generated judgments for negative calls. These heads determine how
+far the declaration must look ahead for its signatures. -/
+def inferenceHeads (r : JudgmentTelescopes.Rule) : List String :=
+  r.conclusion.head :: r.premises.flatMap called
+
+/-- The solver for applied parameters reconstructs each supplied signature
+in the grammar at this occurrence. An unrelated later declaration can use
+a sort that is unavailable there. Keep all declarations for the separate
+formation check of the full signature. -/
+def inferenceSignatures (r : JudgmentTelescopes.Rule) (js : List LogicRelationDecl) :=
+  let uses := inferenceHeads r
+  js.filter fun j => uses.contains j.name
+
+theorem inferenceSignatures_find (r : JudgmentTelescopes.Rule) (js : List LogicRelationDecl)
+    {name : String} (used : name ∈ inferenceHeads r) :
+    (inferenceSignatures r js).find? (·.name == name) = js.find? (·.name == name) := by
+  rw [inferenceSignatures, List.find?_filter]
+  congr 1
+  funext j
+  by_cases same : j.name = name
+  · simp [same, used]
+  · simp [same]
+
+def inferRule (src : Selection) (l : LanguageDef) (r : JudgmentTelescopes.Rule) :
+    Decode JudgmentTelescopes.Rule := do
+  let g := grammar src src.parts.length
+  let rule ← InferenceVariables.read l (JudgmentTelescopes.headers src.parts)
+    (inferenceSignatures r (declaredSignatures src g)) (argumentSort g) r
+  for field in rule.arguments.drop r.arguments.length do
+    for head in g.terms do
+      if head.params.isEmpty && (head.label == field.name ||
+          head.syntaxPattern == [.terminal field.name]) then
+        throw s!"undeclared parameter {field.name} in {r.name} also spells the constructor {head.label}"
+  if src.parts.any (fun | .objects (.inductives _) => true | _ => false) then
+    return IndexedParameters.complete src.parts rule
+  return rule
+
+/-- A forward judgment call waits for its signature. Its names resolve
+when the declaration becomes available. Already resolved clauses keep
+their earlier vocabulary. -/
+def available (src : Selection) (s : Site) : Site := Id.run do
+  let .inference r := s.statement | return s
+  let uses := inferenceHeads r
+  let n := (JudgmentTelescopes.headers src.parts).foldl (fun k h =>
+    if uses.contains h.name then max k (h.afterObjects.getD 0) else k) s.afterObjects
+  return {s with afterObjects := n}
+
+theorem available_origin (src : Selection) (s : Site) :
+    (available src s).origin = s.origin := by
+  cases s with
+  | mk o v k => cases v <;> rfl
 
 open Mettapedia.OSLF.MeTTaIL.CoreReduction
   (Direction guardAnchors boundFreshness)
@@ -216,13 +301,63 @@ nullary heads. -/
 def checkNames (l : LanguageDef) (m : Movements.Movement) : Decode Unit := do
   if let some x := (m.premises.flatMap (scopeConflicts (anchors l m))).head? then
     throw s!"a local freshness subject contains the excluded name {x} in {m.label}"
+  let written := LanguageDef.patternBinderNames m.left ++ LanguageDef.patternBinderNames m.right
+  let remains := fun p => LanguageDef.patternBinderNames (Mettapedia.OSLF.MeTTaIL.CoreReduction.resolve [] p)
+  for p in m.premises do
+    let .absent x _ := p | continue
+    if written.contains x && !(m.context.map Prod.fst).contains x &&
+        !(remains m.left ++ remains m.right).contains x then
+      throw s!"the freshness test in {m.label} names the binder of a substitution"
+
+def asked (hs : List JudgmentTelescopes.Header) (seen : List Captures.Place) :
+    ParametricDecode.Hypothesis TypeExpr → List String :=
+  Motion.LocalReplies.fold fun p children =>
+    let root := fun t => (Captures.implicitSites [] t).filterMap fun u =>
+      if u.names.isEmpty then some u.name else none
+    match p with
+    | .call c =>
+      let n := ((hs.find? (·.name == c.head)).map (·.inputs.length)).getD c.args.length
+      (c.args.take n).flatMap root
+    | .proving (.holds .equation) [] _ a b | .proving .apart [] _ a b => root a ++ root b
+    | .proving _ [] _ (.fvar _) _ => []
+    | .proving _ [] _ x _ => root x
+    | .each xs x _ =>
+      if (Captures.decisive [] seen xs).any (!·.names.isEmpty) then []
+      else children.flatten.filter (· != x)
+    | _ => []
+
+/-- An input to a guard cannot supply its own missing binder. The output
+of a judgment, or a step opened on a body, can supply a place. -/
+def checkInputs (hs : List JudgmentTelescopes.Header) (l : LanguageDef) (m : Movements.Movement) :
+    Decode Unit := do
+  let shape := lexical l m
+  let outputs := shape.premises.flatMap fun p => match p with
+    | .call c =>
+      let n := ((hs.find? (·.name == c.head)).map (·.inputs.length)).getD c.args.length
+      ((c.args.drop n).flatMap InferenceVariables.names).map Captures.root
+    | _ => []
+  let steps := shape.premises.filter fun
+    | .call _ | .proving (.holds .equation) .. | .proving .apart .. => false
+    | _ => true
+  let seen := outputs ++ (Captures.places l {shape with premises := steps} []).filter (!·.source)
+  let binders := LanguageDef.patternBinderNames shape.left ++ LanguageDef.patternBinderNames shape.right
+  for x in shape.premises.flatMap (asked hs seen) do
+    if (m.context.map Prod.fst).contains x then continue
+    match Captures.decisive [] seen x with
+    | some site =>
+      unless site.names.isEmpty do throw s!"the condition in {m.label} asks for {x} outside its binders"
+    | none =>
+      if binders.contains x then throw s!"the condition in {m.label} names the absent binder {x}"
 
 /-- Only movement queries may introduce an open relation. A declaration
 of the same name remains authoritative, including its input/output split. -/
 def signatureHints (src : Selection) (l : LanguageDef) : Decode (List LogicRelationDecl) := do
+  let headers := JudgmentTelescopes.headers src.parts
   for m in src.sites.filterMap ordinary do
-    unless m.premises.isEmpty do checkNames l m
-  let known := (JudgmentTelescopes.headers src.parts).map (·.name)
+    unless m.premises.isEmpty do
+      checkNames l m
+      checkInputs headers l m
+  let known := headers.map (·.name)
   let problems := src.sites.filterMap fun site => do
     let m := lexical (grammar src site.afterObjects) (← ordinary site)
     return (schema m, candidates l m)
@@ -337,6 +472,7 @@ def fill (l : LanguageDef) (declared js : List LogicRelationDecl) (m : Movements
     Decode Movements.Movement := do
   let needed := ModuleGrammar.Movements.missing m
   if needed.isEmpty then return m
+  let l := Mettapedia.OSLF.MeTTaIL.CoreReduction.canonicalGrammar l
   -- At the root, a bare collection has no enclosing field. Its
   -- constructor elements can still determine a unique rest sort.
   let hinted := match m.left with
@@ -370,7 +506,9 @@ def fill (l : LanguageDef) (declared js : List LogicRelationDecl) (m : Movements
       | _ => .error e
   let extra ← match attempt (declared ++ js) with
     | .ok extra => pure extra
-    | .error e => (attempt js).mapError fun _ => e
+    | .error e => match attempt js with
+      | .ok extra => pure extra
+      | .error _ => (ParametricInputs.ordinary l m needed).mapError fun _ => e
   return {m with context := m.context ++ extra}
 
 def spellings (l : LanguageDef) (m : Movements.Movement) : List Movements.Movement := do
@@ -495,8 +633,12 @@ def dependencies (l : LanguageDef) (m : Movements.Movement) : Decode Movements.M
 
 def resolveAt (src : Selection) (e : Entry) (ds : Signature) (advice : Motion.Advice)
     (js : List LogicRelationDecl) (site : Site) : Decode Site := do
-  let some m := ordinary site | return site
   let l := grammar src site.afterObjects
+  if let .inference r := site.statement then
+    let ready := available src site
+    let known := if ready.afterObjects == site.afterObjects then l else grammar src ready.afterObjects
+    return {ready with statement := .inference (← inferRule src known r)}
+  let some m := ordinary site | return site
   let m ← fill l (declaredSignatures src l) js (lexical l m)
   let m ← dependencies l m
   let choices := spellings l m
@@ -510,9 +652,11 @@ def resolveAt (src : Selection) (e : Entry) (ds : Signature) (advice : Motion.Ad
     | [] => throw s!"no well-formed collection reading in {m.label}"
     | _ => throw s!"ambiguous collection literal in {m.label}"
 
-def resolve (src : Selection) (advice : Motion.Advice) : Decode Selection := do
+def resolve (written : Selection) (advice : Motion.Advice) : Decode Selection := do
+  let src ← withDenials written
   let g := grammar src src.parts.length
-  if g.terms.isEmpty && (src.sites.flatMap (registrations src)).isEmpty then return src
+  let hasInferences := src.sites.any fun s => s.statement matches .inference _
+  if !hasInferences && g.terms.isEmpty && (src.sites.flatMap (registrations src)).isEmpty then return src
   let js ← signatureHints src g
   let hs ← js.mapM header
   let out := if hs.isEmpty then src else {src with parts := src.parts ++ [.judgments hs]}
@@ -529,6 +673,9 @@ theorem origins {src response : Selection} {advice}
     (made : resolve src advice = .ok response) :
     response.sites.map Site.origin = src.sites.map Site.origin ∧ response.target = src.target := by
   unfold resolve at made
+  obtain ⟨selected,read,made⟩ := SortReadback.bind_ok made
+  obtain ⟨sites,target⟩ := denial_origins read
+  rw [← sites,← target]
   dsimp only at made
   split at made
   · cases made; exact ⟨rfl,rfl⟩
@@ -575,6 +722,15 @@ theorem at_both {sorts : List TypeExpr} {m : Movements.Movement} {t : TypeExpr}
 /-- Distinguish typed readings at one occurrence without creating
 an additional source rule. Every reading still passes the ordinary
 dependent formation check. -/
+def projectedParameters (l : LanguageDef) (m : Movements.Movement) : List Movements.Movement :=
+  let types := (l.types.map fun t => TypeExpr.base t.name) ++
+    (l.terms.flatMap (·.params)).filterMap WellSorted.parameterType?
+  let atSide := fun x p => (projectionTypes types.eraseDups p).map fun t =>
+    {m with context := [(x,t)]}
+  match m.left,m.right with
+  | .fvar x,p | p,.fvar x => atSide x p
+  | _,_ => []
+
 def choices (src : Selection) (s : Site) : List Site := Id.run do
   let some m := ordinary s | return [s]
   let closed := m.context.isEmpty && m.premises.isEmpty
@@ -583,7 +739,8 @@ def choices (src : Selection) (s : Site) : List Site := Id.run do
   let v := lexical l m
   let variants :=
     if !(openEnds v).isEmpty then openings l v
-    else if closed then (alternatives (l.types.map fun t => TypeExpr.base t.name) v).map fun _ => v
+    else if closed then
+      projectedParameters l v ++ (alternatives (l.types.map fun t => TypeExpr.base t.name) v).map fun _ => v
     else []
   if variants.isEmpty then return [s]
   return variants.zipIdx.map fun (q,i) =>

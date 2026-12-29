@@ -27,7 +27,7 @@ def tag : Atom → String
   | .expression (.symbol h :: _) => h
   | _ => ""
 def ruleName : Atom → Option String
-  | .expression (.symbol "rule" :: .symbol label :: _) => some label
+  | .expression (.symbol "transform" :: .symbol label :: _) => some label
   | _ => none
 
 def instruction (mode : String) : Item String String → Atom
@@ -62,11 +62,11 @@ def rootRule (n : Beta.Names) (r : Registers) : Atom :=
   let cursor (rest : Atom) := form "w-run" ([var_ r.mode,term,rest] ++ k)
   let yes := form "w-contract" ([var_ r.mode,term] ++ k)
   let subject := var_ (if n.functionLast then r.second else r.first)
-  form "rule" [sym "words.try",form "read" [cursor (cell (sym "root") (var_ r.rest))],
+  form "transform" [sym "words.try",form "read" [cursor (cell (sym "root") (var_ r.rest))],
     form "make" [form "w-test" [subject,str n.abstraction,str "when",yes,cursor (var_ r.rest)]]]
 
 def readRegisters : Atom → Option Registers
-  | .expression [.symbol "rule",.symbol "words.try",
+  | .expression [.symbol "transform",.symbol "words.try",
       .expression [.symbol "read",.expression [.symbol "w-run",.var mode,
         .expression [.symbol "ap",_,.expression [.symbol "cell",.var x,.expression [.symbol "cell",.var y,.symbol "nil"]]],
         .expression [.symbol "cell",.symbol "root",.var rest],.var k,.var f,.var w]],_] =>

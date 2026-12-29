@@ -18,6 +18,32 @@ public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CertificateControls
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.EquationControls
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Exploration
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BoundedMorphism
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.FreshExtension
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.FreshExtensionControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.IndependentScheduling
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.InterleavingCounts
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.QuantifiedControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.QuantifiedOperationControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ConditionalControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ThresholdControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ValuedNativeControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Inevitable
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ScheduledProgress
+public import Mettapedia.GSLT.Core.KeyedProgressControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PartialProgress
+public import Mettapedia.GSLT.Core.InevitableRanksControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.WorldQueries
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ScopedBagQueries
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RestrictedBagModal
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SerialOrder
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SerialMultisets
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SerialFirings
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SerialChannels
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SerialOrderControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ReplicationThreshold
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.UniformBounds
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ParallelAllocation
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ParallelAllocationControls
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ClosedExploration
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SearchControls
@@ -48,6 +74,9 @@ public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.LambdaDriverReadingCont
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoCanonicalForms
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoDriverReading
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoPresentations
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.InterpretedLabels
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.LabelReduction
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoLabels
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoDriverReadingControls
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.NormalizedDriverReading
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.NormalizedAuthoredReading
@@ -265,6 +294,46 @@ public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipFixedPoint
   counting modalities, which count distinct terms one step away; types, singletons and quantifiers over
   a type; atoms of the language's declared relations; least and greatest fixed points.
 - `Semantics`: satisfaction in a native structure over a carrier; the dual is negation.
+- `QuantifiedLaws` and `QuantifiedTransport` support typed tuples and named edges.
+  `QuantifiedEvidence` bounds class counts across all compatible completions.
+  `QuantifiedSelectors` separates common witnesses from total functional selection.
+  `QuantifiedTelescopes` and `QuantifiedOperations` extend the test to arbitrary
+  finite dependent input lists. All arguments and the output must come from one row.
+- `ConditionalCompilation` and `ConditionalConversions` relate scoped argument and
+  result observations of an authored derivation to the same compiled firing.
+- `InterleavingObservations` characterizes observers that preserve answers after
+  serialization. `InterleavingCounts` computes the multiplicity of proof histories.
+- `ValuedModal` translates simultaneous fixed points into threshold questions over
+  finite lattices. `ValuedCoalitions` and `ValuedNative` give two concrete readings.
+- `ReplicationThreshold`: finite representatives for splitting bags with persistent components,
+  including the two persistent copies and arbitrarily many ordinary copies on the opposite side.
+- `FreshExtension`, `ParallelAllocation`: preservation of old forward observations when adjoining
+  allocation, reservation of live names, all orders of independent openings and exact finite capacity.
+- `IndependentScheduling`: when independent work can be completed first, preserving terminal
+  observations and divergence, including parallel workers and residual races over a common store.
+- `Inevitable`, `InevitableRanks`, `InevitableRanksControls`: universal progress as a generated
+  type for arbitrary goals and labels. Finite branching before the goal suffices for a uniform
+  bound. Silent work with well-founded descent preserves progress even when no such bound exists.
+- `ScheduledProgress` expresses exact completion in the generated grammar. After a nonblocking
+  selection of legal steps, one normalizing path with local diamonds determines the common length.
+  Grouping positive runs keeps an upper bound. `KeyedProgress` gives the minimum number of rounds
+  and every admissible first choice when independent jobs have known unit-step counts.
+- `PartialProgress` decides universal progress on a finite region of witnessed steps, even when
+  some states have unlisted successors. `InevitableCompletions` characterizes the two extremes
+  over independent completions. `InevitableListings` removes the need to enumerate missing edges.
+- `WorldQueries`, `ScopedBagQueries` and `RestrictedBagModal` distinguish an allocation history
+  from a lexical restriction. On the admitted restriction quotient, a finite forward formula
+  has a computable sufficient premise depth even if its transition system is infinite.
+- `SerialOrder`, `SerialMultisets`, `SerialFirings`, `SerialChannels`, `SerialOrderControls`:
+  equality of reachable terminal states when the first enabled independent domain keeps all
+  local alternatives. Shared reads retain their multiplicity. Competing sends instantiate a
+  scoped receiver. Intermediate states, histories and guards across domains give counterexamples
+  to stronger claims.
+- `UniformBounds`: a sound partial evaluator for nested fixed points over invariant regions,
+  including the case of infinitely many states and successors.
+- `InterpretedLabels`, `LabelReduction`, `RhoLabels`: following premise paths in interpreted
+  derivations, reducing labelled questions on closed regions, and the shortest witness depth
+  of a communication modulo ρ's declared parallel equations.
 - `Substitution`: renaming and substituting fixed-point variables, with their meaning; substituting closed
   formulas for free atoms closes a formula with the same truth.
 - `Reference`: the native structure of a language, its terms read modulo its equations. A term is in a declared

@@ -34,10 +34,10 @@ open FamilyFormation (readings)
 /-- Whether the inferences of one portion have the codes that are written for them. -/
 def portion (k : Nat) : Bool := codedFrom (d := text) (clauseOf formers) (0 + k * 5) ((codes.drop (k * 5)).take 5)
 
-kernel_checks portions : portion below 232
+kernel_checks portions : portion below 294
 
 /-- **The text is accepted, and `codes` are its inferences in numbers.** -/
 theorem text_coded : (readings text).isOk = true ∧ (found text).map (clauseOf formers) = codes :=
-  found_of_coded (by kernel_reflexivity) (codedFrom_portions 5 232 (by decide +kernel) portions)
+  found_of_coded (by kernel_reflexivity) (codedFrom_portions 5 294 (by decide +kernel) portions)
 
 end Mettapedia.Logic.TierZero.Adequacy.LeanComputationSource

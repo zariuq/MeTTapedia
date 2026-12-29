@@ -36,7 +36,7 @@ def Family.name : Family → String
   | .indexed j => j.name
 
 def family (raw : Atom) : Decode Family := do
-  let (kind,_) ← node raw
+  let (kind,_) ← node (← Judgments.Notation.signature raw)
   if kind == "JTelescope" || kind == "JTelescopeOutputs" then
     return .fixed (← JudgmentTelescopes.header raw)
   let d ← Judgments.Decode.declaration raw

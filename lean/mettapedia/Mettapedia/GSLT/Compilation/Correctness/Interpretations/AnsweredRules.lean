@@ -51,9 +51,16 @@ theorem Reads.rescale (answer : Reads R q) (still : ∀ x y, observe q.val ≠ .
   | path seen go => exact .path seen go
   | proved proof => exact .proved proof
 
-/-- The question inside a position is about a step or about an equation. -/
-theorem child_kind {k : Program.Key} {x y : Query P.root} (inside : P.child k x = some y) :
-    ∀ s t, observe y ≠ .path s t := by
+/-- A named observation can request a whole path. Keep the actual
+instantiated call, including the binding context of its two endpoints. -/
+def NamedPath (P : Program) (y : Query P.root) : Prop :=
+  ∃ (n : Nat) (Γ : Context n) (hs : List (Call P.root.judgments n))
+    (c : Call P.root.judgments n) (l r : Motion.Endpoint n),
+    Service.observation c = some (.path l r) ∧ y = ⟨n,Γ,hs,.path l r⟩
+
+/-- Only a declared path service can introduce a path at this position. -/
+theorem child_kind {k : Program.Key} {x y : Query P.root} (inside : P.child k x = some y)
+    (unnamed : ¬ P.NamedPath y) : ∀ s t, observe y ≠ .path s t := by
   rcases k with i | j
   · obtain ⟨_,p,_,_,_,_,inside⟩ := P.at_position inside
     obtain ⟨n,Γ,hs,g⟩ := x
@@ -82,7 +89,10 @@ theorem child_kind {k : Program.Key} {x y : Query P.root} (inside : P.child k x 
         simp only [Service.child,types,bind,pure,Option.bind_eq_some_iff] at used
         obtain ⟨_,_,_,_,g,chosen,last⟩ := used
         cases last
-        obtain ⟨_,_,_,_,⟨_,rfl⟩ | ⟨_,_,rfl⟩⟩ := (Service.observation_iff _ _).mp chosen <;> nofun
+        obtain ⟨l,r,_,_,⟨_,rfl⟩ | ⟨_,rfl⟩ | ⟨_,_,rfl⟩⟩ := (Service.observation_iff _ _).mp chosen
+        · nofun
+        · exact False.elim (unnamed ⟨n,Γ,hs,c,l,r,chosen,rfl⟩)
+        · nofun
       | _ => simp [Service.child,types] at used
     | _ => simp [Service.child] at used
 
@@ -99,11 +109,11 @@ private theorem linked_kind {Q X : Type} [DecidableEq X] {read : Q → Shape X} 
       refine List.forall_mem_cons.mpr ⟨fun a b seen => ?_,ih (Bool.and_eq_true_iff.mp h).2⟩
       simp [PathPremises.step,PathConversion.directed,seen] at edge
 
-/-- Of all contexts, providers, displays and fields only the display of a
-path makes use of a path. -/
+/-- When the outer question is not a path, any path premise of a
+granted use must be the result of a named path observation. -/
 theorem premise_kind {use : P.Use} (granted : P.grants q use)
     (other : ∀ x y, observe q.val ≠ .path x y) :
-    ∀ r ∈ P.premises use, ∀ x y, observe r.val ≠ .path x y := by
+    ∀ r ∈ P.premises use, ¬ P.NamedPath r.val → ∀ x y, observe r.val ≠ .path x y := by
   rcases use with ⟨k,center,before,inner,after⟩ | (law | ⟨i,j,ps⟩) | ⟨fuel | i,r⟩
   · obtain ⟨_,ends⟩ := Bool.and_eq_true_iff.mp granted
     have part := child_kind (P.central granted)
@@ -122,19 +132,19 @@ theorem premise_kind {use : P.Use} (granted : P.grants q use)
           · exact linked_kind first (r.val,false) (List.mem_map_of_mem here)
           · exact linked_kind last (r.val,false) (List.mem_map_of_mem here)
         · contradiction
-    intro r mem
+    intro r mem unnamed
     rcases List.mem_append.mp (show r ∈ before ++ inner :: after from mem) with here | here
     · exact laws r (List.mem_append_left _ here)
     · rcases List.mem_cons.mp here with rfl | here
-      · exact part
+      · exact part unnamed
       · exact laws r (List.mem_append_right _ here)
   · obtain ⟨_,x,y,path,_⟩ := (P.conversion_iff .modulo q law).mp granted
     exact absurd path (other _ _)
   · obtain ⟨s,_,served⟩ := (P.provider_iff .modulo q i j ps).mp granted
-    intro r mem x y seen
+    intro r mem _ x y seen
     obtain ⟨_,_,law⟩ := Service.premise_equation served (List.mem_map_of_mem mem)
     cases seen.symm.trans law
-  · intro p mem x y seen
+  · intro p mem _ x y seen
     obtain rfl := List.mem_singleton.mp mem
     obtain ⟨⟨n,Γ,hs,g⟩,_⟩ := p
     obtain ⟨v,_⟩ := q
@@ -146,7 +156,7 @@ theorem premise_kind {use : P.Use} (granted : P.grants q use)
       | _ => simp [Motion.fields] at fields
     | _ => cases seen
   · obtain ⟨_,_,child⟩ := (P.congruence_iff .modulo q r i).mp granted
-    intro p mem x y seen
+    intro p mem _ x y seen
     obtain rfl := List.mem_singleton.mp mem
     obtain ⟨_,_,law⟩ := equationContext_equation child
     cases seen.symm.trans law
@@ -182,16 +192,18 @@ theorem acts_iff (sorts : B.Retypes) : Acts a ↔ Supports a := by
     exact .proved (act ps x facts kind proof fun p mem =>
       (all _).proof (ready p mem) ((plain_image a p).mpr (facts p mem)).2)
 
-/-- Each path that a rule of the source asks for starts, at the receiver,
-at a state from which paths compose. -/
-def PathInputs (a : ActionOf A B) : Prop :=
-  ∀ (i : A.root.Index) {n : Nat} (Γ : Context n) (hs : List (Call A.root.judgments n))
+/-- Both written premises and calls to a path service can require the
+receiver to compose path answers into a proof. -/
+structure PathInputs (a : ActionOf A B) : Prop where
+  rule : ∀ (i : A.root.Index) {n : Nat} (Γ : Context n) (hs : List (Call A.root.judgments n))
     (σ : Assignment (A.root.atIndex i).size n) (q : A.Claim),
     q.val ∈ (Motion.applyAt (A.root.atIndex i) Γ hs σ).obligations.children →
       B.Composable (a.claim q)
+  named : ∀ q : A.Claim, A.NamedPath q.val → B.Composable (a.claim q)
 
-theorem PathInputs.of_retypes (sorts : B.Retypes) : PathInputs a :=
-  fun _ _ _ _ _ _ _ => Program.Retypes.composable sorts _
+theorem PathInputs.of_retypes (sorts : B.Retypes) : PathInputs a where
+  rule _ _ _ _ _ q _ := Program.Retypes.composable sorts (a.claim q)
+  named _ _ := Program.Retypes.composable sorts _
 
 /-- It suffices to follow each rule and each granted use once. The scale at
 which steps are carried is free, because no step is assumed or concluded. -/
@@ -288,7 +300,7 @@ private theorem instance_kept (act : OpenInterpretation a) (paths : PathInputs a
     Motion.InstanceAt A.root (Kept a) q := by
   obtain ⟨i,n,Γ,hs,σ,here,waiting,valid,children⟩ := inst
   exact ⟨i,n,Γ,hs,σ,here,waiting,valid,fun p mem =>
-    kept_of act (children p mem) fun ok => paths i Γ hs σ ⟨p,ok⟩ mem⟩
+    kept_of act (children p mem) fun ok => paths.rule i Γ hs σ ⟨p,ok⟩ mem⟩
 
 /-- An open interpretation that keeps displays acts on answers, if each path
 that a rule of the source asks for starts where paths compose. -/
@@ -360,8 +372,12 @@ theorem OpenInterpretation.acts (act : OpenInterpretation a)
         cases wrong
     · have short : ∀ s t, observe x.val ≠ .path s t := fun s t h => about ⟨s,t,h⟩
       refine .inr (uses granted fun y mem => ?_)
-      obtain ⟨ok,h⟩ := kept_of (q := y.val) act ⟨y.property,ready y mem⟩ fun ok u v seen =>
-        absurd seen (image_kind (Program.premise_kind granted short y mem) _ _)
+      have comp : B.Composable (a.claim y) := by
+        by_cases named : A.NamedPath y.val
+        · exact paths.named y named
+        · intro u v seen
+          exact absurd seen (image_kind (a := a) (Program.premise_kind granted short y mem named) _ _)
+      obtain ⟨ok,h⟩ := kept_of (q := y.val) act ⟨y.property,ready y mem⟩ fun _ => comp
       exact h
   intro ps x facts kind proof ready
   refine ((Relative.derive ps proof (fun p mem => ⟨fun test => ?_,fun _ => ?_⟩) step use).2

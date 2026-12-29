@@ -64,7 +64,7 @@ theorem projection_at_port (names : List V) (distinct : names.Nodup)
     (fallback : Assignment source (declaration (source := source) names)) (port : Fin names.length) :
     project names fallback names[port] = generator (declaration (source := source) names) port := by
   have member : names[port] ∈ names := List.getElem_mem port.isLt
-  rw [project, dif_pos member]
+  rw [project, dite_eq_left member]
   exact cast_generator_of_identity (index_get names distinct port member) _
 
 theorem project_restore (names : List V) (distinct : names.Nodup)

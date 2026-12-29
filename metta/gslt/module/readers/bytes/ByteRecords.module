@@ -104,9 +104,9 @@ Module ByteRecords {
       ValuesBytes: (ReadValues (BytesField) n xs) ~> (OperandBytes (TakeBytes n xs));
       ValuesWords: (ReadValues (WordsField) n xs) ~> (OperandWords (ReadWords n xs));
       ValuesPairs: (ReadValues (PairsField) n xs) ~> (OperandPairs (ReadPairs n xs));
-      BytesValue: (OperandBytes (Taken bytes rest)) ~> (OperandDecoded (BBytes bytes) rest);
-      WordsValue: (OperandWords (WordsDecoded words rest)) ~> (OperandDecoded (BWords words) rest);
-      PairsValue: (OperandPairs (PairsDecoded pairs rest)) ~> (OperandDecoded (BPairs pairs) rest);
+      BytesValue: (OperandBytes (Taken decodedBytes rest)) ~> (OperandDecoded (BBytes decodedBytes) rest);
+      WordsValue: (OperandWords (WordsDecoded decodedWords rest)) ~> (OperandDecoded (BWords decodedWords) rest);
+      PairsValue: (OperandPairs (PairsDecoded decodedPairs rest)) ~> (OperandDecoded (BPairs decodedPairs) rest);
       WordsEnd: (ReadWords (NatZero) xs) ~> (WordsDecoded (WordsNil) xs);
       WordsRead: (ReadWords (NatBit bit n) xs) ~> (WordsCarry (NatPred (NatBit bit n)) (ReadULEB62 xs));
       WordsNext: (WordsCarry n (DecodedWord value rest)) ~> (WordsPush value (ReadWords n rest));
@@ -115,7 +115,7 @@ Module ByteRecords {
       PairsRead: (ReadPairs (NatBit bit n) xs) ~> (PairsFirst (NatPred (NatBit bit n)) (ReadULEB62 xs));
       PairsReadSecond: (PairsFirst n (DecodedWord first rest)) ~> (PairsSecond n first (ReadULEB62 rest));
       PairsNext: (PairsSecond n first (DecodedWord second rest)) ~> (PairsPush (BPair first second) (ReadPairs n rest));
-      PairsConsValue: (PairsPush pair (PairsDecoded pairs rest)) ~> (PairsDecoded (PairsCons pair pairs) rest);
+      PairsConsValue: (PairsPush pair (PairsDecoded decodedPairs rest)) ~> (PairsDecoded (PairsCons pair decodedPairs) rest);
       RecordFieldsNeedInput: (RecordFields op (NeedInput)) ~> (NeedInput);
       RecordFieldsBadInteger: (RecordFields op (BadInteger)) ~> (BadInteger);
       RecordFieldsLimitExceeded: (RecordFields op (LimitExceeded)) ~> (LimitExceeded);

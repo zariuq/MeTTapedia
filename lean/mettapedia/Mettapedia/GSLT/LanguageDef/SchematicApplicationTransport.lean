@@ -1,5 +1,6 @@
 module
 
+public import Mettapedia.OSLF.MeTTaIL.RemainderProjection
 public import Mettapedia.GSLT.LanguageDef.SchematicOperandTransport
 
 /-!
@@ -39,15 +40,21 @@ theorem Frames.rest (i bs k path d tail) :
     | none => exact Supports.pure rfl
     | some a =>
       obtain ⟨_,v⟩ := a
-      cases v <;> try exact Supports.pure rfl
-      rename_i kind xs last
-      cases last with
-      | some => exact Supports.pure rfl
-      | none =>
-        simp only [Option.map_some,mapPattern,mapPatternList_eq_map]
-        split
-        · exact (Supports.list (m.sending role i bs x path d) xs).map fun _ => rfl
-        · exact Supports.pure rfl
+      have moved : restContribution k x (g.sending (mapBindings s bs) i x path d).act (mapPattern s v) =
+          (restContribution k x (f.sending bs i x path d).act v).map (suffix s) := by
+        refine restContribution_map (mapPattern s) k x ?_ ?_ (m.sending_map role i bs x path d) v
+        · intro p
+          cases p <;> rfl
+        · intro p
+          cases p <;> try rfl
+          rename_i actual xs tail
+          cases tail <;> try rfl
+          simp only [closedElements, mapPattern, mapPatternList_eq_map]
+          split <;> rfl
+      intro t ok
+      simp only [Option.map_some] at ok ⊢
+      rw [moved, ok]
+      rfl
 
 include m role in
 theorem Frames.conclusion (bs x path d) :

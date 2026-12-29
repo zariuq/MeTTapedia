@@ -123,10 +123,10 @@ namespace Reading
 variable (R : Reading G γ)
 
 def converts (x y : Pattern) :=
-  ∃ rs : List (Reply G γ), ConditionalExecution.conversion (Reply.supply R.translation.program rs) x y
+  ∃ rs : List (Reply G γ), ConditionalExecution.conversion (Reply.supply R.translation.entry.language R.translation.program rs) x y
 
 def fires (select : Nat → Bool) (x y : Pattern) :=
-  ∃ rs : List (Reply G γ), ConditionalExecution.step (Reply.supply R.translation.program rs) select x y
+  ∃ rs : List (Reply G γ), ConditionalExecution.step (Reply.supply R.translation.entry.language R.translation.program rs) select x y
 
 theorem converts_iff (x y : Pattern) : R.converts x y ↔ (G.source γ).Equiv x y :=
   (Reply.equality R.issued R.language x y).trans (G.valid_at _)

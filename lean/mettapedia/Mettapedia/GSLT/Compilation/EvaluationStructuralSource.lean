@@ -36,6 +36,7 @@ orders of the declared values (`values`) are inherited by them; a word table is 
 its fallback word, then projected. -/
 def OrdersMean (l : LanguageDef) (key : String) (vs : ValuePatterns) (values : List Order) :
     Directives → List Order → Prop
+  | .questions _, _ => False
   | .seq rs, os => ∃ written, List.Forall₂ (SeqRow l) rs written ∧ inheritValueOrders values written = os
   | .focus rs, os => ∃ written,
       List.Forall₂ (fun head (o : Order) => o.head = head ∧ OrderedContexts l head (atHead head rs) o.positions)
@@ -57,6 +58,8 @@ theorem readCode_iff (l : LanguageDef) (target : String) (b : StrategyBlock) (co
   by_cases hit : b.target = target
   · simp only [readCode,Reads,hit,← values,true_and]
     cases layout : b.directives with
+    | questions plan =>
+      cases b.patterns.mapM (readValue l) <;> simp [OrdersMean,bind,Except.bind,throw]
     | seq rows =>
       have orders (written : List Order) := traversal_iff (namedOrder l) _ (namedOrder_iff l) rows written
       simp only [OrdersMean,←orders,resolveOrders]

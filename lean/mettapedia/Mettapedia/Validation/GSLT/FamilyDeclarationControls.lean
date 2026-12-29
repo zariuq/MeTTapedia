@@ -64,4 +64,24 @@ def check : Except String Unit := do
 
 #guard check.isOk
 
+/-- Two negative calls use one local input signature. The positive call
+still requires the external signature at the following position. -/
+def checkDenials (name : String) : Except String Unit := do
+  let demand := ParametricDecode.Hypothesis.call (S := Ty H (Parameter []))
+    ⟨Judgments.Notation.denialName name,[.fvar "x"]⟩
+  let requested := {step with body := {step.body with
+    hypotheses := demand :: demand :: step.body.hypotheses}}
+  let source : ParametricAssembly.Export :=
+    ⟨["Client"],⟨families,⟨[scope false],[mode],[requested]⟩⟩⟩
+  let c ← ParametricRelations.supply source.declarations
+  let read := entry "family" source c "judgments"
+  unless read 0 == some (judgment false mode) do throw "changed local judgment"
+  let negative ← Json.parse r#"["not:accept",[],"ordinary",[["x",[],"Object"]],[],false]"#
+  unless read 1 == some negative do throw "expected a local negative judgment"
+  let provider ← Json.parse r#"["licensed",[],"ordinary",[["argument:0",[],"Object"]],[],true]"#
+  unless read 2 == some provider && (read 3).isNone do throw "wrong provider boundary"
+
+#guard (checkDenials "accept").isOk
+#guard (checkDenials "missing").toOption.isNone
+
 end Mettapedia.Validation.GSLT.FamilyDeclarations.Controls

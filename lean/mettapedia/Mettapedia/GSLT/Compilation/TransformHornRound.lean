@@ -190,7 +190,7 @@ theorem published_iff (rules : Program) (known : List GroundAtom) (output : Grou
     exact Finset.mem_union_right _ (List.mem_toFinset.mpr (List.mem_map.mpr ⟨_, present, rfl⟩))
 
 def ruleSyntax (ruleNumber : Nat) (rule : ReadMake) : Syntax :=
-  .expression [.symbol "rule", .symbol s!"r{ruleNumber}",
+  .expression [.symbol "transform", .symbol s!"r{ruleNumber}",
     .expression (.symbol "read" :: rule.read), .expression [.symbol "make", rule.make]]
 
 def ruleText? (ruleNumber : Nat) (rule : ReadMake) : Option String :=

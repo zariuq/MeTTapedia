@@ -184,7 +184,7 @@ theorem set_is_not_bag :
 theorem printed_freshness_retains_set :
     Printer.premise (.freshness ⟨"x", .collection .hashSet [] (some "tail")⟩) =
       "x # #{...tail}" := by
-  simp only [Printer.premise, Printer.premiseIn, Printer.patternIn]
+  simp only [Printer.premise, Printer.premiseIn, Printer.patternIn, Printer.renderPattern]
   rfl
 
 /-! ## A sort-changing step, refused -/

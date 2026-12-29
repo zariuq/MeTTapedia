@@ -3,6 +3,7 @@ module
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoCanonicalForms
 import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoCanonicalForms
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalPresentations
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PresentedDescent
 import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalPresentations
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BagCanonicalParts
 import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.BagCanonicalParts
@@ -111,11 +112,14 @@ import all Mettapedia.GSLT.LanguageDef.LogicExtension
 # ρ's presentations at the front door
 
 ρ's canonical forms list the presentations of their terms (`listing`), so the front door decides constructor formers,
-splits, emptiness and types modulo ρ's equations (`decider`):
+splits, emptiness, singleton presentations and types modulo ρ's equations (`decider`):
 
 - **Splits** of a canonical process deal its parallel components (`atoms`: none for `0`, the elements of a bag, the
   process itself otherwise) into two, each part read as a bag (`splits_complete`, `splits_sound`). Names and
   continuations do not split, and a process is empty exactly when it is `0` (`empty_iff`).
+- **Singleton presentations**: every process, including zero and a composite, is equivalent to the
+  singleton bag containing itself. The only possible members up to equations are the process itself
+  (`single_iff`). Names and continuations have no singleton presentation.
 - **Constructor presentations** of a canonical term are its own arguments, except that a quoted process `@P` is also
   the quotation of the drop of itself, `@*@P` (`builds_complete`, `builds_sound`).
 - **Types**: a canonical element has the type of its kind (a process, a name, or an input continuation) and none of
@@ -140,8 +144,10 @@ open Mettapedia.Languages.ProcessCalculi.RhoCalculus.Canonical
     IsCanonical IsCanonicalList canonicalize_isCanonical canonicalize_eq_of_isCanonical canonicalizeList_isCanonical
     isCanonicalList_mem isCanonicalList_of_forall canonicalizeList_eq_of_isCanonical canonicalizeList_eq_map
     normalizeBagElements_eq_sort_bagContents bagContents_append canonicalizeList_append sortPatterns_perm
+    canonicalize_parallel_singleton
     collapse_normalize_singleton_of_isCanonical bagContents_collapse_normalized flatMap_bagSplice_eq_self
     mem_bagSplice canonicalize_apply_general normalizeQuote_eq_quote_of_not_drop)
+open Mettapedia.Languages.ProcessCalculi.RhoCalculus.LexCanonical
 open Mettapedia.OSLF.MeTTaIL.PatternCode (sortPatterns_eq_of_perm)
 open Mettapedia.OSLF.NativeTypes.Instances.Rho.TypedEquations
 open Mettapedia.OSLF.NativeTypes.GeneratedLogic.BagForms (deals perm_of_mem_deals exists_deal)
@@ -402,22 +408,78 @@ theorem atoms_canonicalize_bag (elements : List Pattern) :
   rw [← normalizeBagElements_eq_sort_bagContents]
   exact bagContents_collapse_normalized (canonicalizeList_isCanonical elements)
 
+/-! ## Parallel components under lexicographic sorting -/
+
+/-- The library's canonical components are the normal forms of the executable
+components, including multiplicity. -/
+theorem atoms_perm {state : Pattern} (fixed : lexCanon state = state) :
+    ((atoms state).map canonicalize).Perm (atoms (canonicalize state)) := by
+  have perm : (atoms state).Perm ((atoms (canonicalize state)).map resortLex) := by
+    conv => lhs; rw [← fixed, lexCanon_eq]
+    exact bagContents_map_resortLex [canonicalize state]
+  have same := perm.map canonicalize
+  rw [List.map_map, canonicalize_resortLex_map] at same
+  have fixedAtoms : (atoms (canonicalize state)).map canonicalize = atoms (canonicalize state) := by
+    calc
+      _ = (atoms (canonicalize state)).map id := List.map_congr_left fun _ member =>
+        canonicalize_eq_of_isCanonical (atoms_atomic (canonicalize_isCanonical _) member).1
+      _ = _ := List.map_id _
+  rwa [fixedAtoms] at same
+
+theorem canonicalize_bag_of_atoms {elements : List Pattern}
+    (atomic : ∀ atom ∈ elements.map canonicalize, Atomic atom) :
+    canonicalize (.collection .hashBag elements none) = collapseBag (sortPatterns (elements.map canonicalize)) := by
+  rw [canonicalize_bag, canonicalizeList_eq_map, bagContents_atomic atomic]
+
+/-- Every decision to send an occurrence left or right can be replayed before
+mapping, even when several occurrences have the same normal form. -/
+theorem deal_preimage {α β : Type} (f : α → β) :
+    ∀ {xs : List α} {pair : List β × List β}, pair ∈ deals (xs.map f) →
+      ∃ source ∈ deals xs, source.1.map f = pair.1 ∧ source.2.map f = pair.2
+  | [], pair, listed => by
+    simp only [List.map_nil, deals, List.mem_singleton] at listed
+    subst pair
+    exact ⟨([], []), by simp [deals], rfl, rfl⟩
+  | x :: xs, pair, listed => by
+    simp only [List.map_cons, deals, List.mem_flatMap, List.mem_cons, List.not_mem_nil, or_false] at listed
+    obtain ⟨previous, inside, choice⟩ := listed
+    obtain ⟨source, member, left, right⟩ := deal_preimage f inside
+    rcases choice with rfl | rfl
+    · exact ⟨(x :: source.1, source.2), List.mem_flatMap.mpr ⟨source, member, by simp⟩, by simp [left], right⟩
+    · exact ⟨(source.1, x :: source.2), List.mem_flatMap.mpr ⟨source, member, by simp⟩, left, by simp [right]⟩
+
+/-- In a lexicographic quotation the quoted argument itself is in lexicographic form. -/
+theorem lexCanon_quoted {quoted : Pattern}
+    (fixed : lexCanon (.apply "NQuote" [quoted]) = .apply "NQuote" [quoted]) :
+    lexCanon quoted = quoted := by
+  rw [lexCanon_eq] at fixed
+  have standard := canonicalize_isCanonical (.apply "NQuote" [quoted])
+  generalize canonicalize (.apply "NQuote" [quoted]) = result at fixed standard
+  match result with
+  | .apply label args =>
+    simp only [resortLex, Pattern.apply.injEq, resortLexList_eq_map] at fixed
+    obtain ⟨rfl, mapped⟩ := fixed
+    match args, mapped with
+    | [original], mapped =>
+      simp only [List.map_singleton, List.cons.injEq, and_true] at mapped
+      have canonical : IsCanonical original ∧ ∀ channel, original ≠ .apply "PDrop" [channel] := standard
+      rw [← mapped, lexCanon_eq, canonicalize_resortLex, canonicalize_eq_of_isCanonical canonical.1]
+  | .bvar _ | .fvar _ | .lambda _ _ | .multiLambda _ _ _ | .subst _ _ => simp [resortLex] at fixed
+  | .collection k xs rest =>
+    by_cases bare : k = .hashBag ∧ rest = none
+    · obtain ⟨rfl, rfl⟩ := bare
+      simp [resortLex_bag] at fixed
+    · rw [resortLex_collection_general _ _ _ bare] at fixed
+      cases fixed
+
 /-! ## The listing -/
 
 /-- **The splits of a canonical process**: its parallel components dealt into two, each part read as a bag. -/
 def splitsOf (term : Pattern) (kind : CollType) : List (Pattern × Pattern) :=
   if kind = .hashBag ∧ process term = true then
     (deals (atoms term)).map fun pair =>
-      (canonicalizeSorted (.collection .hashBag pair.1 none), canonicalizeSorted (.collection .hashBag pair.2 none))
+      (lexCanon (.collection .hashBag pair.1 none), lexCanon (.collection .hashBag pair.2 none))
   else []
-
-theorem splitsOf_eq (term : Pattern) (kind : CollType) :
-    splitsOf term kind =
-      if kind = .hashBag ∧ process term = true then
-        (deals (atoms term)).map fun pair =>
-          (canonicalize (.collection .hashBag pair.1 none), canonicalize (.collection .hashBag pair.2 none))
-      else [] := by
-  rw [splitsOf, canonicalizeSorted_eq_fun]
 
 /-- **The presentations of a canonical term by a constructor**: its own arguments, and for a quoted process `@P`
 also the drop of itself, `@*@P`. -/
@@ -474,12 +536,11 @@ variable {relEnv : RelationEnv}
 /-- **The listed splits are complete**: every split of an admitted canonical term has admitted parts whose canonical
 forms are listed. -/
 theorem splits_complete {state : Pattern} {kind : CollType} {first second : Pattern} (admitted : domain state = true)
-    (canonState : canonicalizeSorted state = state)
+    (canonState : lexCanon state = state)
     (split : (referenceStructure relEnv rhoCalc reading).split state kind first second) :
     domain first = true ∧ domain second = true ∧
-      (canonicalizeSorted first, canonicalizeSorted second) ∈ splitsOf state kind := by
-  rw [canonicalizeSorted_eq_fun] at canonState ⊢
-  rw [splitsOf_eq]
+      (lexCanon first, lexCanon second) ∈ splitsOf state kind := by
+  rw [splitsOf]
   obtain ⟨-, left, right, equivalent, rfl, rfl⟩ := split
   obtain ⟨bagProcess, rfl, -⟩ := process_of_collection (invariant admitted equivalent)
   have stateProcess := process_invariant bagProcess (ObjectEquivalent.equivalence.symm equivalent)
@@ -489,41 +550,46 @@ theorem splits_complete {state : Pattern} {kind : CollType} {first second : Patt
     domain_of_process (process_bag_iff.mpr
       (fun element member => elementsAdmitted element (List.mem_append_right _ member))), ?_⟩
   rw [ite_eq_left ⟨rfl, stateProcess⟩]
-  have canonBag : canonicalize (.collection .hashBag (left ++ right) none) = state :=
-    (canonicalize_eq_of_objectEquivalent equivalent).symm.trans canonState
-  have stateCanonical := isCanonical_of_canonical canonState
-  have perm : (bagContents (canonicalizeList left) ++ bagContents (canonicalizeList right)).Perm (atoms state) := by
-    rw [← canonBag, atoms_canonicalize_bag, canonicalizeList_append, bagContents_append]
+  have same := canonicalize_eq_of_objectEquivalent equivalent
+  have perm : (bagContents (canonicalizeList left) ++ bagContents (canonicalizeList right)).Perm
+      ((atoms state).map canonicalize) := by
+    refine List.Perm.trans ?_ (atoms_perm canonState).symm
+    rw [same, atoms_canonicalize_bag, canonicalizeList_append, bagContents_append]
     exact sortPatterns_perm _
   obtain ⟨pair, member, leftPerm, rightPerm⟩ := exists_deal perm
+  obtain ⟨deal, listed, leftEq, rightEq⟩ := deal_preimage canonicalize member
   have atomic : ∀ atom ∈ pair.1 ++ pair.2, Atomic atom :=
-    fun atom inside => atoms_atomic stateCanonical ((perm_of_mem_deals member).subset inside)
-  refine List.mem_map.mpr ⟨pair, member, ?_⟩
-  rw [canonicalize_bag_atomic (fun atom inside => atomic atom (List.mem_append_left _ inside)),
-    canonicalize_bag_atomic (fun atom inside => atomic atom (List.mem_append_right _ inside)),
-    canonicalize_bag left, canonicalize_bag right, sortPatterns_eq_of_perm leftPerm, sortPatterns_eq_of_perm rightPerm]
+    fun atom inside => atoms_atomic (canonicalize_isCanonical state)
+      (((perm_of_mem_deals member).trans (atoms_perm canonState)).subset inside)
+  refine List.mem_map.mpr ⟨deal, listed, Prod.ext ((lexCanon_eq_iff _ _).mpr ?_) ((lexCanon_eq_iff _ _).mpr ?_)⟩
+  · rw [canonicalize_bag_of_atoms (elements := deal.1)
+        (by rw [leftEq]; exact fun atom inside => atomic atom (List.mem_append_left _ inside)),
+      leftEq, canonicalize_bag left, sortPatterns_eq_of_perm leftPerm]
+  · rw [canonicalize_bag_of_atoms (elements := deal.2)
+        (by rw [rightEq]; exact fun atom inside => atomic atom (List.mem_append_right _ inside)),
+      rightEq, canonicalize_bag right, sortPatterns_eq_of_perm rightPerm]
 
 /-- **The listed splits are sound**: each is the canonical form of a split with admitted parts. -/
 theorem splits_sound {state : Pattern} {kind : CollType} {pair : Pattern × Pattern} (admitted : domain state = true)
-    (canonState : canonicalizeSorted state = state) (member : pair ∈ splitsOf state kind) :
+    (canonState : lexCanon state = state) (member : pair ∈ splitsOf state kind) :
     ∃ first second, (referenceStructure relEnv rhoCalc reading).split state kind first second ∧
-      domain first = true ∧ domain second = true ∧ canonicalizeSorted first = pair.1 ∧
-        canonicalizeSorted second = pair.2 := by
-  rw [canonicalizeSorted_eq_fun] at canonState ⊢
-  rw [splitsOf_eq] at member
+      domain first = true ∧ domain second = true ∧ lexCanon first = pair.1 ∧
+        lexCanon second = pair.2 := by
+  rw [splitsOf] at member
   split_ifs at member with guard
   · obtain ⟨rfl, stateProcess⟩ := guard
     obtain ⟨deal, dealMember, rfl⟩ := List.mem_map.mp member
     have stateObject := (process_iff.mp stateProcess).2.1
-    have stateCanonical := isCanonical_of_canonical canonState
     have dealPerm := perm_of_mem_deals dealMember
     have dealAdmitted : ∀ atom ∈ deal.1 ++ deal.2, process atom = true :=
       fun atom inside => atoms_process stateProcess (dealPerm.subset inside)
-    have atomic : ∀ atom ∈ deal.1 ++ deal.2, Atomic atom :=
-      fun atom inside => atoms_atomic stateCanonical (dealPerm.subset inside)
+    have perm := (dealPerm.map canonicalize).trans (atoms_perm canonState)
+    have atomic : ∀ atom ∈ (deal.1 ++ deal.2).map canonicalize, Atomic atom :=
+      fun atom inside => atoms_atomic (canonicalize_isCanonical state) (perm.subset inside)
     have equivalent : ObjectEquivalent relEnv rhoCalc reading state (.collection .hashBag (deal.1 ++ deal.2) none) := by
       refine (objectEquivalent_iff admitted (domain_of_process (process_bag_iff.mpr dealAdmitted))).mpr ?_
-      rw [canonState, canonicalize_bag_atomic atomic, sortPatterns_eq_of_perm dealPerm, collapse_atoms stateCanonical]
+      rw [canonicalize_bag_of_atoms atomic, sortPatterns_eq_of_perm perm,
+        collapse_atoms (canonicalize_isCanonical state)]
     exact ⟨_, _, ⟨stateObject, deal.1, deal.2, equivalent, rfl, rfl⟩,
       domain_of_process (process_bag_iff.mpr (fun atom inside => dealAdmitted atom (List.mem_append_left _ inside))),
       domain_of_process (process_bag_iff.mpr (fun atom inside => dealAdmitted atom (List.mem_append_right _ inside))),
@@ -532,25 +598,64 @@ theorem splits_sound {state : Pattern} {kind : CollType} {pair : Pattern × Patt
 
 /-- **An admitted canonical term is empty exactly when it is `0`.** -/
 theorem empty_iff {state : Pattern} {kind : CollType} (admitted : domain state = true)
-    (canonState : canonicalizeSorted state = state) :
+    (canonState : lexCanon state = state) :
     ((kind == .hashBag && state == .apply "PZero" []) = true ↔
       (referenceStructure relEnv rhoCalc reading).empty state kind) := by
-  rw [canonicalizeSorted_eq_fun] at canonState
   simp only [Bool.and_eq_true, beq_iff_eq]
   have emptyProcess : process (.collection .hashBag [] none) = true :=
     process_bag_iff.mpr (fun _ member => nomatch member)
-  have emptyCanon : canonicalize (.collection .hashBag [] none) = .apply "PZero" [] := by
-    rw [← canonicalizeSorted_eq]
-    rfl
+  have emptyCanon : lexCanon (.collection .hashBag [] none) = .apply "PZero" [] := rfl
   constructor
   · rintro ⟨rfl, rfl⟩
-    refine ⟨rfl, (objectEquivalent_iff admitted (domain_of_process emptyProcess)).mpr ?_⟩
-    rw [emptyCanon, ← canonicalizeSorted_eq]
-    rfl
+    exact ⟨rfl, (objectEquivalent_iff_lex admitted (domain_of_process emptyProcess)).mpr rfl⟩
   · rintro ⟨-, equivalent⟩
     obtain ⟨-, rfl, -⟩ := process_of_collection (invariant admitted equivalent)
     refine ⟨rfl, ?_⟩
-    rw [← canonState, canonicalize_eq_of_objectEquivalent equivalent, emptyCanon]
+    rw [← canonState, lexCanon_eq_of_objectEquivalent equivalent, emptyCanon]
+
+/-- Membership of a singleton presentation is measured in the typed equation theory.
+It is independent of the number of parallel components of either representative. -/
+theorem single_iff {state member : Pattern} {kind : CollType} (admitted : domain state = true) :
+    (referenceStructure relEnv rhoCalc reading).single state kind member ↔
+      kind = .hashBag ∧ process state = true ∧ process member = true ∧
+        lexCanon member = lexCanon state := by
+  rw [lexCanon_eq_iff]
+  constructor
+  · rintro ⟨_, equivalent⟩
+    obtain ⟨bag, rfl, _⟩ := process_of_collection (invariant admitted equivalent)
+    have same := canonicalize_eq_of_objectEquivalent equivalent
+    rw [canonicalize_parallel_singleton] at same
+    exact ⟨rfl, process_invariant bag (ObjectEquivalent.equivalence.symm equivalent),
+      process_bag_iff.mp bag member (by simp), same.symm⟩
+  · rintro ⟨rfl, _, memberProcess, same⟩
+    have bag : process (.collection .hashBag [member] none) = true :=
+      process_bag_iff.mpr (by simpa using memberProcess)
+    refine ⟨(canonical relEnv).object admitted, (objectEquivalent_iff admitted (domain_of_process bag)).mpr ?_⟩
+    rw [canonicalize_parallel_singleton, same]
+
+/-- All singleton members of a canonical state up to its equations. -/
+def singlesOf (state : Pattern) (kind : CollType) : List Pattern :=
+  if kind = .hashBag ∧ process state = true then [state] else []
+
+theorem singles_complete {state : Pattern} {kind : CollType} {member : Pattern}
+    (admitted : domain state = true) (canonical : lexCanon state = state)
+    (single : (referenceStructure relEnv rhoCalc reading).single state kind member) :
+    domain member = true ∧ lexCanon member ∈ singlesOf state kind := by
+  obtain ⟨rfl, processState, processMember, same⟩ := (single_iff admitted).mp single
+  exact ⟨domain_of_process processMember, by simp [singlesOf, processState, same, canonical]⟩
+
+theorem singles_sound {state : Pattern} {kind : CollType} {member' : Pattern}
+    (admitted : domain state = true) (canonical : lexCanon state = state)
+    (listed : member' ∈ singlesOf state kind) :
+    ∃ member, (referenceStructure relEnv rhoCalc reading).single state kind member ∧
+      domain member = true ∧ lexCanon member = member' := by
+  unfold singlesOf at listed
+  split at listed
+  · rename_i eligible
+    obtain ⟨rfl, processState⟩ := eligible
+    obtain rfl := List.mem_singleton.mp listed
+    exact ⟨_, (single_iff admitted).mpr ⟨rfl, processState, processState, rfl⟩, admitted, canonical⟩
+  · contradiction
 
 theorem listed_constructor {state : Pattern} {constructor : String} {arguments : List Pattern}
     (member : arguments ∈ builds state constructor) : constructor ∈ constructorsOf state := by
@@ -560,18 +665,17 @@ theorem listed_constructor {state : Pattern} {constructor : String} {arguments :
 /-- **The listed presentations are complete**: every presentation of an admitted canonical term by a constructor has
 admitted arguments whose canonical forms are listed. -/
 theorem builds_complete {state : Pattern} {constructor : String} {parts : List Pattern}
-    (admitted : domain state = true) (canonState : canonicalizeSorted state = state)
+    (admitted : domain state = true) (canonState : lexCanon state = state)
     (built : (referenceStructure relEnv rhoCalc reading).built state constructor parts) :
-    (∀ part ∈ parts, domain part = true) ∧ parts.map canonicalizeSorted ∈ builds state constructor := by
-  rw [canonicalizeSorted_eq_fun] at canonState ⊢
+    (∀ part ∈ parts, domain part = true) ∧ parts.map lexCanon ∈ builds state constructor := by
   obtain ⟨-, equivalent⟩ := built
   have builtAdmitted := invariant admitted equivalent
-  have same : canonicalize (.apply constructor parts) = state :=
-    (canonicalize_eq_of_objectEquivalent equivalent).symm.trans canonState
+  have same : lexCanon (.apply constructor parts) = state :=
+    (lexCanon_eq_of_objectEquivalent equivalent).symm.trans canonState
   have ordinary : ¬ (constructor = "NQuote" ∧ ∃ quoted, parts = [quoted]) →
-      parts.map canonicalize ∈ builds state constructor := by
+      parts.map lexCanon ∈ builds state constructor := by
     intro notQuote
-    rw [← same, canonicalize_apply_general _ _ notQuote, ← canonicalizeList_eq_map]
+    rw [← same, lexCanon_apply_general _ _ notQuote, ← lexCanonList_eq_map]
     exact self_mem_builds _ _
   rcases apply_cases builtAdmitted with ⟨rfl, rfl⟩ | ⟨channel, rfl, rfl, channelName⟩ |
       ⟨quoted, rfl, rfl, quotedProcess⟩ | ⟨channel, payload, rfl, rfl, channelName, payloadProcess⟩ |
@@ -582,9 +686,9 @@ theorem builds_complete {state : Pattern} {constructor : String} {parts : List P
     have quoteName := name_of_quote quotedProcess
     have stateName : name state = true := (kinds_of_equivalent equivalent).2.1.mpr quoteName
     obtain ⟨canonical, rfl, -⟩ := name_cases stateName
-    change normalizeQuote (canonicalize quoted) = .apply "NQuote" [canonical] at same
+    change normalizeQuote (lexCanon quoted) = .apply "NQuote" [canonical] at same
     rw [List.map_singleton]
-    by_cases isDrop : ∃ channel, canonicalize quoted = .apply "PDrop" [channel]
+    by_cases isDrop : ∃ channel, lexCanon quoted = .apply "PDrop" [channel]
     · obtain ⟨channel, isDrop⟩ := isDrop
       rw [isDrop] at same
       simp only [normalizeQuote] at same
@@ -601,11 +705,10 @@ theorem builds_complete {state : Pattern} {constructor : String} {parts : List P
 /-- **The listed presentations are sound**: each is the canonical form of a presentation with admitted
 arguments. -/
 theorem builds_sound {state : Pattern} {constructor : String} {arguments : List Pattern}
-    (admitted : domain state = true) (canonState : canonicalizeSorted state = state)
+    (admitted : domain state = true) (canonState : lexCanon state = state)
     (member : arguments ∈ builds state constructor) :
     ∃ parts, (referenceStructure relEnv rhoCalc reading).built state constructor parts ∧
-      (∀ part ∈ parts, domain part = true) ∧ parts.map canonicalizeSorted = arguments := by
-  rw [canonicalizeSorted_eq_fun] at canonState ⊢
+      (∀ part ∈ parts, domain part = true) ∧ parts.map lexCanon = arguments := by
   have object : IsObject state := (canonical relEnv).object admitted
   obtain ⟨others, rfl, rfl | ⟨rfl, length, rfl⟩⟩ := mem_builds member
   · refine ⟨arguments, ⟨object, Relation.EqvGen.refl _⟩, ?_, ?_⟩
@@ -619,8 +722,8 @@ theorem builds_sound {state : Pattern} {constructor : String} {arguments : List 
       · simp [domain, channelName, bodyContinuation]
     · by_cases isQuote : constructor = "NQuote" ∧ ∃ quoted, arguments = [quoted]
       · obtain ⟨rfl, quoted, rfl⟩ := isQuote
-        simp [(canonical_quoted canonState).1]
-      · rw [canonicalize_apply_general _ _ isQuote, canonicalizeList_eq_map] at canonState
+        simp [lexCanon_quoted canonState]
+      · rw [lexCanon_apply_general _ _ isQuote, lexCanonList_eq_map] at canonState
         exact (Pattern.apply.inj canonState).2
   · obtain ⟨quoted, rfl⟩ := List.length_eq_one_iff.mp length
     have stateName : name (.apply "NQuote" [quoted]) = true := by
@@ -634,21 +737,21 @@ theorem builds_sound {state : Pattern} {constructor : String} {arguments : List 
       · exact absurd equal (by decide)
     have dropProcess := process_of_drop stateName
     have quoteDropName := name_of_quote dropProcess
-    have dropCanon : canonicalize (.apply "PDrop" [.apply "NQuote" [quoted]]) =
+    have dropCanon : lexCanon (.apply "PDrop" [.apply "NQuote" [quoted]]) =
         .apply "PDrop" [.apply "NQuote" [quoted]] := by
-      rw [canonicalize_apply_general _ _ (by simp)]
-      simp [canonicalizeList, canonState]
+      rw [lexCanon_apply_general _ _ (by simp)]
+      simp [lexCanonList, canonState]
     refine ⟨[.apply "PDrop" [.apply "NQuote" [quoted]]], ⟨object, ?_⟩, by simp [domain_of_process dropProcess],
       by simp [dropCanon]⟩
-    refine (objectEquivalent_iff admitted (by simp [domain, quoteDropName])).mpr ?_
-    change canonicalize (.apply "NQuote" [quoted]) =
-      normalizeQuote (canonicalize (.apply "PDrop" [.apply "NQuote" [quoted]]))
+    refine (objectEquivalent_iff_lex admitted (by simp [domain, quoteDropName])).mpr ?_
+    change lexCanon (.apply "NQuote" [quoted]) =
+      normalizeQuote (lexCanon (.apply "PDrop" [.apply "NQuote" [quoted]]))
     rw [dropCanon, canonState]
     rfl
 
 /-- **The types of an admitted canonical term are those of its kind.** -/
 theorem typed_iff {state : Pattern} {type : TypeExpr} (admitted : domain state = true)
-    (_ : canonicalizeSorted state = state) (admittedType : decide (type ∈ elementTypes) = true) :
+    (_ : lexCanon state = state) (admittedType : decide (type ∈ elementTypes) = true) :
     (typedAt state type = true ↔ (referenceStructure relEnv rhoCalc reading).typed state type) := by
   have member : type ∈ elementTypes := of_decide_eq_true admittedType
   have object : IsObject state := (canonical relEnv).object admitted
@@ -686,12 +789,15 @@ theorem typed_iff {state : Pattern} {type : TypeExpr} (admitted : domain state =
       | some _ => simp [Pattern.hasCanonicalBinderMetadata] at metadata
 
 /-- **ρ's presentations, listed**, for its canonical forms. -/
-def listing (relEnv : RelationEnv) : PresentationListing relEnv rhoCalc canonicalizeSorted domain reading where
+def listing (relEnv : RelationEnv) : PresentationListing relEnv rhoCalc lexCanon domain reading where
   splits := splitsOf
   empty term kind := kind == .hashBag && term == .apply "PZero" []
   complete := splits_complete
   sound := splits_sound
   empty_iff := empty_iff
+  singles := singlesOf
+  singles_complete := singles_complete
+  singles_sound := singles_sound
   constructors := constructorsOf
   builds := builds
   types type := decide (type ∈ elementTypes)
@@ -701,9 +807,12 @@ def listing (relEnv : RelationEnv) : PresentationListing relEnv rhoCalc canonica
   builds_sound := builds_sound
   typed_iff := typed_iff
 
-/-- **ρ's presentation decider**: constructor formers, splits, emptiness and types modulo ρ's equations, over closed
-presentation regions of its canonical forms. -/
+/-- **ρ's presentation decider** with independent positive premise fuel and region-growth budget. -/
+def deciderAt (relEnv : RelationEnv) (extra rounds : ℕ) : Decider relEnv rhoCalc reading :=
+  PresentedDescent.decider (formsAt relEnv extra) (listing relEnv) rounds
+
+/-- The driver's depth-one specialization. -/
 def decider (relEnv : RelationEnv) (rounds : ℕ) : Decider relEnv rhoCalc reading :=
-  presentedDecider (forms relEnv) (listing relEnv) rounds
+  deciderAt relEnv 0 rounds
 
 end Mettapedia.OSLF.NativeTypes.GeneratedLogic.Rho

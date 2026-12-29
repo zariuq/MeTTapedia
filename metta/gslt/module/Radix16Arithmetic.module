@@ -92,13 +92,13 @@ Module Radix16Arithmetic {
         Split15 : (R16Split (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Zero))))))))))))))))) ~> (R16DigitIs (R16Nibble15) (R16Zero));
         SplitCarry : if (R16Split count) ~> (R16DigitIs digit carry) then
         (R16Split (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ count))))))))))))))))) ~> (R16DigitIs digit (R16Succ carry));
-        DigitAdd : if (R16NibbleCount left) ~> (R16CountIs a), (R16NibbleCount right) ~> (R16CountIs b),
-          (R16CountAdd a b) ~> (R16CountIs sum), (R16CountAdd sum carry) ~> (R16CountIs total),
+        DigitAdd : if (R16NibbleCount left) ~> (R16CountIs leftCount), (R16NibbleCount right) ~> (R16CountIs rightCount),
+          (R16CountAdd leftCount rightCount) ~> (R16CountIs sum), (R16CountAdd sum carry) ~> (R16CountIs total),
           (R16Split total) ~> answer then
         (R16DigitAdd left right carry) ~> answer;
-        DigitSub : if (R16NibbleCount left) ~> (R16CountIs a), (R16CountAdd a (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Zero))))))))))))))))) ~> (R16CountIs raised),
-          (R16CountAdd raised keep) ~> (R16CountIs total), (R16NibbleCount right) ~> (R16CountIs b),
-          (R16CountSub total b) ~> (R16CountIs rest), (R16Split rest) ~> answer then
+        DigitSub : if (R16NibbleCount left) ~> (R16CountIs leftCount), (R16CountAdd leftCount (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Zero))))))))))))))))) ~> (R16CountIs raised),
+          (R16CountAdd raised keep) ~> (R16CountIs total), (R16NibbleCount right) ~> (R16CountIs rightCount),
+          (R16CountSub total rightCount) ~> (R16CountIs rest), (R16Split rest) ~> answer then
         (R16DigitSub left right keep) ~> answer;
         AddEnd : (R16Add [] [] (R16Zero)) ~> (R16WordIs []);
         AddCarry : (R16Add [] [] (R16Succ carry)) ~> (R16WordIs [(R16Nibble1)]);
@@ -138,8 +138,8 @@ Module Radix16Arithmetic {
         CountCompareAbove : (R16CountCompare (R16Succ left) (R16Zero)) ~> (R16OrderIs (R16Gt));
         CountCompareSucc : if (R16CountCompare left right) ~> answer then
         (R16CountCompare (R16Succ left) (R16Succ right)) ~> answer;
-        NibbleCompare : if (R16NibbleCount left) ~> (R16CountIs a), (R16NibbleCount right) ~> (R16CountIs b),
-          (R16CountCompare a b) ~> answer then
+        NibbleCompare : if (R16NibbleCount left) ~> (R16CountIs leftCount), (R16NibbleCount right) ~> (R16CountIs rightCount),
+          (R16CountCompare leftCount rightCount) ~> answer then
         (R16NibbleCompare left right) ~> answer;
         CompareEmpty : (R16Compare [] []) ~> (R16OrderIs (R16Eq));
         CompareShorter : (R16Compare [] [y, ...ys]) ~> (R16OrderIs (R16Lt));

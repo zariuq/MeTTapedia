@@ -80,6 +80,39 @@ theorem site_reader {a : TheoryArguments.Selected}
     Motion.selectSites library tree pick = Motion.resolveSelection library tree pick s Motion.infer :=
   Motion.selectSites_before (by rwa [TheoryArguments.closed_reader closed] at read)
 
+/-- The indexed reader contributes operation declarations and movement
+sites. With no judgment headers it cannot add an inference to a
+computed judgment. -/
+theorem indexed_conclusions {result : MovementTelescopes.Selection}
+    (indexed : Indexed.select library tree pick {} = .ok result) :
+    Motion.admitConclusions result = .ok result := by
+  simp only [Indexed.select] at indexed
+  split at indexed <;> try contradiction
+  obtain ⟨_,_,indexed⟩ := bind_ok indexed
+  split at indexed <;> try contradiction
+  obtain ⟨_,_,indexed⟩ := bind_ok indexed
+  obtain ⟨_,_,indexed⟩ := bind_ok indexed
+  obtain ⟨_,_,indexed⟩ := bind_ok indexed
+  simp only [Indexed.selection] at indexed
+  split at indexed <;> try contradiction
+  obtain ⟨_,_,indexed⟩ := bind_ok indexed
+  obtain ⟨_,_,indexed⟩ := bind_ok indexed
+  split at indexed <;> try contradiction
+  obtain ⟨_,_,indexed⟩ := bind_ok indexed
+  split at indexed <;> try contradiction
+  cases indexed
+  unfold Motion.admitConclusions
+  rw [ite_eq_left]
+  unfold Motion.ordinaryConclusions
+  refine List.all_eq_true.mpr (fun x _ => ?_)
+  cases x.statement <;> rfl
+
+def inherited (lib : JudgmentTelescopes.Library) (file : Atom) (name : Option String)
+    (s : MovementTelescopes.Selection) : LbnfDecode.Decode Unit :=
+  if s.parts.any (fun | .objects (.inductives _) => true | _ => false) then
+    DependentFormation.Inherited.check lib file name
+  else pure ()
+
 /-- The ordinary front end can defer an inductive block to the indexed
 reader after lexical preparation. These are syntactic conditions on the
 file, independent of formation or the resulting rule list. -/
@@ -90,8 +123,9 @@ structure IndexedBlock (library : JudgmentTelescopes.Library) (tree : Atom)
   resolved : MovementTelescopes.Selection
   source : Motion.writtenSites library tree pick = .ok written
   ordinary : ProfileMessages.expand written = none
-  scalar : (Motion.collections written).isEmpty
-  blocks : Blocks.prepare written = .ok prepared
+  inheritedOk : inherited library tree pick written = .ok ()
+  scalar : (Motion.collections (Motion.supplyResults written)).isEmpty
+  blocks : Blocks.prepare (Motion.supplyResults written) = .ok prepared
   lexical : Ordinary.protect prepared = .ok resolved
   indexed : resolved.parts.any fun
     | .objects (.inductives _) => true
@@ -101,15 +135,29 @@ theorem IndexedBlock.agree (overlap : IndexedBlock library tree pick)
     {result : MovementTelescopes.Selection}
     (indexed : Indexed.select library tree pick {} = .ok result) :
     Motion.selectSites library tree pick = .ok result := by
-  rw [Motion.selectSites,overlap.source]
+  rw [Motion.selectSites,Motion.selectRaw,overlap.source]
   change Motion.resolveSelection library tree pick overlap.written Motion.infer = _
-  simp only [Motion.resolveSelection,overlap.ordinary,overlap.scalar,Bool.not_true,
-    Bool.and_false,Bool.false_eq_true,↓reduceIte]
-  simp only [Links.ordinary,overlap.blocks,overlap.lexical,bind,Except.bind,indexed]
-  split
-  · rfl
-  · rename_i missing
-    exact (missing overlap.indexed).elim
+  have scopeOk := overlap.inheritedOk
+  unfold inherited at scopeOk
+  have link : Links.ordinary library tree pick (Motion.supplyResults overlap.written)
+      Motion.infer = .ok result := by
+    simp only [Links.ordinary,overlap.blocks,overlap.lexical,bind,Except.bind,indexed]
+    split
+    · rfl
+    · rename_i missing
+      exact (missing overlap.indexed).elim
+  have raw : Motion.resolveRaw library tree pick overlap.written Motion.infer = .ok result := by
+    simp only [Motion.resolveRaw,overlap.ordinary,overlap.scalar,Bool.not_true,
+      Bool.and_false,Bool.false_eq_true,↓reduceIte,link]
+    split
+    · rename_i has
+      split at scopeOk
+      · rw [scopeOk]; rfl
+      · rename_i no
+        exact (no has).elim
+    · rfl
+  rw [Motion.resolveSelection,raw]
+  exact indexed_conclusions indexed
 
 /-- Recover this comparison directly from the selected blocks. The
 test is independent of the indexed elaboration and the service table. -/
@@ -119,16 +167,18 @@ def inductiveBlock (lib : JudgmentTelescopes.Library) (file : Atom) (name : Opti
   | .error _ => none
   | .ok s =>
     if ordinary : ProfileMessages.expand s = none then
-      if scalar : (Motion.collections s).isEmpty then
-        match made : Blocks.prepare s with
+      if validity : inherited lib file name s = .ok () then
+       if scalar : (Motion.collections (Motion.supplyResults s)).isEmpty then
+        match made : Blocks.prepare (Motion.supplyResults s) with
         | .error _ => none
         | .ok b =>
           match opened : Ordinary.protect b with
           | .error _ => none
           | .ok c =>
             if hasIndex : c.parts.any (fun | .objects (.inductives _) => true | _ => false) then
-              some ⟨s,b,c,found,ordinary,scalar,made,opened,hasIndex⟩
+              some ⟨s,b,c,found,ordinary,validity,scalar,made,opened,hasIndex⟩
             else none
+       else none
       else none
     else none
 

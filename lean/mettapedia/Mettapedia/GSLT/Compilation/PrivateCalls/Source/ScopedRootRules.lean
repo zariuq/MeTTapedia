@@ -514,7 +514,7 @@ def Plan.expectedEvidence {language : LanguageDef} {source : RewriteRule} (plan 
   return form s!"PcProof{ordinal}" ((← plan.evidenceOperands bindings free).map (render .object 0))
 
 def paperProgram (clauses : List String) : String :=
-  String.intercalate "\n" (["(store set)", "(native-binder lam)",
+  String.intercalate "\n" (["(space set)", "(native-binder lam)",
     "(mode guest-step (in $subject) (out $changed $proof))"] ++ clauses) ++ "\n"
 
 def rootProgram (language : LanguageDef) : Except String String :=

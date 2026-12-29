@@ -75,29 +75,30 @@ theorem Derives.support (proof : Derives t U s Γ x y T) :
     apply ((typeRead seen allowed).both ih).map
     rintro _ profile ⟨⟨c,found,ok,_⟩,typed⟩
     exact .strLitDF (profile.revision.symm.trans rev) ⟨c,found,ok⟩ typed
-  | projDF grant hl hlc hΓT hΔC hi hparams hindices hls1 hls2 hlsScope hctorScope _ _
+  | projDF grant hl hlc hΓT _ hΔC hi hparams hindices hls1 hls2 hlsScope hctorScope _ _
       hrTys hstepDoms hstepBodies hr0 hsteps hrnext _ hfinal _ hallowed
-      ihsort ihs ihdep ihfield =>
+      ihT ihsort ihs ihdep ihfield =>
     have metadata := (projectRead s grant).both ((stored s hl).both (stored s hlc))
     have deps := Supports.finite fun i => Supports.when _ fun j =>
       Supports.when _ fun h => Supports.when _ fun uses => ihdep i j h uses
-    apply (metadata.both (ihsort.both (ihs.both (deps.both ihfield)))).map
-    rintro u profile ⟨⟨permission,family,ctor⟩,sort,object,prior,field⟩
-    exact .projDF permission family ctor hΓT hΔC hi hparams hindices hls1 hls2 hlsScope hctorScope
+    have named := Supports.when _ ihT
+    apply (metadata.both (named.both (ihsort.both (ihs.both (deps.both ihfield))))).map
+    rintro u profile ⟨⟨permission,family,ctor⟩,equal,sort,object,prior,field⟩
+    exact .projDF permission family ctor hΓT equal hΔC hi hparams hindices hls1 hls2 hlsScope hctorScope
       sort object hrTys hstepDoms hstepBodies hr0 hsteps hrnext
       (by rw [← profile.projection]; exact prior) hfinal field (profile.field.mp hallowed)
-  | projBeta grant hl hlc hΓT hΔC hls hi hargs hval haTys haDoms haBodies ha0 hasteps hanext
+  | projBeta grant hl hlc hΔC hls hi hargs hval haTys haDoms haBodies ha0 hasteps hanext
       _ _ _ ihargs ih1 ih2 =>
     have metadata := (projectRead s grant).both ((stored s hl).both (stored s hlc))
     apply (metadata.both ((Supports.finite ihargs).both (ih1.both ih2))).map
     rintro u _ ⟨⟨permission,family,ctor⟩,args,proj,val⟩
-    exact .projBeta permission family ctor hΓT hΔC hls hi hargs hval haTys haDoms haBodies ha0
+    exact .projBeta permission family ctor hΔC hls hi hargs hval haTys haDoms haBodies ha0
       hasteps hanext args proj val
-  | structEta grant hl hlc hΓT hΔC hls hparams _ _ ihe ihs =>
+  | structEta grant hl hlc hΔC hls hparams _ _ ihe ihs =>
     have metadata := (etaRead s grant).both ((stored s hl).both (stored s hlc))
     apply (metadata.both (ihe.both ihs)).map
     rintro _ _ ⟨⟨permission,family,ctor⟩,left,right⟩
-    exact .structEta permission family ctor hΓT hΔC hls hparams left right
+    exact .structEta permission family ctor hΔC hls hparams left right
   | unique rev _ _ _ lhs rhs generic =>
     exact (lhs.both (rhs.both generic)).map fun _ p h =>
       .unique (p.revision.symm.trans rev) h.1 h.2.1 h.2.2

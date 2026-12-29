@@ -123,6 +123,129 @@ theorem swap_anti {p q : Approx L} (h : p ≤ q) : q.swap ≤ p.swap := ⟨h.2, 
 theorem consistent_iff_le_swap (p : Approx L) : p.Consistent ↔ p ≤ p.swap :=
   ⟨fun h => ⟨h, h⟩, fun h => h.1⟩
 
+/-! ### Which observations can already be returned?
+
+Consider all exact completions of the current information. An observation
+can be used before completion precisely when every one of those completions
+gives the same value. This concerns the value alone. It grants no right to
+skip effects or to choose a different answer order. -/
+
+/-- Constancy on the interval of completions. -/
+def Determines {B : Type*} (p : Approx L) (observe : L → B) : Prop :=
+  ∀ ⦃x y⦄, p ≤ exact x → p ≤ exact y → observe x = observe y
+
+theorem Determines.refine {B : Type*} {p q : Approx L} {observe : L → B}
+    (settled : p.Determines observe) (more : p ≤ q) : q.Determines observe :=
+  fun _ _ left right => settled (more.trans left) (more.trans right)
+
+theorem determines_iff_bounds {B : Type*} [PartialOrder B] {p : Approx L}
+    (consistent : p.Consistent) {observe : L → B} (mono : Monotone observe) :
+    p.Determines observe ↔ observe p.lower = observe p.upper := by
+  constructor
+  · intro h
+    exact h (le_exact_iff.mpr ⟨le_rfl, consistent⟩) (le_exact_iff.mpr ⟨consistent, le_rfl⟩)
+  · intro same
+    have result : ∀ x, p ≤ exact x → observe x = observe p.upper := by
+      intro x hx
+      obtain ⟨lower, upper⟩ := le_exact_iff.mp hx
+      exact le_antisymm (mono upper) (same.ge.trans (mono lower))
+    exact fun _ _ hx hy => (result _ hx).trans (result _ hy).symm
+
+/-- Returning the entire value is justified only by equal bounds. -/
+theorem determines_whole_iff {p : Approx L} (consistent : p.Consistent) :
+    p.Determines id ↔ p.lower = p.upper :=
+  determines_iff_bounds consistent monotone_id
+
+/-- A witness in the lower bound suffices for presence. Absence requires
+that even the upper bound contain no witness. -/
+theorem determines_presence_iff {A : Type*} {p : Approx (Set A)} (consistent : p.Consistent)
+    (accepts : A → Prop) :
+    p.Determines (fun answers => ∃ a ∈ answers, accepts a) ↔
+      (∃ a ∈ p.lower, accepts a) ∨ ¬ ∃ a ∈ p.upper, accepts a := by
+  have mono : Monotone (fun answers : Set A => ∃ a ∈ answers, accepts a) := by
+    rintro _ _ h ⟨a, ha, ok⟩
+    exact ⟨a, h ha, ok⟩
+  rw [determines_iff_bounds consistent mono]
+  constructor
+  · intro same
+    by_cases h : ∃ a ∈ p.upper, accepts a
+    · exact Or.inl (same.mpr h)
+    · exact Or.inr h
+  · rintro (found | absent)
+    · exact propext ⟨mono consistent, fun _ => found⟩
+    · exact propext ⟨mono consistent, fun h => (absent h).elim⟩
+
+/-- Information from membership questions alone. Uninspected items
+may be added or removed independently. -/
+def observed {A : Type*} (S inspected : Set A) : Approx (Set A) :=
+  mk (S ∩ inspected) (S ∪ inspectedᶜ)
+
+theorem observed_le_exact_iff {A : Type*} (S inspected X : Set A) :
+    observed S inspected ≤ exact X ↔ ∀ a ∈ inspected, (a ∈ X ↔ a ∈ S) := by
+  rw [le_exact_iff]
+  change S ∩ inspected ⊆ X ∧ X ⊆ S ∪ inspectedᶜ ↔ _
+  constructor
+  · rintro ⟨lo, hi⟩ a tested
+    exact ⟨fun h => (hi h).resolve_right (fun nt => nt tested),
+      fun h => lo ⟨h, tested⟩⟩
+  · intro h
+    refine ⟨fun a ha => (h a ha.2).mpr ha.1, ?_⟩
+    intro a ha
+    by_cases test : a ∈ inspected
+    · exact Or.inl ((h a test).mp ha)
+    · exact Or.inr test
+
+/-- An exact certificate for an existential question. Either a single
+tested witness suffices or the tests must cover the whole candidate
+set. This lower bound concerns independent membership queries. A range
+index may certify many membership facts in one operation. -/
+theorem observed_determines_presence_iff {A : Type*} (S inspected candidates : Set A) :
+    (observed S inspected).Determines (fun X => ∃ a ∈ X, a ∈ candidates) ↔
+      (∃ a ∈ S ∩ inspected, a ∈ candidates) ∨ candidates ⊆ inspected := by
+  have consistent : (observed S inspected).Consistent := fun _ h => Or.inl h.1
+  rw [determines_presence_iff consistent]
+  constructor
+  · rintro (found | empty)
+    · exact Or.inl found
+    · right
+      intro a ok
+      by_contra miss
+      exact empty ⟨a, Or.inr miss, ok⟩
+  · rintro (found | covered)
+    · exact Or.inl found
+    · by_cases h : ∃ a ∈ S ∩ inspected, a ∈ candidates
+      · exact Or.inl h
+      · right
+        rintro ⟨a, member, ok⟩
+        have tested := covered ok
+        exact h ⟨a, ⟨member.resolve_right (fun nt => nt tested), tested⟩, ok⟩
+
+/-- A first witness can decide existence while the collection is open. -/
+theorem presence_without_collection :
+    let p : Approx (Set Bool) := mk {true} Set.univ
+    p.Determines Set.Nonempty ∧ ¬ p.Determines id := by
+  intro p
+  have h : p.Consistent := Set.subset_univ _
+  constructor
+  · intro x y hx hy
+    exact propext ⟨fun _ => ⟨true, (le_exact_iff.mp hy).1 (Set.mem_singleton true)⟩,
+      fun _ => ⟨true, (le_exact_iff.mp hx).1 (Set.mem_singleton true)⟩⟩
+  · intro all
+    have equal := (determines_whole_iff h).mp all
+    have : false ∈ p.lower := equal.symm ▸ (show false ∈ p.upper from Set.mem_univ _)
+    exact Bool.false_ne_true (Set.mem_singleton_iff.mp this)
+
+/-- Equal endpoint results alone say nothing about a nonmonotone test. -/
+theorem middle_can_differ :
+    let p : Approx ℕ := mk 0 2
+    let atOne := fun n : ℕ => n = 1
+    atOne p.lower = atOne p.upper ∧ ¬ p.Determines atOne := by
+  intro p atOne
+  refine ⟨propext (by decide), fun h => ?_⟩
+  have different := h (x := 0) (y := 1) (le_exact_iff.mpr (by decide))
+    (le_exact_iff.mpr (by decide))
+  exact Nat.zero_ne_one (different.mpr rfl)
+
 end Order
 
 end Approx

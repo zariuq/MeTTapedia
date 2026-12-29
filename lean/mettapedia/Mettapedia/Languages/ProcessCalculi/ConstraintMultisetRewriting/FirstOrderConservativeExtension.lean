@@ -1,5 +1,7 @@
 module
 
+public import Mettapedia.Languages.ProcessCalculi.Common.VisibleSolutions
+
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrderAskLocality
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.GuardFreeProcessOrders
 
@@ -32,9 +34,10 @@ variable {signature : LPSignature.{u, u, v, u}}
 /-- Every previous protected interpretation remains possible after extension. -/
 def ConservativeOn (component : Set signature.vars)
     (old new : EquationStore (Term signature)) : Prop :=
-  ∀ first, (FirstOrder.action signature).Models first old →
-    ∃ second, (FirstOrder.action signature).Models second new ∧
-      ∀ name ∈ component, second name = first name
+  VisibleSolutions.Preserves (fun first second : Subst signature =>
+    ∀ name ∈ component, first name = second name)
+    (fun σ => (FirstOrder.action signature).Models σ old)
+    (fun σ => (FirstOrder.action signature).Models σ new)
 
 theorem conservative_refl (component : Set signature.vars)
     (equations : EquationStore (Term signature)) : ConservativeOn component equations equations :=
@@ -70,25 +73,16 @@ theorem possible_iff {component : Set signature.vars} {old new : EquationStore (
     (restriction : (FirstOrder.action signature).Refines new old)
     (observation : Subst signature → Prop) (reads : ReadsOnly component observation) :
     (∃ assignment, (FirstOrder.action signature).Models assignment new ∧ observation assignment) ↔
-      ∃ assignment, (FirstOrder.action signature).Models assignment old ∧ observation assignment := by
-  constructor
-  · rintro ⟨assignment, model, holds⟩
-    exact ⟨assignment, restriction assignment model, holds⟩
-  · rintro ⟨first, model, holds⟩
-    obtain ⟨second, secondModel, agree⟩ := preserves first model
-    exact ⟨second, secondModel, (reads second first agree).mpr holds⟩
+      ∃ assignment, (FirstOrder.action signature).Models assignment old ∧ observation assignment :=
+  VisibleSolutions.possible_iff preserves restriction reads
 
 theorem entails_iff {component : Set signature.vars} {old new : EquationStore (Term signature)}
     (preserves : ConservativeOn component old new)
     (restriction : (FirstOrder.action signature).Refines new old)
     (observation : Subst signature → Prop) (reads : ReadsOnly component observation) :
     (FirstOrder.action signature).Entails new observation ↔
-      (FirstOrder.action signature).Entails old observation := by
-  constructor
-  · intro entailed first firstModel
-    obtain ⟨second, secondModel, agree⟩ := preserves first firstModel
-    exact (reads second first agree).mp (entailed second secondModel)
-  · exact (FirstOrder.action signature).entails_of_refines restriction
+      (FirstOrder.action signature).Entails old observation :=
+  ⟨VisibleSolutions.reflect preserves reads, (FirstOrder.action signature).entails_of_refines restriction⟩
 
 theorem verdicts_iff {component : Set signature.vars} {old new : EquationStore (Term signature)}
     (preserves : ConservativeOn component old new)
@@ -138,17 +132,9 @@ theorem conservative_of_entails_reflection (component : Set signature.vars)
     (old new : EquationStore (Term signature))
     (reflection : ∀ observation : Subst signature → Prop, ReadsOnly component observation →
       (FirstOrder.action signature).Entails new observation →
-      (FirstOrder.action signature).Entails old observation) : ConservativeOn component old new := by
-  classical
-  intro first firstModel
-  by_contra missing
-  have refuted : (FirstOrder.action signature).Entails new
-      (fun assignment => ¬ ∀ name ∈ component, assignment name = first name) := by
-    intro second secondModel agree
-    exact missing ⟨second, secondModel, agree⟩
-  exact reflection _
-    (fun left right agree => not_congr (component_agreement_reads_only component first left right agree))
-    refuted first firstModel (fun _ _ => rfl)
+      (FirstOrder.action signature).Entails old observation) : ConservativeOn component old new :=
+  (VisibleSolutions.preserves_iff_reflects
+    (VisibleSolutions.agreement (V := fun _ => Term signature) (· ∈ component))).mpr reflection
 
 theorem conservative_iff_entails_reflection (component : Set signature.vars)
     (old new : EquationStore (Term signature))

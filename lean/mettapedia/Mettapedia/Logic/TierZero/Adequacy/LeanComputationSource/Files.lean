@@ -1,15 +1,18 @@
 module
 
 public import Mettapedia.GSLT.Compilation.Correctness.JudgmentsWithProofs.WaysBack
+public import Mettapedia.GSLT.Compilation.Correctness.CodedDerivations.ObservedPrograms
 public import Mettapedia.Logic.TierZero.Adequacy.LeanComputationSource.Articles
 public import Mettapedia.Logic.TierZero.Adequacy.LeanComputationSource.Kernel
 import all Init.Data.Repr
 
 /-!
-# What Lean's kernel accepts, Lean's logic derives
+# What the witnessed kernel accepts, Lean's logic derives
 
-`LeanComputation.module` is a kernel for Lean. It extends the definition of the logic by judgments that compute. This
-file says that the kernel can be trusted.
+`LeanComputation.module` extends the definition of the logic by judgments that compute. The following results
+apply to `text`, the page carrying arithmetic witnesses at `BoundPower` and `BoundShift`. At these two sites
+one must exhibit a result of the operation and an additive difference from the bound. Applying the results
+to `sourceText` therefore requires justifying those witnesses.
 
 * `derived_of_answered`: let the kernel be told what some names are declared to be, one declaration for each name, and
   let it answer a closed judgment of the logic. Then the logic derives this judgment from these declarations.
@@ -53,7 +56,7 @@ namespace Files
 /-- All sort formers that the logic does not have go to the sort of the policies. -/
 abbrev wayBack (V : Type) : Retraction extends_logic V := .onto extends_logic policy
 
-theorem new_results : (text.constructors.drop 90).all (fun s => s.body.result.expr.isNew H) = true := by
+theorem new_results : (text.constructors.drop 94).all (fun s => s.body.result.expr.isNew H) = true := by
   kernel_reflexivity
 
 /-- Every operation that the logic does not have gives a term of a sort that the logic does not have. -/
@@ -63,10 +66,10 @@ theorem new_goes {V : Type} {o : Constructor.Operator (FamilyFormation.WrittenOu
   match i with
   | .inr s => exact (none (.inr s) rfl).elim
   | .inl ⟨k, bound⟩ =>
-      by_cases old : k < 90
+      by_cases old : k < 94
       · exact (none (.inl ⟨k, old⟩) rfl).elim
       · refine Retraction.onto_isNew extends_logic policy (List.all_eq_true.mp new_results (text.constructors[k]) ?_) τ
-        refine List.mem_of_getElem? (i := k - 90) ?_
+        refine List.mem_of_getElem? (i := k - 94) ?_
         rw [List.getElem?_drop, Nat.add_sub_cancel' (Nat.le_of_not_lt old)]
         exact List.getElem?_eq_getElem bound
 
@@ -93,11 +96,17 @@ abbrev told (A : Closed B → Prop) :
     Query (JudgmentsWithProofs.table (declared text.judgments) (claims K)) (movedFrame logic.withSplices B) → Prop :=
   closedSequents fun i => ∃ j, A j ∧ onPage j = i
 
+/-- All side tests may report success. This gives no permission to
+supply an object-level judgment, even under a local hypothesis. -/
+abbrev inputs (A : Closed B → Prop) :
+    Query (JudgmentsWithProofs.table (declared text.judgments) (claims K)) (movedFrame logic.withSplices B) → Prop :=
+  told A ⊔ Report text
+
 /-- The number of a judgment of the logic, or of a claim. -/
 abbrev numberOf (j : Closed B) : Nat := CodedDerivations.numberOf formers (onPage j)
 
 /-- The judgments of the logic hold as they are derived. -/
-theorem logic_judgments : (List.range 65).all (fun i => levelSemantics.old i && Nat.beq (rankAt i) 0) = true := by
+theorem logic_judgments : (List.range LogicRange.judgmentCount).all (fun i => levelSemantics.old i && Nat.beq (rankAt i) 0) = true := by
   kernel_reflexivity
 
 /-- The claims have the numbers behind those of the judgments. No claim is asked below a motive. -/
@@ -111,7 +120,7 @@ theorem claims_apart (c : Judgments.Claim) : belowMotives (inNumbers.judgment (.
 
 set_option smartUnfolding false in
 /-- The judgments of the logic are the first ones of the kernel, and the claims are the last ones. -/
-theorem number_cases (j : Closed B) : numberOf j < 65 ∨ aboutClaims (numberOf j) = true := by
+theorem number_cases (j : Closed B) : numberOf j < LogicRange.judgmentCount ∨ aboutClaims (numberOf j) = true := by
   obtain ⟨⟨i | c, σ⟩, xs⟩ := j
   · have same : (onPage ⟨⟨.inl i, σ⟩, xs⟩).head.index = .inl (logic.heads.map i) :=
       congrArg Sum.inl (TableMap.judgmentAt_index _ _ _)
@@ -128,18 +137,18 @@ the kernel answers the closed judgment `j` of the logic, then the logic derives 
 but `checked(p, t)`, and no claim such as `t == u`. The names in `B` are the constants of the judgments. There are
 finitely many of them, and they stand in a list `M`.
 
-The kernel is the whole text, and `C` is any interpretation of tests, which the text does not use. The hints of a file,
+The kernel may use even contradictory answers to side tests. The hints of a file,
 such as the height of a definition, claim nothing. Here they are inferences without premises, so the kernel may use
 every hint, true or not. -/
 theorem derived_of_answered (M : Places B.Names) {A : Closed B → Prop} (lines : DeclaresOnce M (recordedLines logic A))
     {j : Closed B} (article : aboutArticles (numberOf j) = false) (claim : aboutClaims (numberOf j) = false)
     {C : GuardedPremises.Interpretation (movedFrame logic.withSplices B)} (C₀ : GuardedPremises.Interpretation B)
-    (answered : Answers text C (told A) ⟨[], [], onPage j⟩) :
+    (answered : Answers text C (inputs A) ⟨[], [], onPage j⟩) :
     DerivesWith (reconstructed logicText) B C₀ (EqualityLaw ⊔ Lines A) ⟨[], [], j⟩ := by
   have small := (number_cases j).resolve_right (by rw [claim]; exact Bool.false_ne_true)
   have known := List.all_eq_true.mp logic_judgments _ (List.mem_range.mpr small)
   rw [Bool.and_eq_true_iff] at known
-  refine (answering lines).answered (E := logic) (F := formers) (rules := text.rules) (fun c => ?_) fits_logic
+  refine (answering lines).with_reports (E := logic) (F := formers) (rules := text.rules) (fun c => ?_) fits_logic
     (wayBack Empty) newToOpen C₀ known.1 (fun holds => ?_) answered
   · obtain ⟨other, large⟩ := claims_apart c
     exact ⟨other, fun w t states => .inr (.inl (by rw [states]; exact large))⟩
@@ -156,7 +165,7 @@ abbrev pageRules : List (Scheme K ParametricDecode.Rule) := part text.rules (Lis
 So what follows is true of a program that has only some of the inferences. -/
 theorem answers_of_page {C : GuardedPremises.Interpretation (movedFrame logic.withSplices B)} {A : Closed B → Prop}
     {q : Query (JudgmentsWithProofs.table (declared text.judgments) (claims K)) (movedFrame logic.withSplices B)}
-    (answered : Answers (withRules text pageRules) C (told A) q) : Answers text C (told A) q :=
+    (answered : Answers (withRules text pageRules) C (inputs A) q) : Answers text C (inputs A) q :=
   answers_of_part text_coded.1 (fun _ inside => (List.mem_range.mp inside).trans_le firstFact_inside) answered
 end Questions
 
@@ -205,7 +214,7 @@ variable (C : GuardedPremises.Interpretation (movedFrame logic.withSplices (Name
 set_option smartUnfolding false in
 /-- **The kernel answers that `S` may be declared** under the policy `p`, when it is told what was declared before. -/
 def Admits (p : Policy) (before : List (N × Says N)) (S : Says N) : Prop :=
-  Answers text C (told (Issued before)) ⟨[], [], onPage (admitted p.term S)⟩
+  Answers text C (inputs (Issued before)) ⟨[], [], onPage (admitted p.term S)⟩
 
 variable {C}
 
@@ -220,19 +229,37 @@ theorem admitted_of_admits (M : Places N) (C₀ : GuardedPremises.Interpretation
 
 variable (C) [DecidableEq N]
 
-/-- **The kernel accepts the declarations of a file**, one after the other. `before` are those that have a name so far.
+/-- Accept the declarations of a file one after the other, using `check` for one declaration.
+`before` are those that have a name so far.
 
 * `publish c S` declares `S` under the name `c`. The name is new, and `S` mentions only names given before.
 * `require S` asks that `S` may be declared, and does not declare it.
 
 A file has no other steps for the kernel. -/
-def Accepts (p : Policy) : List (N × Says N) → List (publishing N p).Step → Prop
+def AcceptsBy (p : Policy) (check : List (N × Says N) → Says N → Prop) :
+    List (N × Says N) → List (publishing N p).Step → Prop
   | _, [] => True
   | before, .publish c S :: rest => (c ∉ before.map (·.1) ∧ (publishing N p).Over (before.map (·.1)) S) ∧
-      Admits C p before S ∧ Accepts p ((c, S) :: before) rest
+      check before S ∧ AcceptsBy p check ((c, S) :: before) rest
   | before, .require S :: rest => (publishing N p).Over (before.map (·.1)) S ∧
-      Admits C p before S ∧ Accepts p before rest
+      check before S ∧ AcceptsBy p check before rest
   | _, .lemma _ :: _ => False
+
+/-- Refining the test for one declaration suffices for arbitrary publication histories.
+In particular, the test sees only the names issued before its step. -/
+theorem AcceptsBy.mono {p : Policy} {a b : List (N × Says N) → Says N → Prop}
+    (move : ∀ before S, a before S → b before S) :
+    ∀ {steps : List (publishing N p).Step} {before : List (N × Says N)},
+      AcceptsBy p a before steps → AcceptsBy p b before steps
+  | [], _, _ => trivial
+  | .publish _ _ :: _, _, ⟨named, first, others⟩ =>
+    ⟨named, move _ _ first, AcceptsBy.mono move others⟩
+  | .require _ :: _, _, ⟨named, first, others⟩ =>
+    ⟨named, move _ _ first, AcceptsBy.mono move others⟩
+  | .lemma _ :: _, _, no => no.elim
+
+/-- Publication with the witnessed kernel as its admission test. -/
+abbrev Accepts (p : Policy) := AcceptsBy p (Admits C p)
 
 variable {C}
 

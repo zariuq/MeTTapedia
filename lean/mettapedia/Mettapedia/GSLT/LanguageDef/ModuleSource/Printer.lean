@@ -85,57 +85,64 @@ keywords and escaped literal contents. A named binder is written `^x.p` and its 
 anonymous binder is written `^.p` and its bound variable by index, `#0`. A binder whose body is a collection writes
 a space before the body, `^x. {…}`: `.{` is Lean's token for explicit universes. The substitution of `r` for the
 bound variable `#0` of a body `b` is written `[r/#0]b`. -/
-def patternIn (bodies : List String) (names : List (Option String)) : Pattern → String
+def renderPattern (forLabel : Bool) (bodies : List String) (names : List (Option String)) : Pattern → String
   | .bvar index =>
       match names[index]? with
       | some (some name) =>
         if names.findIdx? (· == some name) = some index then name else s!"#{index}"
       | _ => s!"#{index}"
-  | .fvar name => "? " ++ stringLiteral name
+  | .fvar name =>
+      if forLabel then (if Printer.bareName name || name == "_" then name else "?" ++ stringLiteral name)
+      else "? " ++ stringLiteral name
   | .apply label [] => stringLiteral (Pattern.displayHead label)
   | .apply label arguments =>
-      let fields := arguments.map (patternIn bodies names)
+      let fields := arguments.map (renderPattern forLabel bodies names)
       let call := stringLiteral (Pattern.displayHead label) ++ "(" ++ Printer.commas fields ++ ")"
       if label == Pattern.evalHead then application arguments fields call bodies else call
   | .lambda binder body =>
       let head := match binder with
         | some name => s!"^{name}."
         | none => "^."
-      let text := patternIn bodies (binder :: names) body
+      let text := renderPattern forLabel bodies (binder :: names) body
       match body with
-      | .collection .. => head ++ " " ++ text
+      | .collection .. => head ++ (if forLabel then "" else " ") ++ text
       | _ => head ++ text
   | .multiLambda count binders body =>
-      let slots := if binders.isEmpty && count > 0 then toString count else ",".intercalate binders
+      let slots := if binders.isEmpty && count > 0 then toString count
+                   else (if forLabel then ", " else ",").intercalate binders
       let scope := if binders.length = count then binders.reverse.map some else List.replicate count none
       let head := "^[" ++ slots ++ "]."
-      let text := patternIn bodies (scope ++ names) body
+      let text := renderPattern forLabel bodies (scope ++ names) body
       match body with
-      | .collection .. => head ++ " " ++ text
+      | .collection .. => head ++ (if forLabel then "" else " ") ++ text
       | _ => head ++ text
-  | .subst body replacement => "[" ++ patternIn bodies names replacement ++ "/#0]" ++ patternIn bodies names body
+  | .subst body replacement =>
+      "[" ++ renderPattern forLabel bodies names replacement ++ "/#0]" ++
+        renderPattern forLabel bodies (if forLabel then none :: names else names) body
   | .collection kind elements rest =>
       let open_ := match kind with | .hashBag => "{" | .vec => "[" | .hashSet => "#{"
       let close := match kind with | .hashBag => "}" | .vec => "]" | .hashSet => "}"
-      let items := elements.map (patternIn bodies names) ++ (rest.map (fun name => s!"...{name}")).toList
+      let items := elements.map (renderPattern forLabel bodies names) ++ (rest.map (fun name => s!"...{name}")).toList
       open_ ++ Printer.commas items ++ close
 decreasing_by all_goals sizeOf_pattern_dec
 
+def patternIn := renderPattern false
 def pattern := patternIn []
 
 theorem pattern_nullary (names : List (Option String)) (label : String) :
     pattern names (.apply label []) = stringLiteral (Pattern.displayHead label) := by
-  rw [pattern,patternIn]
+  rw [pattern,patternIn,renderPattern]
 
 theorem pattern_free (names : List (Option String)) (name : String) :
     pattern names (.fvar name) = "? " ++ stringLiteral name := by
-  rw [pattern,patternIn]
+  rw [pattern,patternIn,renderPattern]
+  rfl
 
 theorem pattern_apply_one (names : List (Option String)) (label : String) (child : Pattern)
     (ordinary : label ≠ Pattern.evalHead) :
     pattern names (.apply label [child]) =
       stringLiteral (Pattern.displayHead label) ++ "(" ++ pattern names child ++ ")" := by
-  rw [pattern,patternIn] <;> simp [ordinary, Printer.commas]
+  rw [pattern,patternIn,renderPattern] <;> simp [ordinary, Printer.commas]
 
 def premiseIn (bodies : List String) : Premise → String
   | .freshness condition =>
@@ -341,6 +348,31 @@ def theory (row : Theory) : List String :=
 
 protected def strategyName := QuotedIdentifier.render
 
+open Control.AuthoredEvaluation.Named in
+def questionLines (plan : QuestionPlan) : List String := Id.run do
+  let givens := plan.inputs.map fun g =>
+    let fields := g.fields.map (·.getD "_")
+    Printer.strategyName g.judgment ++ (if fields.isEmpty then "" else "(" ++ Printer.commas fields ++ ")") ++ ";"
+  let digitName : DigitForm → String
+    | .term n => "(" ++ Printer.strategyName n ++ ")"
+    | .head n => Printer.strategyName n
+  let argument : Operand → String
+    | .found => "_"
+    | .known n => n
+    | .pattern head xs => "(" ++ " ".intercalate (Printer.strategyName head :: xs) ++ ")"
+  let numbers := plan.numbers.toList.flatMap fun a =>
+    let lines := a.calculations.map fun row =>
+      "    " ++ Printer.strategyName row.judgment ++ "(" ++ Printer.commas (row.arguments.map argument) ++
+        ") by " ++ Printer.strategyName row.operation ++ ";"
+    ["  Digits { " ++ " ".intercalate (a.digits.map fun d => digitName d ++ ";") ++ " }",
+     "  Arithmetic {"] ++ lines ++ ["  }"]
+  let words := plan.rows.map fun (name,items) =>
+    let instruction : Instruction → String
+      | .word word => if name.isSome then Printer.strategyName word else word
+      | .units n => toString n
+    "  " ++ (name.map Printer.strategyName).getD "*" ++ ": " ++ Printer.commas (items.map instruction) ++ ";"
+  return ["  Given { " ++ " ".intercalate givens ++ " }"] ++ numbers ++ words
+
 def strategy (b : Control.AuthoredEvaluation.Named.StrategyBlock) : List String := Id.run do
   let values := b.patterns.map fun (head,marks) =>
     Printer.strategyName head ++ (if marks.isEmpty then "" else "(" ++ Printer.commas (marks.map (fun v => if v then "Value" else "_")) ++ ")") ++ ";"
@@ -348,6 +380,7 @@ def strategy (b : Control.AuthoredEvaluation.Named.StrategyBlock) : List String 
   let header := "Strategy " ++ Printer.strategyName b.label ++ " for " ++ target ++ " {"
   let valuesLine := "  Value { " ++ " ".intercalate values ++ " }"
   match b.directives with
+    | .questions plan => return [header] ++ questionLines plan ++ ["}"]
     | .seq rows => return [header,valuesLine,"  Eval {"] ++ (rows.map fun (row : String × List String) =>
         let (h,fs) := row
         "    seq " ++ Printer.strategyName h ++ "(" ++ Printer.commas (fs.map Printer.strategyName) ++ ");") ++ ["  }","}"]

@@ -250,7 +250,8 @@ inductive Derived : Statement (Digits L) → Prop
   | givesQuotient {a b q r} : Derived (.quotient a b q r) → Derived (.gives .div a b q)
   | givesRemainder {a b q r} : Derived (.quotient a b q r) → Derived (.gives .mod a b r)
   | givesShiftedZero {b} : Derived (.gives .shiftLeft zero b zero)
-  | givesShifted {a b c d} : Derived (.power (even (odd zero)) b d) → Derived (.product d a c) →
+  | givesShifted {a b c d} : Derived (.less zero a) → Derived (.power (even (odd zero)) b d) →
+      Derived (.product d a c) →
       Derived (.gives .shiftLeft a b c)
   | givesBehind {a b c} : Derived (.behind a b c) → Derived (.gives .shiftRight a b c)
   | givesDivisor {b} : Derived (.gives .gcd zero b b)
@@ -342,7 +343,7 @@ theorem holds_of_derived (ρ : L → Nat) {x : Statement (Digits L)} (derived : 
   case givesQuotient same => exact same.1
   case givesRemainder same => exact same.2
   case givesShiftedZero => exact (Nat.zero_shiftLeft _).symm
-  case givesShifted power product =>
+  case givesShifted _ power product =>
     rw [product, power]
     exact (Nat.mul_comm _ _).trans (Nat.shiftLeft_eq _ _).symm
   case givesBehind same => exact same.trans (Nat.shiftRight_eq_div_pow _ _).symm
@@ -572,7 +573,10 @@ theorem derived_gives (o : Operation) (m n : Nat) :
   | mod => exact .givesRemainder (derived_quotient m n)
   | shiftLeft =>
       rw [show Operation.shiftLeft.apply m n = 2 ^ n * m from (Nat.shiftLeft_eq m n).trans (Nat.mul_comm _ _)]
-      exact .givesShifted (number_two ▸ derived_power 2 n) (derived_product _ _)
+      by_cases none : m = 0
+      · rw [none, Nat.mul_zero, number_zero]
+        exact .givesShiftedZero
+      · exact .givesShifted (derived_positive none) (number_two ▸ derived_power 2 n) (derived_product _ _)
   | shiftRight =>
       rw [show Operation.shiftRight.apply m n = m / 2 ^ n from Nat.shiftRight_eq_div_pow m n]
       exact .givesBehind (derived_behind m n)
@@ -664,7 +668,7 @@ theorem product_ne_zero {a b c : Digits L} (derived : Derived (.product a b c)) 
 
 /-- The operations that never write a zero in front of the result. -/
 def Operation.single : Operation → Bool
-  | .add | .pow | .shiftRight | .digitwise .. => true
+  | .add | .pow | .shiftLeft | .shiftRight | .digitwise .. => true
   | _ => false
 
 /-- **Which statements have no zero in front of the last term**, if there is none in front of the given ones. For a
@@ -735,7 +739,13 @@ theorem proper_of_derived {x : Statement (Digits L)} (derived : Derived x) : x.P
   | givesPower _ power => exact fun first second _ => power first second
   | givesBehind _ behind => exact fun first _ _ => behind first
   | givesNothing | givesShiftedZero | givesNoSecond | givesNoFirst => exact fun _ _ _ => trivial
-  | givesDifference | givesQuotient | givesRemainder | givesShifted | givesDivisor | givesSmaller =>
+  | @givesShifted a b c d positive _ _ _ power product =>
+      intro first second _
+      have some : a ≠ zero := by
+        rintro rfl
+        exact (Nat.lt_irrefl _) (holds_of_derived (fun _ => 0) positive)
+      exact product (power ⟨nofun, trivial⟩ second) first (.inl some)
+  | givesDifference | givesQuotient | givesRemainder | givesDivisor | givesSmaller =>
       exact fun _ _ which => which.elim nofun nofun
   | logarithmZero | logarithmOne => exact fun _ => trivial
   | logarithmEven _ _ _ _ root next => exact fun proper => next (root proper.2)
@@ -860,15 +870,24 @@ theorem second_answers : ∀ x ∈ ([
     .gives .mul (number 1) (number 0) (even zero),
     .gives .div (number 1) (number 2) (even zero),
     .gives .mod (number 1) (number 1) (even zero),
-    .gives .shiftLeft (number 0) (number 0) (even zero),
     .gives .gcd (number 4) (number 7) (odd (even zero))] : List (Statement (Digits L))), Derived x := by
   simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, implies_true, and_true]
   refine ⟨product_by_zero, quotient_of_one, quotient_by_two, residue_of_one, .givesDifference ?_,
-    .givesProduct product_by_zero, .givesQuotient quotient_by_two, .givesRemainder quotient_of_one, ?_, gcd_four_seven⟩
-  · rw [number_one]
-    exact .sumEvenOdd .zeroSum
-  · rw [number_zero]
-    exact .givesShifted .powerZero (.oddProduct .zeroProduct .sumZero)
+    .givesProduct product_by_zero, .givesQuotient quotient_by_two, .givesRemainder quotient_of_one, gcd_four_seven⟩
+  rw [number_one]
+  exact .sumEvenOdd .zeroSum
+
+/-- Zero has exactly its usual spelling after any shift. The shift can be
+decided directly, without forming the power of two. -/
+theorem shift_zero_iff (n : Nat) (c : Digits L) :
+    Derived (.gives .shiftLeft zero (number n) c) ↔ c = zero := by
+  simpa only [Operation.apply, Nat.zero_shiftLeft, number_zero] using
+    (gives_iff (o := .shiftLeft) (m := 0) (n := n) (.inl rfl) c)
+
+/-- The multiplication presentation alone also yielded this redundant zero. -/
+theorem shift_no_redundant_zero (n : Nat) :
+    ¬ Derived (.gives .shiftLeft zero (number n) (even zero) : Statement (Digits L)) :=
+  fun proof => nomatch (shift_zero_iff n _).mp proof
 
 /-- 5 + 3 = 8. -/
 example : Derived (.sum (number 5) (number 3) (number 8) : Statement (Digits L)) := derived_sum 5 3

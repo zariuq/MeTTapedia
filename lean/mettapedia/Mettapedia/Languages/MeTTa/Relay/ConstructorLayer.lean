@@ -41,20 +41,20 @@ def jobs (label : Fin count → DeclName) (op : Raw) :
   | _,_,_,e,_,.child (t := t) p rest =>
     call op (vector b (t.run e)) (p.term label) :: jobs label op rest
 
-abbrev specialize (σ : Sub Nat n 0) (eq : Equation n) := eq.change σ
+abbrev specialize {m : Nat} (σ : Sub Nat n m) (eq : Equation n) := eq.change σ
 
-def openOne (eq : Equation 0) (x : Raw) : Option (Equation 0) := do
+def openOne {m : Nat} (eq : Equation m) (x : Term m) : Option (Equation m) := do
   let .pi _ T := eq.type | none
   let .lam l := eq.left | none
   let .lam r := eq.right | none
   return ⟨inst0 x T,inst0 x l,inst0 x r⟩
 
-def supply (eq : Equation 0) : List Raw → Option (Equation 0)
+def supply {m : Nat} (eq : Equation m) : List (Term m) → Option (Equation m)
   | [] => some eq
   | x :: xs => do supply (← openOne eq x) xs
 
-theorem supply_bind (a : Tm Nat n) (eq : Equation (n+1)) (σ : Sub Nat n 0)
-    (x : Raw) (xs : List Raw) :
+theorem supply_bind {m : Nat} (a : Tm Nat n) (eq : Equation (n+1)) (σ : Sub Nat n m)
+    (x : Term m) (xs : List (Term m)) :
     supply (specialize σ (eq.bind a)) (x::xs) =
       supply (specialize (consSub x σ) eq) xs := by
   have move (t : Tm Nat (n+1)) :
@@ -63,7 +63,7 @@ theorem supply_bind (a : Tm Nat n) (eq : Equation (n+1)) (σ : Sub Nat n 0)
   cases eq
   simp [specialize,Equation.change,Equation.bind,supply,openOne,subst,move]
 
-theorem more (xs ys : List Raw) (k : Raw) :
+theorem more {m : Nat} (xs ys : List (Term m)) (k : Term m) :
     applyArgs k (xs ++ ys) = applyArgs (applyArgs k xs) ys := by
   induction xs generalizing k with
   | nil => rfl
@@ -78,11 +78,11 @@ theorem inside {xs ys : List Raw} {f g : Raw}
     rw [applyArgs_cons,applyArgs_cons]
     exact ih ((ProductRecursion.operator _ heads).trans (ProductRecursion.argument _ h))
 
-theorem wk_next (σ : Sub Nat n 0) (t : Tm Nat n) (x : Raw) :
+theorem wk_next {m : Nat} (σ : Sub Nat n m) (t : Tm Nat n) (x : Term m) :
     subst (consSub x σ) (next t) = .app (subst σ t) x := by
   rw [InductionPrinciple.next,subst,subst_consSub_rename_wk,subst,consSub_zero]
 
-theorem wk_args (σ : Sub Nat n 0) (xs : List (Tm Nat n)) (x : Raw) :
+theorem wk_args {m : Nat} (σ : Sub Nat n m) (xs : List (Tm Nat n)) (x : Term m) :
     (xs.map (rename wk)).map (subst (consSub x σ)) = xs.map (subst σ) := by
   simp [List.map_map,Function.comp_def,subst_consSub_rename_wk]
 
@@ -200,10 +200,10 @@ open InductionClient (Request)
 open InductionArticle (Entry Valid)
 open InductionEquations (shared law widthOf)
 
-theorem shared_fields {q : Request} {l : Nat} {row : Entry}
+theorem shared_fields {m : Nat} {q : Request} {l : Nat} {row : Entry}
     (valid : Valid q.family) (inside : row ∈ q.family.constructors)
-    (xs : List Raw) {T : Tm Nat n} (arity : xs.length ≤ widthOf T)
-    (θ : Sub Nat n 0) (prior : List (Tm Nat n))
+    (xs : List (Term m)) {T : Tm Nat n} (arity : xs.length ≤ widthOf T)
+    (θ : Sub Nat n m) (prior : List (Tm Nat n))
     (available : q.family.params + 1 + l < prior.length + xs.length) :
     ∃ eq, shared q l row xs.length T prior = some eq ∧
       shared q l row 0 (.const q.key) (prior.map (subst θ) ++ xs) =
@@ -226,7 +226,7 @@ theorem shared_fields {q : Request} {l : Nat} {row : Entry}
       simpa only [List.map_append,wk_args,List.map_singleton,subst,consSub_zero,
         List.append_assoc,List.singleton_append] using k
 
-theorem supply_append (q : Equation 0) (xs ys : List Raw) :
+theorem supply_append {m : Nat} (q : Equation m) (xs ys : List (Term m)) :
     supply q (xs ++ ys) = (supply q xs).bind (fun r => supply r ys) := by
   induction xs generalizing q with
   | nil => rfl
@@ -236,23 +236,32 @@ theorem supply_append (q : Equation 0) (xs ys : List Raw) :
     | none => rfl
     | some r => exact ih r
 
+theorem at_position_in {q : Request} (ok : Valid q.family)
+    (tag : Fin q.family.constructors.length) (xs : List (Term n))
+    (length : xs.length = q.family.params + 1 + q.family.constructors.length) :
+    ∃ eq, law q tag.val = some eq ∧
+      shared q tag.val q.family.constructors[tag] 0 (.const q.key) xs =
+        supply (eq.change Fin.elim0) xs := by
+  obtain ⟨A, generated⟩ := Option.isSome_iff_exists.mp (InductionPrinciple.generate ok q.level)
+  have size := InductionEquations.enough _ _ _ _ _ generated
+  obtain ⟨eq,h,k⟩ := shared_fields (q := q) (l := tag.val) ok
+    (List.getElem_mem tag.isLt) xs (T := A) (by rwa [length]) Fin.elim0 []
+      (by have := tag.isLt; simp; omega)
+  rw [length] at h
+  exact ⟨eq, by simp [law, generated, h], k⟩
+
 theorem at_position {q : Request} (ok : Valid q.family)
     (tag : Fin q.family.constructors.length) (xs : List Raw)
     (length : xs.length = q.family.params + 1 + q.family.constructors.length) :
     ∃ eq, law q tag.val = some eq ∧
       shared q tag.val q.family.constructors[tag] 0 (.const q.key) xs = supply eq xs := by
-  obtain ⟨A,generated⟩ := Option.isSome_iff_exists.mp (InductionPrinciple.generate ok q.level)
-  have size := InductionEquations.enough _ _ _ _ _ generated
-  obtain ⟨eq,h,k⟩ := shared_fields (q := q) (l := tag.val) ok
-    (List.getElem_mem tag.isLt) xs (T := A) (by rwa [length]) ids []
-      (by have := tag.isLt; simp; omega)
-  rw [length] at h
-  refine ⟨eq,?_,?_⟩
-  · simp [law,generated,h]
-  · have same : specialize ids eq = eq := by
-      cases eq; simp [specialize,Equation.change]
-    rw [same] at k
-    exact k
+  obtain ⟨eq,h,k⟩ := at_position_in ok tag xs length
+  have same : eq.change (Fin.elim0 : Sub Nat 0 0) = eq := by
+    have e : (Fin.elim0 : Sub Nat 0 0) = ids := funext fun i => i.elim0
+    rw [e]
+    cases eq; simp [Equation.change]
+  rw [same] at k
+  exact ⟨eq,h,k⟩
 
 open InductionPrinciple (arrange arrange_perm)
 

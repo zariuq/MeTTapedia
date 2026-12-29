@@ -141,18 +141,6 @@ def rightCode (inner : FormationSensitiveElaboration.Code Tower.Head inventoryDe
     FormationSensitiveElaboration.Code Tower.Head inventoryDecoder.Code 5 :=
   .appElim branchBundleType (rename wk branchIotaType) code2 inner
 
-private theorem check_application_of {Head : Type} {RootCode : Nat → Type}
-    (R : Rules Head) (choices : FormationSensitiveElaboration.Choices Head RootCode) [DecidableEq Head]
-    (fuel : Nat) {n : Nat} (context : Ctx Head n) (function argument expected : Tm Head n)
-    (inferred : FormationSensitiveElaboration.Inferred Head RootCode n)
-    (result : FormationSensitiveElaboration.Code Head RootCode n)
-    (produced : FormationSensitiveElaboration.synth R choices fuel context (.app function argument) = some inferred)
-    (aligned : FormationSensitiveElaboration.align R choices fuel context (.app function argument)
-      inferred.type expected inferred.evidence = some result) :
-    FormationSensitiveElaboration.check R choices (fuel+1) context (.app function argument) expected = some result := by
-  cases choices.normalize fuel expected <;>
-    simp only [FormationSensitiveElaboration.check,produced,aligned,Option.bind_eq_bind,Option.bind_some]
-
 theorem right_origin (inner : FormationSensitiveElaboration.Code Tower.Head inventoryDecoder.Code 5)
     (produced : FormationSensitiveElaboration.check inventoryRules inventoryChoices 254 branchContext branchBundle branchBundleType = some inner) :
     FormationSensitiveElaboration.check inventoryRules inventoryChoices 256 branchContext branchRight branchIotaType = some (rightCode inner) := by
@@ -175,7 +163,7 @@ theorem right_origin (inner : FormationSensitiveElaboration.Code Tower.Head inve
       (.app secondTerm branchBundle) branchIotaType branchIotaType (rightCode inner) = some (rightCode inner) := by
     simp [FormationSensitiveElaboration.align]
   change FormationSensitiveElaboration.check inventoryRules inventoryChoices 256 branchContext (.app secondTerm branchBundle) branchIotaType = _
-  exact check_application_of inventoryRules inventoryChoices 255 branchContext secondTerm branchBundle branchIotaType
+  exact FormationSensitiveElaboration.check_application_of inventoryRules inventoryChoices 255 branchContext secondTerm branchBundle branchIotaType nonLambda
     ⟨branchIotaType,rightCode inner⟩ (rightCode inner) computed finalAlignment
 
 

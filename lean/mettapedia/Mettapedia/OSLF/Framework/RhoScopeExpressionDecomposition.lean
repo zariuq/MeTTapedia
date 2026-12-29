@@ -2,7 +2,7 @@ module
 
 public import Mettapedia.OSLF.Framework.RhoScopeBinaryDescription
 public import Mettapedia.OSLF.Syntax.RhoScopedScopeDecision
-public import Mathlib.Data.Nat.Lattice
+public import Mathlib.Order.Lattice.Nat
 
 /-!
 # Sorted scope formulas, exact membership, and description upper bounds

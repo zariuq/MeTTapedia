@@ -1,7 +1,7 @@
 module
 
 public import Mettapedia.TypeTheory.DependentFamilyObserverFactorization
-public import Mathlib.Data.Setoid.Basic
+public import Mathlib.Order.Setoid.Basic
 
 /-!
 # Sections and total spaces of descending dependent families

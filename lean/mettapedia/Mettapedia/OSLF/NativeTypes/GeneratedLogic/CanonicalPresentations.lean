@@ -12,9 +12,9 @@ although its canonical form is built otherwise. A region that is to decide const
 forms of the arguments of every presentation of its terms, and must know their types. This works through one more
 contract on canonical forms.
 
-- **The fragment** (`Formula.presentedIn`): the behavioural formulas over admitted labels, with splits, emptiness,
+- **The fragment** (`Formula.presentedIn`): the behavioural formulas over admitted labels, with splits, singleton presentations, emptiness,
   constructor formers and every-built formers, and types among admitted ones.
-- **Presentation morphisms** (`PresentationMorphism`): label morphisms whose splits and constructor presentations go
+- **Presentation morphisms** (`PresentationMorphism`): label morphisms whose splits, singleton and constructor presentations go
   forward and come back, and that preserve and reflect emptiness and the admitted types. Along one, every formula of
   the fragment is preserved and reflected (`PresentationMorphism.sat_iff`).
 - **The contract** (`PresentationListing`): a listing of parts, and at each admitted canonical term the argument lists
@@ -49,12 +49,12 @@ namespace Formula
 
 mutual
 /-- **Presented formulas** over admitted labels and types: the forward behavioural formulas over the labels, with
-splits, every-splits, emptiness, constructor formers, every-built formers, and the admitted types. -/
+splits and their duals, singleton presentations and their duals, emptiness, constructor formers and types. -/
 def presentedIn (labels : StepLabel → Bool) (types : TypeExpr → Bool) : {n : ℕ} → Formula n → Bool
   | _, .top | _, .bot | _, .var _ | _, .is _ | _, .isNot _ | _, .empty _ | _, .nonEmpty _ => true
   | _, .and left right | _, .or left right | _, .split _ left right | _, .everySplit _ left right =>
     presentedIn labels types left && presentedIn labels types right
-  | _, .mu inner | _, .nu inner => presentedIn labels types inner
+  | _, .mu inner | _, .nu inner | _, .single _ inner | _, .everySingle _ inner => presentedIn labels types inner
   | _, .possibly label formula | _, .necessarily label formula => label.admittedBy labels && presentedIn labels types formula
   | _, .atLeast _ .forward label formula | _, .allButFewer _ .forward label formula =>
     label.admittedBy labels && presentedIn labels types formula
@@ -82,6 +82,10 @@ structure PresentationMorphism {Source : Type u} {Target : Type v} (S : NativeSt
   splitBack : ∀ {element kind first' second'}, T.split (map element) kind first' second' →
     ∃ first second, S.split element kind first second ∧ map first = first' ∧ map second = second'
   emptyIff : ∀ element kind, S.empty element kind ↔ T.empty (map element) kind
+  single : ∀ {element kind member}, S.single element kind member →
+    T.single (map element) kind (map member)
+  singleBack : ∀ {element kind member'}, T.single (map element) kind member' →
+    ∃ member, S.single element kind member ∧ map member = member'
   built : ∀ {element constructor parts}, S.built element constructor parts →
     T.built (map element) constructor (parts.map map)
   builtBack : ∀ {element constructor parts'}, T.built (map element) constructor parts' →
@@ -182,6 +186,22 @@ theorem sat_iff : ∀ {n : ℕ} (formula : Formula n), formula.presentedIn label
         (sat_iff right fragment.2 related second).mpr
   | _, .empty kind, _, _, _, _, element => morphism.emptyIff element kind
   | _, .nonEmpty kind, _, _, _, _, element => not_congr (morphism.emptyIff element kind)
+  | _, .single _ formula, fragment, _, _, related, element => by
+    simp only [Formula.presentedIn] at fragment
+    constructor
+    · rintro ⟨member, single, holds⟩
+      exact ⟨morphism.map member, morphism.single single, (sat_iff formula fragment related member).mp holds⟩
+    · rintro ⟨member', single', holds'⟩
+      obtain ⟨member, single, rfl⟩ := morphism.singleBack single'
+      exact ⟨member, single, (sat_iff formula fragment related member).mpr holds'⟩
+  | _, .everySingle _ formula, fragment, _, _, related, element => by
+    simp only [Formula.presentedIn] at fragment
+    constructor
+    · intro every member' single'
+      obtain ⟨member, single, rfl⟩ := morphism.singleBack single'
+      exact (sat_iff formula fragment related member).mp (every member single)
+    · intro every member single
+      exact (sat_iff formula fragment related member).mpr (every _ (morphism.single single))
   | _, .built _ arguments, fragment, _, _, related, element => by
     simp only [Formula.presentedIn] at fragment
     constructor
@@ -208,7 +228,6 @@ theorem sat_iff : ∀ {n : ℕ} (formula : Formula n), formula.presentedIn label
   | _, .isNot term, _, _, _, _, element => not_congr (morphism.namedIff element term)
   | _, .sometimeBefore _ _, fragment, _, _, _, _ | _, .alwaysBefore _ _, fragment, _, _, _, _
   | _, .atLeast _ .backward _ _, fragment, _, _, _, _ | _, .allButFewer _ .backward _ _, fragment, _, _, _, _
-  | _, .single _ _, fragment, _, _, _, _ | _, .everySingle _ _, fragment, _, _, _, _
   | _, .body _, fragment, _, _, _, _ | _, .everyBody _, fragment, _, _, _, _
   | _, .multiBody _ _, fragment, _, _, _, _ | _, .everyMultiBody _ _, fragment, _, _, _, _
   | _, .bound _, fragment, _, _, _, _ | _, .notBound _, fragment, _, _, _, _
@@ -261,6 +280,16 @@ structure PresentationListing (reading : LanguageReading := .syntax) extends
   builds : Pattern → String → List (List Pattern)
   types : TypeExpr → Bool
   typed : Pattern → TypeExpr → Bool
+  /-- All members of singleton presentations up to the canonical equivalence.
+  A canonical state may have singleton presentations without being a singleton syntactically. -/
+  singles : Pattern → CollType → List Pattern
+  singles_complete : ∀ {state kind member}, domain state = true → canon state = state →
+    (referenceStructure relEnv language reading).single state kind member →
+      domain member = true ∧ canon member ∈ singles state kind
+  singles_sound : ∀ {state kind member'}, domain state = true → canon state = state →
+    member' ∈ singles state kind →
+      ∃ member, (referenceStructure relEnv language reading).single state kind member ∧
+        domain member = true ∧ canon member = member'
   listed_constructor : ∀ {state constructor arguments}, arguments ∈ builds state constructor →
     constructor ∈ constructors state
   builds_complete : ∀ {state constructor parts}, domain state = true → canon state = state →
@@ -276,6 +305,9 @@ structure PresentationListing (reading : LanguageReading := .syntax) extends
 their splits and of the arguments of their constructor presentations, and their types. -/
 def canonicalPresentedStructure (reading : LanguageReading := .syntax) : NativeStructure Pattern :=
   { canonicalPartsStructure relEnv language canon domain reading with
+    single := fun element kind member => ∃ representative,
+      (referenceStructure relEnv language reading).single element kind representative ∧
+        domain representative = true ∧ canon representative = member
     built := fun element constructor parts => ∃ parts₀,
       (referenceStructure relEnv language reading).built element constructor parts₀ ∧
         (∀ part ∈ parts₀, domain part = true) ∧ parts₀.map canon = parts
@@ -289,7 +321,8 @@ def PresentedStep (reading : LanguageReading) (source target : Pattern) : Prop :
   (∃ label, label.isContext = false ∧ (referenceStructure relEnv language reading).step source label target) ∨
     (∃ kind other, (referenceStructure relEnv language reading).split source kind target other ∨
       (referenceStructure relEnv language reading).split source kind other target) ∨
-    ∃ constructor parts, (referenceStructure relEnv language reading).built source constructor parts ∧ target ∈ parts
+    (∃ constructor parts, (referenceStructure relEnv language reading).built source constructor parts ∧ target ∈ parts) ∨
+    ∃ kind, (referenceStructure relEnv language reading).single source kind target
 
 /-- The terms a term reaches by steps, parts and arguments. -/
 def PresentedReached (reading : LanguageReading) (start : Pattern) : Pattern → Prop :=
@@ -303,7 +336,7 @@ def presentedReachableStructure (reading : LanguageReading) (start : Pattern) :
     (referenceStructure relEnv language reading).built element.val constructor (parts.map Subtype.val)
   split element kind first second := (referenceStructure relEnv language reading).split element.val kind first.val second.val
   empty element kind := (referenceStructure relEnv language reading).empty element.val kind
-  single _ _ _ := False
+  single element kind member := (referenceStructure relEnv language reading).single element.val kind member.val
   body _ _ := False
   multiBody _ _ _ := False
   bound _ _ := False
@@ -320,7 +353,7 @@ def liftArguments {start : Pattern} (source : {term // PresentedReached relEnv l
     {constructor : String} {parts : List Pattern}
     (built : (referenceStructure relEnv language reading).built source.val constructor parts) :
     List {term // PresentedReached relEnv language reading start term} :=
-  parts.attach.map fun part => ⟨part.val, source.2.tail (Or.inr (Or.inr ⟨constructor, parts, built, part.2⟩))⟩
+  parts.attach.map fun part => ⟨part.val, source.2.tail (Or.inr (Or.inr (Or.inl ⟨constructor, parts, built, part.2⟩)))⟩
 
 theorem liftArguments_val {start : Pattern} (source : {term // PresentedReached relEnv language reading start term})
     {constructor : String} {parts : List Pattern}
@@ -345,6 +378,10 @@ def presentedReachableMorphism (labels : StepLabel → Bool) (types : TypeExpr �
     exact ⟨⟨first, element.2.tail (Or.inr (Or.inl ⟨kind, second, Or.inl split⟩))⟩,
       ⟨second, element.2.tail (Or.inr (Or.inl ⟨kind, first, Or.inr split⟩))⟩, split, rfl, rfl⟩
   emptyIff _ _ := Iff.rfl
+  single single := single
+  singleBack := by
+    intro element kind member single
+    exact ⟨⟨member, element.2.tail (Or.inr (Or.inr (Or.inr ⟨kind, single⟩)))⟩, single, rfl⟩
   built built := built
   builtBack := by
     intro element constructor parts' built
@@ -403,6 +440,18 @@ def canonPresentedMorphism (labels : StepLabel → Bool) (types : TypeExpr → B
     have saturated := referenceStructure_saturated relEnv language reading
     exact ⟨saturated.empty (canonical.indistinct (admitted _ element.2)),
       saturated.empty (saturated.equivalence.symm (canonical.indistinct (admitted _ element.2)))⟩
+  single := by
+    intro element kind member single
+    have saturated := referenceStructure_saturated relEnv language reading
+    exact ⟨member.val, saturated.single (canonical.indistinct (admitted _ element.2)) single,
+      admitted _ member.2, rfl⟩
+  singleBack := by
+    intro element kind member' single
+    obtain ⟨member, single, -, rfl⟩ := single
+    have saturated := referenceStructure_saturated relEnv language reading
+    have original : (referenceStructure relEnv language reading).single element.val kind member :=
+      saturated.single (saturated.equivalence.symm (canonical.indistinct (admitted _ element.2))) single
+    exact ⟨⟨member, element.2.tail (Or.inr (Or.inr (Or.inr ⟨kind, original⟩)))⟩, original, rfl⟩
   built := by
     intro element constructor parts built
     have saturated := referenceStructure_saturated relEnv language reading
@@ -439,13 +488,16 @@ variable (relEnv language fuel canon domain presentations)
 /-- **A closed presentation region**: a closed parts region that holds the listed arguments of each of its terms. -/
 def presentedRegion : Bool :=
   partsRegion relEnv language fuel canon domain presentations listing.toPartsListing region &&
-    region.all fun term => (listing.constructors term).all fun constructor =>
-      (listing.builds term constructor).all fun arguments => arguments.all fun argument => decide (argument ∈ region)
+    region.all fun term =>
+      ((listing.constructors term).all fun constructor =>
+        (listing.builds term constructor).all fun arguments => arguments.all fun argument => decide (argument ∈ region)) &&
+      collKinds.all fun kind => (listing.singles term kind).all fun member => decide (member ∈ region)
 
 /-- **The presentation region as a finite structure**: the parts region's steps, names, splits and emptiness, the
 listed presentations, and the listed types among the admitted ones. -/
 def presentedExploration : FiniteStructure (Fin region.length) :=
   { partsExploration relEnv language fuel canon domain presentations listing.toPartsListing region with
+    single := fun element kind member => decide (region[member] ∈ listing.singles region[element] kind)
     built := fun element constructor parts =>
       (listing.builds region[element] constructor).any fun arguments => arguments == parts.map (region[·])
     typed := fun element type => listing.types type && listing.typed region[element] type }
@@ -459,7 +511,13 @@ theorem presentedRegion_parts
         argument ∈ region := by
   simp only [presentedRegion, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at closed
   exact ⟨closed.1, fun term member constructor arguments listed =>
-    closed.2 term member constructor (listing.listed_constructor listed) arguments listed⟩
+    (closed.2 term member).1 constructor (listing.listed_constructor listed) arguments listed⟩
+
+theorem presentedRegion_singles
+    (closed : presentedRegion relEnv language fuel canon domain presentations listing region = true) :
+    ∀ term ∈ region, ∀ kind, ∀ member ∈ listing.singles term kind, member ∈ region := by
+  simp only [presentedRegion, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at closed
+  exact fun term inside kind => (closed.2 term inside).2 kind (mem_collKinds kind)
 
 /-- **A closed presentation region's inclusion is a presentation morphism** on admitted labels and the listing's
 types, given canonical forms, coherence on those labels and the listing. -/
@@ -502,6 +560,23 @@ def presentedRegionMorphism {labels : StepLabel → Bool} (canonical : Canonical
     obtain ⟨admitted, canonState, -⟩ := (canonicalRegion_parts
       (partsRegion_parts (presentedRegion_parts closed).1).1).2 _ (List.getElem_mem element.2)
     exact listing.empty_iff admitted canonState
+  single := by
+    intro element kind member listed
+    obtain ⟨admitted, canonState, -⟩ := (canonicalRegion_parts
+      (partsRegion_parts (presentedRegion_parts closed).1).1).2 _ (List.getElem_mem element.2)
+    change decide (region[member] ∈ listing.singles region[element] kind) = true at listed
+    exact listing.singles_sound admitted canonState (of_decide_eq_true listed)
+  singleBack := by
+    intro element kind member' single
+    obtain ⟨member, single, -, rfl⟩ := single
+    obtain ⟨admitted, canonState, -⟩ := (canonicalRegion_parts
+      (partsRegion_parts (presentedRegion_parts closed).1).1).2 _ (List.getElem_mem element.2)
+    obtain ⟨-, listed⟩ := listing.singles_complete admitted canonState single
+    obtain ⟨index, same⟩ := exists_index (presentedRegion_singles closed _ (List.getElem_mem element.2) kind _ listed)
+    refine ⟨index, ?_, same⟩
+    change decide (region[index] ∈ listing.singles region[element] kind) = true
+    rw [same, decide_eq_true_eq]
+    exact listed
   built := by
     intro element constructor parts listed
     change ((listing.builds region[element] constructor).any fun arguments => arguments == parts.map (region[·]))
@@ -548,7 +623,8 @@ theorem presentedReached_admitted (canonical : Canonical relEnv language canon d
   | tail _ presentedStep previous =>
     obtain ⟨sourceAdmitted, sourceListed⟩ := previous
     rcases presentedStep with ⟨label, own, sourceState, targetState, redex, contractum, witness, before, redexState,
-      valid, contractumState, after, admits⟩ | ⟨kind, other, split⟩ | ⟨constructor, parts, built, member⟩
+      valid, contractumState, after, admits⟩ | ⟨kind, other, split⟩ | ⟨constructor, parts, built, member⟩ |
+      ⟨kind, single⟩
     · rw [placed_iff own] at before
       obtain ⟨-, members⟩ := canonicalRegion_parts canonicalClosed
       obtain ⟨-, canonSource, listing'⟩ := members _ sourceListed
@@ -578,6 +654,9 @@ theorem presentedReached_admitted (canonical : Canonical relEnv language canon d
         (canonical.idempotent sourceAdmitted) (saturated.built (canonical.indistinct sourceAdmitted) built)
       exact ⟨partsAdmitted _ member, (presentedRegion_parts closed).2 _ sourceListed constructor _ argumentsMember _
         (List.mem_map_of_mem member)⟩
+    · obtain ⟨targetAdmitted, member⟩ := listing.singles_complete (canonical.admitted_canon sourceAdmitted)
+        (canonical.idempotent sourceAdmitted) (saturated.single (canonical.indistinct sourceAdmitted) single)
+      exact ⟨targetAdmitted, presentedRegion_singles closed _ sourceListed kind _ member⟩
 
 /-- **A closed presentation region decides every presented formula** over admitted labels and the listing's types,
 at the admitted terms whose canonical forms it lists, both ways. -/
@@ -614,7 +693,8 @@ listed parts of its splits, and the listed arguments of its presentations. -/
 abbrev nextPresented (term : Pattern) : List Pattern :=
   nextCanonical relEnv language fuel canon presentations term reading.rules ++
     (collKinds.flatMap fun kind => (listing.splits term kind).flatMap fun pair => [pair.1, pair.2]) ++
-    (listing.constructors term).flatMap fun constructor => (listing.builds term constructor).flatten
+    ((listing.constructors term).flatMap fun constructor => (listing.builds term constructor).flatten) ++
+    collKinds.flatMap (listing.singles term)
 
 /-- Grow a presentation region from a term, the term's canonical form first. -/
 def growPresented (term : Pattern) : ℕ → List Pattern

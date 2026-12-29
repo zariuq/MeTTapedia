@@ -246,6 +246,178 @@ theorem exhausted_step_preserves_state (limit : Nat) (state : State Key Value)
     step limit state (.replace key value) = state := by
   simp [step, exhausted_replacement limit state full key value]
 
+/-! ## Delayed actions on retained identities
+
+A pending client may have the right to change one particular generation
+of a resource. Its action may run after the resource changes hands. -/
+
+def modifyCurrent (s : State Key Value) (key : Key) (ticket : Nat) (f : Value → Value) :
+    State Key Value :=
+  match s.slots key with
+  | none => s
+  | some c =>
+    if 0 < ticket ∧ c.generation = ticket then writePayload s key (f c.payload) else s
+
+theorem stale_action {s : State Key Value} {key : Key} {ticket : Nat}
+    (stale : ¬ Current s key ticket) (f : Value → Value) :
+    modifyCurrent s key ticket f = s := by
+  cases h : s.slots key with
+  | none => simp [modifyCurrent, h]
+  | some c =>
+    have invalid : ¬ (0 < ticket ∧ c.generation = ticket) :=
+      fun ok => stale ⟨ok.1, c, h, ok.2⟩
+    simp [modifyCurrent, h, invalid]
+
+theorem frame (s : State Key Value) (key other : Key) (ticket : Nat) (f : Value → Value)
+    (apart : other ≠ key) :
+    (modifyCurrent s key ticket f).slots other = s.slots other := by
+  unfold modifyCurrent
+  split
+  · rfl
+  · split
+    · simp [writePayload, *]
+    · rfl
+
+theorem modify_comp (s : State Key Value) (key : Key) (ticket : Nat) (f g : Value → Value) :
+    modifyCurrent (modifyCurrent s key ticket f) key ticket g =
+      modifyCurrent s key ticket (g ∘ f) := by
+  cases h : s.slots key with
+  | none => simp [modifyCurrent, h]
+  | some c =>
+    by_cases ok : 0 < ticket ∧ c.generation = ticket
+    · simp [modifyCurrent, h, ok.1, ok.2, writePayload]
+    · simp [modifyCurrent, h, ok]
+
+theorem no_late_effect {limit : Nat} {s next : State Key Value} {key : Key} {ticket : Nat}
+    {value : Value} (valid : WellFormed limit s) (current : Current s key ticket)
+    (accepted : register limit s key value = some next) (events : List (Event Key Value))
+    (f : Value → Value) :
+    modifyCurrent (events.foldl (step limit) next) key ticket f =
+      events.foldl (step limit) next :=
+  stale_action
+    (reregistration_trace_invalidates limit s next valid key ticket value current accepted events) f
+
+namespace Lease
+
+variable {Owner : Type}
+
+/-- An owner with a count of additional entries, or a free resource. -/
+abbrev Holding (Owner : Type) := Option (Owner × Nat)
+
+def leave : Holding Owner → Holding Owner
+  | none | some (_, 0) => none
+  | some (owner, extra + 1) => some (owner, extra)
+
+theorem leave_reentry (s : State Key (Holding Owner)) (key : Key) (owner : Owner)
+    (ticket extra : Nat) (positive : 0 < ticket)
+    (held : s.slots key = some ⟨ticket, some (owner, extra)⟩) :
+    modifyCurrent (writePayload s key (some (owner, extra + 1))) key ticket leave = s := by
+  simp [modifyCurrent, writePayload, held, positive, leave]
+  rw [← held, Function.update_eq_self]
+
+/-- Repeated one-deep acquisitions by a single owner at the same key.
+The only varying information is the issue number. -/
+def issued (key : Key) (owner : Owner) (i : Nat) : State Key (Holding Owner) :=
+  ⟨i + 1, Function.update (fun _ => none) key (some ⟨i + 1, some (owner, 0)⟩)⟩
+
+theorem issued_valid (limit i : Nat) (key : Key) (owner : Owner) (fits : i + 1 ≤ limit) :
+    WellFormed limit (issued key owner i) := by
+  refine ⟨Nat.succ_pos _, fits, ?_⟩
+  intro observed cell found
+  by_cases same : observed = key
+  · subst observed
+    simp [issued] at found
+    subst cell
+    exact Nat.le_refl _
+  · simp [issued, same] at found
+
+theorem first_issue (limit : Nat) (key : Key) (owner : Owner) :
+    register limit GenerationInvalidation.initial key (some (owner, 0)) =
+      some (issued key owner 0) := by
+  simp [register, GenerationInvalidation.initial, issued]
+
+theorem next_issue (key : Key) (owner : Owner) (i limit : Nat) (space : i + 1 < limit) :
+    register limit (modifyCurrent (issued key owner i) key (i + 1) leave) key (some (owner, 0)) =
+      some (issued key owner (i + 1)) := by
+  simp [issued, register, modifyCurrent, writePayload, leave, replace, space]
+
+/-- The observer sees only whether the resource became free. -/
+theorem release_iff (key : Key) (owner : Owner) (i j : Nat) :
+    ((modifyCurrent (issued key owner j) key (i + 1) leave).slots key).map Cell.payload =
+      some none ↔ i = j := by
+  by_cases same : i = j
+  · subst i
+    simp [issued, modifyCurrent, writePayload, leave]
+  · simp [issued, modifyCurrent, same, Ne.symm same]
+
+/-- A client can retain any ticket until any *later* grant. No test
+presents a ticket before it was issued. A decoder may inspect the entire
+current store, including the owner and the depth of the acquisition. -/
+def Faithful {Ticket : Type} {n : Nat} (key : Key) (owner : Owner)
+    (encode : Fin n → Ticket) (opens : Ticket → State Key (Holding Owner) → Prop) : Prop :=
+  ∀ i j : Fin n, i ≤ j → (opens (encode i) (issued key owner j.val) ↔
+    ((modifyCurrent (issued key owner j.val) key (i.val + 1) leave).slots key).map Cell.payload =
+      some none)
+
+theorem codes_injective {Ticket : Type} {n : Nat} {key : Key} {owner : Owner}
+    {encode : Fin n → Ticket} {opens : Ticket → State Key (Holding Owner) → Prop}
+    (faithful : Faithful key owner encode opens) : Function.Injective encode := by
+  have separate (i j : Fin n) (earlier : i ≤ j) (same : encode i = encode j) : i = j := by
+    have test := faithful i j earlier
+    rw [same, release_iff] at test
+    have current := faithful j j le_rfl
+    rw [release_iff] at current
+    exact Fin.ext (test.mp (current.mpr rfl))
+  intro i j same
+  rcases le_total i j with first | second
+  · exact separate i j first same
+  · exact (separate j i second same.symm).symm
+
+/-- Exactly the codes that distinguish the simultaneously retainable
+tickets suffice. The decoder need only compare with the current issue. -/
+theorem faithful_iff {Ticket : Type} {n : Nat} (key : Key) (owner : Owner)
+    (encode : Fin n → Ticket) :
+    (∃ opens, Faithful key owner encode opens) ↔ Function.Injective encode := by
+  constructor
+  · rintro ⟨opens, ok⟩
+    exact codes_injective ok
+  · intro inj
+    refine ⟨fun t s => ∃ j, encode j = t ∧ s.generation = j.val + 1, ?_⟩
+    intro i j _
+    rw [release_iff]
+    constructor
+    · rintro ⟨k, same, when⟩
+      have := inj same
+      subst k
+      exact (Nat.succ.inj when).symm
+    · intro same
+      exact ⟨i, rfl, congrArg Nat.succ same.symm⟩
+
+/-- An immutable ticket alphabet needs at least n values for n possibly
+overlapping lifetimes of retained tickets. This counts distinguishable
+codes, independently of the size of the store or of its layout. -/
+theorem ticket_bound {Ticket : Type} [Fintype Ticket] {n : Nat} {key : Key} {owner : Owner}
+    {encode : Fin n → Ticket} {opens : Ticket → State Key (Holding Owner) → Prop}
+    (faithful : Faithful key owner encode opens) : n ≤ Fintype.card Ticket := by
+  simpa only [Fintype.card_fin] using Fintype.card_le_of_injective encode (codes_injective faithful)
+
+/-- Equality with the current issue number attains the bound. -/
+theorem issue_code_exact (key : Key) (owner : Owner) (n : Nat) :
+    Faithful key owner (fun i : Fin n => i)
+      (fun code s => s.generation = code.val + 1) := by
+  intro i j _
+  rw [release_iff]
+  simp [issued, eq_comm]
+
+theorem same_owner_is_insufficient (key : Key) (owner : Owner) :
+    ((issued key owner 0).slots key).map Cell.payload =
+      ((issued key owner 1).slots key).map Cell.payload ∧
+    ((modifyCurrent (issued key owner 1) key 1 leave).slots key).map Cell.payload ≠
+      ((modifyCurrent (issued key owner 1) key 2 leave).slots key).map Cell.payload := by
+  simp [issued, modifyCurrent, leave, writePayload]
+
+end Lease
+
 def exampleState : State Bool Nat := ⟨2, fun key => if key then some ⟨2, 7⟩ else none⟩
 
 theorem reset_to_one_resurrects :

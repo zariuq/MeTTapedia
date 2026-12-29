@@ -106,6 +106,8 @@ def invoke (key : Path) (theory : Theory) (required : List Param)
       throw s!"{theory.name} expects an instance of {p.theory} at {p.name}"
   enter key (resolve earlier ((required.map Param.name).zip args) theory.body)
 
+abbrev Visit := Path → Theory → List Param → Calls → List Plan → Build Plan
+
 /-- Compile a sequence of nominal declarations into its lookup function.
 Each definition can refer only to prior theories and imported signatures. -/
 def environment (imports : List Import) (prior : List Theory) : Calls :=
@@ -278,6 +280,58 @@ def merge (imports : List Context) (blocks : List Atom) : Decode Context := do
   else
     throw "two declarations introduce the same sort"
 
+/-- A nested extension can use declarations whose spelling depends
+on the selected signature. Record the base references for dependency
+selection without requiring a reading of its blocks first. An extension
+of an empty base is still an extension. Consequently `resolve` refuses
+all such suspended blocks, even when the owner is selected indirectly. -/
+def dependencies (tree : Atom) : Decode Expr := do
+  match ← LbnfDecode.subterms tree with
+  | ("MExtend",[parent,_,_]) => return .extend (some (← dependencies parent)) []
+  | ("MBlocks",[_,_]) => return .extend (some (.extend none [])) []
+  | ("MJoin",[l,r]) => return .join (← dependencies l) (← dependencies r)
+  | ("MLet",[x,value,body]) => return .letIn (← token x) (← dependencies value) (← dependencies body)
+  | ("MApply",[name,args]) =>
+    return .apply (← LbnfDecode.path name) (← (← LbnfDecode.elements args).mapM fun a => dependencies a.val)
+  | ("MRef",[_]) => (LbnfDecode.expr tree).run' ("",0)
+  | _ => throw "malformed theory expression"
+termination_by sizeOf tree
+decreasing_by
+  all_goals first | exact lt_trans a.property args.property | exact parent.property | exact l.property | exact r.property | exact value.property | exact body.property
+
+theorem resolved_extension {call : Calls} {scope : List (String × Plan)} {parent : Option Expr}
+    {blocks : List Block} {n m : Nat} {p : Plan}
+    (ok : (resolve call scope (.extend parent blocks)).run n = .ok (p,m)) :
+    parent = none ∧ blocks = [] := by
+  cases parent <;> cases blocks
+  · exact ⟨rfl,rfl⟩
+  all_goals rw [resolve] at ok <;> contradiction
+
+/-- The module grammar groups a trailing block with the last operand
+of a join. Pure constructor declarations append the same rows after
+the operands, in the same order. Keep replacements, local notation,
+rules and layers at the scope where they were written. -/
+def additions (raw : Atom) : Bool := Id.run do
+  let .ok ("BTerms",[terms]) := node raw | return false
+  let .ok rows := list terms | return false
+  return rows.all fun row => match node row with
+    | .ok ("TDecl",_) | .ok ("TDeclCore",_) | .ok ("TDeclQuoted",_) => true
+    | _ => false
+
+def trailing (raw : Atom) : Decode (Atom × List Atom) := do
+  match ← LbnfDecode.subterms raw with
+  | ("MExtend",[parent,first,more]) =>
+    let rows := first.val :: (← list more)
+    if rows.all additions then return (parent.val,rows)
+    return (raw,[])
+  | ("MJoin",[left,right]) =>
+    let (parent,rows) ← trailing right
+    if rows.isEmpty then return (raw,[])
+    let site := Judgments.Notation.Short.span raw
+    return (Judgments.Notation.makeNode "Expr" "MJoin" site [left.val,parent],rows)
+  | _ => return (raw,[])
+termination_by sizeOf raw
+
 def theory (tree : Atom) : Decode (Theory × List Atom) := do
   let ("MTheory",[t,ps,e]) ← node tree | throw "expected a theory"
   let id ← token t
@@ -287,20 +341,44 @@ def theory (tree : Atom) : Decode (Theory × List Atom) := do
   let (base,bs) ← match ← node e with
     | ("MExtend",[parent,first,more]) => pure (some parent,first :: (← list more))
     | ("MBlocks",[first,more]) => pure (none,first :: (← list more))
-    | _ => pure (some e,[])
+    | _ => do
+      let (parent,rows) ← trailing e
+      pure (some parent,rows)
   let spine ← match base with
     | none => pure (Expr.extend none [])
-    | some parent => (LbnfDecode.expr parent).run' (id,0)
+    | some parent =>
+      match (LbnfDecode.expr parent).run' (id,0) with
+      | .ok expr => pure expr
+      | .error _ => dependencies parent
   return (⟨id,params,spine⟩,bs)
 
-def decompose (tree : Atom) : Decode (Source Atom) := do
-  let (im,n,ts,_,entry) ← LbnfDecode.checkedFields tree
+def assembleSpine (im n : Atom) (ts : List Atom) (entry : Atom) : Decode (Source Atom) := do
   let imports ← (← list im).mapM fun item => do
     let ("MImport",[file,q]) ← node item | throw "expected an import"
     return Import.mk (← token file) (← token q)
-  let rows ← (← list ts).mapM theory
+  let rows ← ts.mapM theory
   let target ← LbnfDecode.entryTarget entry
   return ⟨⟨imports,← token n,rows.map Prod.fst,target⟩,rows.map (fun p => (p.1.name,p.2))⟩
+
+def decompose (tree : Atom) : Decode (Source Atom) := do
+  let (im,n,ts,_,entry) ← LbnfDecode.checkedFields tree
+  assembleSpine im n (← list ts) entry
+
+/-- Selecting one theory needs only names, parameters and dependencies.
+Keep the ordinary reading when available. Otherwise read the headers
+without interpreting constructor modifiers in unrelated theories. The
+selected bodies still pass through the full declaration reader. -/
+def headers (tree : Atom) : Decode ModuleData := do
+  if let .ok src := decompose tree then return src.spine
+  let (tag,im :: n :: ts :: rest) ← node tree | throw "missing theory declarations"
+  unless tag == "MFile" || tag == "MFileAttached" do throw "expected a module"
+  let some entry := rest.getLast? | throw "missing entry declaration"
+  let items ← (← list ts).mapM fun item => DefinitionSyntax.theory item false
+  return (← assembleSpine im n items (← DefinitionSyntax.entry entry)).spine
+
+theorem headers_of_decompose {tree src} (ok : decompose tree = .ok src) :
+    headers tree = .ok src.spine := by
+  simp [headers,ok,pure,Except.pure]
 
 abbrev Library := String → Option (Decode Dependency)
 

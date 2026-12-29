@@ -192,7 +192,7 @@ theorem qualifies (s : Spelling) (tt : TermTrie) (w : Places) (a b : Tm) (limit 
     (positive : 0 < limit) (fits : limit < 2^63)
     (ranks : ∀ i k t, (i,k,t) ∈ declared s tt → i < 2^63) :
     let data := requestFacts (declared s tt) (w.write s a) (w.write s b)
-    checkRows (asked s tt w a b) (source.program.facts ++ (directives limit ++ data)) =
+    checkRows (asked s tt w a b) (comparisonForms ++ (directives limit ++ data)) =
       some ⟨limit,text.facts ++ data⟩ := by
   intro data
   have ok := input_safe (declared_once s tt) ranks (w.write s a) (w.write s b)

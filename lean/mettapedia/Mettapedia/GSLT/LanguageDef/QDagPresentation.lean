@@ -1256,7 +1256,8 @@ def richGrammar : LanguageDef :=
 
 theorem richGrammar_isCore : isCore richGrammar = true := by decide
 
-def richCore : CoreLanguageDef := ⟨richGrammar, richGrammar_isCore⟩
+def richCore : CoreLanguageDef := CoreLanguageDef.ofResolved richGrammar
+  (Mettapedia.OSLF.MeTTaIL.CoreReduction.resolved_of_core richGrammar_isCore)
 def richBase : LayoutBase := ofCore richCore []
 abbrev RS := signatureOf richGrammar
 abbrev RT := layoutTableOfExtended richBase

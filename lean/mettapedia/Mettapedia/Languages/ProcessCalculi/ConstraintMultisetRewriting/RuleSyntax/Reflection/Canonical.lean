@@ -83,15 +83,15 @@ theorem canonNum_injective (r : Rule Tm) : Function.Injective (canonNum r) := by
   intro v w same
   unfold canonNum at same
   by_cases hv : v ∈ occ r <;> by_cases hw : w ∈ occ r
-  · rw [if_pos hv, if_pos hw] at same
+  · rw [ite_eq_left hv, ite_eq_left hw] at same
     exact (List.idxOf_inj hv).mp same
-  · rw [if_pos hv, if_neg hw] at same
+  · rw [ite_eq_left hv, ite_eq_right hw] at same
     have := List.idxOf_lt_length_of_mem hv
     omega
-  · rw [if_neg hv, if_pos hw] at same
+  · rw [ite_eq_right hv, ite_eq_left hw] at same
     have := List.idxOf_lt_length_of_mem hw
     omega
-  · rw [if_neg hv, if_neg hw] at same
+  · rw [ite_eq_right hv, ite_eq_right hw] at same
     omega
 
 theorem idxOf_map {π : ℕ → ℕ} (inj : Function.Injective π) (v : ℕ) :
@@ -107,7 +107,7 @@ theorem idxOf_map {π : ℕ → ℕ} (inj : Function.Injective π) (v : ℕ) :
 theorem canonNum_rename {π : ℕ → ℕ} (inj : Function.Injective π) (r : Rule Tm) {v : ℕ}
     (inside : v ∈ occ r) : canonNum (rename π r) (π v) = canonNum r v := by
   unfold canonNum
-  rw [occ_rename, if_pos (List.mem_map.mpr ⟨v, inside, rfl⟩), if_pos inside, idxOf_map inj]
+  rw [occ_rename, ite_eq_left (List.mem_map.mpr ⟨v, inside, rfl⟩), ite_eq_left inside, idxOf_map inj]
 
 /-! ## Renaming composes, and only the unknowns that occur matter -/
 

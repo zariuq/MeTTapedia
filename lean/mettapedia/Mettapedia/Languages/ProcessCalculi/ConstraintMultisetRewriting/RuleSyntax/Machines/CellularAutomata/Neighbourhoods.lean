@@ -12,7 +12,7 @@ torus is the instance `d = 6` (`CellularAutomata.HexLife`).
 
 ## The program
 
-    (rule tick (read (cell $g $j $c) (next $g $h) (table $c $v0 .. $v(d-1) $v)
+    (transform tick (read (cell $g $j $c) (next $g $h) (table $c $v0 .. $v(d-1) $v)
                      (nbr 0 $j $i0) .. (nbr (d-1) $j $i(d-1))
                      (cell $g $i0 $v0) .. (cell $g $i(d-1) $v(d-1)))
       (absent (cell $h $j $w))

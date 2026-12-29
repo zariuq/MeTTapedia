@@ -6,7 +6,7 @@ public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Ru
 /-!
 # What a program text says, when its rules only read, check and make
 
-A program for the transform step is a text: rules `(rule name (read ...) (check ...) (make ...))` beside plain atoms. Its
+A program for the transform step is a text: rules `(transform name (read ...) (check ...) (make ...))` beside plain atoms. Its
 rules take nothing away, so on a set of atoms they have a least closed store (`store`): the store a run approaches, in any
 fair order of the firings.
 
@@ -61,12 +61,12 @@ inductive Item where
 
 /-- The item an atom of a text states, if it is of these kinds. -/
 def item : Atom → Option Item
-  | .expression (.symbol "rule" :: .symbol _ :: parts) =>
+  | .expression (.symbol "transform" :: .symbol _ :: parts) =>
       (parts.foldrM (fun part r => Rule.part part r) ⟨[], [], []⟩).map .rule
-  | .expression [.symbol "store", .symbol "set"] => some .setting
+  | .expression [.symbol "space", .symbol "set"] => some .setting
   | .expression [.symbol "step", .symbol "every"] => some .setting
   | .expression (.symbol head :: fields) =>
-      if head ∈ ["rule", "store", "step", "halt", "budget"] then none else some (.fact (.expression (.symbol head :: fields)))
+      if head ∈ ["transform", "space", "step", "halt", "budget", "tcalc", "await", "whenever"] then none else some (.fact (.expression (.symbol head :: fields)))
   | _ => none
 
 /-- **A program**: its rules and its atoms. -/

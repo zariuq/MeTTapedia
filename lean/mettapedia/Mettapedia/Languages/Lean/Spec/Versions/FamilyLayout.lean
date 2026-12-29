@@ -189,7 +189,9 @@ theorem Resident.monotone {index : Permissions} {s : DefinitionSafety} {d : Indu
       known,fun df m => ⟨laws df (registered df m).1,(registered df m).2⟩⟩
 
 /-- Formation uses the original type formers. A recursor's type may
-use the constructors, but no recursor from this declaration. -/
+use the constructors, but no recursor from this declaration. The
+block is laid out as the kernel lays it out: the parameters written in
+the first type, auxiliary type formers in whole groups. -/
 structure Verified (v : Revision) (pg : ProjGuardPolicy) (policy : AxiomPolicy) (E : Env)
     (eqs : Equation → Prop) (r : Request) (index : Permissions := fun _ => none) : Prop where
   matchesProfile : Matches v r
@@ -200,6 +202,7 @@ structure Verified (v : Revision) (pg : ProjGuardPolicy) (policy : AxiomPolicy) 
   formed : Formation v (typedJ true pg (v.visible E) eqs r.safety)
     (Resident index v (v.visible E) eqs r.safety)
     (typedJ true pg ((typeInfos r.d r.isUnsafe).foldl Env.extend (v.visible E)) eqs r.safety) r.d
+  laid : LaidOut (Resident index v (v.visible E) eqs r.safety) r.d
   recursors : ∀ ci ∈ r.recs, ci.type.LevelWF ci.uvars ∧
     ∃ level, TypedHasType true pg (r.before (v.visible E)) eqs ci.uvars r.safety [] ci.type (.sort level)
 
@@ -211,7 +214,7 @@ def verify (v : Revision) (pg : ProjGuardPolicy) (policy : AxiomPolicy) (E : Env
   let withData := r.base.foldl extendN earlier
   agrees v r && (!r.isUnsafe || policy.allowUnsafe) &&
   r.records.all (fun ci => !quotNameB ci.name && (E.lookup ci.name).isNone) &&
-  namesNodupB (r.records.map ConstInfo.name) &&
+  namesNodupB (r.records.map ConstInfo.name) && parametersB r.d &&
   Check.checkB true pg earlier withTypes eqL r.safety fuel r.d &&
   r.recs.all fun ci => levelWFB ci.uvars ci.type &&
     (sortChecked true pg withData eqL [] ci.uvars r.safety fuel ci.type).isSome
@@ -220,11 +223,12 @@ theorem verify_sound (laws : ∀ df ∈ eqL, eqs df)
     (ok : verify v pg policy E eqL fuel r = true) : Verified v pg policy E eqs r := by
   simp only [verify,Bool.and_eq_true,Bool.not_eq_true',Bool.or_eq_true,Option.isNone_iff_eq_none,
     agrees_iff,List.all_eq_true,Option.isSome_iff_exists,extendN_eq] at ok
-  obtain ⟨⟨⟨⟨⟨agree,allowed⟩,names⟩,distinct⟩,formation⟩,recs⟩ := ok
+  obtain ⟨⟨⟨⟨⟨⟨agree,allowed⟩,names⟩,distinct⟩,written⟩,formation⟩,recs⟩ := ok
   refine ⟨agree,fun unsafeMode => allowed.resolve_left (by simp [unsafeMode]),
     fun ci h => (names ci h).2,nodup_of_namesNodupB distinct,
     fun ci h => (isQuotFamily_eq ci.name).trans (names ci h).1,
-    (Formation.ordinary v (ordinary_of_check formation)).mpr (Check.checkB_wf laws formation _),?_⟩
+    (Formation.ordinary v (ordinary_of_check formation)).mpr (Check.checkB_wf laws formation _),
+    .ordinary (ordinary_of_check formation) written,?_⟩
   intro ci h
   obtain ⟨scope,u,checked⟩ := recs ci h
   exact ⟨levelWF_of_B scope,u,sortChecked_sound (arithL := []) laws (fun _ m => nomatch m) checked⟩
@@ -249,7 +253,7 @@ theorem legacy (h : Verified .v436 pg policy E eqs r index) :
   have allowed := h.reserved
   rw [shape] at fresh names allowed
   rw [after,shape]
-  exact .addInductive _ _ h.permitted allowed fresh names h.formed
+  exact .addInductive _ _ h.permitted allowed fresh names h.formed h.laid
 
 private theorem base_member (h : Verified v pg policy E eqs r index) {ci : ConstInfo} (mem : ci ∈ r.base) :
     ci ∈ blockInfos r.d r.isUnsafe := by
@@ -270,14 +274,17 @@ private theorem recursor_no_value (h : Verified v pg policy E eqs r index) (ci :
     obtain ⟨_,_,rfl⟩ := List.mem_map.mp mem
     rfl
 
-/-- Closure of every stored signature follows from formation, prior
-to adding any of the new computation rules to the equation set. -/
-theorem closed (h : Verified v pg policy E eqs r index) (previous : EnvClosed E eqs) :
-    EnvClosed (r.after E) eqs := by
-  have visible : EnvClosed (v.visible E) eqs := by
-    cases v with
-    | v436 => exact previous
-    | v438 => exact previous.hideProofs
+private theorem visible_closed (v : Revision) (previous : EnvClosed E eqs) :
+    EnvClosed (v.visible E) eqs := by
+  cases v with
+  | v436 => exact previous
+  | v438 => exact previous.hideProofs
+
+/-- All indices, fields and family applications are in scope before
+the recursor declarations are made available. -/
+theorem scope (h : Verified v pg policy E eqs r index) (previous : EnvClosed E eqs) :
+    r.d.Scoped := by
+  have visible := visible_closed v previous
   have wf := h.formed
   have heads := visible.foldl_extend (wf.typeInfos_closed (typedJ_closed visible) r.isUnsafe)
     (fun ci m => blockInfos_noDelta _ _ ci (typeInfos_sublist _ _ ci m))
@@ -293,7 +300,14 @@ theorem closed (h : Verified v pg policy E eqs r index) (previous : EnvClosed E 
     | v436 => exact old
     | v438 => simp [Revision.visible,Env.hideProofs,old]
   have joint := wf.together (fun _ _ _ _ _ h => TypedDefEq.ofView (Env.View.of_le growth) (fun _ => id) h)
-  have scope := joint.scoped (typedJ_closed heads) (typedJ_closed heads)
+  exact joint.scoped (typedJ_closed heads) (typedJ_closed heads)
+
+/-- Closure of every stored signature follows from formation, prior
+to adding any of the new computation rules to the equation set. -/
+theorem closed (h : Verified v pg policy E eqs r index) (previous : EnvClosed E eqs) :
+    EnvClosed (r.after E) eqs := by
+  have visible := visible_closed v previous
+  have scope := h.scope previous
   have domain (ci) (m : ci ∈ r.base) :=
     scope.blockInfos_closed r.isUnsafe ci (h.base_member m)
   have inert (ci) (m : ci ∈ r.base) :=

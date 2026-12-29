@@ -33,7 +33,7 @@ theorem built : TypedEnvExt true .strictNeverZero {}
     (Env.empty, fun _ => False) (base,baseRules) := by
   rw [base,published_eq]
   exact .step (.refl _) (Check.checkDecl_sound (eqL := []) (arithL := []) (eqs := fun _ => False)
-    (fun _ h => nomatch h) (fun _ _ _ h => nomatch h) (Check.verdict_ok_iff.mp installed))
+    (fun _ h => nomatch h) (fun _ _ _ h => nomatch h) (Check.verdict_ok_iff.mp installed) rfl)
 
 theorem separation :
     ∃ p, Checked true .strictNeverZero base baseRules fuel (source target) p ∧

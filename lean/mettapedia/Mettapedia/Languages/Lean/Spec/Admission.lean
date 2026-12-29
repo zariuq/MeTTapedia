@@ -5,7 +5,7 @@ public import Mettapedia.Languages.Lean.Spec.Invariants
 public import Lean4Lean.Theory.Typing.InductiveLemmas
 
 /-!
-# Admission of declarations: growth, closedness, constructors listed, the quotient
+# Admission of declarations: growth, closedness, what the records say, the quotient
 
 What admitting a declaration (`TypedDeclStep`) does to an environment.
 
@@ -18,6 +18,13 @@ What admitting a declaration (`TypedDeclStep`) does to an environment.
 * **Constructors are listed** (`CtorsListed`, `TypedEnvExt.ctorsListed_of_empty`): in every
   environment admitted from the empty one, every constructor record names a type former record
   that lists it. Conversely every listed constructor has its record (`CtorsPresent`).
+* **Parameters are written in the first type** (`ParametersWritten`,
+  `TypedEnvExt.parametersWritten_of_empty`): in every environment admitted from the empty one, the
+  type of the first type former of a declaration is written with a binder for each parameter. The
+  types of the other type formers may hide them behind a definition.
+* **Type formers belong to installed blocks** (`BlocksInstalled`,
+  `TypedEnvExt.blocksInstalled_of_empty`): in every environment admitted from the empty one, the
+  record of a safe type former lists the declared type formers of a block that is present there.
 * **Blocks over `VExpr`** (`addInduct_spec`): what MeTTapedia's extension adds to a `VEnv`.
 * **The quotient** (`QuotInv`, `TypedEnvExt.quotInstalled_iff`, `TypedEnvExt.quotEqn_iff`,
   `TypedDeclStep.addQuot_installs`, `TypedDeclStep.quotInit_of_not_eqInstalled`): along an
@@ -318,7 +325,176 @@ theorem TypedEnvExt.ctorsPresent_of_empty {ext : Bool} {pg : ProjGuardPolicy} {p
   | refl => exact fun _ _ he => nomatch he
   | step _ hs ih => exact hs.ctorsPresent ih
 
-/-! ## 4. Blocks over `VExpr` -/
+/-! ## 4. Parameters are written in the type of the first type former -/
+
+/-- **The parameters are written in the first type**: the type of the first type former of a
+declaration with `p` parameters is written as a product over `p` binders. -/
+def ParametersWritten (E : Env) : Prop :=
+  ∀ ⦃n nm : Name⦄ ⦃U p i k : Nat⦄ ⦃T : Expr⦄ ⦃all ctors : List Name⦄ ⦃r f u : Bool⦄,
+    E.lookup n = some (.inductInfo nm U T p i k all ctors r f u) → all.head? = some n →
+      ∃ Δ B, Δ.length = p ∧ T = Expr.forallTel Δ B
+
+/-- The record of a type former in a block belongs to one of its declared type formers. -/
+theorem Block.mem_blockInfos_inductInfo {decl : InductDecl} {isUnsafe : Bool}
+    {nm : Name} {U p i k : Nat} {T : Expr} {all ctors : List Name} {r f u : Bool}
+    (mem : ConstInfo.inductInfo nm U T p i k all ctors r f u ∈ blockInfos decl isUnsafe) :
+    ∃ t ∈ decl.types.take decl.norig,
+      typeInfo decl isUnsafe t = .inductInfo nm U T p i k all ctors r f u := by
+  simp only [blockInfos, List.mem_append, List.mem_map] at mem
+  rcases mem with (⟨t, ht, record⟩ | ⟨_, _, record⟩) | ⟨_, _, record⟩
+  · exact ⟨t, ht, record⟩
+  · cases record
+  · cases record
+
+/-- A block that is laid out has the parameters written in the record of its first type former. -/
+theorem Block.blockInfos_parametersWritten {inEnv : InductDecl → Prop} {decl : InductDecl}
+    {isUnsafe : Bool} (laid : LaidOut inEnv decl)
+    (distinct : ((blockInfos decl isUnsafe).map ConstInfo.name).Nodup)
+    {nm : Name} {U p i k : Nat} {T : Expr} {all ctors : List Name} {r f u : Bool}
+    (mem : ConstInfo.inductInfo nm U T p i k all ctors r f u ∈ blockInfos decl isUnsafe)
+    (first : all.head? = some nm) : ∃ Δ B, Δ.length = p ∧ T = Expr.forallTel Δ B := by
+  obtain ⟨t, ht, record⟩ := mem_blockInfos_inductInfo mem
+  simp only [typeInfo, ConstInfo.inductInfo.injEq] at record
+  obtain ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩ := record
+  obtain ⟨s, hs, Δ, B, hmatch, written⟩ := laid.parameters
+  have same : t = s := by
+    have names := typeInfos_nodup distinct
+    rw [typeInfos, List.map_map] at names
+    unfold InductDecl.typeNames at first
+    cases front : decl.types.take decl.norig with
+    | nil => rw [front] at ht; cases ht
+    | cons a rest =>
+      have head := congrArg List.head? front
+      rw [List.head?_take] at head
+      split at head
+      · cases head
+      rw [front] at ht first names
+      obtain rfl : s = a := Option.some.inj ((Option.mem_def.mp hs).symm.trans head)
+      rcases List.mem_cons.mp ht with here | later
+      · exact here
+      · rw [List.map_cons, List.nodup_cons] at names
+        have said : s.name = t.name := Option.some.inj first
+        refine absurd ?_ names.1
+        change s.name ∈ _
+        rw [said]
+        exact List.mem_map_of_mem (f := ConstInfo.name ∘ typeInfo decl isUnsafe) later
+  exact ⟨Δ, B, hmatch.length_eq.symm, same ▸ written⟩
+
+/-- **Admission keeps the parameters written.** -/
+theorem TypedDeclStep.parametersWritten {ext : Bool} {pg : ProjGuardPolicy} {policy : AxiomPolicy}
+    {st st' : Env × (Equation → Prop)} (h : TypedDeclStep ext pg policy st st')
+    (hc : ParametersWritten st.1) : ParametersWritten st'.1 := by
+  intro n nm U p i k T all ctors r f u look first
+  cases h with
+  | addAxiom | addDef | addThm | addOpaque =>
+    rcases Env.lookup_extend_cases look with same | old
+    · cases same
+    · exact hc old first
+  | addQuot =>
+    rcases Env.addQuot_lookup_cases look with ⟨mem, -⟩ | old
+    · simp only [quotInfos, List.mem_cons, List.mem_nil_iff, or_false] at mem
+      rcases mem with same | same | same | same <;> cases same
+    · exact hc old first
+  | addMutual =>
+    rcases Env.lookup_foldl_extend look with ⟨mem, -⟩ | old
+    · obtain ⟨d, -, same⟩ := List.mem_map.mp mem
+      cases same
+    · exact hc old first
+  | addInductive _ _ _ _ _ nd _ laid =>
+    rcases Env.lookup_foldl_extend look with ⟨mem, rfl⟩ | old
+    · exact Block.blockInfos_parametersWritten laid nd mem first
+    · exact hc old first
+
+/-- **In every environment admitted from the empty one, the parameters are written in the type of
+the first type former of their declaration.** -/
+theorem TypedEnvExt.parametersWritten_of_empty {ext : Bool} {pg : ProjGuardPolicy}
+    {policy : AxiomPolicy} {st : Env × (Equation → Prop)}
+    (h : TypedEnvExt ext pg policy (Env.empty, fun _ => False) st) : ParametersWritten st.1 := by
+  induction h with
+  | refl => exact fun _ _ _ _ _ _ _ _ _ _ _ _ found => nomatch found
+  | step _ hs ih => exact hs.parametersWritten ih
+
+/-! ## 5. Type formers belong to installed blocks -/
+
+/-- **Every safe type former belongs to a block that is present in the environment**: the declared
+type formers of that block are the ones that the record lists, in the same order, and the record
+has the block's numbers of universe parameters and of parameters. -/
+def BlocksInstalled (E : Env) (eqs : Equation → Prop) : Prop :=
+  ∀ ⦃n nm : Name⦄ ⦃U p i k : Nat⦄ ⦃T : Expr⦄ ⦃all ctors : List Name⦄ ⦃r f : Bool⦄,
+    E.lookup n = some (.inductInfo nm U T p i k all ctors r f false) →
+      ∃ d, Block.InEnvOf E eqs .safe d ∧ d.uvars = U ∧ d.nparams = p ∧ d.typeNames = all
+
+/-- A safe block is present once its records and its equations are added. -/
+theorem Block.inEnvOf_installed {E : Env} (eqs : Equation → Prop) {decl : InductDecl}
+    (distinct : ((blockInfos decl false).map ConstInfo.name).Nodup) :
+    InEnvOf ((blockInfos decl false).foldl Env.extend E)
+      (fun df => eqs df ∨ df ∈ blockEqns decl false) .safe decl := by
+  constructor
+  · intro c member
+    obtain ⟨ci, hi, name, arity, type⟩ := blockInfos_cover decl false c member
+    exact ⟨ci, name ▸ Env.lookup_foldl_extend_of_mem distinct hi,
+      blockInfos_allowed decl false ci hi, arity, type⟩
+  · intro df member
+    have mem : { df with isUnsafe := false } ∈ blockEqns decl false :=
+      List.mem_map.mpr ⟨df, List.mem_append_left _ member, rfl⟩
+    exact ⟨false, .inr mem, blockEqns_allowed decl false _ mem⟩
+
+/-- A block's records and equations keep every safe type former in an installed block. -/
+theorem BlocksInstalled.addBlock {E : Env} {eqs : Equation → Prop} {decl : InductDecl}
+    {isUnsafe : Bool} (hc : BlocksInstalled E eqs)
+    (fresh : ∀ ci ∈ Block.blockInfos decl isUnsafe, E.lookup ci.name = none)
+    (distinct : ((Block.blockInfos decl isUnsafe).map ConstInfo.name).Nodup) :
+    BlocksInstalled ((Block.blockInfos decl isUnsafe).foldl Env.extend E)
+      (fun df => eqs df ∨ df ∈ Block.blockEqns decl isUnsafe) := by
+  intro n nm U p i k T all ctors r f look
+  rcases Env.lookup_foldl_extend look with ⟨mem, -⟩ | old
+  · obtain ⟨t, -, record⟩ := Block.mem_blockInfos_inductInfo mem
+    simp only [Block.typeInfo, ConstInfo.inductInfo.injEq] at record
+    obtain ⟨-, rfl, -, rfl, -, -, rfl, -, -, -, rfl⟩ := record
+    exact ⟨decl, Block.inEnvOf_installed eqs distinct, rfl, rfl, rfl⟩
+  · obtain ⟨d, present, rest⟩ := hc old
+    exact ⟨d, present.mono (Env.LE.foldl_extend fresh distinct) (fun _ => .inl), rest⟩
+
+/-- **Admission keeps every safe type former in an installed block.** -/
+theorem TypedDeclStep.blocksInstalled {ext : Bool} {pg : ProjGuardPolicy} {policy : AxiomPolicy}
+    {st st' : Env × (Equation → Prop)} (h : TypedDeclStep ext pg policy st st')
+    (hc : BlocksInstalled st.1 st.2) : BlocksInstalled st'.1 st'.2 := by
+  have le := h.le
+  have eqs : ∀ df, st.2 df → st'.2 df := fun _ => h.eqs_mono
+  intro n nm U p i k T all ctors r f look
+  have keep : st.1.lookup n = some (.inductInfo nm U T p i k all ctors r f false) →
+      ∃ d, Block.InEnvOf st'.1 st'.2 .safe d ∧ d.uvars = U ∧ d.nparams = p ∧ d.typeNames = all :=
+    fun old =>
+      let ⟨d, present, rest⟩ := hc old
+      ⟨d, present.mono le eqs, rest⟩
+  cases h with
+  | addAxiom | addDef | addThm | addOpaque =>
+    rcases Env.lookup_extend_cases look with same | old
+    · cases same
+    · exact keep old
+  | addQuot =>
+    rcases Env.addQuot_lookup_cases look with ⟨mem, -⟩ | old
+    · simp only [quotInfos, List.mem_cons, List.mem_nil_iff, or_false] at mem
+      rcases mem with same | same | same | same <;> cases same
+    · exact keep old
+  | addMutual =>
+    rcases Env.lookup_foldl_extend look with ⟨mem, -⟩ | old
+    · obtain ⟨d, -, same⟩ := List.mem_map.mp mem
+      cases same
+    · exact keep old
+  | addInductive _ _ _ _ fresh nd => exact hc.addBlock fresh nd look
+
+/-- **In every environment admitted from the empty one, a safe type former belongs to a block that
+is present there.** -/
+theorem TypedEnvExt.blocksInstalled_of_empty {ext : Bool} {pg : ProjGuardPolicy}
+    {policy : AxiomPolicy} {st : Env × (Equation → Prop)}
+    (h : TypedEnvExt ext pg policy (Env.empty, fun _ => False) st) :
+    BlocksInstalled st.1 st.2 := by
+  induction h with
+  | refl => exact fun _ _ _ _ _ _ _ _ _ _ _ found => nomatch found
+  | step _ hs ih => exact hs.blocksInstalled ih
+
+/-! ## 6. Blocks over `VExpr` -/
 
 theorem addConstList_fresh : ∀ {env env' : VEnv} {cs : List (Name × VConstant)},
     env.addConstList cs = some env' →
@@ -398,7 +574,7 @@ theorem addInduct_spec {venv venv' : VEnv} {decl : VInductDecl}
       · exact leR.constants (memC c hc)
     · exact memR c hc
 
-/-! ## 5. The quotient -/
+/-! ## 7. The quotient -/
 
 theorem isQuotFamily_quot : isQuotFamily quotName = true := by simp [isQuotFamily]
 theorem isQuotFamily_mk : isQuotFamily quotMkName = true := by simp [isQuotFamily]

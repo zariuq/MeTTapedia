@@ -222,9 +222,9 @@ theorem checkLangUsing_sat_sound_withIdentity
         atomSemWithIdentity cfg W threshold a p)
     {fuel : Nat} {p : Pattern} {φ : OSLFFormula}
     (hSat : checkLangUsing relEnv lang I_check fuel p φ = .sat) :
-    langFormulaSemUsing relEnv lang
+    scopedLangFormulaSemUsing relEnv lang
       (equationAtomSemWithIdentityUsing relEnv lang cfg W threshold) φ p := by
-  exact checkLangUsing_sat_sound (relEnv := relEnv) (lang := lang)
+  exact checkLangUsing_scoped_sound (relEnv := relEnv) (lang := lang)
     (I_check := I_check)
     (I_sem := equationAtomSemWithIdentityUsing relEnv lang cfg W threshold)
     (h_atoms := fun atom term checked =>

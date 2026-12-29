@@ -8,8 +8,9 @@ public import Mettapedia.Logic.TierZero.Certification.Systems.LeanProofs.Sorts
 
 `LeanProofs.Sorts` gives the terms of Lean's core a value: a set of numbers, which acts as a function and as a type.
 Here the terms of the specification get one, with `let`: its body has the value that it has when the variable has the
-value of the bound term. Constants, literals and projections denote the element that all types have, `Prop` is a type
-with a single element, and `Type` and all higher sorts are the type of all types.
+value of the bound term. Constants, literals and projections denote the element that all types have. A sort whose level
+is zero for all values of its parameters is a type with a single element, like `Prop`. Every other sort is the type of
+all types.
 
 `Formed e ρ` says that the domain of every abstraction and of every product in `e` is a type, at values `ρ` of the
 variables, and that `e` has no literal and no projection. Values and this condition respect lifting and instantiation.
@@ -29,14 +30,62 @@ open Lean4Lean (VLevel liftVar)
 open Mettapedia.Languages.Lean.Spec
 open Mettapedia.Logic.TierZero.Certification.Systems.LeanProofs
 open Sorts (apply graph functions types push Finitary IsClosure push_finitary apply_graph apply_functions apply_mem
-  functions_closed functions_single closed_of_sort eq_univ_of_sort sort_closed sort_of_closed)
+  functions_closed functions_single)
 
 /-! ## Values -/
+
+/-- The value of a sort: the type with a single element if its level is always zero, else the type of all types. -/
+def sortValue (u : VLevel) : Set ℕ := if u ≈ .zero then Set.univ else types
+
+section SortValue
+
+variable {u : VLevel} {a : Set ℕ}
+
+theorem sortValue_zero (low : u ≈ .zero) : sortValue u = Set.univ := ite_eq_left low
+
+theorem sort_closed (u : VLevel) : IsClosure (sortValue u) := by
+  unfold sortValue
+  split
+  · exact Sorts.single
+  · exact Sorts.types_closed
+
+/-- An element of a sort is a type. -/
+theorem closed_of_sort (member : apply (sortValue u) a = a) : IsClosure a := by
+  unfold sortValue at member
+  split at member
+  · rw [Sorts.apply_univ] at member
+    exact member ▸ Sorts.single
+  · exact Sorts.types_iff.mp member
+
+theorem eq_univ_of_sort (low : u ≈ .zero) (member : apply (sortValue u) a = a) : a = Set.univ := by
+  rw [sortValue_zero low, Sorts.apply_univ] at member
+  exact member.symm
+
+theorem sort_of_closed (closed : IsClosure a) (single : u ≈ .zero → a = Set.univ) : apply (sortValue u) a = a := by
+  unfold sortValue
+  split
+  next low => rw [single low, Sorts.apply_univ]
+  · exact Sorts.types_iff.mpr closed
+
+/-- **Equal sorts are equal in their level being zero**, since the type of all types has more than one element. -/
+theorem sortValue_univ (same : sortValue u = Set.univ) : u ≈ .zero := by
+  by_contra high
+  rw [sortValue, ite_eq_right high] at same
+  exact Sorts.types_ne_univ same
+
+theorem succ_not_zero (u : VLevel) : ¬ VLevel.succ u ≈ .zero := fun low => by
+  simpa [VLevel.eval] using VLevel.equiv_def.mp low []
+
+/-- A product is a proposition only if its codomain is one. -/
+theorem zero_of_imax {u w : VLevel} (low : VLevel.imax u w ≈ .zero) : w ≈ .zero :=
+  VLevel.equiv_def.mpr fun ns => Nat.le_zero.mp ((Sorts.le_imax _ _).trans (VLevel.equiv_def.mp low ns).le)
+
+end SortValue
 
 /-- **The value of a term** at values of its variables. -/
 def value : Expr → (ℕ → Set ℕ) → Set ℕ
   | .bvar i, ρ => ρ i
-  | .sort u, ρ => Sorts.value 1 [] (.sort u) ρ
+  | .sort u, _ => sortValue u
   | .const _ _, _ | .lit _, _ | .proj _ _ _, _ => Set.univ
   | .app f x, ρ => apply (value f ρ) (value x ρ)
   | .lam A b, ρ => graph fun x => value b (push (apply (value A ρ) x) ρ)
@@ -255,9 +304,10 @@ theorem Holds.varZeta (fits : Fits Γ ρ) {i : ℕ} (lookup : LocalValLookup Γ 
   ⟨trivial, term, formed, closed, same, member⟩
 
 theorem Holds.sort (same : u ≈ w) : Holds (.sort u) (.sort w) (.sort (.succ u)) ρ := by
-  refine ⟨trivial, trivial, trivial, sort_closed .., ?_, sort_of_closed (sort_closed ..) fun low => ?_⟩
-  · simp only [value, Sorts.value, VLevel.equiv_def.mp same []]
-  · exact absurd low (by simp [VLevel.eval])
+  refine ⟨trivial, trivial, trivial, sort_closed _, ?_,
+    sort_of_closed (sort_closed _) fun low => absurd low (succ_not_zero _)⟩
+  have zero : u ≈ .zero ↔ w ≈ .zero := ⟨fun h => same.symm.trans h, fun h => same.trans h⟩
+  simp only [value, sortValue, zero]
 
 /-- A constant denotes an element of every type. -/
 theorem Holds.const (type : Holds A A (.sort u) ρ) {c c' : Lean.Name} {ls ls' : List VLevel} :
@@ -299,7 +349,7 @@ theorem Holds.pi (fits : Fits Γ ρ) (domain : Holds A A' (.sort u) ρ)
   have closed := closed_of_sort domain.member
   have inner {x : Set ℕ} (member : apply (value A ρ) x = x) := body (fits.cdecl closed domain.left member)
   refine ⟨⟨closed, domain.left, fun x member => ⟨closed_of_sort (inner member).member, (inner member).left⟩⟩,
-    ⟨domain.same ▸ closed, domain.right, fun x member => ?_⟩, trivial, sort_closed .., ?_,
+    ⟨domain.same ▸ closed, domain.right, fun x member => ?_⟩, trivial, sort_closed _, ?_,
     sort_of_closed ?_ fun low => ?_⟩
   · have here := inner (domain.same ▸ member)
     exact ⟨here.same ▸ closed_of_sort here.member, here.right⟩
@@ -308,7 +358,7 @@ theorem Holds.pi (fits : Fits Γ ρ) (domain : Holds A A' (.sort u) ρ)
       rw [(inner (closed.idempotent x)).same]))
   · exact functions_closed closed (family_finitary _ _) fun x member => closed_of_sort (inner member).member
   · exact functions_single closed fun x member =>
-      eq_univ_of_sort ((Sorts.le_imax _ _).trans_lt low) (inner member).member
+      eq_univ_of_sort (zero_of_imax low) (inner member).member
 
 theorem Holds.conv (types : Holds A B (.sort u) ρ) (term : Holds e e' A ρ) : Holds e e' B ρ :=
   ⟨term.left, term.right, types.right, types.same ▸ closed_of_sort types.member, term.same, types.same ▸ term.member⟩
@@ -345,7 +395,7 @@ theorem Holds.irrelevant (proposition : Holds p p (.sort .zero) ρ) (first : Hol
     Holds h h' p ρ := by
   have one := first.member
   have two := second.member
-  rw [eq_univ_of_sort (u := .zero) Nat.one_pos proposition.member, Sorts.apply_univ] at one two
+  rw [eq_univ_of_sort (u := .zero) rfl proposition.member, Sorts.apply_univ] at one two
   exact ⟨first.left, second.left, first.type, first.closed, one.symm.trans two, first.member⟩
 
 theorem Holds.letE (fits : Fits Γ ρ) (types : Holds A A' (.sort u) ρ) (bound : Holds v v' A ρ)

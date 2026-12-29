@@ -1,6 +1,9 @@
 module
 
 public import Mettapedia.Languages.MeTTa.Relay.Handler
+public import Mettapedia.Languages.MeTTa.SpaceKindContracts
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.FootprintedSpaceTransactions
+public import Mettapedia.Coalgebra.StreamFinality
 public import Mettapedia.Machines.VersionedValidation.DeferredStep
 
 /-!
@@ -305,5 +308,239 @@ theorem served :
   decide
 
 end Controls
+
+/-! ## Ordered delivery
+
+The recipient keeps a queue of receipts. Interrupting a computation
+after a successful transfer can lose its return value. The recipient
+can still read the occurrence from its own queue. -/
+
+namespace FIFO
+
+open Mettapedia.Languages.MeTTa.SpaceKindContracts Mettapedia.Coalgebra.StreamFinality
+
+structure Queues (α : Type) where
+  pending : List α
+  received : List α
+
+variable {α : Type}
+
+def move (q : Queues α) : Option (α × Queues α) :=
+  (peekAt queue.access q.pending).map fun x =>
+    (x, ⟨popAt queue.access q.pending, q.received ++ [x]⟩)
+
+theorem move_iff (q r : Queues α) (x : α) :
+    move q = some (x, r) ↔
+      q.pending = x :: r.pending ∧ r.received = q.received ++ [x] := by
+  obtain ⟨_ | ⟨y, ys⟩, old⟩ := q <;> cases r <;>
+    simp [move, queue, peekAt, popAt, eq_comm, and_assoc]
+  grind
+
+/-- At the moment of transfer, the grant, unused ticket and actual
+head suffice. An equal payload at a different position is no substitute. -/
+theorem authorized_iff (s : State (Queues α)) (g k : ℕ) (x : α) (r : Queues α) :
+    (∃ p t, prepare move s g k = some p ∧ publish s g p = some (x,t) ∧ t.data = r) ↔
+      g ∉ s.revoked ∧ k ∉ s.spent ∧
+      s.data.pending = x :: r.pending ∧ r.received = s.data.received ++ [x] := by
+  rw [at_cut, move_iff]
+
+section Network
+
+open Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.FootprintedSpaceTransactions
+
+variable {L : Type} [DecidableEq L] (a b : L) (x : α)
+
+/-- Reading a particular head touches one queue and writes nothing. -/
+def Peek (s t : L → List α) : Prop := peekAt queue.access (s a) = some x ∧ t = s
+
+theorem peek_footprint : EffectFootprinted (Peek a x) {a} ∅ where
+  preserves := by rintro _ _ ⟨_,rfl⟩ _ _; rfl
+  frame := by
+    rintro s _ ⟨read,rfl⟩ u agree
+    rw [agree a (by simp)] at read
+    exact ⟨u, ⟨read,rfl⟩, fun _ h => by simp at h, fun _ _ => rfl⟩
+
+/-- Updating the tail of a buffer consults only that buffer. The tuple
+of sample and next cursor is determined by the old producer state. -/
+def Emit (cursor next : α) (s t : L → List α) : Prop :=
+  ∃ pending, s a = pending ++ [cursor] ∧
+    t = Function.update s a (pending ++ [x, next])
+
+theorem emit_footprint (cursor next : α) :
+    EffectFootprinted (Emit a x cursor next) ∅ {a} where
+  preserves := by
+    rintro s _ ⟨p, _, rfl⟩ l outside
+    simp at outside
+    simp [outside]
+  frame := by
+    rintro s _ ⟨p, tail, rfl⟩ u agree
+    rw [agree a (by simp)] at tail
+    refine ⟨_, ⟨p, tail, rfl⟩, ?_, ?_⟩
+    · intro l written
+      simp at written
+      simp [written]
+    · intro l outside
+      simp at outside
+      simp [outside]
+
+/-- One transaction installs the pending suffix and the extended receipt
+queue. No user continuation runs between the two writes. -/
+def Transfer (s t : L → List α) : Prop :=
+  a ≠ b ∧ ∃ q, move ⟨s a, s b⟩ = some (x, q) ∧
+    t = Function.update (Function.update s a q.pending) b q.received
+
+theorem transfer_footprint : EffectFootprinted (Transfer a b x) ∅ {a,b} where
+  preserves := by
+    rintro s _ ⟨_, q, _, rfl⟩ l outside
+    simp at outside
+    simp [Function.update, outside.1, outside.2]
+  frame := by
+    rintro s _ ⟨ne, q, step, rfl⟩ u agree
+    rw [agree a (by simp), agree b (by simp)] at step
+    refine ⟨_, ⟨ne, q, step, rfl⟩, ?_, ?_⟩
+    · intro l written
+      simp at written
+      rcases written with rfl | rfl <;> simp [Function.update, ne]
+    · intro l outside
+      simp at outside
+      simp [Function.update, outside.1, outside.2]
+
+/-- The two writes realize exactly the successor required by the local
+queue rule. Identifying sender and receiver would invalidate this law. -/
+theorem transfer_move {s t : L → List α} (step : Transfer a b x s t) :
+    move ⟨s a, s b⟩ = some (x, ⟨t a, t b⟩) := by
+  obtain ⟨ne, q, act, rfl⟩ := step
+  simpa [Function.update, ne] using act
+
+end Network
+
+/-- A finite interleaving of production, revocation and delayed transfers.
+The source assigns each emission its position, starting at one. -/
+inductive Run (values : Stream α) : ℕ → State (Queues (ℕ × α)) → Prop
+  | start : Run values 0 ⟨⟨[], []⟩, 0, ∅, ∅⟩
+  | emit {n s} : Run values n s →
+      Run values (n+1) {s with
+        clock := s.clock + 1
+        data := {s.data with pending := s.data.pending ++ [(n+1, values n)]}}
+  | revoke {n s} (g : ℕ) : Run values n s →
+      Run values n {s with revoked := insert g s.revoked}
+  | transfer {n s t u g k h p x} : Run values n t →
+      prepare move s g k = some p → Later s t →
+      publish t h p = some (x, u) → Run values n u
+
+/-- At every cut the two queues reconstruct the emitted prefix in
+order. This covers losing the return value just after publication. -/
+theorem Run.conserved {v : Stream α} {n s} (run : Run v n s) :
+    s.data.received ++ s.data.pending = (List.range n).map (fun i => (i+1, v i)) := by
+  induction run with
+  | start => rfl
+  | emit _ ih => simp only [List.range_succ, List.map_append, ← ih, List.map_cons,
+      List.map_nil, List.append_assoc]
+  | revoke _ _ ih => exact ih
+  | transfer _ issued later won ih =>
+    obtain ⟨_, _, _, step, _⟩ := current issued later won
+    obtain ⟨head, receipt⟩ := (move_iff ..).mp step
+    rw [receipt, List.append_assoc, ← ih, head]
+    rfl
+
+theorem Run.no_loss {v : Stream α} {n s} (run : Run v n s) :
+    s.data.received.length + s.data.pending.length = n := by
+  simpa using congrArg List.length run.conserved
+
+/-- A destructive read with no receipt can lose even the first emission. -/
+theorem lost_return (v : Stream α) (s : State (Queues (ℕ × α)))
+    (empty : s.data = ⟨[], []⟩) : ¬ Run v 1 s := by
+  intro run
+  have size := run.no_loss
+  simp [empty] at size
+
+end FIFO
+
+namespace Waiting
+
+variable {α β : Type}
+
+/-- Check permission and prepare an offer at the next visit only if
+the source has moved. The saved observation was an unsuccessful read. -/
+def revisit (pick : α → Option (β × α)) (seen : ℕ) (s : State α) (g k : ℕ) :=
+  if seen = s.clock then none else prepare pick s g k
+
+/-- For a fixed grant and ticket, which changes allow skipping every
+previously unsuccessful read? If publication is still possible, a
+single test for the new datum distinguishes any two different stores. -/
+theorem skip_iff (s t : State α) (g k : ℕ) :
+    (∀ pick : α → Option (α × α), pick s.data = none → prepare pick t g k = none) ↔
+      g ∈ t.revoked ∨ k ∈ t.spent ∨ s.data = t.data := by
+  classical
+  constructor
+  · intro skip
+    by_contra! h
+    let read : α → Option (α × α) := fun a => if a = t.data then some (a, a) else none
+    have test := skip read (by simp [read, h.2.2])
+    simp [prepare, read, h.1, h.2.1] at test
+  · rintro (off | used | same) pick quiet
+    · simp [prepare, off]
+    · simp [prepare, used]
+    · simp [prepare, ← same, quiet]
+
+theorem revisit_eq {s t : State α} {pick : α → Option (β × α)}
+    (quiet : pick s.data = none) (edits : Later s t) (g k : ℕ) :
+    revisit pick s.clock t g k = prepare pick t g k := by
+  unfold revisit
+  split
+  · rename_i eq
+    simp [prepare, ← (evolution edits).2.1 eq, quiet]
+  · rfl
+
+/-- Edits may coalesce between visits. An offer made at the visit
+survives until commit exactly under the publication conditions below.
+The observation and the entire new store must agree. -/
+theorem deliver_iff {s t u : State α} {pick : α → Option (β × α)}
+    (quiet : pick s.data = none) (visits : Later s t) (delay : Later t u)
+    (g k : ℕ) (x : β) (d : α) :
+    (∃ p v, revisit pick s.clock t g k = some p ∧ publish u g p = some (x, v) ∧ v.data = d) ↔
+      t.clock = u.clock ∧ g ∉ u.revoked ∧ k ∉ u.spent ∧ pick u.data = some (x, d) := by
+  rw [revisit_eq quiet visits]
+  constructor
+  · rintro ⟨p, v, issued, committed, rfl⟩
+    obtain ⟨_, auth, unused, result, _⟩ := current issued delay committed
+    exact ⟨(prepared issued).2.2.1.symm.trans ((publish_iff ..).mp committed).1,
+           auth, unused, result⟩
+  · rintro ⟨clock, auth, unused, result⟩
+    obtain ⟨_, stable, revocations, spending⟩ := evolution delay
+    have g₀ : g ∉ t.revoked := fun h => auth (revocations h)
+    have k₀ : k ∉ t.spent := fun h => unused (spending h)
+    refine ⟨⟨g, k, t.clock, x, d⟩, ⟨d, u.clock + 1, u.revoked, insert k u.spent⟩, ?_,
+      (publish_iff ..).mpr ⟨clock, rfl, auth, unused, rfl, rfl⟩, rfl⟩
+    simp [prepare, g₀, k₀, stable clock, result]
+
+/-- Two workers may hold distinct tickets. The first publication
+invalidates a rival offer at that cut even under another grant. -/
+theorem excludes_rival {s t u : State α} {p q : Offer α β} {x : β} {g : ℕ}
+    (same : q.cut = p.cut) (won : publish s g p = some (x, t))
+    (later : Later t u) (other : ℕ) : publish u other q = none := by
+  obtain ⟨stamp, _, _, _, _, rfl⟩ := (publish_iff ..).mp won
+  cases h : publish u other q with
+  | none => rfl
+  | some pair =>
+    obtain ⟨_, _⟩ := pair
+    have eq := (same.trans stamp).symm.trans ((publish_iff ..).mp h).1
+    exact False.elim (Nat.ne_of_lt (Nat.lt_of_succ_le (evolution later).1) eq)
+
+/-- A changing epoch cannot recover a message removed between visits. -/
+theorem fleeting (a b : α) (pick : α → Option (β × α)) (x : β)
+    (quiet : pick a = none) (ready : pick b = some (x, a)) :
+    ∃ s t u : State α, Later s t ∧ Later t u ∧ s.clock ≠ u.clock ∧
+      (∃ p, revisit pick s.clock t 0 0 = some p) ∧ revisit pick s.clock u 0 0 = none := by
+  refine ⟨⟨a, 0, ∅, ∅⟩, ⟨b, 1, ∅, ∅⟩, ⟨a, 2, ∅, ∅⟩,
+    Relation.ReflTransGen.single (Edit.rewrite _ _),
+    Relation.ReflTransGen.single (Edit.rewrite _ _), Nat.zero_ne_add_one 1, ?_, ?_⟩
+  · simp [revisit, prepare, ready]
+  · simp [revisit, prepare, quiet]
+
+#print axioms deliver_iff
+#print axioms excludes_rival
+
+end Waiting
 
 end Mettapedia.Languages.MeTTa.Relay.Channel

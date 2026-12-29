@@ -118,7 +118,7 @@ def classify (names : List Lean.Name) (np : Nat) (t : InductiveType) :
     InductiveType :=
   { t with ctors := t.ctors.map fun c =>
     { c with fields := c.fields.map fun f =>
-      let ty := KernelRead.consume f.dom
+      let ty := Expr.consumeTypeAnnotations f.dom
       { f with type := ty, kind := KernelRead.fieldKind names np ty } } }
 
 /-- The existing single-family elaborator supplies field levels and verifies
@@ -173,6 +173,7 @@ def seek (fuel : Nat) (choose : Env → InductDecl → Except String Bool)
     let d ← source E eqL fuel (← declaredSource b)
     if ← choose E d then return ⟨E, eqL, prior.reverse, d, b, tail⟩
     unless agrees b d do throw s!"prior records disagree for {b.primaryName}"
+    unless Block.parametersB d do throw s!"parameters are not written in the type of {b.primaryName}"
     let decl := Check.Decl.inductDecl false d
     match Check.verdict true .strictNeverZero { allowedAxioms := some [] } E eqL [] fuel decl with
     | .ok () => seek fuel choose (decl.env E) (eqL ++ Block.blockEqns d false) (d :: prior) tail

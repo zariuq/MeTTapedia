@@ -111,7 +111,7 @@ theorem Access.realize (ok : Access t k) (xs : List UInt8) :
   have made : J (expand k xs) (expand k xs) bytes := ok.ready.typed_revised xs
   have items : J (data xs) (data xs) (array k) := ok.ready.data_revised xs
   have project : J (.proj `ByteArray 0 (expand k xs)) (.proj `ByteArray 0 (expand k xs)) (array k) := by
-    refine .projDF (ΓT := []) (ΔC := [array k]) (lT := .succ .zero)
+    refine .projLiteral (ΓT := []) (ΔC := [array k]) (lT := .succ .zero)
       (ls := []) (params := []) (indices := []) (BC := bytes)
       (fieldLvl := .succ .zero) (rTys := [.forallE (array k) bytes])
       (stepDoms := []) (stepBodies := []) (finalBody := bytes) ok.project
@@ -123,10 +123,10 @@ theorem Access.realize (ok : Access t k) (xs : List UInt8) :
     · rw [Theory.fieldGuard,ok.revision]
       exact fun _ h => h
   have only (j : Fin 1) : j = 0 := Fin.ext (by omega)
-  refine ⟨made,.projBeta (ΓT := []) (ΔC := [array k]) (lT := .succ .zero)
+  refine ⟨made,.projBeta (ΔC := [array k])
     (ls := []) (BC := bytes) (args := [data xs])
     (aTys := [.forallE (array k) bytes,bytes]) (aDoms := [array k]) (aBodies := [bytes])
-    ok.project ok.inductiveType ok.constructorInfo rfl rfl rfl (by decide) rfl rfl rfl rfl
+    ok.project ok.inductiveType ok.constructorInfo rfl rfl (by decide) rfl rfl rfl rfl
     rfl rfl ?_ ?_ ?_ project items⟩
   · intro j
     rw [only j]
@@ -145,9 +145,9 @@ theorem Observed.to_constructor (seen : Observed t k Γ xs e)
   have rewrap : J (.app (.const k.pack []) (.proj `ByteArray 0 e)) (expand k xs) bytes :=
     .appDF (A := array k) (B := bytes) (typedConst access.ready.pack) seen.field
   refine .trans ?_ rewrap
-  exact .structEta (ΓT := []) (ΔC := [array k]) (lT := .succ .zero) (BC := bytes)
+  exact .structEta (ΔC := [array k]) (BC := bytes)
     (ls := []) (params := []) etaOK access.inductiveType access.constructorInfo
-    rfl rfl rfl rfl seen.typed (.trans rewrap (.symm rewrap))
+    rfl rfl rfl seen.typed (.trans rewrap (.symm rewrap))
 
 /-- The projections determine the whole object precisely by the
 available eta rule. The representatives can be different terms. -/

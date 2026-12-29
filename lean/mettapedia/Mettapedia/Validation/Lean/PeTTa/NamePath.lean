@@ -142,12 +142,12 @@ theorem Named.readout {ns : List Name} {shown : List (List Atom)} (h : Named m x
     cases read with
     | cons spell rest => rw [List.map_cons, path.readout view spell, ih rest]
 
-theorem Named.display {ns : List Name} {t : State} {extra : Option Atom}
+theorem Named.display {policy : Atom} {ns : List Name} {t : State} {extra : Option Atom}
     {p : Program} {input witnesses : List Atom} {count : Nat}
     (h : Named m (idsAt t) ns) (view : Holds m t)
-    (trace : Replay p s input witnesses t count extra) : extra = displayed (ns.map parts) := by
+    (trace : Replay p policy s input witnesses t count extra) : extra = displayed (ns.map parts) := by
   cases trace with
-  | file _ _ _ _ _ _ _ read => rw [h.readout view read]
+  | file _ _ _ _ _ _ _ _ read => rw [h.readout view read]
 
 open Serial (Gives Invokes Computes Finishes FunctionAt casesOn singletonPattern)
 

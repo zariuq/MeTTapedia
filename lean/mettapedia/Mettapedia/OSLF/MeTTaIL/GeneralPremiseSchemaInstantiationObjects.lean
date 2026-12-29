@@ -202,7 +202,10 @@ mutual
         simp only [isObjectPattern, Option.isNone_none, Bool.true_and]
         exact instantiateArgsAt?_objects objects checked read
   termination_by sizeOf schema
-  decreasing_by all_goals subst_vars; all_goals simp_wf; all_goals omega
+  decreasing_by
+    all_goals subst_vars
+    all_goals simp_wf
+    all_goals omega
 
   theorem instantiateArgsAt?_objects
       {context : Context} {assignment : Assignment} {depth index : Nat}
@@ -223,7 +226,10 @@ mutual
         exact ⟨instantiateAt?_objects objects checked.1 headRead,
           instantiateArgsAt?_objects objects checked.2 tailRead⟩
   termination_by sizeOf schemas
-  decreasing_by all_goals subst_vars; all_goals simp_wf; all_goals omega
+  decreasing_by
+    all_goals subst_vars
+    all_goals simp_wf
+    omega
 end
 
 end Mettapedia.OSLF.MeTTaIL.GeneralPremise

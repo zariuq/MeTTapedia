@@ -87,7 +87,7 @@ def Call.demand (c : Call) := form "demand" [.symbol c.relation,c.input]
 def Call.answer (c : Call) := form "answer" [.symbol c.relation,c.input,c.output]
 
 def transfer (id : String) (reads : List Atom) (made : Atom) :=
-  form "rule" [.symbol id,form "read" reads,form "make" [made]]
+  form "transform" [.symbol id,form "read" reads,form "make" [made]]
 
 def renderCall (env : Nat → Atom) (names : Beta.Names) (r : Nat) (x y : Tm) : Option Call := do
   let rel ← signature r

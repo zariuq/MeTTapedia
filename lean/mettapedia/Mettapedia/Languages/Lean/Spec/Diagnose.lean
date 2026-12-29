@@ -149,7 +149,7 @@ def diagnose (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (eqL : List Equation)
     if checkB ext pg E ET eqL safety fuel d then .side
     else
       diagClaims ext pg E ET eqL safety fuel
-        (Block.blockClaims (sortOf ext pg E eqL safety fuel) (sortOf ext pg ET eqL safety fuel) d)
+        (Block.blockClaims (sortOf ext pg E eqL safety fuel) (fieldOracle ext pg ET eqL safety fuel) d)
   | .mutualDecl U s defs =>
     diagSorts ext pg E ((mutualRecords U s defs).foldl extendN E) eqL arithL U s fuel defs defs
 

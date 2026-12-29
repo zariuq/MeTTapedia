@@ -1,6 +1,6 @@
 module
 
-public import Mettapedia.GSLT.LanguageDef.MeTTaILPatternMatrixCompilation
+public import Mettapedia.GSLT.LanguageDef.ScopedPatternMatrix
 public import Mettapedia.GSLT.LanguageDef.StructuralCategory
 
 /-!
@@ -28,14 +28,13 @@ set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.MeTTaILPatternMatrixCompilationCanary
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
-open Mettapedia.OSLF.MeTTaIL.ContextualStep
-open Mettapedia.OSLF.MeTTaIL.InterpretedContextualStep
+open Mettapedia.OSLF.MeTTaIL.ContextualStep (BasePremiseEvaluator)
+open Mettapedia.OSLF.MeTTaIL.ScopedReduction (rewriteAt)
 
 namespace Matrix
 
 export Mettapedia.GSLT.LanguageDef.MeTTaILPatternMatrixCompilation.Matrix
-  (lowerSubject syntacticOccurrenceAttempt compileLanguage
-    compileLanguage_evalAll_eq_rewriteAt)
+  (scopedRun scopedRun_eq)
 
 end Matrix
 
@@ -186,21 +185,15 @@ def validatedReorderedLanguage : ValidatedLanguageDef :=
 abbrev base : BasePremiseEvaluator :=
   fun _ _ _ => []
 
-/-- Run the total generic compiler with the canonical syntactic rule
-continuation at root-rewrite depth one. -/
+/-- Run the generic compiler with scoped rule application at depth one. -/
 def run (definition : LanguageDef) (source : Pattern) : List Pattern :=
-  (Matrix.compileLanguage definition).evalAll
-    (Matrix.syntacticOccurrenceAttempt base definition
-      (rewriteAt RuleInterpretation.syntactic base definition 0) source)
-    [Matrix.lowerSubject source]
+  Matrix.scopedRun base definition 1 source
 
 /-- Residual execution is exactly source execution for every language, not
 only for the two canary values. -/
 theorem run_eq_rewriteAt (definition : LanguageDef) (source : Pattern) :
-    run definition source =
-      rewriteAt RuleInterpretation.syntactic base definition 1 source := by
-  simpa [run] using
-    (Matrix.compileLanguage_evalAll_eq_rewriteAt base definition 0 source)
+    run definition source = rewriteAt base definition 1 source :=
+  Matrix.scopedRun_eq base definition 1 source
 
 def unequalPair : Pattern :=
   .apply "Pair" [.apply "Left" [], .apply "Right" []]

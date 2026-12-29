@@ -127,9 +127,10 @@ def threeFields : List Nat := evaluated% (["eq", "vlookup"].map judgmentNames.id
 def twoFields : List Nat := evaluated% (["lookup", "level", "issued", "says"].map judgmentNames.idxOf)
 /-- The judgment `same`. A name in its second field is one of the first field. -/
 def sameJudgment : Nat := evaluated% (judgmentNames.idxOf "same")
-/-- The judgments that ask for an inductive type or for numerals. They are not derived if no line has such a scheme. -/
+/-- The judgments that ask for an inductive type or for literals. They are not derived if no line has such a scheme. -/
 def neverDerived : List Nat :=
-  evaluated% (["instance", "structure", "numerals", "computes", "takes"].map judgmentNames.idxOf)
+  evaluated% (["instance", "earlierRecord", "structure", "selectField", "representation",
+    "numerals", "computes", "takes"].map judgmentNames.idxOf)
 
 /-- **What is claimed about the judgments of the logic.** The fields are counted from 0. -/
 def claimed (i : Nat) : Claimed :=
@@ -140,7 +141,7 @@ def claimed (i : Nat) : Claimed :=
   else .nothing
 
 /-- The operations that make schemes for inductive types, for quotients and for texts. No line has one of them. -/
-def otherSchemes : List Nat := evaluated% (["Inductive", "Quotient", "Texts"].map operationNames.idxOf)
+def otherSchemes : List Nat := evaluated% (["Inductive", "Quotient", "Texts", "Encoded"].map operationNames.idxOf)
 
 /-- **Every inference of the logic keeps the claims.** -/
 theorem keeps_claims : ((codes.take firstOwn).all fun c => c.keepsClaims claimed otherSchemes) = true := by
@@ -152,20 +153,6 @@ theorem claims_no_equation (c : Judgments.Claim) :
   rcases c with (⟨_ | _⟩ | _ | _) <;> rfl
 
 /-! ## The example -/
-
-section
-variable {U : Type} {F : Frame (Constructor.signature Terms U)} {Γ : List (Ty H U)}
-
-section
-variable (τ : Parameter [] → Ty H U)
-def zeroAt : T F Γ level := .op (.inl ⟨.declared ⟨.inl (operation% "lean:zero"), τ⟩, rfl⟩) .nil
-def sortAt (l : T F Γ level) : T F Γ expr :=
-  .op (.inl ⟨.declared ⟨.inl (operation% "lean:sort"), τ⟩, rfl⟩) (.cons l .nil)
-end
-
-/-- `lean:sort(lean:zero)`: the type of propositions. -/
-abbrev prop : T F Γ expr := sortAt noSorts (zeroAt noSorts)
-end
 
 /-- One of three constants as an expression. -/
 abbrev one_of (n : Fin 3) : T (Names (Fin 3)) ([] : List (Ty H Empty)) expr := const (declared (constant n))

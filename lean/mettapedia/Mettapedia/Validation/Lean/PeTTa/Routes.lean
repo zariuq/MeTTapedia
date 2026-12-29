@@ -1,13 +1,14 @@
 module
 
-public import Mettapedia.Languages.MeTTa.PeTTa.Serial.Inspection
+public import Mettapedia.Languages.MeTTa.PeTTa.Serial.Selection
+public import Mettapedia.Languages.MeTTa.PeTTa.Serial.Cases
 public import Mettapedia.Validation.Lean.PeTTa.DataProgram
 
 /-!
 # Authority of the witness source
 
 Each successful call of the driver's witness handler comes from exactly one
-of five message forms. The handler forwards the actual message unchanged.
+of six message forms. The handler forwards the actual message unchanged.
 For a proof line or arithmetic license it preserves the question. Otherwise
 it passes on the kernel's reply. In particular the witness source cannot
 submit an export record or end the file.
@@ -40,34 +41,38 @@ def Response.next : Response → Atom → Atom → Atom
 
 def kind : String → Nat → Option Response
   | "Step", 1 | "Laws", 2 => some .keep
-  | "Types", 1 | "Fields", 2 | "Proof", 3 => some .use
+  | "Types", 1 | "Fields", 2 | "Proof", 3 | "Apart", 2 => some .use
   | _, _ => none
 
 def route : Atom → Option Response
   | .expression (.symbol tag :: args) => kind tag args.length
   | _ => none
 
-def forward := form "kernel:hear" [.var "witness"]
+def forward := form "kernel:hear-with" [.var "policy", .var "witness"]
 
 def checksArm : Atom × Atom → Bool
-  | (.expression (.symbol tag :: args), .expression [.symbol "let", .var _, call, .var "goal"]) =>
+  | (.expression (.symbol tag :: args), .expression [.symbol "let",
+        .expression [.symbol "cons",.var _,.expression []],
+        .expression [.symbol "collapse",call], .var "goal"]) =>
     call == forward && decide (kind tag args.length = some .keep)
   | (.expression (.symbol tag :: args), call) =>
     call == forward && decide (kind tag args.length = some .use)
   | _ => false
 
+def handlerArgs := [Atom.var "policy", .var "witness", .var "goal"]
+
 /-- A structural check on the source equation of `check:after`. -/
 def checksHandler (p : Program) : Bool :=
-  match Serial.equation? p "check:after" [.var "witness", .var "goal"] with
+  match Serial.equation? p "check:after" handlerArgs with
   | some (.expression [.symbol "case", .var "witness", .expression rows]) =>
     (Eval.readCases rows).any (List.all · checksArm)
   | _ => false
 
-variable {p : Program} {s t : State} {b : Subst} {w goal ans : Atom}
+variable {p : Program} {s t : State} {b : Subst} {w goal ans policy : Atom}
 
 theorem checked_handler {p : Program} (valid : checksHandler p = true) :
     ∃ (rows : List Atom) (arms : Cases),
-      Definition p "check:after" [.var "witness", .var "goal"]
+      Definition p "check:after" handlerArgs
         (form "case" [.var "witness", .expression rows]) ∧
       Eval.readCases rows = some arms ∧ (∀ arm ∈ arms, checksArm arm = true) := by
   unfold checksHandler at valid
@@ -91,28 +96,23 @@ private theorem from_pattern {tag : String} {args : List Atom} {bound : Subst} {
   change kind tag fields.length = _
   rwa [size]
 
-private theorem forwarded (entry : FunctionAt p "kernel:hear" 1)
-    (owns : b.lookup "witness" = some w) (run : Gives p s b forward t ans) :
-    Invokes p s "kernel:hear" [w] t [ans] := by
-  obtain ⟨u, v, arg, call⟩ := entry.unary_inv (by with_unfolding_all rfl) run
-  obtain ⟨rfl, rfl⟩ := arg.lookup owns
-  exact call
-
-/-- The state after the handler is precisely the state after the kernel
-call. The order and identity of the input message never change. -/
+/-- Every route preserves both the input message and the policy.
+Intermediate steps must yield one answer before the old goal
+can be resumed. -/
 theorem witness_forwarded (valid : checksHandler p = true)
-    (entry : FunctionAt p "kernel:hear" 1)
-    (run : Invokes p s "check:after" [w, goal] t [ans]) :
-    ∃ mode reply, route w = some mode ∧ Invokes p s "kernel:hear" [w] t [reply] ∧
+    (entry : FunctionAt p "kernel:hear-with" 2)
+    (run : Invokes p s "check:after" [policy,w,goal] t [ans]) :
+    ∃ mode reply, route w = some mode ∧ Invokes p s "kernel:hear-with" [policy,w] t [reply] ∧
       ans = mode.next goal reply := by
   obtain ⟨rows, arms, source, parsed, good⟩ := checked_handler valid
-  have use := source.binary_vars (by decide) run
+  have use := source.ternary_vars (by decide) (by decide) (by decide) run
   obtain ⟨u, which, bound, code, value, selected, executed⟩ := Gives.select use parsed
   obtain ⟨stateEq, exprEq⟩ := value.lookup (v := w) rfl
   subst u which
   obtain ⟨pat, chosen, matched⟩ := Serial.selected_row selected
   have captured := SpaceSemantics.matchValue_lookup_extends matched
   have original := captured "witness" w rfl
+  have authority := captured "policy" policy rfl
   have prior := captured "goal" goal rfl
   have ok := good (pat, code) chosen
   unfold checksArm at ok
@@ -124,24 +124,37 @@ theorem witness_forwarded (valid : checksHandler p = true)
     obtain ⟨middle, r, localEnv, delegated, extended, out⟩ := Gives.bind executed
     have old := Serial.binding_preserves extended "goal" goal prior
     obtain ⟨rfl, final⟩ := out.lookup old
-    exact ⟨.keep, r, from_pattern matched permitted, forwarded entry original delegated, final⟩
+    obtain ⟨values,rfl,answers⟩ := Computes.collect delegated
+    change matchBinding _ (Serial.singletonPattern (.var name)) _ = _ at extended
+    rw [SpaceSemantics.matchBinding_ordinary _ _ _ (by intro e h; simp [Serial.singletonPattern,form] at h)] at extended
+    obtain ⟨reply,rfl,_⟩ := Serial.singleton_match extended
+    exact ⟨.keep,reply,from_pattern matched permitted,
+      Gives.arguments answers entry rfl authority original,final⟩
   · rename_i tag args call _ shape
     cases shape
     simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at ok
     obtain ⟨rfl, permitted⟩ := ok
-    exact ⟨.use, ans, from_pattern matched permitted, forwarded entry original executed, rfl⟩
+    exact ⟨.use,ans,from_pattern matched permitted,
+      Gives.arguments executed entry rfl authority original,rfl⟩
   · contradiction
 
 theorem no_record_from_witness (valid : checksHandler p = true)
-    (entry : FunctionAt p "kernel:hear" 1) (r : Atom) :
-    ¬ Invokes p s "check:after" [form "Record" [r], goal] t [ans] := by
+    (entry : FunctionAt p "kernel:hear-with" 2) (r : Atom) :
+    ¬ Invokes p s "check:after" [policy,form "Record" [r],goal] t [ans] := by
   intro run
   obtain ⟨_, _, allowed, _⟩ := witness_forwarded valid entry run
   contradiction
 
 theorem no_end_from_witness (valid : checksHandler p = true)
-    (entry : FunctionAt p "kernel:hear" 1) :
-    ¬ Invokes p s "check:after" [.symbol "End", goal] t [ans] := by
+    (entry : FunctionAt p "kernel:hear-with" 2) :
+    ¬ Invokes p s "check:after" [policy,.symbol "End",goal] t [ans] := by
+  intro run
+  obtain ⟨_, _, allowed, _⟩ := witness_forwarded valid entry run
+  contradiction
+
+theorem no_policy_from_witness (valid : checksHandler p = true)
+    (entry : FunctionAt p "kernel:hear-with" 2) (claim : Atom) :
+    ¬ Invokes p s "check:after" [policy,form "Policy" [claim],goal] t [ans] := by
   intro run
   obtain ⟨_, _, allowed, _⟩ := witness_forwarded valid entry run
   contradiction

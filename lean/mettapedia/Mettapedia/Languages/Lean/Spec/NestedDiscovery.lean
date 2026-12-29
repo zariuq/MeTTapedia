@@ -1,5 +1,6 @@
 module
 
+public import Mettapedia.Languages.Lean.Spec.Containers
 public import Mettapedia.Languages.Lean.Spec.NestedCopies
 
 /-!
@@ -43,11 +44,6 @@ def occurrence (E : Env) (src : InductDecl) (k : Nat) (e : Expr) :
       else .ok none
     | _ => .ok none
   | _ => .ok none
-
-private theorem appN_unApp (e : Expr) : appN e.unApp.1 e.unApp.2 = e := by
-  induction e with
-  | app f a ih => simp only [unApp, appN_append, appN_cons, appN_nil, ih]
-  | _ => rfl
 
 variable {E : Env} {src : InductDecl} {k : Nat} {e : Expr} {o : Occurrence}
 
@@ -121,16 +117,6 @@ theorem occurrence_local {n I : Name} {U ni nn : Nat} {T : Expr} {all cs : List 
     (mem : a ∈ args) (uses : a.hasLooseBVar i = true) :
     occurrence E src k (appN (.const I us) (args ++ indices)) = .error .localParameter := by
   rw [occurrence_at k us args indices lookup active, lowerArgs_refuses_local hi mem uses]
-
-/-- Sharing is structural equality of the installed name, levels and the
-whole lowered parameter vector. -/
-def sameKey (C D : Container) : Bool :=
-  nameEqB C.name D.name && decide (C.levels = D.levels) && decide (C.args = D.args)
-
-theorem sameKey_iff {C D : Container} : sameKey C D = true ↔ C = D := by
-  cases C
-  cases D
-  simp [sameKey, nameEqB_iff, and_assoc]
 
 def resolve (rs : List Request) (C : Container) : Except Error Name :=
   match rs.find? (sameKey C ·.container) with

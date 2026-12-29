@@ -60,8 +60,8 @@ def selection (image : Bool) (equation : Bool := true) (step : Bool := false) : 
   target := [pick image]
   parts := [Rows.objects,.judgments [header image]]
   sites :=
-    [⟨⟨[],0,pick image,0,0,0⟩,.movement ⟨"Down",[],[],equation,s z,z⟩,1⟩,
-     ⟨⟨[],0,pick image,1,0,0⟩,.movement ⟨"Ask",[],[.call (guardAt image)],step,z,s z⟩,1⟩]
+    [⟨⟨[],0,pick image,0,0,0⟩,.movement ⟨"Down",[],[],equation,s z,z,[]⟩,1⟩,
+     ⟨⟨[],0,pick image,1,0,0⟩,.movement ⟨"Ask",[],[.call (guardAt image)],step,z,s z,[]⟩,1⟩]
   distinct := by simp
 
 set_option maxHeartbeats 0
@@ -88,33 +88,33 @@ theorem kinds (image : Bool) : collections (selection image) = [] := by
 def movementAsk (image : Bool) : Movements.Movement :=
   ⟨"Ask",[],[.call (guardAt image)],false,z,s z⟩
 
-open Mettapedia.GSLT.LanguageDef.ModuleSource.Movements (resolvePremise) in
 /-- Constructor names resolve to themselves in this small grammar. -/
 theorem settled (image : Bool) :
     Ordinary.lexical (Ordinary.grammar (selection image) 1) (movementAsk image) = movementAsk image := by
-  have call : resolvePremise [] [] (.call (guardAt image)) = .call (guardAt image) := by
-    rw [resolvePremise]
+  have call : Movements.resolvePremise (S := Mettapedia.OSLF.MeTTaIL.Syntax.TypeExpr)
+      [] [] (.call (guardAt image)) = .call (guardAt image) := by
+    rw [Movements.resolvePremise]
     cases image <;> kernel_reflexivity
   have names : ((Ordinary.grammar (selection image) 1).terms.filter (fun f => f.params.isEmpty)).map
       Mettapedia.OSLF.MeTTaIL.Syntax.GrammarRule.label = [] := by
     cases image <;> kernel_reflexivity
-  have closed : (List.isEmpty (movementAsk image).premises ||
+  have closed : ((movementAsk image).premises.isEmpty ||
       !Captures.implicit (Lexical.term [] [] z) (Lexical.term [] [] (s z))
         (movementAsk image).premises) = true := by
     cases image <;> kernel_reflexivity
   simp only [movementAsk] at closed
-  simp only [Ordinary.lexical,Mettapedia.GSLT.LanguageDef.ModuleSource.Movements.resolve,
-    names,movementAsk,List.map_nil,List.map_cons,call,closed,ite_true]
+  simp only [Ordinary.lexical,Movements.resolve,names,movementAsk,List.map_nil,List.map_cons,
+    call,closed,ite_true,Movements.change,Movements.move]
   cases image <;> rfl
 
 /-- The relation query is the only premise, so no name in it is literal. -/
 theorem unregistered (image : Bool) :
     (selection image).sites.flatMap (Ordinary.registrations (selection image)) = [] := by
   have first : Ordinary.registrations (selection image)
-      ⟨⟨[],0,pick image,0,0,0⟩,.movement ⟨"Down",[],[],true,s z,z⟩,1⟩ = [] := by
+      ⟨⟨[],0,pick image,0,0,0⟩,.movement ⟨"Down",[],[],true,s z,z,[]⟩,1⟩ = [] := by
     cases image <;> kernel_reflexivity
   have written : Ordinary.ordinary
-      ⟨⟨[],0,pick image,1,0,0⟩,.movement ⟨"Ask",[],[.call (guardAt image)],false,z,s z⟩,1⟩ =
+      ⟨⟨[],0,pick image,1,0,0⟩,.movement ⟨"Ask",[],[.call (guardAt image)],false,z,s z,[]⟩,1⟩ =
         some (movementAsk image) := by
     cases image <;> kernel_reflexivity
   have literal (bound : List String) :
@@ -172,16 +172,24 @@ theorem resolved (image : Bool) :
     cases image <;> kernel_reflexivity
   have noTerms : (Ordinary.grammar (selection image) (selection image).parts.length).terms = [] := by
     cases image <;> kernel_reflexivity
+  have positive : withDenials (selection image) = .ok (selection image) := by
+    cases image <;> kernel_reflexivity
   have unchanged : Links.resolve (selection image) infer = .ok (selection image) := by
-    simp [Links.resolve,Ordinary.resolve,kinds,choices,unregistered,noTerms,bind,Except.bind,
-      pure,Except.pure]
+    simp only [Links.resolve,Ordinary.resolve,kinds,choices,positive,unregistered,noTerms,
+      bind,Except.bind,pure,Except.pure]
+    cases image <;> kernel_reflexivity
   have noProfile : ProfileMessages.expand (selection image) = none := by
     cases image <;> kernel_reflexivity
   have linked : Links.ordinary trees.library trees.main (some (pick image)) (selection image) infer =
       .ok (selection image) := by
     simp only [Links.ordinary,ap,guarded,kinds,unchanged,bind,Except.bind]
     cases image <;> kernel_reflexivity
-  simp only [resolveSelection,kinds,noProfile,linked]
+  have inherited : DependentFormation.Inherited.check trees.library trees.main
+      (some (pick image)) = .ok () := by
+    cases image <;> kernel_reflexivity
+  have sorts : supplyResults (selection image) = selection image := by
+    cases image <;> kernel_reflexivity
+  simp only [resolveSelection,resolveRaw,inherited,kinds,noProfile,sorts,linked,bind,Except.bind]
   cases image <;> rfl
 
 theorem read (image : Bool) :

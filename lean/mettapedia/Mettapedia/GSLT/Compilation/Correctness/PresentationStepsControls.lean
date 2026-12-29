@@ -25,13 +25,13 @@ def submitted : Use := ⟨"tag",[request (some "x")],[request none]⟩
 theorem literal_key :
     let env := RelationReads.extend .empty [submitted]
     checkStep env named.language go proof = some done ∧
-    checkStep env named.toCore.language go proof = none := by
+    checkStep env named.nameless go proof = none := by
   decide +kernel
 
 theorem scoped_key :
     let env := RelationReads.lookup .empty [submitted]
     checkStep env named.language go proof = some done ∧
-    checkStep env named.toCore.language go proof = some done ∧
+    checkStep env named.nameless go proof = some done ∧
     env.tuples "tag" [request (some "y")] = [submitted.result] ∧
     env.tuples "tag" [atSlot "x"] = [] ∧
     env.tuples "other" submitted.request = [] := by

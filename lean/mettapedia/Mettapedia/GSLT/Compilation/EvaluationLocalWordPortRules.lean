@@ -71,7 +71,7 @@ def inputsOutputs (a : Action) (g : GrammarRule) (i : Fin g.params.length) (d : 
      form "w-test" [d.child,d.expected,d.polarity,run old (cons d.visit d.rest),run old d.rest])
 
 def transfer (label : String) (ports : Atom × Atom) :=
-  form "rule" [.symbol label,form "read" [ports.1],form "make" [ports.2]]
+  form "transform" [.symbol label,form "read" [ports.1],form "make" [ports.2]]
 
 def schema (a : Action) (g : GrammarRule) (ordinal : Nat) (i : Fin g.params.length) :=
   transfer (a.label ordinal i.val) (inputsOutputs a g i (registers Atom.var))

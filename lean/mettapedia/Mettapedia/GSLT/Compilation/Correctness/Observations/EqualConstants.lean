@@ -49,12 +49,12 @@ def marked : Header := ⟨"marked",[⟨"x",[],.name "T"⟩],[],.ordinary,none,fa
 /-- `Same . |- A = B`. -/
 def sameSite : MovementTelescopes.Site :=
   ⟨⟨[],0,"EqualConstants",0,0,0⟩,
-    .movement ⟨"Same",[],[],true,.apply "A" [],.apply "B" []⟩,1⟩
+    .movement ⟨"Same",[],[],true,.apply "A" [],.apply "B" [],[]⟩,1⟩
 
 /-- `Mark . |- marked(A)`. -/
 def markSite : MovementTelescopes.Site :=
   ⟨⟨[],0,"EqualConstants",1,0,0⟩,
-    .inference ⟨"Mark",[],[],⟨"marked",[.apply "A" []]⟩,none⟩,1⟩
+    .inference ⟨"Mark",[],[],⟨"marked",[.apply "A" []]⟩,none,[]⟩,1⟩
 
 def selection : MovementTelescopes.Selection where
   target := ["EqualConstants"]

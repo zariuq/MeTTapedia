@@ -3,6 +3,8 @@ module
 public import Mettapedia.Algorithms.Retrieval.BatchedQueryMerge
 public import Mettapedia.Machines.Resources.CappedAdmission
 public import Mettapedia.Machines.Resources.KeptDerivations
+public import Mettapedia.Machines.Resources.RepairedDerivations
+public import Mettapedia.Machines.Resources.UncertainDerivations
 public import Mettapedia.Machines.Resources.NestedAdmission
 public import Mettapedia.Machines.ReadOnlyQuery.RecursiveQuestions
 public import Mettapedia.Languages.GuardedAtomRule
@@ -243,6 +245,8 @@ public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PresentMoment
 public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu
 public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.FreshAllocation
 public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.FreshAllocationGuessing
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.FreshAllocationRuns
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheStep.All
 
 -- Taxonomy migration ledger
 public import Mettapedia.TaxonomyMigrationLedger
@@ -264,8 +268,18 @@ public import Mettapedia.Logic.Relation.CommutativeTerms
 public import Mettapedia.Logic.Relation.SchematicPresentation
 public import Mettapedia.Logic.WorldModel
 public import Mettapedia.Logic.WorldModel.DefiniteViews.Withdrawal
+public import Mettapedia.Logic.WorldModel.DefiniteViews.Entropy
 public import Mettapedia.Logic.WorldModel.DefiniteViews.Undecided
 public import Mettapedia.Logic.WorldModel.DefiniteViews.Tradeoff
+public import Mettapedia.Logic.WorldModel.DefiniteViews.ExchangeLine
+public import Mettapedia.Logic.WorldModel.DefiniteViews.HiddenWorld
+public import Mettapedia.Logic.WorldModel.DefiniteViews.Reconstruction
+public import Mettapedia.Logic.WorldModel.DefiniteViews.PrivateMemory
+public import Mettapedia.Logic.WorldModel.DefiniteViews.OpenGroups
+public import Mettapedia.Logic.WorldModel.DefiniteViews.ArmedSites
+public import Mettapedia.Logic.WorldModel.DefiniteViews.PermittedMemory
+public import Mettapedia.Logic.WorldModel.DefiniteViews.Shares
+public import Mettapedia.Logic.WorldModel.DefiniteViews.ShortestWalk
 public import Mettapedia.Logic.WorldModel.DefiniteViews.Credence
 public import Mettapedia.Computability.EffectivelyClosed.SixQuestions
 public import Mettapedia.Computability.EffectivelyClosed.LimitAnswers
@@ -892,6 +906,7 @@ public import Mettapedia.GSLT.LanguageDef.HOLNativeAnchorExactLedgerTrinity
 public import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILCheckedNativeListOpenSearchTrinity
 public import Mettapedia.GSLT.LanguageDef.CertificateGSLTInterpretationCanary
 public import Mettapedia.GSLT.LanguageDef.MultiSortedCloneFiniteProducts
+public import Mettapedia.OSLF.Syntax.StepsUpToDefinitions
 public import Mettapedia.OSLF.Syntax.TermCloneCategoryComparison
 public import Mettapedia.OSLF.Framework.MultiRewriteRely
 public import Mettapedia.Languages.OpenTheory.OperationalGSLTAdequacy
@@ -908,6 +923,11 @@ public import Mettapedia.GSLT.Dedukti.DomainErasure
 public import Mettapedia.GSLT.Dedukti.Apartness
 public import Mettapedia.GSLT.Dedukti.RuleTyping
 public import Mettapedia.GSLT.Dedukti.UncheckedSignature
+public import Mettapedia.GSLT.Compilation.Correctness.AlikePlaces
+public import Mettapedia.GSLT.Compilation.Correctness.LabelsAndHoles
+public import Mettapedia.GSLT.Compilation.Correctness.PlacesInBags
+public import Mettapedia.GSLT.Compilation.Correctness.PlacesOfScopedRules
+public import Mettapedia.GSLT.Compilation.Correctness.MemberObservations
 public import Mettapedia.GSLT.Compilation.Correctness.JudgmentsWithProofs
 public import Mettapedia.GSLT.Compilation.Correctness.ReadingTexts
 public import Mettapedia.GSLT.Logic.Conditions201202
@@ -1145,6 +1165,7 @@ public import Mettapedia.OSLF.Framework.GrammarDerives
 public import Mettapedia.GSLT.Parsing.CanonicalMorphism
 public import Mettapedia.GSLT.Parsing.CanonicalGrammarLowering
 public import Mettapedia.GSLT.Parsing.FirstAndFollow
+public import Mettapedia.GSLT.Parsing.GrammarSearch
 public import Mettapedia.Languages.Metamath.ExprDerive
 public import Mettapedia.Languages.Metamath.Flatten
 public import Mettapedia.SetTheory.CarveOuts

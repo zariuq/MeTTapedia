@@ -24,11 +24,54 @@ structure Block where
   sequences : List (String × List String)
   deriving DecidableEq, Repr
 
+/-- The names in Given select input positions. The other positions are
+results. Keep the names as written for printing and for arithmetic rows. -/
+structure Given where
+  judgment : String
+  fields : List (Option String)
+  deriving DecidableEq, Repr
+
+inductive Operand where
+  | found
+  | known (name : String)
+  | pattern (head : String) (fields : List String)
+  deriving DecidableEq, Repr
+
+structure Calculation where
+  judgment : String
+  arguments : List Operand
+  operation : String
+  deriving DecidableEq, Repr
+
+inductive DigitForm where
+  | head (name : String)
+  | term (name : String)
+  deriving DecidableEq, Repr
+
+structure Arithmetic where
+  digits : List DigitForm
+  calculations : List Calculation
+  deriving DecidableEq, Repr
+
+inductive Instruction where
+  | word (name : String)
+  | units (amount : Nat)
+  deriving DecidableEq, Repr
+
+/-- A missing label denotes the fallback row. These instructions
+govern judgment search independently of constructor evaluation. -/
+structure QuestionPlan where
+  inputs : List Given
+  numbers : Option Arithmetic
+  rows : List (Option String × List Instruction)
+  deriving DecidableEq, Repr
+
 inductive Directives where
   | seq (rows : List (String × List String))
   | focus (rows : List (String × List Focus.Mark))
   | words (finish : LocalStrategy.Completion) (rows : LocalStrategy.NamedRows)
       (fallback : Option (List LocalStrategy.FallbackItem) := none)
+  | questions (plan : QuestionPlan)
   deriving DecidableEq, Repr
 
 /-- Each mark says whether that immediate field must itself be a value. -/
@@ -47,7 +90,7 @@ def StrategyBlock.ofPatterns (name theoryName : String) (vs : ValuePatterns) (bo
     match body with
     | .seq rows => .named ⟨name,theoryName,arities,rows⟩
     | .focus rows => .focus name theoryName arities rows
-    | .words .. => .structural name theoryName vs body
+    | .words .. | .questions _ => .structural name theoryName vs body
 
 def StrategyBlock.patterns : StrategyBlock → ValuePatterns
   | .named b => b.values.map (fun (c,n) => (c,List.replicate n false))

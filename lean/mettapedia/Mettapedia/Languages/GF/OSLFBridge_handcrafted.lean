@@ -290,6 +290,10 @@ def gfLegacySemanticLanguageDef : LanguageDef :=
   , equations := [useNIdentityEquation]
   , rewrites := allIdentityRewrites ++ allSemanticRewrites }
 
+theorem gfLegacy_rulesAligned :
+    Mettapedia.OSLF.MeTTaIL.ReferenceStep.ReferenceProfile gfLegacySemanticLanguageDef :=
+  List.all_eq_true.mp (by decide +kernel)
+
 /-- Czech GF grammar — same abstract syntax as full RGL but named for Czech. -/
 def czechGFLanguageDef : LanguageDef := gfLegacySemanticLanguageDef
 
@@ -576,6 +580,7 @@ open Mettapedia.OSLF.MeTTaIL.Engine
     This is the master bridge: GF abstract syntax → OSLF semantics. -/
 theorem gfAbstract_checkSat_sound
     {lang : LanguageDef}
+    (aligned : Mettapedia.OSLF.MeTTaIL.ReferenceStep.ReferenceProfile lang)
     {I_check : AtomCheck} {I_sem : AtomSem}
     (h_atoms : ∀ a p, I_check a p = true → I_sem a p)
     {fuel : Nat} {node : AbstractNode} {φ : OSLFFormula}
@@ -584,7 +589,7 @@ theorem gfAbstract_checkSat_sound
     langFormulaSem lang
       (saturateAtomSemUsing .empty lang I_sem) φ
       (gfAbstractToPattern node) := by
-  apply checkLangUsing_sat_sound (I_sem := saturateAtomSemUsing .empty lang I_sem)
+  apply checkLangUsing_sat_sound aligned (I_sem := saturateAtomSemUsing .empty lang I_sem)
   · intro atom term checked
     exact holds_saturateAtomSemUsing .empty lang I_sem atom term
       (h_atoms atom term checked)

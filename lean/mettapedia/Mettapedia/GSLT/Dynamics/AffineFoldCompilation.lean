@@ -363,9 +363,9 @@ theorem sub_fold_replicate (n : ℕ) (item init : ℤ) :
   simp only [AffineSummary.act, AffineSummary.scale_pow,
     AffineSummary.offset_pow_of_scale_eq_neg_one (⟨-1, item⟩ : AffineSummary ℤ) rfl]
   rcases Nat.even_or_odd n with hn | hn
-  · rw [if_pos hn, if_pos hn, hn.neg_one_pow]
+  · rw [ite_eq_left hn, ite_eq_left hn, hn.neg_one_pow]
     ring
-  · rw [if_neg (Nat.not_even_iff_odd.mpr hn), if_neg (Nat.not_even_iff_odd.mpr hn),
+  · rw [ite_eq_right (Nat.not_even_iff_odd.mpr hn), ite_eq_right (Nat.not_even_iff_odd.mpr hn),
       hn.neg_one_pow]
     ring
 

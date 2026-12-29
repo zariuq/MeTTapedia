@@ -18,6 +18,13 @@ import "LeanComputation.module" as computing
 -- within speak of the values that a level has, for all values of its parameters.  FactParameter and
 -- FactEqual connect them with the logic.  These two facts, FactSame and FactName are statements about all
 -- derivations of the logic.
+--
+-- A new inference is added to LeanComputation.module only with its proof from these meanings, whatever the tests say.
+-- When both files are changed, this looks for it, from the directory of the library:
+--     lake exe leanKernelProofs find NAME
+-- If it finds none, a hint may be missing.  Or the inference says more than its premises give.  It does so, for
+-- instance, if it needs that a term has only one type, or that equal products or equal members of a family have equal
+-- parts.  Nobody has proved this of Lean's logic.  Such an inference has to ask for the equation.
 Module LeanMeanings {
   Theory Facts() {
     computing.Kernel()
@@ -475,6 +482,11 @@ Module LeanMeanings {
       DefChooses . h:Head, c:Name |- chooses(h, c);
       DefSample . K:Expr, x:Expr |- sample(K, x);
       DefWitness . k:Head, s:Sequence, q:Expr |- witness(k, s, q);
+      -- A program shape suggests an iteration. Only the equation
+      -- after both open tests and both argument conversions is used.
+      DefDoublingStep . g:Expr, h:Head, b:Expr |- doublingStep(g, h, b);
+      DefTranslated . g:Expr, n:Expr, x:Expr, v:Expr, N:Expr |
+        "lean:app"("lean:app"(g, n), x) ≡ v : N |- translated(g, n, x, v, N);
       DefHelper . h:Head, o:Operation, f:Expr | computes(h, o, f) |- helper(h, o, f);
       DefComparison . h:Head, e:Expr, B:Expr, T:Expr, F:Expr |
         computes(h, (AtMost B T F), e) |- comparison(h, e, B, T, F);
@@ -495,8 +507,40 @@ Module LeanMeanings {
       -- Constructors, projections and recursors.
       DefBuilt . e:Expr, w:Expr, T:Expr | e ≡ w : T |- built(e, w, T);
       DefCloser . e:Expr, f:Expr, v:Expr, w:Expr, T:Expr | e ≡ v : T, f ≡ w : T |- closer(e, f, v, w, T);
+      -- The strategy may propose fields from indices. Only the two
+      -- checked views below make any claim about equality.
+      DefIndexAt . F:Expr -> Expr, W:Expr, a:Expr |- indexAt(^x.?F[x], W, a);
+      DefFromIndices . f:Expr, C:Expr, W:Expr, w:Expr |- fromIndices(f, C, W, w);
+      -- These two judgments retrieve a suggestion at its use site.
+      -- Only ByProof can turn it into an equality.
+      DefEarlierProof . h:Head, S:Scheme |- earlierProof(h, S);
+      DefProposal . a:Expr, v:Expr |- proposal(a, v);
+      -- A suggestion need not even have the right type. The only rule
+      -- which uses it as a proof checks its type and all the indices.
+      DefPremiseCandidate . a:Expr, W:Expr, v:Expr | candidate(a, W, v) |- premiseCandidate(a, W, v);
+      DefSuggestedMaker . a:Expr, v:Expr |
+        fresh W:Expr in { candidate(a, W, v) } |- suggestedMaker(a, v);
+      DefCandidate . e:Expr, W:Expr, w:Expr |- candidate(e, W, w);
+      DefRendered . t:Expr, w:Expr, K:Expr, ed:Edition |
+        representation(t, w, K, ed) |- rendered(t, w, K, ed);
+      DefEager . l:Level |- eager(l);
+      DefCanBeData . l:Level |- canBeData(l);
+      DefInspect . a:Expr |- inspect(a);
+      DefByProof . a:Expr, w:Expr, W:Expr | a ≡ w : W |- byProof(a, w, W);
+      DefClassHead . a:Expr, w:Expr, W:Expr | a ≡ w : W |- classHead(a, w, W);
       DefFamily . W:Expr, g:Head, k:Place, q:Head -> Expr |- family(W, g, k, ^d.?q[d]);
-      DefTurn . g:Expr, L:Expr, T:Expr |- turn(g, L, T);
+      -- Retain the origin and argument structure of a recursor. Its
+      -- major premise is the one still bound by the final product.
+      DefTurnStart . h:Head, k:Place, l:Level, m:Level, E:Elimination, r:Recursion, B:Block,
+          L:Expr, R:Expr, T:Expr |
+        says(h, (Inductive l E r B)), into(E, m),
+        recursion(h, m, (First), r, ^d.(Const d), ^d.(Const (Recursor d m)), ^j.B, B,
+          (TypeOf (Member h k)), L, R, T)
+        |- turn((Const (Recursor (Member h k) m)), L, T);
+      DefTurnArgument . g:Expr, a:Expr, A:Expr, L:Expr -> Expr, T:Expr -> Expr |
+        turn(g, "lean:lam"(A, ^x.?L[x]), "lean:pi"(A, ^x.?T[x])) |- turn("lean:app"(g, a), ?L[a], ?T[a]);
+      DefTurnIndex . g:Expr, a:Expr, F:Expr, b:Expr, A:Expr, T:Expr -> Expr |
+        turn(g, "lean:app"(F, b), "lean:pi"(A, ^x.?T[x])) |- turn("lean:app"(g, a), "lean:app"(F, b), ?T[a]);
       DefEquation . E:Expr, i:Place, L:Expr, R:Expr, T:Expr, n:Place |
         L ≡ R : T, suits(L, T, n), suits(R, T, n) |- equation(E, i, L, R, T, n);
       DefFilled . w:Expr, E:Expr, L:Expr, R:Expr, T:Expr, n:Place |
@@ -536,6 +580,181 @@ Module LeanMeanings {
       DefSettled . e:Expr, f:Expr, o:Origin |- settled(e, f, o);
       DefArrived . e:Expr, o:Origin |- arrived(e, o);
       DefDecisive . e:Expr |- decisive(e);
+      DefDisproof . T:Expr, n:Digits, f:Expr |- disproof(T, n, f);
+      -- A counterexample or an induction term here is only a candidate.
+      -- The actual contradiction is a theorem checked by admission.
+      DefConsecutive . N:Expr, Z:Expr, S:Expr, E:Expr, R:Expr, I:Expr, D:Expr, L:Expr, m:Expr, t:Expr |-
+        consecutive(N, Z, S, E, R, I, D, L, m, t);
+      DefSuccessorPower . N:Expr, Z:Expr, S:Expr, E:Expr, R:Expr, I:Expr, D:Expr, f:Expr,
+          b:Expr, d:Expr, a:Expr, y:Expr, m:Expr, t:Expr |-
+        successorPower(N, Z, S, E, R, I, D, f, b, d, a, y, m, t);
+      DefSeparate . h:Head, N:Expr, Z:Expr, S:Expr, E:Expr, R:Expr, I:Expr, D:Expr, L:Expr, a:Expr, b:Expr, t:Expr |-
+        separate(h, N, Z, S, E, R, I, D, L, a, b, t);
+      DefExample . A:Expr, a:Expr |- example(A, a);
+      DefParted . i:Aim, F:Expr |- parted(i, F);
+      DefParting . i:Aim, F:Expr |- parting(i, F);
+      DefSupplied . e:Expr, T:Expr, i:Aim, F:Expr |- supplied(e, T, i, F);
+      DefSupply . D:Expr, i:Aim, f:Expr |- supply(D, i, f);
+      DefTold . c:Expr, i:Aim, X:Expr |- told(c, i, X);
+      DefMakerHead . d:Head, i:Place |- maker((Const (ConstructorOf d i)), (ConstructorOf d i));
+      DefMakerApp . f:Expr, a:Expr, k:Head | maker(f, k) |- maker("lean:app"(f, a), k);
+
+      -- The diagnostic is about a supplied witness, never a proof of
+      -- the negation. Its evidence records the two typed observations.
+      -- As in other comparisons, the tests for distinct names, places
+      -- and terms belong to the search. No declaration relies on them.
+      DefWitnessConflict . T:Expr, t:Expr | clashes(T, t) |- incompatible((Says T (Proved t)));
+      DefDefinitionConflict . T:Expr, t:Expr | clashes(T, t) |- incompatible((Says T (Defined t)));
+      DefParameterConflict . S:Level -> Scheme |
+        fresh u:Level with parameter(u) in { incompatible(?S[u]) } |- incompatible((ForLevels ^u.?S[u]));
+      -- The argument q may be any inhabitant of A. If the identity
+      -- were type-correct, conversion would relate these two result
+      -- families even at q. Keep the two typed observations at q.
+      DefIdentityConflict . A:Expr, U:Expr -> Expr, V:Expr -> Expr, q:Expr, H:Expr, i:Expr, j:Expr, D:Expr,
+          u:Level, v:Level, c:Name, k:Place |
+        q ≡ q : A,
+        ?U[q] ≡ "lean:app"(H, i) : "lean:sort"(u),
+        ?V[q] ≡ "lean:app"(H, j) : "lean:sort"(u),
+        typeConstant(H, c, k), H ≡ H : "lean:pi"(D, ^z."lean:sort"(v)),
+        comparedAt(D, i, j)
+        |- clashes("lean:pi"(A, ^x."lean:pi"(?U[x], ^p.?V[x])),
+             "lean:lam"(A, ^x."lean:lam"(?U[x], ^p.p)));
+      DefFunctionConflict . A:Expr, B:Expr -> Expr, b:Expr -> Expr |
+        fresh x:Expr with x ∈ A in { clashes(?B[x], ?b[x]) }
+        |- clashes("lean:pi"(A, ^x.?B[x]), "lean:lam"(A, ^x.?b[x]));
+      DefProofReceiver . x:Expr, A:Expr, T:Expr, c:Name, k:Place, i:Place,
+          u:Level, l:Level, E:Elimination, r:Recursion, B:Block |
+        says((Declared c), (Inductive l (Inferred E) r B)), x ≡ x : A,
+        A ≡ A : "lean:sort"("lean:zero"), T ≡ T : "lean:sort"(u), within("lean:succ"("lean:zero"), u)
+        |- clashes(T, (Field c k i x));
+      DefDiagonalConflict . F:Expr, x:Expr, y:Expr, t:Expr, a:Expr, A:Expr, u:Level, c:Name, k:Place |
+        typeConstant(F, c, k), t ≡ t : "lean:app"("lean:app"(F, a), a),
+        F ≡ F : "lean:pi"(A, ^x."lean:pi"(A, ^y."lean:sort"(u))), comparedAt(A, x, y)
+        |- clashes("lean:app"("lean:app"(F, x), y), t);
+      DefDataObservation . A:Expr, x:Expr, y:Expr, v:Expr, w:Expr |
+        bareData(A), x ≡ v : A, y ≡ w : A, contrast(v, w) |- comparedAt(A, x, y);
+      -- Use an observation on the representations only after checking
+      -- both expressions at a common data type.
+      DefDifferentValues . x:Expr, y:Expr, v:Expr, w:Expr |
+        fresh A:Expr with x ≡ x : A in { with y ≡ y : A in { x ≡ v : A } },
+        fresh A:Expr with x ≡ x : A in { with y ≡ y : A in { y ≡ w : A } },
+        contrast(v, w) |- differentValues(x, y);
+      DefArrestedConstructor . x:Expr, y:Expr, h:Head |
+        arrested(x), maker(y, h) |- contrast(x, y);
+      DefConstructorArrested . x:Expr, y:Expr, h:Head |
+        maker(x, h), arrested(y) |- contrast(x, y);
+      DefFieldObservation . A:Expr, x:Expr, y:Expr, c:Name, k:Place, b:Expr, D:Expr, C:Expr -> Expr |
+        structure(A, c, k, (WithEta), b, "lean:pi"(D, ^x.?C[x])),
+        comparedAt(D, (Field c k (First) x), (Field c k (First) y)) |- comparedAt(A, x, y);
+      DefTypeObservation . x:Expr, y:Expr, u:Level | distinctTypes(x, y) |- comparedAt("lean:sort"(u), x, y);
+      DefFamilyCases . W:Expr, g:Head, k:Place, q:Head -> Expr, I:Block, G:Constructors, J:Constructors |
+        instance(W, g, k, ^d.?q[d], I), inside(g, (First), ^d.?q[d], I, G), after(k, G, J)
+        |- familyCases(W, J);
+      DefIndexedCases . W:Expr, i:Expr, J:Constructors |
+        familyCases(W, J) |- familyCases("lean:app"(W, i), J);
+      DefBareData . W:Expr, u:Level, J:Constructors |
+        W ≡ W : "lean:sort"(u), within("lean:succ"("lean:zero"), u), familyCases(W, J), unexpanded(J)
+        |- bareData(W);
+      DefNoProjections . C:Expr, J:Constructors |- unexpanded((Constructor C J));
+      DefWithout . J:Constructors |- unexpanded((Structure (WithoutEta) J));
+      DefFirstAndLater . j:Place |- unlike((First), (Next j));
+      DefLaterAndFirst . i:Place |- unlike((Next i), (First));
+      DefUnlikeLater . i:Place, j:Place | unlike(i, j) |- unlike((Next i), (Next j));
+      DefConstructorContrast . x:Expr, y:Expr, d:Head, i:Place, j:Place |
+        maker(x, (ConstructorOf d i)), maker(y, (ConstructorOf d j)), unlike(i, j) |- contrast(x, y);
+      DefLeftContrast . x:Expr, y:Expr | inhibited(x), fixed(y) |- contrast(x, y);
+      DefRightContrast . x:Expr, y:Expr | inhibited(y), fixed(x) |- contrast(x, y);
+      DefSmallerFirst . h:Head, i:Digits, j:Digits | less(i, j)
+        |- contrast("lean:lit"((Number h i)), "lean:lit"((Number h j)));
+      DefSmallerSecond . h:Head, i:Digits, j:Digits | less(i, j)
+        |- contrast("lean:lit"((Number h j)), "lean:lit"((Number h i)));
+      DefPriorArgument . f:Expr, g:Expr, x:Expr, y:Expr, d:Head |
+        maker(f, d), maker(g, d), contrast(f, g)
+        |- contrast("lean:app"(f, x), "lean:app"(g, y));
+      DefArgumentContrast . f:Expr, x:Expr, y:Expr, A:Expr, B:Expr -> Expr, d:Head |
+        maker(f, d), f ≡ f : "lean:pi"(A, ^u.?B[u]), comparedAt(A, x, y)
+        |- contrast("lean:app"(f, x), "lean:app"(f, y));
+      DefFixedConstructor . x:Expr, d:Head | maker(x, d) |- fixed(x);
+      DefFixedTerm . x:Expr, T:Expr | x ≡ x : T |- fixed(x);
+      DefObservedMajor . f:Expr, x:Expr, F:Expr, a:Expr, K:Expr, P:Expr -> Expr |
+        turn(f, "lean:app"(F, a), "lean:pi"(K, ^t."lean:app"(?P[t], t))),
+        bareData(K), blockedOn(x)
+        |- eliminatedOn("lean:app"(f, x));
+      DefMoreEliminator . f:Expr, x:Expr | eliminatedOn(f) |- eliminatedOn("lean:app"(f, x));
+      DefWaitingVariable . x:Expr, T:Expr | x ≡ x : T |- arrested(x);
+      DefWaitingMajor . e:Expr | eliminatedOn(e) |- arrested(e);
+      DefWaitingArgument . f:Expr, x:Expr | arrested(f) |- arrested("lean:app"(f, x));
+      DefWaitingProjection . c:Name, k:Place, i:Place, e:Expr |
+        blockedOn(e) |- arrested((Field c k i e));
+      DefBlockedOn . e:Expr, v:Expr, T:Expr | e ≡ v : T, arrested(v) |- blockedOn(e);
+      DefLeftProjection . c:Name, k:Place, i:Place, e:Expr |
+        blockedOn(e) |- projectionOf((Field c k i e), c);
+      DefMoreProjection . e:Expr, a:Expr, c:Name |
+        projectionOf(e, c) |- projectionOf("lean:app"(e, a), c);
+      DefProjectionConflict . x:Expr, y:Expr, c:Name, d:Name |
+        projectionOf(x, c), projectionOf(y, d) |- contrast(x, y);
+      DefEliminationConflict . x:Expr, y:Expr, c:Name |
+        eliminatedOn(x), projectionOf(y, c) |- contrast(x, y);
+      DefOppositeConflict . x:Expr, y:Expr, c:Name |
+        projectionOf(x, c), eliminatedOn(y) |- contrast(x, y);
+      DefHiddenHead . h:Head, T:Expr, t:Expr | says(h, (Says T (Hidden t))) |- inhibited((Const h));
+      -- A whole literal without eta can differ from a constructor. Its
+      -- first projection still computes by LiteralData in either case.
+      DefSequenceHead . k:Head, s:Sequence, h:Head, K:Expr, f:Expr, e:Expr, c:Expr, P:Expr -> Expr,
+          o:Expr, g:Head, i:Place, q:Head -> Expr, B:Block, l:Level, r:Recursion, I:Block,
+          c0:Name, k0:Place, b:Expr, C:Expr |
+        says(k, (Texts (FromFeatures) h K f e c ^l.?P[l] o)), instance(K, g, i, ^d.?q[d], B),
+        says(g, (Inductive l (Large) r I)), structure(K, c0, k0, (WithoutEta), b, C)
+        |- bareLiteral("lean:lit"((Written k s)));
+      DefBareLiteralLeft . x:Expr, y:Expr | bareLiteral(x), fixed(y) |- contrast(x, y);
+      DefBareLiteralRight . x:Expr, y:Expr | bareLiteral(y), fixed(x) |- contrast(x, y);
+      DefProjectionHead . c:Name, k:Place, i:Place, v:Expr |
+        inhibited(v) |- inhibited((Field c k i v));
+      DefLiteralMajor . f:Expr, v:Expr, k:Head, s:Sequence, K:Expr, c:Name, i:Place, b:Expr, C:Expr,
+          g:Head, j:Place, q:Head -> Expr, B:Block, l:Level, r:Recursion, I:Block,
+          F:Expr, a:Expr, P:Expr -> Expr |
+        turn(f, "lean:app"(F, a), "lean:pi"(K, ^t."lean:app"(?P[t], t))),
+        v ≡ "lean:lit"((Written k s)) : K, instance(K, g, j, ^d.?q[d], B),
+        says(g, (Inductive l (Large) r I)), structure(K, c, i, (WithoutEta), b, C)
+        |- inhibited("lean:app"(f, v));
+      DefIndexConflict . g:Head, A:Expr, x:Expr, F:Expr, a:Expr, y:Expr, h:Expr, m:Level,
+          u:Level, E:Elimination, r:Recursion |
+        proofVariable(h), says(g, "Inductive"("lean:zero", (WithK E), r,
+          "Parameter"("lean:sort"(u), ^U.(Parameter U ^t.
+            (Former "lean:pi"(U, ^b."lean:sort"("lean:zero")) ^J.
+              (Where (Constructor "lean:app"(J, t) (Complete (Done))))))))),
+        comparedAt(A, x, y)
+        |- inhibited("lean:app"("lean:app"("lean:app"("lean:app"("lean:app"("lean:app"(
+             (Const (Recursor (Member g (First)) m)), A), x), F), a), y), h));
+      DefUnusableEquation . f:Expr, x:Expr | casesOn(f) |- inhibited("lean:app"(f, x));
+      DefLocalMajor . x:Expr, T:Expr | x ≡ x : T |- proofVariable(x);
+      DefSealedMajor . h:Head, T:Expr, t:Expr | says(h, (Says T (Proved t))) |- proofVariable((Const h));
+      DefSmallRecursor . h:Head, k:Place, u:Level, l:Level, E:Elimination, r:Recursion, I:Block |
+        says(h, (Inductive l E r I)), limitedToProp(E) |- casesOn((Const (Recursor (Member h k) u)));
+      DefNestedRecursor . h:Head, k:Place, u:Level, l:Level, E:Elimination, r:Recursion, I:Block |
+        says(h, (Inductive l E r I)), stopsIn(I, k) |- casesOn((Const (Recursor (Member h k) u)));
+      DefMoreArguments . f:Expr, x:Expr | casesOn(f) |- casesOn("lean:app"(f, x));
+      DefThroughParameter . A:Expr, B:Expr -> Block, k:Place |
+        fresh x:Expr in { stopsIn(?B[x], k) } |- stopsIn((Parameter A ^x.?B[x]), k);
+      DefThroughFormer . A:Expr, B:Expr -> Block, k:Place |
+        fresh x:Expr in { stopsIn(?B[x], k) } |- stopsIn((Former A ^x.?B[x]), (Next k));
+      DefThroughNested . F:Expr, A:Expr, B:Expr -> Block, k:Place |
+        stopsIn(?B[F], k) |- stopsIn((Nested F A ^x.?B[x]), (Next k));
+      DefStopHere . F:Expr, A:Expr, B:Expr -> Block, g:Head, k:Place, q:Head -> Expr,
+          D:Block, l:Level, E:Elimination, r:Recursion, I:Block |
+        instance(F, g, k, ^d.?q[d], D), says(g, (Inductive l E r I)), limitedToProp(E)
+        |- stopsIn((Nested F A ^x.?B[x]), (First));
+      DefLimitedSmall . |- limitedToProp((Small));
+      DefLimitedUnbounded . |- limitedToProp((Unbounded));
+      DefLimitedK . E:Elimination | limitedToProp(E) |- limitedToProp((WithK E));
+      DefDistinctHeads . A:Expr, B:Expr, c:Name, d:Name, k:Place, j:Place |
+        typeConstant(A, c, k), typeConstant(B, d, j) |- distinctTypes(A, B);
+      DefDistinctCodomains . A:Expr, B:Expr -> Expr, C:Expr -> Expr |
+        fresh x:Expr with x ∈ A in { distinctTypes(?B[x], ?C[x]) }
+        |- distinctTypes("lean:pi"(A, ^x.?B[x]), "lean:pi"(A, ^x.?C[x]));
+      DefTypeName . g:Head, k:Place, c:Name | named(g, c) |- typeConstant((Const (Member g k)), c, k);
+      DefTypeApplied . f:Expr, a:Expr, c:Name, k:Place |
+        typeConstant(f, c, k) |- typeConstant("lean:app"(f, a), c, k);
 
       -- Texts, types and arguments.
       AtMostFirst . n:Place |- atmost((First), n);
@@ -571,6 +790,9 @@ Module LeanMeanings {
         e ≡ c : U, awaitsat(c, k, S) |- shaped(e, V, k, c, S, U);
       DefCall . e:Expr, V:Scope, c:Expr, S:Expr, U:Expr |
         e ≡ c : U, awaitsat(c, (First), S) |- call(e, V, c, S, U);
+      DefCast . e:Expr, C:Expr, W:Expr, L:Expr, N:Expr, P:Expr, O:Expr, d:Expr, D:Expr |
+        with agree(C, W) in { with L ≡ N : P in { with agree(P, O) in { e ≡ d : D } } }
+        |- cast(e, C, W, L, N, P, O, d, D);
       DefPassed . a:Expr, V:Scope, A:Expr, D:Expr, c:Expr |
         with a ≡ a : D in { a ≡ c : D }, proper(c, A) |- passed(a, V, A, D, c);
       DefEnclosed . a:Expr, V:Scope, A:Expr, c:Expr | a ≡ c : A, proper(c, A) |- enclosed(a, V, A, c);
@@ -670,6 +892,10 @@ Module LeanMeanings {
         |- does(e, T, (Take ^x.?P[x]));
       DoesGoto . e:Expr, T:Expr, c:Expr, S:Expr |
         called(c, (NoArgument)), c ≡ c : S, e ≡ c : T, agree(S, T) |- does(e, T, (Goto c S));
+      DoesCast . e:Expr, T:Expr, C:Expr, W:Expr, L:Expr, N:Expr, P:Expr, O:Expr, c:Expr, S:Expr |
+        called(c, (NoArgument)), c ≡ c : S,
+        with agree(C, W) in { with L ≡ N : P in { with agree(P, O) in { with agree(S, T) in { e ≡ c : T } } } }
+        |- does(e, T, (Cast C W L N P O c S));
       DoesIs . e:Expr, T:Expr, w:Expr | worth(w, (NoArgument)), e ≡ w : T |- does(e, T, (Is w));
       DoesLook . e:Expr, T:Expr, t:Expr, S:Expr, G:Cases, K:Expr -> Expr, B:Expr -> Expr, H:Expr -> Makers |
         called(t, (NoArgument)), t ≡ t : S, goodcases(G, S), fresh c:Expr with t ≡ c : S in { agree(?B[c], T) },
@@ -732,6 +958,16 @@ Module LeanMeanings {
       DefRaises . h:Head, a:Expr, T:Expr, x:Expr, y:Expr |
         with called(a, (NoArgument)) in { a ≡ a : T },
         with called(a, (NoArgument)) in { does(a, T, (Operate h (Pow) x y)) } |- raises(h, a, T, x, y);
+      DefShiftsLeft . h:Head, a:Expr, T:Expr, x:Expr, y:Expr |
+        with called(a, (NoArgument)) in { a ≡ a : T },
+        with called(a, (NoArgument)) in { does(a, T, (Operate h (ShiftLeft) x y)) } |- shiftsLeft(h, a, T, x, y);
+      DefBoundZero . |- smallBound((Zero));
+      DefBoundOne . |- smallBound((Odd (Zero)));
+      -- A bound needs a result and the additive difference.
+      DefLowerBound . h:Head, b:Expr, N:Expr, m:Digits, r:Digits, d:Digits |
+        fresh Z:Expr in { fresh S:Expr with numerals(h, N, Z, S) in {
+          with called(b, (NoArgument)) in { b ≡ "lean:lit"((Number h r)) : N } } },
+        sum(m, d, r) |- lowerBound(h, b, N, m);
       DefEvaluated . e:Expr, T:Expr, w:Expr | e ≡ w : T, worth(w, (NoArgument)) |- evaluated(e, T, w);
 
       -- Two elements that are compared part by part or by their values.
@@ -740,6 +976,11 @@ Module LeanMeanings {
       DefKnown . e:Expr, o:Origin, T:Expr, w:Expr |
         with granted(e, o) in { e ≡ w : T }, with granted(e, o) in { worth(w, (NoArgument)) } |- known(e, o, T, w);
       DefMet . e:Expr, f:Expr, W:Expr | e ≡ f : W |- met(e, f, W);
+      -- Search order is discretionary. A completed comparison must
+      -- still give an equality at the requested type.
+      DefDirectInput . e:Expr |- directInput(e);
+      DefPropositionCall . e:Expr |- propositionCall(e);
+      DefReduceDecision . e:Expr, f:Expr, W:Expr | e ≡ f : W |- reduceDecision(e, f, W);
       WayIsMet . e:Expr, f:Expr, W:Expr, o:Origin | e ≡ f : W |- way(e, f, W, o, (Met));
       WayIsComputed . e:Expr, f:Expr, W:Expr, o:Origin, v:Expr, w:Expr |
         with granted(e, o) in { e ≡ v : W }, with granted(f, o) in { f ≡ w : W },

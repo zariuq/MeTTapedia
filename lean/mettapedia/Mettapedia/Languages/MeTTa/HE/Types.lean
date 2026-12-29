@@ -697,7 +697,7 @@ theorem unfold_eval (b : Bindings) (depth : Nat) (request : Request) :
       | expression atoms =>
           simp only [eval, resolveAtomAux, resolveAtomFullAux, body, run_map,
             run_resolveList]
-          all_goals split <;> simp_all
+          split <;> simp_all
   | apply full atom =>
       cases full with
       | false =>

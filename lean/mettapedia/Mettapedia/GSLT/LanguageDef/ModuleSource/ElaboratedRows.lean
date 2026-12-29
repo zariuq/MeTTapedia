@@ -600,17 +600,21 @@ theorem elaborate_declarations {library : List (String × Module)} {module : Mod
       obtain ⟨hl,hh⟩ := coreRow_elaborate_equation computed inside
       obtain ⟨rl,rh⟩ := Mettapedia.OSLF.MeTTaIL.CoreReduction.readEquation_sides _ hr
       exact ⟨rl.trans hl,rh.trans hh⟩) canonical original
-  rw [← projected]
+  rw [core.emitted,← projected]
+  open Mettapedia.OSLF.MeTTaIL in
+    simp only [OrderedQueries.language,CoreReduction.comparison,List.forall₂_map_right_iff]
   constructor
-  · apply List.forall₂_map_right_iff.mpr
-    refine declared.1.imp ?_
+  · refine declared.1.imp ?_
     intro r s h
-    simpa only [Mettapedia.OSLF.MeTTaIL.CoreReduction.sourceDeclaration,
-      Mettapedia.OSLF.MeTTaIL.CoreReduction.declaration_erase] using h
-  · apply List.forall₂_map_right_iff.mpr
-    refine declared.2.imp ?_
+    open Mettapedia.OSLF.MeTTaIL in
+      simpa only [CoreReduction.sourceDeclaration, OrderedQueries.canonical,
+        CoreReduction.declaration_erase] using h
+  · refine declared.2.imp ?_
     intro r s h
-    open Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution in
+    open Mettapedia.OSLF.MeTTaIL ScopedEquationExecution in
+      change r.bindings = CoreReduction.sourceDeclaration (orientedRule r .forward)
+        (OrderedQueries.rule _ (orientedRule (CoreReduction.compareEquation s) .forward))
+      rw [CoreReduction.sourceDeclaration, OrderedQueries.canonical]
       exact h.trans (congrArg (Mettapedia.OSLF.MeTTaIL.CoreReduction.fromCore (orientedRule r .forward))
         (Mettapedia.OSLF.MeTTaIL.CoreReduction.declaration_erase (orientedRule s .forward)).symm)
 

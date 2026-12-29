@@ -126,12 +126,12 @@ theorem reading_rules : (readingList module [.edge, .step]).map Prod.snd =
 
 /-- **The reading prints as the library's** `tcalc:module-text` of `reach.module` (its rule lines). -/
 theorem reading_text : readingText names module [.edge, .step] =
-    "(rule reach-edge/1 (read (demand (n:reach $x)) (edge $x $y)) (make (reach-edge/1 (n:reach $x) (edge $x $y))))\n" ++
-    "(rule reach-edge (read (reach-edge/1 (n:reach $x) (edge $x $y))) (make (value (n:reach $x) $y)))\n" ++
-    "(rule reach-step/1 (read (demand (n:reach $x)) (edge $x $y)) (make (reach-step/1 (n:reach $x) (edge $x $y))))\n" ++
-    "(rule reach-step/2.ask (read (reach-step/1 (n:reach $x) (edge $x $y))) (make (demand (n:reach $y))))\n" ++
-    "(rule reach-step/2 (read (reach-step/1 (n:reach $x) (edge $x $y)) (value (n:reach $y) $z)) (make (reach-step/2 (n:reach $x) (edge $x $y) $z)))\n" ++
-    "(rule reach-step (read (reach-step/2 (n:reach $x) (edge $x $y) $z)) (make (value (n:reach $x) $z)))\n" := by
+    "(transform reach-edge/1 (read (demand (n:reach $x)) (edge $x $y)) (make (reach-edge/1 (n:reach $x) (edge $x $y))))\n" ++
+    "(transform reach-edge (read (reach-edge/1 (n:reach $x) (edge $x $y))) (make (value (n:reach $x) $y)))\n" ++
+    "(transform reach-step/1 (read (demand (n:reach $x)) (edge $x $y)) (make (reach-step/1 (n:reach $x) (edge $x $y))))\n" ++
+    "(transform reach-step/2.ask (read (reach-step/1 (n:reach $x) (edge $x $y))) (make (demand (n:reach $y))))\n" ++
+    "(transform reach-step/2 (read (reach-step/1 (n:reach $x) (edge $x $y)) (value (n:reach $y) $z)) (make (reach-step/2 (n:reach $x) (edge $x $y) $z)))\n" ++
+    "(transform reach-step (read (reach-step/2 (n:reach $x) (edge $x $y) $z)) (make (value (n:reach $x) $z)))\n" := by
   decide +kernel
 
 /-! ## Terms under substitution -/

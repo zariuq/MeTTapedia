@@ -112,6 +112,59 @@ theorem internal_doubleNegation_fails : ¬ Included (negative (negative laterTru
 
 end Logic
 
+/-! A choice at every world need not be a choice in the model. -/
+namespace Representatives
+
+open StableEquivalence StableEquivalence.Fixed
+
+def arrives (i : Stagesᵒᵖ) : Prop := 1 ≤ stageIndex i
+
+theorem persists {i j : Stagesᵒᵖ} (e : i ⟶ j) : arrives i → arrives j :=
+  fun h => h.trans (growthLe e)
+
+def merge := identify arrives persists
+
+def chooseAt (i : Stagesᵒᵖ) : (quotient _ merge).obj i → Bool :=
+  localPick arrives persists i (inferInstanceAs (Decidable (1 ≤ stageIndex i)))
+
+theorem each (i : Stagesᵒᵖ) (y : (quotient _ merge).obj i) :
+    (projection _ merge).app i (chooseAt i y) = y :=
+  localPick_right arrives persists i (inferInstanceAs (Decidable (1 ≤ stageIndex i))) y
+
+theorem no_joint : ¬ Nonempty (StableEquivalence.Representatives _ merge) := by
+  intro s
+  obtain ⟨v,h,naturality⟩ := (identify_iff arrives persists).mp s
+  have yes := (h (world 1)).mpr (Nat.le_refl 1)
+  have no := (h (world 0)).mp ((naturality Growing.growthArrow).trans yes)
+  exact Nat.not_succ_le_zero 0 no
+
+/-- Two classes of infinitely many labelled observations. Duplicate
+entries are allowed and the first suitable one wins. -/
+def labels : StableEquivalence (names Stagesᵒᵖ (Bool × ℕ)) where
+  relation _ := Setoid.ker Prod.fst
+  restricted := by intro i j e x y h; exact h
+
+def colour : Test labels where
+  ask _ x y := decide (x.1 = y.1)
+  correct _ _ _ := decide_eq_true_iff
+  natural _ _ _ := rfl
+
+def sample := [(false, (8 : ℕ)), (true, 13), (false, 21)]
+
+theorem covered : Meets labels sample := by
+  rintro i ⟨b,n⟩
+  cases b
+  · exact ⟨(false,8),by simp [sample],rfl⟩
+  · exact ⟨(true,13),by simp [sample],rfl⟩
+
+def palette := representatives colour sample covered
+
+theorem chooses (i : Stagesᵒᵖ) (b : Bool) (n : ℕ) :
+    palette.pick.app i ((projection _ labels).app i (b,n)) =
+      (b,if b then 13 else 8) := by cases b <;> rfl
+
+end Representatives
+
 namespace Receipts
 
 def duplicate : Enumeration.{0, 1} PUnit.{2} where
@@ -187,6 +240,104 @@ theorem full_collection_despite_no_split :
   have diagram := HostChoiceContextualCollection.collection_in_successor_category
     (ContextualSmallMapConstructions.identity parameters) cover (small_identity parameters) cover_onto
   exact ⟨diagram.1, diagram.2.1, diagram.2.2.1⟩
+
+namespace Positions
+
+open StableEquivalence
+
+/-- Waiting does not act on either of the recorded fields. -/
+def fields : Worlds ⥤ Type where
+  obj _ := Nat × Bool
+  map _ := TypeCat.ofHom id
+  map_id _ := rfl
+  map_comp _ _ := rfl
+
+/-- Every receipt has a length parameter, a label, and a clock advanced
+by each transition. The quotient retains only the length parameter. -/
+def receipts : Worlds ⥤ Type 1 := product fields wide
+
+def forget : StableEquivalence receipts where
+  relation _ := Setoid.ker fun x => x.1.1
+  restricted := by
+    intro d e step x y same
+    exact same
+
+abbrev lengths := quotient receipts forget
+
+def length {d : Worlds} (q : lengths.obj d) : Nat :=
+  Quotient.lift (fun x : receipts.obj d => x.1.1) (fun _ _ same => same) q
+
+def atLength (n : Nat) : lengths.sections :=
+  ⟨fun d => (StableEquivalence.projection receipts forget).app d ((n, false), ULift.up 0), by
+    intro d e step
+    exact Quotient.sound (s := forget.relation e) rfl⟩
+
+/-- Even at one fixed length a natural choice would stop the clock. -/
+theorem no_representative : ¬ Nonempty (NaturalHom lengths receipts) := by
+  rintro ⟨pick⟩
+  let clock : NaturalHom receipts wide := ⟨fun _ r => r.2, fun _ _ => rfl⟩
+  exact no_wide_section ⟨(pick.comp clock).mapSection (atLength 0)⟩
+
+theorem unchanged {p q : lengths.Elements} (step : p ⟶ q) :
+    length p.val = length q.val := by
+  rw [← step.map_val]
+  obtain ⟨r, hr⟩ := StableEquivalence.projection_surjective receipts forget p.obj p.val
+  rw [← hr]
+  rfl
+
+/-- Different lengths have different finite sets of valid positions. -/
+def positions : lengths.Elements ⥤ Type where
+  obj p := Fin (length p.val + 2)
+  map step := TypeCat.ofHom (Fin.cast (congrArg (· + 2) (unchanged step)))
+  map_id _ := by
+    apply ConcreteCategory.hom_ext
+    intro _
+    exact Fin.ext rfl
+  map_comp _ _ := by
+    apply ConcreteCategory.hom_ext
+    intro _
+    exact Fin.ext rfl
+
+def answer (f : ∀ n : Nat, Bool → Fin (n + 2)) : (onSource receipts forget positions).sections :=
+  ⟨fun r => f r.val.1.1 r.val.1.2, by
+    rintro @⟨d, a⟩ @⟨e, b⟩ ⟨step, same⟩
+    change d ⟶ e at step
+    change receipts.map step a = b at same
+    subst b
+    exact Fin.ext rfl⟩
+
+theorem factors_iff (f : ∀ n : Nat, Bool → Fin (n + 2)) :
+    (∃! t, restrictSection receipts forget positions t = answer f) ↔
+      ∀ n, f n false = f n true := by
+  rw [dependent_iff]
+  constructor
+  · intro respect n
+    exact eq_of_heq (respect point (x := ((n, false), ULift.up 0))
+      (y := ((n, true), ULift.up 0)) rfl)
+  · rintro same d ⟨⟨n, x⟩, _⟩ ⟨⟨m, y⟩, _⟩ h
+    change n = m at h
+    subst m
+    change HEq (f n x) (f n y)
+    apply heq_of_eq
+    cases x <;> cases y
+    · rfl
+    · exact same n
+    · exact (same n).symm
+    · rfl
+
+theorem last_descends :
+    ∃! t, restrictSection receipts forget positions t = answer (fun n _ => Fin.last (n+1)) :=
+  (factors_iff _).mpr fun _ => rfl
+
+theorem label_cannot_descend :
+    ¬ ∃ t, restrictSection receipts forget positions t =
+      answer (fun n b => if b then Fin.last (n+1) else 0) := by
+  rintro ⟨t, same⟩
+  have impossible := (factors_iff _).mp
+    ⟨t, same, fun _ h => restrictSection_injective _ _ _ (h.trans same.symm)⟩ 0
+  exact Nat.zero_ne_one (congrArg Fin.val impossible)
+
+end Positions
 
 end Advancing
 

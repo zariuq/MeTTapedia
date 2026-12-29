@@ -4,9 +4,9 @@ public import Mettapedia.Languages.Lean.Spec.Invariants
 public import Mettapedia.Languages.Lean.Spec.Check
 
 /-!
-# Projections: what `projDF` refuses
+# Projections: what `projDF` accepts and refuses
 
-Three premises of `projDF` decide whether a projection is typed where a weaker rule would type
+Three premises of `projDF` decide whether a projection is typed where another rule would type
 it. Each comes with an environment that isolates it.
 
 * **The projected field's type must be formed** (`field_unformed_refused`). In `ZControl`'s
@@ -20,14 +20,18 @@ it. Each comes with an environment that isolates it.
   with any other `n`, as Lean's kernel refuses such a constructor, no derivable judgment in that
   context mentions a projection (`UnivCount.proj_refused`). The two environments differ only in
   `n`.
-* **The records' declared types must be literal telescopes** (`Literal`). `T : Type` with
-  `T.mk : Prop → T` projects (`Literal.proj_typed`). Declaring the former at a definition
-  (`T : D`, `D := Type`) or the constructor at one (`T.mk : E`, `E := Prop → T`) leaves every
-  type the same up to unfolding, yet no derivable judgment in that context mentions a projection
-  (`Literal.proj_refused`): the rule reads the declared telescopes as the kernel's reader does,
-  and a record that only unfolds to one is a known decline. The checker's reader declines the
-  same records (`Literal.structRec_declined`), so its projections answer `.no`
-  (`Literal.projAt_declined`), while it types the literal one (`Literal.proj_checked`).
+* **The constructor's declared type must be written as products, the type former's need not be**
+  (`Literal`). `T : Type` with `T.mk : Prop → T` projects (`Literal.proj_typed`). Declaring the
+  former at a definition (`T : D`, `D := Type`) changes nothing (`Literal.proj_typed_unfolding`):
+  the rule asks that its declared type be equal to a telescope over a sort, which Lean's kernel
+  computes. Declaring the constructor at one (`T.mk : E`, `E := Prop → T`), which the kernel does
+  not admit, leaves every type the same up to unfolding, yet no derivable judgment in that context
+  mentions a projection (`Literal.proj_refused`).
+
+  The checker's reader reads both records as they are written. It gives no record for the former
+  declared at a definition either (`Literal.structRec_declined`), so its projections answer `.no`
+  (`Literal.projAt_declined`), while it types the literal one (`Literal.proj_checked`). For the
+  former this is a gap of the checker, which is sound but not complete.
 -/
 
 open Lean (DefinitionSafety)
@@ -95,7 +99,7 @@ theorem b_typed (pg : ProjGuardPolicy) (Γ : List LocalDecl) :
 theorem proj_typed (pg : ProjGuardPolicy) :
     TypedHasType true pg (env 1) (fun _ => False) 0 .safe [.cdecl (.const kB [.zero])]
       (.proj kB 0 (.bvar 0)) (.sort .zero) := by
-  exact TypedDefEq.projDF (ls := [.zero]) (params := []) (indices := [])
+  exact TypedDefEq.projLiteral (ls := [.zero]) (params := []) (indices := [])
     (ΓT := []) (lT := .succ .zero) (ΔC := [.sort .zero]) (BC := .const kB [.param 0])
     (fieldLvl := .succ .zero)
     (rTys := [.forallE (.sort .zero) (.const kB [.zero])]) (stepDoms := []) (stepBodies := [])
@@ -115,7 +119,7 @@ theorem noProjEnv {n : Nat} (hn : n ≠ 1) : NoProjEnv (env n) where
     intro c ci v h hv
     rcases env_lookup h with rfl | rfl <;> simp [bInfo, bMkInfo, ConstInfo.deltaValue?] at hv
   noStruct := by
-    intro tn indU nP nI nN allNms ctorNm isRec isRefl uInd ctorU nF uCtor ΓT ΔC lT BC h1 h2 _ _
+    intro tn indU T nP nI nN allNms ctorNm isRec isRefl uInd ctorU nF uCtor ΔC BC h1 h2 _
     rcases env_lookup h1 with h | h <;> simp only [bInfo, bMkInfo, reduceCtorEq] at h
     rcases env_lookup h2 with h' | h' <;> simp only [bInfo, bMkInfo, reduceCtorEq] at h'
     rw [(ConstInfo.inductInfo.inj h).2.1, (ConstInfo.ctorInfo.inj h').2.1]
@@ -134,7 +138,7 @@ theorem proj_refused {n : Nat} (hn : n ≠ 1) (ext : Bool) (pg : ProjGuardPolicy
 
 end UnivCount
 
-/-! ### The records' declared types are literal telescopes -/
+/-! ### The records' declared types: written as telescopes, or at definitions -/
 
 namespace Literal
 
@@ -190,11 +194,30 @@ theorem t_typed (pg : ProjGuardPolicy) (ctor : Bool) (Γ : List LocalDecl) :
   .constDF (ls := []) (ls' := []) (env_T true ctor) ⟨fun h => (by cases h), fun h => (by cases h)⟩
     (by decide) (fun _ h => by cases h) (fun _ h => by cases h) rfl .nil
 
+theorem env_D (former ctor : Bool) : (env former ctor).lookup kD = some dInfo := by
+  simp [env, Env.extend, Env.empty, dInfo, eInfo, tInfo, tMkInfo, ConstInfo.name, kT, kTmk, kD,
+    kE]
+
+/-- `D ≡ Type`, by unfolding. -/
+theorem d_unfolds (pg : ProjGuardPolicy) (former ctor : Bool) (Γ : List LocalDecl) :
+    TypedDefEq true pg (env former ctor) (fun _ => False) 0 .safe Γ (.const kD [])
+      (.sort (.succ .zero)) (.sort (.succ (.succ .zero))) :=
+  .delta (ls := []) (env_D former ctor) ⟨fun h => (by cases h), fun h => (by cases h)⟩ rfl
+    (by decide) (by decide) (fun _ h => by cases h) rfl
+
+/-- `T : Type` where `T` is declared at `D`. -/
+theorem t_typed_unfolding (pg : ProjGuardPolicy) (ctor : Bool) (Γ : List LocalDecl) :
+    TypedHasType true pg (env false ctor) (fun _ => False) 0 .safe Γ (.const kT [])
+      (.sort (.succ .zero)) :=
+  .defeqDF (d_unfolds pg false ctor Γ) (.constDF (ls := []) (ls' := []) (env_T false ctor)
+    ⟨fun h => (by cases h), fun h => (by cases h)⟩ (by decide) (fun _ h => by cases h)
+    (fun _ h => by cases h) rfl .nil)
+
 /-- **Positive control:** with literal records, `s.1 : Prop` for `s : T`. -/
 theorem proj_typed (pg : ProjGuardPolicy) :
     TypedHasType true pg (env true true) (fun _ => False) 0 .safe [.cdecl (.const kT [])]
       (.proj kT 0 (.bvar 0)) (.sort .zero) :=
-  TypedDefEq.projDF (ls := []) (params := []) (indices := [])
+  TypedDefEq.projLiteral (ls := []) (params := []) (indices := [])
     (ΓT := []) (lT := .succ .zero) (ΔC := [.sort .zero]) (BC := .const kT [])
     (fieldLvl := .succ .zero) (rTys := [.forallE (.sort .zero) (.const kT [])]) (stepDoms := [])
     (stepBodies := []) (finalBody := .const kT [])
@@ -203,14 +226,28 @@ theorem proj_typed (pg : ProjGuardPolicy) :
     (fun k => k.elim0) (fun k => k.elim0) (fun k => k.elim0) rfl (.sortDF trivial trivial rfl)
     (Or.inl (ProjControl.succ_zero_allowed pg))
 
-/-- A former declared at a definition, or a constructor declared at one, is not a literal
-telescope: nothing can be projected. -/
-theorem noProjEnv {former ctor : Bool} (hlit : former = false ∨ ctor = false) :
-    NoProjEnv (env former ctor) where
+/-- **Positive control:** with the former declared at the definition `D := Type`, `s.1 : Prop` for
+`s : T`. The former's type is not written as a sort, and it is equal to `Type`. -/
+theorem proj_typed_unfolding (pg : ProjGuardPolicy) :
+    TypedHasType true pg (env false true) (fun _ => False) 0 .safe [.cdecl (.const kT [])]
+      (.proj kT 0 (.bvar 0)) (.sort .zero) :=
+  .projDF (ls := []) (params := []) (indices := [])
+    (ΓT := []) (lT := .succ .zero) (vT := .succ (.succ .zero)) (ΔC := [.sort .zero])
+    (BC := .const kT []) (fieldLvl := .succ .zero)
+    (rTys := [.forallE (.sort .zero) (.const kT [])]) (stepDoms := [])
+    (stepBodies := []) (finalBody := .const kT [])
+    rfl (env_T false true) (env_Tmk false true) ⟨rfl, .inr ⟨rfl, by decide, by decide⟩⟩
+    (fun _ => d_unfolds pg false true _) rfl (by decide) rfl rfl rfl rfl
+    (fun _ h => by cases h) (by decide) (t_typed_unfolding pg true _) (.bvar .zeroC) rfl rfl rfl rfl
+    (fun k => k.elim0) (fun k => k.elim0) (fun k => k.elim0) rfl (.sortDF trivial trivial rfl)
+    (Or.inl (ProjControl.succ_zero_allowed pg))
+
+/-- A constructor declared at a definition is not written as a telescope: nothing can be
+projected. -/
+theorem noProjEnv (former : Bool) : NoProjEnv (env former false) where
   type := by
     intro c ci hc
-    rcases env_lookup hc with rfl | rfl | rfl | rfl <;>
-      cases former <;> cases ctor <;>
+    rcases env_lookup hc with rfl | rfl | rfl | rfl <;> cases former <;>
       simp [dInfo, eInfo, tInfo, tMkInfo, ConstInfo.type, Expr.noProj]
   value := by
     intro c ci v hc hv
@@ -218,30 +255,24 @@ theorem noProjEnv {former ctor : Bool} (hlit : former = false ∨ ctor = false) 
       simp [dInfo, eInfo, tInfo, tMkInfo, ConstInfo.deltaValue?] at hv <;> subst hv <;>
       simp [Expr.noProj]
   noStruct := by
-    intro tn indU nP nI nN allNms ctorNm isRec isRefl uInd ctorU nF uCtor ΓT ΔC lT BC h1 h2 _ hΔ
-    rcases env_lookup h1 with hl | hl | hl | hl <;>
-      simp only [dInfo, eInfo, tInfo, tMkInfo, reduceCtorEq] at hl
-    have hty := (ConstInfo.inductInfo.inj hl).2.2.1
-    have hnP := (ConstInfo.inductInfo.inj hl).2.2.2.1
+    intro tn indU T nP nI nN allNms ctorNm isRec isRefl uInd ctorU nF uCtor ΔC BC _ h2 hΔ
     rcases env_lookup h2 with hc | hc | hc | hc <;>
       simp only [dInfo, eInfo, tInfo, tMkInfo, reduceCtorEq] at hc
     have hcty := (ConstInfo.ctorInfo.inj hc).2.2.1
     have hnF := (ConstInfo.ctorInfo.inj hc).2.2.2.2.2.2.1
-    rcases hlit with rfl | rfl
-    · cases ΓT <;> simp [Expr.forallTel] at hty
-    · cases ΔC with
-      | nil => simp at hΔ; omega
-      | cons _ _ => simp [Expr.forallTel] at hcty
+    cases ΔC with
+    | nil => simp at hΔ; omega
+    | cons _ _ => simp [Expr.forallTel] at hcty
 
-/-- **Negative control:** a former or a constructor declared at a definition: no type is derived
-for `s.1`, at any policy, safety and universe count, although every type is the literal one's
-up to unfolding. -/
-theorem proj_refused {former ctor : Bool} (hlit : former = false ∨ ctor = false) (ext : Bool)
+/-- **Negative control:** a constructor declared at a definition: no type is derived for `s.1`, at
+any policy, safety and universe count, although every type is the literal one's up to
+unfolding. -/
+theorem proj_refused (former : Bool) (ext : Bool)
     (pg : ProjGuardPolicy) (U : Nat) (safety : DefinitionSafety) (A : Expr) :
-    ¬ TypedHasType ext pg (env former ctor) (fun _ => False) U safety [.cdecl (.const kT [])]
+    ¬ TypedHasType ext pg (env former false) (fun _ => False) U safety [.cdecl (.const kT [])]
       (.proj kT 0 (.bvar 0)) A := by
   intro hd
-  have := (noProj_of_typedDefEq (noProjEnv hlit) hd (by simp [LocalDecl.noProj, Expr.noProj])).1
+  have := (noProj_of_typedDefEq (noProjEnv former) hd (by simp [LocalDecl.noProj, Expr.noProj])).1
   simp [Expr.noProj] at this
 
 theorem env_eq (former ctor : Bool) :
@@ -257,7 +288,7 @@ theorem structRec_literal :
   rw [env_eq]; rfl
 
 /-- The checker's reader gives no record when the former or the constructor is declared at a
-definition. -/
+definition. For the former the specification has the projection (`proj_typed_unfolding`). -/
 theorem structRec_declined {former ctor : Bool} (hlit : former = false ∨ ctor = false) :
     Check.structRec? (env former ctor) kT = none := by
   rcases hlit with rfl | rfl

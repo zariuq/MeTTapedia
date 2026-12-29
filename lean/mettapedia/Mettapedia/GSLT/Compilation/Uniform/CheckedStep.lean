@@ -1,11 +1,12 @@
 module
 
 public import Mettapedia.GSLT.Compilation.Uniform.WellFormedCheck
+public import Mettapedia.OSLF.MeTTaIL.ScopedReduction
 
 /-!
 # The checked step: the entry for authored presentations
 
-The reference engine (`Engine.rewriteStepWithPremisesUsing`, with `ContextualStep.rewriteAt` and
+The raw contextual engine (`Engine.rewriteStepWithPremisesUsing`, with `ContextualStep.rewriteAt` and
 `ReflectiveSubstitution.applyBindingsForRule` beneath it) evaluates a presentation without checking it: it is an
 evaluator for presentations already known to be well-formed, and it never consults `LanguageDef.validate`. Run on one
 that is not well-formed, it can emit terms the presentation does not describe. A rule that splices a bag rest as a
@@ -15,8 +16,10 @@ vector rest emits a vector whose rest is still open, and a later match reads tha
 `step?` is the entry for an authored presentation. It steps a presentation only when
 `WellFormedCheck.checkWellFormed` accepts it against the relation signatures, the judgment that the compiler's
 correctness theorem assumes, and it refuses every other presentation. A presentation it steps is well-formed
-(`wellFormed_of_step?_eq_some`), and its reducts are the engine's (`step?_eq_some_iff`). Refusal is a property of the
-presentation, never of the term (`step?_eq_none_iff`).
+(`wellFormed_of_step?_eq_some`). Its alternatives use the fixed-input reference action
+at depth one (`step?_mem_iff`), which retains the binding sites of premise outputs.
+On aligned languages they are also the raw engine's list, in order
+(`step?_eq_raw_of_aligned`). Refusal concerns the presentation (`step?_eq_none_iff`).
 
 The check is sound, not known complete: `step?` may refuse a well-formed presentation that the check does not read,
 never the converse.
@@ -31,6 +34,8 @@ namespace Mettapedia.GSLT.Compilation.Uniform.CheckedStep
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv rewriteStepWithPremisesUsing)
+open Mettapedia.OSLF.MeTTaIL.ScopedReduction (reductsUsing)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep (ReferenceProfile)
 open Mettapedia.GSLT.Compilation.Uniform.WellFormedCheck (checkWellFormed wellFormed_of_check)
 open Mettapedia.GSLT.Compilation.Uniform.Totality (WellFormed)
 
@@ -38,14 +43,27 @@ open Mettapedia.GSLT.Compilation.Uniform.Totality (WellFormed)
 accepts against the relation signatures, and `none` for any other presentation. -/
 def step? (signatures : List LogicRelationDecl) (relations : RelationEnv) (language : LanguageDef) (term : Pattern) :
     Option (List Pattern) :=
-  if checkWellFormed signatures language then some (rewriteStepWithPremisesUsing relations language term) else none
+  if checkWellFormed signatures language then some (reductsUsing relations language 1 term) else none
 
 theorem step?_eq_some_iff {signatures : List LogicRelationDecl} {relations : RelationEnv} {language : LanguageDef}
     {term : Pattern} {reducts : List Pattern} :
     step? signatures relations language term = some reducts ↔
-      checkWellFormed signatures language = true ∧ rewriteStepWithPremisesUsing relations language term = reducts := by
+      checkWellFormed signatures language = true ∧ reductsUsing relations language 1 term = reducts := by
   unfold step?
   split <;> simp_all
+
+theorem step?_mem_iff {signatures : List LogicRelationDecl} {relations : RelationEnv} {language : LanguageDef}
+    {term : Pattern} {results : List Pattern} (answered : step? signatures relations language term = some results)
+    (target : Pattern) :
+    target ∈ results ↔ Mettapedia.OSLF.MeTTaIL.ScopedReduction.StepAt relations language 1 term target := by
+  rw [← (step?_eq_some_iff.mp answered).2]
+  exact Mettapedia.OSLF.MeTTaIL.ScopedReduction.mem_reducts_iff_stepAt _ _
+
+theorem step?_eq_raw_of_aligned {signatures : List LogicRelationDecl} {relations : RelationEnv}
+    {language : LanguageDef} {term : Pattern} (formed : checkWellFormed signatures language = true)
+    (aligned : ReferenceProfile language) :
+    step? signatures relations language term = some (rewriteStepWithPremisesUsing relations language term) :=
+  step?_eq_some_iff.mpr ⟨formed, Mettapedia.OSLF.MeTTaIL.ScopedReduction.root_eq_of_aligned _ _ aligned term⟩
 
 theorem step?_eq_none_iff {signatures : List LogicRelationDecl} {relations : RelationEnv} {language : LanguageDef}
     {term : Pattern} :

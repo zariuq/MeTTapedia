@@ -93,15 +93,29 @@ def action (f : Change) : Section → Section
   | .judgments b => .judgments (f.statements b)
   | .movement r => .movement (change f r)
 
-def resolvePremise (visible bound : List String) : Hypothesis TypeExpr → Hypothesis TypeExpr
+def resolvePremise {S : Type} (visible bound : List String) : Hypothesis S → Hypothesis S
   | .call c => .call (Lexical.call visible bound c)
   | .fresh x a body => .fresh x a (body.map (resolvePremise visible (x :: bound)))
   | .assuming h body => .assuming (Lexical.call visible bound h)
     (body.map (resolvePremise visible bound))
   | .proving k ds ends x y => .proving k ds ends (Lexical.term visible bound x)
     (Lexical.term visible bound y)
-  | .absent x t => .absent x (Lexical.term visible bound t)
+  -- The excluded name can denote a binder with the same spelling as
+  -- a constant. Keep the name until the scope check, including in a
+  -- joined theory. Explicit constructor applications are unambiguous.
+  | .absent x t => .absent x (Lexical.term visible (x :: bound) t)
   | .each xs name p => .each xs name (resolvePremise visible (name :: bound) p)
+
+example : resolvePremise (S := TypeExpr) ["A","B"] []
+    (.absent "A" (.apply "Pair" [.fvar "A",.fvar "B"])) =
+    .absent "A" (.apply "Pair" [.fvar "A",.apply "B" []]) := by
+  rw [resolvePremise]
+  exact congrArg (Hypothesis.absent "A") (Lexical.term_eq _ _ _)
+
+example : resolvePremise (S := TypeExpr) ["A"] []
+    (.absent "A" (.apply "A" [])) = .absent "A" (.apply "A" []) := by
+  rw [resolvePremise]
+  exact congrArg (Hypothesis.absent "A") (Lexical.term_eq _ _ _)
 
 def resolve (visible : List String) : Section → Section
   | .judgments b => .judgments (Lexical.statements visible b)
@@ -144,6 +158,12 @@ def premise (field : Atom) : Decode (Hypothesis TypeExpr) := do
   let (tag,children) ← LbnfDecode.subterms field
   match tag,children with
   | "PrFresh",[name,term] => return .absent (← token name) (← pattern term)
+  | "PrAbsent",[word,name,args] =>
+    return .call (← Judgments.Notation.absence word ⟨← token name,← pattern.callArguments args⟩)
+  | "PrEquation",[s,x,y] | "PrApart",[s,x,y] =>
+    let t ← typeExpr s
+    return .proving (if tag == "PrApart" then .apart else .holds .equation)
+      [] (some (t,t)) (← pattern x) (← pattern y)
   | "PrStep",[x,y] | "PrPath",[x,y] =>
     return .proving (if tag == "PrStep" then .holds .step else .path)
       [] none (← pattern x) (← pattern y)
@@ -196,9 +216,13 @@ theorem structural_iff (m : Movement) :
     (structural m).isSome ↔ m.producesEquation ∧ m.premises = [] := by
   simp [structural]
 
-def layers (item : Atom) : Decode (Theory × List (Owned.Placement Section)) := do
-  let (t,blocks) ← ParametricAssembly.theory item
-  let mut objects := #[]
+/-- Attach each declaration where its dependencies were in scope.
+Clients choose when to resolve the object blocks. Both readings keep
+the same ordering, unconditional laws and movement ordinals. -/
+def layout {B : Type} (owner : String) (blocks : List Atom)
+    (inject : Block → B) (readObject : Atom → Decode B) :
+    Decode (List B × List (Owned.Placement Section)) := do
+  let mut objects : Array B := #[]
   let mut sections := #[]
   for block in blocks do
     let (tag,fields) ← node block
@@ -209,15 +233,18 @@ def layers (item : Atom) : Decode (Theory × List (Owned.Placement Section)) := 
     | "BRewrites",[items] | "BEquations",[items] =>
       let mut laws := #[]
       for field in ← list items do
-        let r ← movement t.name sections.size field
+        let r ← movement owner sections.size field
         sections := sections.push (Owned.Placement.mk objects.size (Section.movement r))
         if let some plain := structural r then laws := laws.push plain
-      if !laws.isEmpty then objects := objects.push (.equations laws.toList)
-    | _,_ =>
-      let part ← (LbnfDecode.block block).run' (t.name,0)
-      objects := objects.push part
-  let entry := if objects.isEmpty then t else {t with body := .extend (some t.body) objects.toList}
-  return (entry,sections.toList)
+      if !laws.isEmpty then objects := objects.push (inject (.equations laws.toList))
+    | _,_ => objects := objects.push (← readObject block)
+  return (objects.toList,sections.toList)
+
+def layers (item : Atom) : Decode (Theory × List (Owned.Placement Section)) := do
+  let (t,blocks) ← ParametricAssembly.theory item
+  let (objects,sections) ← layout t.name blocks id fun b => (LbnfDecode.block b).run' (t.name,0)
+  let entry := if objects.isEmpty then t else {t with body := .extend (some t.body) objects}
+  return (entry,sections)
 
 def read (tree : Atom) (path : Path) (args : List Expr := []) : Decode (Owned.Source Section) := do
   let nodeTree ← TheorySelection.retain tree path args

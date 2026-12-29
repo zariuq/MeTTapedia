@@ -53,6 +53,18 @@ public import Mettapedia.GSLT.LanguageDef.BinderAlphaSemantics
 public import Mettapedia.GSLT.LanguageDef.TotalGSLT
 public import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef
 public import Mettapedia.GSLT.LanguageDef.GradedLanguageDef
+public import Mettapedia.GSLT.LanguageDef.RewriteFirings
+public import Mettapedia.GSLT.LanguageDef.LayeredDefinition
+public import Mettapedia.GSLT.LanguageDef.FreeWords
+public import Mettapedia.GSLT.LanguageDef.LayeredEquations
+public import Mettapedia.GSLT.LanguageDef.LayerCheck
+public import Mettapedia.GSLT.LanguageDef.LayeredAtSorts
+public import Mettapedia.GSLT.LanguageDef.LayeredAtSorts.OwnTerms
+public import Mettapedia.GSLT.LanguageDef.Cost.WholeRedexPurse
+public import Mettapedia.GSLT.LanguageDef.CollectionPartsControls
+public import Mettapedia.GSLT.LanguageDef.CollectionEquations
+public import Mettapedia.GSLT.LanguageDef.ConstructorLaws.Controls
+public import Mettapedia.GSLT.LanguageDef.ConstructorLaws.EndlessClasses
 public import Mettapedia.GSLT.LanguageDef.CalculusAsLanguage
 public import Mettapedia.GSLT.LanguageDef.CalculusExtension
 public import Mettapedia.GSLT.LanguageDef.CertificateGSLT
@@ -213,6 +225,7 @@ public import Mettapedia.GSLT.LanguageDef.GSLTILNativeKernel
 public import Mettapedia.GSLT.LanguageDef.GSLTILNativeKernelWire
 public import Mettapedia.GSLT.LanguageDef.ModuleSource
 public import Mettapedia.GSLT.LanguageDef.Collections
+public import Mettapedia.GSLT.LanguageDef.QDagPresentation
 
 /-!
 # Compositional language definitions

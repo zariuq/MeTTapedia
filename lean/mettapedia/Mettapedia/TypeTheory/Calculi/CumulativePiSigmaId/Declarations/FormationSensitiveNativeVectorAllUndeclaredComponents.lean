@@ -1,5 +1,7 @@
 module
 
+import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationAssembly
+
 public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllBaseComponents
 public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveIntroductionReplay
 
@@ -216,13 +218,6 @@ private theorem synth6_none : FormationSensitiveElaboration.synth NativeVectorAl
     exact synth_application_none_of_function NativeVectorAll.rules NativeVectorAll.choices
       126 contextAPWNV source5 (.var 0) notLambda synth5_none
 
-private theorem check_application_none {Head : Type} {RootCode : Nat → Type}
-    (R : Rules Head) (choices : FormationSensitiveElaboration.Choices Head RootCode) [DecidableEq Head]
-    (fuel : Nat) {n : Nat} (context : Ctx Head n) (function argument expected : Tm Head n)
-    (prior : FormationSensitiveElaboration.synth R choices fuel context (.app function argument) = none) :
-    FormationSensitiveElaboration.check R choices (fuel+1) context (.app function argument) expected = none := by
-  cases choices.normalize fuel expected <;> simp [FormationSensitiveElaboration.check,prior]
-
 private theorem check_none : FormationSensitiveElaboration.check NativeVectorAll.rules NativeVectorAll.choices
     128 contextAPWNV
       (allEvidence (.var 4) (.var 3) (.const `Undeclared.Witness) (.var 1) (.var 0)) allTypeControl = none := by
@@ -231,9 +226,12 @@ private theorem check_none : FormationSensitiveElaboration.check NativeVectorAll
   change FormationSensitiveElaboration.synth NativeVectorAll.rules NativeVectorAll.choices
     127 contextAPWNV (.app source5 (.var 0)) = none at prior
   unfold source6
+  have notLambda : ∀ body, source5 ≠ .lam body := by
+    intro body h
+    cases h
   with_reducible
-    exact check_application_none NativeVectorAll.rules NativeVectorAll.choices
-      127 contextAPWNV source5 (.var 0) allTypeControl prior
+    exact FormationSensitiveElaboration.check_application_none NativeVectorAll.rules NativeVectorAll.choices
+      127 contextAPWNV source5 (.var 0) allTypeControl notLambda prior
 
 #print axioms check_none
 

@@ -71,6 +71,31 @@ theorem fires_iff (s : Pattern) (w : Witness) (t : Pattern) :
       obtain ⟨k,here⟩ := finite_reads env l pairs seen
       exact ⟨k,(single k).mpr (use _ here)⟩
 
+theorem layers_checked {B : Type} (q : Pattern → B) :
+    layers q (ResidualQueries.Scoped.program env l) = layers q (compile env l) := by
+  unfold layers
+  apply congrArg (stage q)
+  funext T
+  rw [ResidualQueries.Scoped.edge_eq]
+
+theorem checked_equivalence (a : NamedPresentation) (x y : Pattern) :
+    converts (a.compile env) x y ↔ (congruence env a.nameless).r x y := by
+  rw [NamedPresentation.compile_eq,converts,layers_checked]
+  exact conversion_iff env a.nameless x y
+
+theorem checked_firing (a : NamedPresentation) (s : Pattern) (w : Witness) (t : Pattern) :
+    fires m select (a.compile env) s w t ↔ StepValid env a.nameless s w t (policy env a.nameless m) := by
+  rw [← fires_iff env a.nameless m select s w t,NamedPresentation.compile_eq]
+  cases m with
+  | presentation => simp only [fires,ResidualQueries.Scoped.fires_eq]
+  | equational =>
+    simp only [fires,layers_checked]
+    exact exists_congr fun k => by
+      change Focused _ (converted _ (ResidualQueries.Scoped.translate env a.nameless))
+        (modulo _ (ResidualQueries.Scoped.translate env a.nameless)) _ _ _ ↔ _
+      rw [ResidualQueries.Scoped.focused_eq]
+      rfl
+
 variable {env} (service : Independent env)
 include service
 
@@ -88,18 +113,18 @@ theorem lift_firing {a b : LanguageDef} (rules : a.rewrites.map rule = b.rewrite
 /-- All choices survive. Each direction constructs a firing at the
 requested input representative, including its whole premise tree. -/
 theorem firings (a : NamedPresentation) {s u : Pattern} (same : s.AlphaEquiv u) :
-    observations (fun w z => StepValid env a.language s w z (policy env a.toCore.language m)) =
-      observations (fires m select (compile env a.toCore.language) u) := by
+    observations (fun w z => StepValid env a.language s w z (policy env a.nameless m)) =
+      observations (fires m select (a.compile env) u) := by
   apply Set.ext
   intro z
   constructor
   · rintro ⟨w,t,ok,rfl⟩
     obtain ⟨w',t',yes,hw,ht⟩ :=
       lift_firing _ m service (declarations a) same ok
-    exact ⟨w',t',(fires_iff ..).mpr yes,congrArg₂ Prod.mk hw.symm (Eq.symm ht)⟩
+    exact ⟨w',t',(checked_firing ..).mpr yes,congrArg₂ Prod.mk hw.symm (Eq.symm ht)⟩
   · rintro ⟨w,t,ok,rfl⟩
     obtain ⟨w',t',yes,hw,ht⟩ := lift_firing _ m service (declarations a).symm
-      (Eq.symm same) ((fires_iff ..).mp ok)
+      (Eq.symm same) ((checked_firing ..).mp ok)
     exact ⟨w',t',yes,congrArg₂ Prod.mk hw.symm (Eq.symm ht)⟩
 
 #print axioms fires_iff

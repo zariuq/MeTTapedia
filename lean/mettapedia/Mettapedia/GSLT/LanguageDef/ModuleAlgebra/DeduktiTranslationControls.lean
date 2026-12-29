@@ -571,25 +571,25 @@ def stage : Pattern := .apply "Functions" []
 relation is introduced for the quotations. -/
 def commandRoute (relations : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv) :
     Mettapedia.GSLT.IndexedOperational.CoveredTranslation
-      (Mettapedia.OSLF.Framework.TypeSynthesis.langGSLTUsing relations symbolic.toLanguageDef)
+      (Mettapedia.OSLF.Framework.ScopedTypeSynthesis.scopedGSLTUsing relations symbolic.toLanguageDef)
       (GSLTIL.FibreExecution.theory stage
-        (Mettapedia.OSLF.MeTTaIL.Engine.rewriteStepWithPremisesUsing relations symbolic.toLanguageDef)) :=
+        (Mettapedia.OSLF.MeTTaIL.ScopedReduction.rewriteStepWithPremisesUsing relations symbolic.toLanguageDef)) :=
   GSLTIL.FibreExecution.language_coveredTranslation relations symbolic.toLanguageDef stage
     equation_free nonrecursive
 
 theorem command_paths_reflect (relations : Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv)
     (initial : Pattern) {answer : Pattern}
     (path : (GSLTIL.FibreExecution.theory stage
-      (Mettapedia.OSLF.MeTTaIL.Engine.rewriteStepWithPremisesUsing relations symbolic.toLanguageDef)).MultiStep
+      (Mettapedia.OSLF.MeTTaIL.ScopedReduction.rewriteStepWithPremisesUsing relations symbolic.toLanguageDef)).MultiStep
       (GSLTIL.atPattern stage initial) answer) :
     ∃ final, answer = GSLTIL.atPattern stage final ∧
-      (Mettapedia.OSLF.Framework.TypeSynthesis.langGSLTUsing relations symbolic.toLanguageDef).MultiStep
+      (Mettapedia.OSLF.Framework.ScopedTypeSynthesis.scopedGSLTUsing relations symbolic.toLanguageDef).MultiStep
         initial final :=
   GSLTIL.FibreExecution.language_paths_reflect relations symbolic.toLanguageDef stage
     equation_free nonrecursive initial path
 
 theorem authored_call_successor :
-    Mettapedia.OSLF.MeTTaIL.Engine.rewriteStepWithPremisesUsing
+    Mettapedia.OSLF.MeTTaIL.ScopedReduction.rewriteStepWithPremisesUsing
       Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv.empty symbolic.toLanguageDef
       (.apply "Alias" [.apply "Mid" [.apply "Seed" []]]) =
         [.apply "Mid" [.apply "Mid" [.apply "Seed" []]]] := by cbv

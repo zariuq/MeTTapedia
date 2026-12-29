@@ -15,6 +15,11 @@ tell only "never" laws besides.
 * **"Again and again"** (`no_agent_for_recurrence`).  With one law of this kind no agent settles on all
   satisfiable sources, computable or not.  It fails already on one question whose answer the laws
   determine: the source tells it the opposite of what it says at the moment.
+* **Parts, and parts for ever** (`exists_agent_for_parts`, `no_agent_for_parts_for_ever`).  The same
+  difference without any law: whether some attempt to split a thing succeeds is settled with one change of
+  mind, whether attempts succeed for ever is not.  The first is about the thing itself if the instrument
+  is complete (`Splitting.isAtom_iff`).  Then the second asks whether there are smallest parts, and nobody can be
+  sure to find out (`no_agent_for_smallest_parts`).
 * **Infinitely many possible answers** (`no_agent_for_infinite_answers`).  The same happens with "never"
   laws alone when a question may have infinitely many answers.
 
@@ -66,12 +71,16 @@ variable {Sat ask F}
 
 /-- **One "from some day on" does no harm.**  Let the additional law hold when one of the properties
 `F k` holds, each of which finitely many answers can refute.  Then one agent settles coherently on every
-source of refutable laws that is satisfiable together with it. -/
+source of refutable laws that is satisfiable together with it.  It goes through the ways `k` in their order
+and never back, not beyond the first way that is lawful in the end, and at every stage its answers to finitely
+many questions are those of a world of the present way. -/
 theorem exists_agent_persistence [∀ q, Nonempty (A q)] (N : Numbering A) (complete : LimitsRealized ask)
     (refutable : ∀ law, FinitelyRefutable (questionObservation ask) fun w => Sat w law)
     (refutableF : ∀ k, FinitelyRefutable (questionObservation ask) (F k)) :
     ∃ agent : Agent Law A, ∀ L : ℕ → Law, (∃ w, (∃ k, F k w) ∧ ∀ i, Sat w (L i)) →
-      ∃ v, Settles (run agent L) v ∧ ∃ w, (∃ k, F k w) ∧ (∀ i, Sat w (L i)) ∧ ask w = v := by
+      (∃ v, Settles (run agent L) v ∧ ∃ w, (∃ k, F k w) ∧ (∀ i, Sat w (L i)) ∧ ask w = v) ∧
+        ∃ way : ℕ → ℕ, Monotone way ∧ (∀ k w, F k w → (∀ i, Sat w (L i)) → ∀ n, way n ≤ k) ∧
+          ∀ n m, ∃ w, F (way n) w ∧ ∀ q < m, ask w q = run agent L n q := by
   classical
   refine ⟨firstWay Sat ask F N, fun L ⟨w₀, ⟨k₀, way₀⟩, all₀⟩ => ?_⟩
   let ways (n : ℕ) : Set ℕ := {k | (possibleBy Sat F (history L n) k).Nonempty}
@@ -83,6 +92,12 @@ theorem exists_agent_persistence [∀ q, Nonempty (A q)] (N : Numbering A) (comp
   have mono : Monotone way := fun n m le =>
     Nat.sInf_le ((Nat.sInf_mem ⟨k₀, witness m⟩).mono (shrink le _))
   have below (n : ℕ) : way n ≤ k₀ := Nat.sInf_le (witness n)
+  refine ⟨?_, way, mono, fun k w here all n =>
+    Nat.sInf_le ⟨w, mem_possible_history.mpr fun i _ => all i, here⟩, fun n m => ?_⟩
+  swap
+  · obtain ⟨_, ⟨w, member, rfl⟩, near⟩ := exists_agrees_firstView (N := N) (B := fun _ => True)
+      ((Nat.sInf_mem (s := ways n) ⟨k₀, witness n⟩).image ask) m
+    exact ⟨w, member.2, fun q less => near q less trivial⟩
   -- from some stage on the agent works with one way
   obtain ⟨k, eventually⟩ : ∃ k, ∀ᶠ n in atTop, way n = k := by
     have finite : price (A := fun _ => ℕ) (fun n _ => way n) 0 ≠ ⊤ :=
@@ -349,6 +364,210 @@ theorem no_agent_for_recurrence (agent : Agent (ℕ × Bool) fun _ => Bool) :
       simp [S, constant _ (le_max_right start later)] at this
 
 end Recurrence
+
+/-! ## Has it parts, and parts of parts?
+
+Someone keeps trying to split a thing and is told after every attempt whether a new part was found. -/
+
+section Parts
+
+/-- **Whether a part will be found is settled with one change of mind**, although no finite number of failed
+attempts shows that none will be: call the thing an atom until a part is found.  This is right about the thing
+itself if whatever has parts is split by some attempt. -/
+theorem exists_agent_for_parts : ∃ agent : List Bool → Bool, ∀ found : ℕ → Bool,
+    (∀ᶠ n in atTop, (agent (history found n) = true ↔ ∃ k, found k = true)) ∧
+      {n | agent (history found (n + 1)) ≠ agent (history found n)}.encard ≤ 1 := by
+  refine ⟨fun told => told.any id, fun found => ?_⟩
+  have heard (n : ℕ) : (history found n).any id = true ↔ ∃ k < n, found k = true := by
+    simp [history, List.any_eq_true]
+  refine ⟨?_, encard_le_one_iff.mpr fun a b first second => ?_⟩
+  · by_cases some : ∃ k, found k = true
+    · obtain ⟨k, yes⟩ := some
+      filter_upwards [eventually_gt_atTop k] with n late
+      exact iff_of_true ((heard n).mpr ⟨k, late, yes⟩) ⟨k, yes⟩
+    · exact Eventually.of_forall fun n => iff_of_false (fun h => some (by
+        obtain ⟨k, _, yes⟩ := (heard n).mp h
+        exact ⟨k, yes⟩)) some
+  · have changes {n : ℕ} (ne : (history found (n + 1)).any id ≠ (history found n).any id) :
+        found n = true ∧ ∀ k < n, found k = false := by
+      cases before : (history found n).any id with
+      | true =>
+        obtain ⟨k, less, yes⟩ := (heard n).mp before
+        exact absurd ((heard (n + 1)).mpr ⟨k, by omega, yes⟩ |>.trans before.symm) ne
+      | false =>
+        have none : ∀ k < n, found k = false := fun k less => by
+          by_contra yes
+          exact absurd ((heard n).mpr ⟨k, less, by simpa using yes⟩) (by simp [before])
+        refine ⟨?_, none⟩
+        rw [before, ne_eq, Bool.not_eq_false, heard] at ne
+        obtain ⟨k, less, yes⟩ := ne
+        rcases Nat.lt_succ_iff_lt_or_eq.mp less with less | rfl
+        · exact absurd yes (by simp [none k less])
+        · exact yes
+    obtain ⟨here, before⟩ := changes first
+    obtain ⟨there, before'⟩ := changes second
+    rcases lt_trichotomy a b with less | same | less
+    · exact absurd here (by simp [before' a less])
+    · exact same
+    · exact absurd there (by simp [before b less])
+
+/-- **Whether new parts are found for ever cannot be settled**, by any agent, computable or not: whenever
+the agent says "for ever" the attempts begin to fail, and when it says "no" they succeed again. -/
+theorem no_agent_for_parts_for_ever (agent : List Bool → Bool) : ∃ found : ℕ → Bool,
+    ¬ ∀ᶠ n in atTop, (agent (history found n) = true ↔ ∀ m, ∃ k ≥ m, found k = true) := by
+  let found : ℕ → Bool := sourceOf fun told => !agent told
+  have opposite (n : ℕ) : found n = !agent (history found n) := by rw [history_sourceOf]; rfl
+  refine ⟨found, fun right => ?_⟩
+  obtain ⟨start, right⟩ := eventually_atTop.mp right
+  by_cases often : ∀ m, ∃ k ≥ m, found k = true
+  · obtain ⟨k, late, yes⟩ := often start
+    rw [opposite, (right k late).mpr often] at yes
+    exact absurd yes (by decide)
+  · have silent (n : ℕ) (late : n ≥ start) : found n = true := by
+      rw [opposite, Bool.not_eq_true', ← Bool.not_eq_true]
+      exact fun yes => often ((right n late).mp yes)
+    exact often fun m => ⟨max m start, le_max_left _ _, silent _ (le_max_right _ _)⟩
+
+/-! ### What the reports say about the thing itself
+
+A report is about an attempt.  It says something about the thing under two conditions: what is reported as a part
+is one, and what can be split is split some day. -/
+
+/-- Someone splits a thing again and again.  `part n` is the smallest part known at stage `n`. -/
+structure Splitting (W : Type*) [PartialOrder W] [OrderBot W] where
+  part : ℕ → W
+  nonzero : ∀ n, part n ≠ ⊥
+  /-- What is found is a part of what was known. -/
+  descends : ∀ n, part (n + 1) ≤ part n
+
+namespace Splitting
+
+variable {W : Type*} [PartialOrder W] [OrderBot W] (s : Splitting W)
+
+open Classical in
+/-- The report of stage `n`: a smaller part was found. -/
+noncomputable def found (n : ℕ) : Bool := decide (s.part (n + 1) ≠ s.part n)
+
+theorem found_iff {n : ℕ} : s.found n = true ↔ s.part (n + 1) ≠ s.part n := by simp [found]
+
+/-- The instrument is complete: what is no atom is split some day. -/
+def Complete : Prop := ∀ n, ¬ IsAtom (s.part n) → ∃ k ≥ n, s.found k = true
+
+theorem part_antitone : Antitone s.part := antitone_nat_of_succ_le s.descends
+
+theorem part_eq_of_isAtom {n k : ℕ} (atom : IsAtom (s.part n)) (le : n ≤ k) : s.part k = s.part n :=
+  (atom.le_iff.mp (s.part_antitone le)).resolve_left (s.nonzero k)
+
+variable {s}
+
+/-- **With a complete instrument the thing is an atom exactly when no attempt ever succeeds.** -/
+theorem isAtom_iff (complete : s.Complete) : IsAtom (s.part 0) ↔ ¬ ∃ k, s.found k = true := by
+  constructor
+  · rintro atom ⟨k, success⟩
+    exact s.found_iff.mp success
+      ((s.part_eq_of_isAtom atom (k + 1).zero_le).trans (s.part_eq_of_isAtom atom k.zero_le).symm)
+  · intro never
+    by_contra composite
+    obtain ⟨k, _, success⟩ := complete 0 composite
+    exact never ⟨k, success⟩
+
+/-- **With a complete instrument the splitting ends at an atom exactly when it does not succeed for ever.** -/
+theorem reaches_atom_iff (complete : s.Complete) :
+    (∃ n, IsAtom (s.part n)) ↔ ¬ ∀ m, ∃ k ≥ m, s.found k = true := by
+  constructor
+  · rintro ⟨n, atom⟩ again
+    obtain ⟨k, late, success⟩ := again n
+    exact s.found_iff.mp success
+      ((s.part_eq_of_isAtom atom (late.trans k.le_succ)).trans (s.part_eq_of_isAtom atom late).symm)
+  · intro ends
+    push Not at ends
+    obtain ⟨m, quiet⟩ := ends
+    refine ⟨m, ?_⟩
+    by_contra composite
+    obtain ⟨k, late, success⟩ := complete m composite
+    exact quiet k late success
+
+/-- Success for ever gives parts within parts without end. -/
+theorem exists_strictAnti (again : ∀ m, ∃ k ≥ m, s.found k = true) :
+    ∃ chain : ℕ → W, StrictAnti chain ∧ ∀ n, chain n ≠ ⊥ := by
+  obtain ⟨stage, increasing, success⟩ := Filter.extraction_of_frequently_atTop
+    (Filter.frequently_atTop.mpr again)
+  refine ⟨fun n => s.part (stage n), strictAnti_nat_of_succ_lt fun n => ?_, fun n => s.nonzero _⟩
+  exact (s.part_antitone (increasing n.lt_succ_self)).trans_lt
+    (lt_of_le_of_ne (s.descends _) (s.found_iff.mp (success n)))
+
+end Splitting
+
+/-- Every sequence of reports comes from some thing and a complete instrument. -/
+theorem exists_splitting (x : ℕ → Bool) : ∃ (W : Type) (_ : PartialOrder W) (_ : OrderBot W) (s : Splitting W),
+    s.Complete ∧ ∀ n, s.found n = x n := by
+  classical
+  -- a part is named by the number of successes before; more successes, smaller part
+  let successes (n : ℕ) : ℕ := Nat.count (fun i => x i = true) n
+  let Name : Type := (range successes)ᵒᵈ
+  let name (n : ℕ) : WithBot Name := ((OrderDual.toDual ⟨successes n, n, rfl⟩ : Name) : WithBot Name)
+  have same {n k : ℕ} : name n = name k ↔ successes n = successes k := by
+    simp only [name, WithBot.coe_inj, EmbeddingLike.apply_eq_iff_eq]
+    exact Subtype.ext_iff
+  have next (n : ℕ) : successes (n + 1) = successes n + if x n = true then 1 else 0 := Nat.count_succ _ n
+  let s : Splitting (WithBot Name) :=
+    { part := name
+      nonzero := fun n => WithBot.coe_ne_bot
+      descends := fun n => WithBot.coe_le_coe.mpr (OrderDual.toDual_le_toDual.mpr
+        (show successes n ≤ successes (n + 1) by rw [next]; exact Nat.le_add_right _ _)) }
+  have reports (n : ℕ) : s.found n = x n := by
+    have : name (n + 1) ≠ name n ↔ x n = true := by
+      rw [Ne, same, next]
+      cases x n <;> simp
+    exact Bool.eq_iff_iff.mpr (s.found_iff.trans this)
+  refine ⟨WithBot Name, inferInstance, inferInstance, s, fun n composite => ?_, reports⟩
+  by_contra none
+  push Not at none
+  -- if no success follows, nothing lies below this part
+  have rest (k : ℕ) (late : n ≤ k) : successes k = successes n := by
+    induction k, late using Nat.le_induction with
+    | base => rfl
+    | succ k late ih =>
+      rw [next, ih]
+      simpa [reports] using none k late
+  refine composite ⟨WithBot.coe_ne_bot, fun y below => ?_⟩
+  induction y using WithBot.recBotCoe with
+  | bot => rfl
+  | coe y =>
+    obtain ⟨_, k, rfl⟩ := y
+    have lower : (OrderDual.toDual ⟨successes k, k, rfl⟩ : Name) < OrderDual.toDual ⟨successes n, n, rfl⟩ :=
+      WithBot.coe_lt_coe.mp below
+    have less : successes n < successes k := lower
+    rcases le_total n k with le | le
+    · exact absurd less (rest k le).not_gt
+    · exact absurd less (Nat.count_monotone _ le).not_gt
+
+/-- **Nobody can be sure to find out whether matter has smallest parts**, computable or not, even with a complete
+instrument: for every agent there is a thing on which it is not right in the end about whether the splitting
+reaches an atom. -/
+theorem no_agent_for_smallest_parts (agent : List Bool → Bool) :
+    ∃ (W : Type) (_ : PartialOrder W) (_ : OrderBot W) (s : Splitting W), s.Complete ∧
+      ¬ ∀ᶠ n in atTop, (agent (history s.found n) = true ↔ ∃ k, IsAtom (s.part k)) := by
+  obtain ⟨x, wrong⟩ := no_agent_for_parts_for_ever fun told => !agent told
+  obtain ⟨W, _, _, s, complete, reports⟩ := exists_splitting x
+  have same : s.found = x := funext reports
+  refine ⟨W, inferInstance, inferInstance, s, complete, fun right => wrong ?_⟩
+  filter_upwards [right] with n right
+  rw [Splitting.reaches_atom_iff complete, same] at right
+  rw [Bool.not_eq_true', ← Bool.not_eq_true, right, not_not]
+
+/-- Without a complete instrument not even an atom can be told from a thing with parts: the reports can be the
+same for ever. -/
+theorem exists_same_reports : ∃ (atom : Splitting (Fin 2)) (composite : Splitting (Fin 3)),
+    IsAtom (atom.part 0) ∧ ¬ IsAtom (composite.part 0) ∧ atom.found = composite.found := by
+  refine ⟨⟨fun _ => 1, fun _ => by decide, fun _ => le_rfl⟩, ⟨fun _ => 2, fun _ => by decide, fun _ => le_rfl⟩,
+    ?_, ?_, ?_⟩
+  · exact ⟨by decide, by decide⟩
+  · exact fun atom => absurd (atom.2 1 (by decide)) (by decide)
+  · funext n
+    simp [Splitting.found]
+
+end Parts
 
 /-! ## Infinitely many possible answers -/
 

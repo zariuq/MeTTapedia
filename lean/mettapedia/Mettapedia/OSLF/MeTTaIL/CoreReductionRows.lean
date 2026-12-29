@@ -562,21 +562,21 @@ theorem mapM_forall₂ {α β ε : Type} (step : α → Except ε β) :
               cases mapped
               exact .cons first (mapM_forall₂ step others)
 
-/-- A successful read returns the actual reduction. -/
+/-- Recover exactly the resolved presentation behind an issued core. -/
 theorem reduce_of_toCore {language : LanguageDef} {core : CoreLanguageDef}
-    (cored : language.toCore = .ok core) : reduce language = .ok core.language := by
+    (cored : language.toCore = .ok core) : reduce language = .ok core.presentation := by
   unfold LanguageDef.toCore at cored
   cases reduced : reduce language with
   | error problem => simp only [reduced, bind, Except.bind] at cored; cases cored
   | ok result =>
       simp only [reduced, bind, Except.bind] at cored
       split at cored
-      · cases cored; rfl
+      · cases cored; simp only [CoreLanguageDef.presentation_ofResolved]
       · cases cored
 
 theorem present_of_toCore {language : LanguageDef} {core : CoreLanguageDef}
     (cored : language.toCore = .ok core) :
-    ∃ named, present language = .ok named ∧ comparison named = core.language := by
+    ∃ named, present language = .ok named ∧ comparison named = core.presentation := by
   have reduced := reduce_of_toCore cored
   unfold reduce at reduced
   cases h : present language with

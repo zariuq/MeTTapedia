@@ -403,6 +403,76 @@ siblings and endpoint fill equations. General ambient matcher adequacy, authored
 congruence permission translation and conditional operational-presentation
 equivalence require their own joins.
 
+### Costs, laid over a language
+
+A layer puts beside the terms of a language what its steps use up: coins, rights,
+or a number. [`LayeredDefinition`](LanguageDef/LayeredDefinition.lean) writes it into
+the definition. If `a ~> b` costs one coin, it becomes
+
+```text
+<a | one.R> ~> <b | R>
+```
+
+and a rewrite with a step as its condition hands the purse through this step, so what
+fires inside pays as well. A term beside a purse then has exactly the steps that this
+purse can pay for (`step_layered_iff`).
+
+The equations of the language stay in force. In a module each equation is used at its
+own sort. Then only a step cannot be its condition; it may have other conditions, rests
+of collections, and variables that move across binders
+([`LayeredAtSorts`](LanguageDef/LayeredAtSorts.lean)). Three computations on the texts
+say whether a layer can be laid over a language:
+
+| Check | If it says yes |
+| --- | --- |
+| `acceptsAtSorts` | The definition with a purse has the steps of the layer, neither more nor fewer. |
+| `keepsPurses` | Equal purses are the same, and exactly what is due is taken off. |
+| `wordsNew` | A term of the language goes on beside a purse as it does in the language ([`OwnTerms`](LanguageDef/LayeredAtSorts/OwnTerms.lean)). |
+
+Read without sorts, an equation such as `x = a` makes all purses equal. The equations
+then have to ignore the words of the purse and to keep their variables
+([`LayeredEquations`](LanguageDef/LayeredEquations.lean),
+[`FreeWords`](LanguageDef/FreeWords.lean)).
+
+### A parallel composition as a space
+
+In the ρ-calculus `{n?.{p} | n!(q) | r}` goes to `{p[@q] | r}`. A program can keep what
+stands side by side as the atoms of a space and run communication as one transform: it
+takes an input and an output on the same name and puts in what they make. Opening nested
+braces, dropping `0` and choosing an order are then no steps of their own.
+
+This gives exactly the calculus. Up to its equations, a process goes to another in one
+step if and only if one transform leads from the atoms of the first to the atoms of the
+second ([`step_iff_fires`](Compilation/Hosting/Soup/OwnSteps.lean)), so the runs are the
+same too ([`classes`](Compilation/Hosting/Soup/OwnRuns.lean)). It holds for every definition
+of this form:
+
+- One constructor composes terms of its own sort, `{P | Q}`, and has a unit `0`.
+- A rewrite takes some of what stands side by side and hands on the rest as it is,
+  `{l | m | ...rest} ~> {r | ...rest}`, or it takes one term, `l ~> r`. Each form `l`, `m`
+  begins with a constructor other than `{...}` and `0`.
+- What goes on alone goes on beside others, `if S ~> T then {S | ...rest} ~> {T | ...rest}`.
+  No other rewrite has a condition.
+- No equation makes or removes a composition.
+
+`recognize` reads this from the text of a definition, and what it accepts has the form
+([`own_of_accepted`](Compilation/Hosting/Soup/Accepted.lean)).
+
+The ρ-calculus has it. Its one equation, `@(*N) = N`, says when names are equal, and a
+transform that looks for one name twice has to respect it: `@0` and `@(*(@0))` are the same
+name. It is enough to keep every atom in its canonical form, also the atoms that are made.
+Then comparing names as they are written gives the steps of the calculus, neither more nor
+fewer ([`Rho.canonical_theory`](Compilation/Hosting/Soup/CanonicalInstances.lean)). The
+canonical form is read from the equations: each has to say that one constructor cancels
+another, and no rewrite may take such a constructor apart, as the form `@(p)!(q)` would.
+
+With one more rewrite, `if S ~> T then n!(S) ~> n!(T)`, the ρ-calculus does not have the form
+any longer. Processes now go on inside an output, but in the space `n!({m?.{p} | m!(q)})` is a
+single atom, which no transform takes
+([`Rho.inside_output`](Compilation/Hosting/Soup/OwnInstances.lean)). `recognize` refuses this
+definition and names the rewrite. The π-calculus is refused for the same reason: its processes
+go on below a restriction (`Pi.refused`).
+
 ### Definitions as equations of the language
 
 A definition is an authored equation of a `LanguageDef`: no premises, a left

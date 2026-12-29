@@ -68,9 +68,9 @@ arithmetic (`badAdd_not_admitted`): its second equation, which reads `x ≡ Nat.
 Negative controls of the block check, for every fuel: a field above the block's level
 (`big_refused`), a negative occurrence read as a non-recursive or as a recursive field
 (`neg_refused`, `neg_rec_refused`), and constructors without their type former in scope
-(`bool_without_former_refused`) are refused; and no block that passes the check installs the
-forged record of `Bool` from the empty environment (`checked_not_forged`). Under that record the
-checker, like the specification, compares `Bool.true` with `Bool.false`
+(`bool_without_former_refused`) are refused; and no block, whether it passes the check or not,
+installs the forged record of `Bool` from the empty environment (`block_not_forged`). Under that
+record the checker, like the specification, compares `Bool.true` with `Bool.false`
 (`forged_true_false_checked`), which is why the refusal belongs to admission.
 
 Acceptance: the block `Vec` over the signature `vecSig`, which the block check by inference
@@ -642,7 +642,12 @@ theorem neg_refused (pg : ProjGuardPolicy) (fuel : Nat) :
     Check.checkB true pg Env.empty ((typeInfos negDecl false).foldl Env.extend Env.empty) [] .safe
       fuel negDecl = false := by
   rw [Env.foldl_extend_empty]
-  cases fuel <;> rfl
+  cases fuel with
+  | zero => rfl
+  | succ k =>
+    cases k with
+    | zero => rfl
+    | succ k => exact Check.checkB_eq_false_of_no (fuel := 2) (by omega) rfl
 
 open BlockCheckControls in
 /-- **A negative occurrence is refused**, read as a recursive field, at every fuel. -/
@@ -658,7 +663,7 @@ too: the refusal is the claims' answer though the sorts' searches end there, so 
 final from the first fuel on. -/
 theorem big_claims_no (pg : ProjGuardPolicy) (fuel : Nat) :
     Block.blockClaims (sortOf true pg Env.empty [] .safe fuel)
-      (sortOf true pg ((typeInfos bigDecl false).foldl Env.extend Env.empty) [] .safe fuel)
+      (fieldOracle true pg ((typeInfos bigDecl false).foldl Env.extend Env.empty) [] .safe fuel)
       bigDecl = .no := by
   rw [Env.foldl_extend_empty]
   cases fuel <;> rfl
@@ -669,22 +674,18 @@ theorem bool_without_former_refused (pg : ProjGuardPolicy) (fuel : Nat) :
     Check.checkB true pg Env.empty Env.empty [] .safe fuel boolDecl = false := by
   cases fuel <;> rfl
 
-/-- **No block that passes the check installs the forged record of `Bool`**, whatever the fuel:
-a block with distinct names, none of them the quotient's, that passes the check from the empty
-environment is admitted, and no admission reaches the forged record. -/
-theorem checked_not_forged {ext : Bool} {pg : ProjGuardPolicy} {decl : InductDecl} {fuel : Nat}
-    (h : Check.checkB ext pg Env.empty ((typeInfos decl false).foldl Env.extend Env.empty) [] .safe
-      fuel decl = true)
-    (hnotq : ∀ ci ∈ blockInfos decl false, isQuotFamily ci.name = false)
+/-- **No block with distinct names installs the forged record of `Bool`** in the empty environment,
+whether it passes the check or not: the constructors that a block installs are listed by their type
+formers. -/
+theorem block_not_forged {decl : InductDecl}
     (hnodup : ((blockInfos decl false).map ConstInfo.name).Nodup) :
     (blockInfos decl false).foldl Env.extend Env.empty ≠ forgedBoolEnv := fun he =>
-  forged_bool_step_refused (pg := pg) (policy := {}) _
-    (he ▸ admit_of_checkB (eqs := fun _ => False) (nil_eqs _) h (fun h => nomatch h) hnotq
-      (fun _ _ => rfl) hnodup)
+  forgedBoolEnv_not_ctorsListed (he ▸ CtorsListed.empty.addBlock (fun _ _ => rfl) hnodup)
 
 /-- **Under the forged record of `Bool`, the checker compares `Bool.true` with `Bool.false`**, by
 structure eta, as the specification does (`forged_derives_true_eq_false`): the record lists
-`Bool.false` as the only constructor. The refusal belongs to admission (`checked_not_forged`). -/
+`Bool.false` as the only constructor. No admission reaches that record (`block_not_forged`,
+`forged_bool_refused`). -/
 theorem forged_true_false_checked (pg : ProjGuardPolicy) :
     check true pg forgedBoolEnv [] [] 0 .safe 24 [] (.const `Bool.true []) (.const `Bool.false [])
       tB = true := by
@@ -877,14 +878,14 @@ def wrapEnv : Env := (blockInfos wrapDecl false).foldl Env.extend Env.empty
 theorem admit_wrap (pg : ProjGuardPolicy) (policy : AxiomPolicy) :
     TypedDeclStep true pg policy (Env.empty, fun _ => False)
       (wrapEnv, fun df => False ∨ df ∈ blockEqns wrapDecl false) :=
-  admit_of_checkB (nil_eqs _) (wrap_checked pg) (fun h => nomatch h) wrap_notQuot
+  admit_of_checkB (nil_eqs _) (wrap_checked pg) rfl (fun h => nomatch h) wrap_notQuot
     (fun _ _ => rfl) wrap_nodup
 
 /-- **`Wrap`'s claims end with the fuel at no fuel**: no part refuses them, so the check fails
 there without a refusal, and passes with fuel to spare (`wrap_checked`). -/
 theorem wrap_claims_out (pg : ProjGuardPolicy) :
     Block.blockClaims (sortOf true pg Env.empty [] .safe 0)
-      (sortOf true pg ((typeInfos wrapDecl false).foldl Env.extend Env.empty) [] .safe 0)
+      (fieldOracle true pg ((typeInfos wrapDecl false).foldl Env.extend Env.empty) [] .safe 0)
       wrapDecl = .out := by
   rw [Env.foldl_extend_empty]
   rfl
@@ -939,7 +940,7 @@ theorem admit_vec_checked (pg : ProjGuardPolicy) (policy : AxiomPolicy) :
     TypedDeclStep true pg policy (vecSig, natEqs)
       ((blockInfos vecDecl false).foldl Env.extend vecSig,
         fun df => natEqs df ∨ df ∈ blockEqns vecDecl false) :=
-  admit_of_checkB (nil_eqs natEqs) (vec_checked pg) (fun h => nomatch h) vec_notQuot vec_fresh
+  admit_of_checkB (nil_eqs natEqs) (vec_checked pg) rfl (fun h => nomatch h) vec_notQuot vec_fresh
     vec_nodup
 
 /-! ## Arithmetic on literals

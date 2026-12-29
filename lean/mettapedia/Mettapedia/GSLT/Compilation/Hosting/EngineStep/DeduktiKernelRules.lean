@@ -955,7 +955,7 @@ end
         | Entry.decl _ => none
         | Entry.form (.app h _) =>
             if h ∈ ["infer", "admit", "rewrite", "family", "admit-step", "mode",
-                    "store-map", "signature", "store", "native-binder", "prefix"]
+                    "store-map", "signature", "space", "native-binder", "prefix"]
             then none else some h
         | _ => some "other"
       match decodeRules (.spine "cons" "nil") es with

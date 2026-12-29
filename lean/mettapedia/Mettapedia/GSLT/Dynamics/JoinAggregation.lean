@@ -214,8 +214,8 @@ theorem sum_map_eq_sum_groupSum (key : α → Y) (u : α → K) {l : List α} {D
     rw [List.map_cons, List.sum_cons, ih fun b hb => hD b (List.mem_cons_of_mem a hb)]
     simp only [groupSum_cons, Finset.sum_add_distrib, Finset.sum_ite_eq]
     by_cases ha : key a ∈ D
-    · rw [if_pos ha]
-    · rw [if_neg ha, hD a List.mem_cons_self ha]
+    · rw [ite_eq_left ha]
+    · rw [ite_eq_right ha, hD a List.mem_cons_self ha]
 
 /-- Counting: with weight `1`, a group sum is the number of rows with that key. -/
 theorem groupSum_one {K : Type*} [AddCommMonoidWithOne K] (key : α → Y) (l : List α) (y : Y) :

@@ -393,7 +393,7 @@ def collectTraced (heap : Heap Address Value) (roots : Roots Owner Address) :
     allocated_iff := by
       intro address
       by_cases inside : address ∈ marked
-      · simp only [inside, if_pos, true_iff]
+      · simp only [inside, ite_eq_left, true_iff]
         apply (heap.allocated_iff address).mp
         exact live_allocated heap roots ((mem_footprint heap roots address).mp
           (trace_eq_footprint heap roots ▸ inside))
@@ -1329,7 +1329,7 @@ theorem copiedLookup_complete (source : Source A V) (roots : List A) (state : St
     (valid : Invariant source roots state) (a : A) (done : a ∈ state.complete) :
     copiedLookup state (image state a) =
       (source.heap.lookup a).map (Cell.relocate (image state) id) := by
-  rw [copiedLookup_image, if_pos done, valid.header a (valid.complete_reserved done)]
+  rw [copiedLookup_image, ite_eq_left done, valid.header a (valid.complete_reserved done)]
   cases found : source.heap.lookup a with
   | none => rfl
   | some cell =>
@@ -1397,7 +1397,7 @@ def relocation (source : Source A V) (roots : List A) (state : State A V)
     · have absent : a ∉ state.complete := by
         intro done
         exact live (valid.reserved_live a (valid.complete_reserved done))
-      rw [lookup_collect_of_not_live source.heap _ live, copiedLookup_image, if_neg absent]
+      rw [lookup_collect_of_not_live source.heap _ live, copiedLookup_image, ite_eq_right absent]
       rfl
 
 theorem ordered_slot_completion (source : Source A V) (roots : List A) (state : State A V)

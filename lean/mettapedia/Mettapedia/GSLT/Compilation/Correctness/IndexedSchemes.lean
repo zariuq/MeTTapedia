@@ -58,10 +58,23 @@ def formal (x : String) : Argument := ⟨x,[],.name "Type"⟩
 def sortOperation (f : ParametricDecode.Family) : Operation :=
   ⟨f.head.name,f.names.map formal,.name "Type"⟩
 
+/-- In the declaration telescope the head of a sort family is a
+family entry. Its term constructors are supplied by their own rows.
+In particular a constructor can have the spelling of its result sort. -/
+def familyHeader (f : ParametricDecode.Family) : Family :=
+  ⟨f.head.name,f.names.map (fun x => ⟨x,.name "Type"⟩),[],.name "Type",[]⟩
+
+theorem header_signature (f : ParametricDecode.Family) :
+    DependentSignatures.declarations (familyHeader f) = [(sortOperation f).declaration] := by
+  simp [DependentSignatures.declarations,familyHeader,sortOperation,
+    ContextualOperationDeclarations.Operation.declaration,Function.comp_def,formal,
+    ContextualOperationDeclarations.Argument.binder,ContextualOperationDeclarations.abstractSort]
+
 mutual
 def sortTerm (name : V → String) : SortExpr V → Term
   | .param x => .name (name x)
   | .con c xs => (sortTerms name xs).foldl Term.app (.name c)
+  | .arrow (.multiBinder a) b => JudgmentTelescopes.blockType (sortTerm name a) (sortTerm name b)
   | .arrow a b => .arrow (sortTerm name a) (sortTerm name b)
   | .multiBinder a => .app (.name "Multi") (sortTerm name a)
   | .collection k a => .app (.name (JudgmentTelescopes.collTypeName k)) (sortTerm name a)
@@ -75,7 +88,7 @@ end
 
 def argument (name : V → String) (f : Parametric.Field (SortExpr V)) : Argument :=
   { name := f.name
-    locals := f.binders.map fun (x,t) => InductiveSyntax.Binder.mk (x.getD "") (sortTerm name t)
+    locals := f.binders.reverse.map fun (x,t) => InductiveSyntax.Binder.mk (x.getD "") (sortTerm name t)
     result := sortTerm name f.body }
 
 /-- Print the sort and term namespaces in one telescope without

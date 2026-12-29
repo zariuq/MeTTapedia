@@ -77,27 +77,27 @@ def applicationClaims (d : InductDecl) (t : InductiveType) : Res (List Claim) :=
 
 /-- A copied constructor is an existing constructor specialized at its
 container arguments. Its source declaration is never reinstalled. -/
-def constructorClaims (d : InductDecl) (i : Nat) (c : Constructor) : Res (List Claim) :=
+def constructorClaims (fo : FieldOracle) (d : InductDecl) (i : Nat) (c : Constructor) : Res (List Claim) :=
   match d.containerOf i with
-  | none => ctorClaims so d i c
+  | none => ctorClaims fo d i c
   | some _ =>
     if ∀ e ∈ c.ret, e.mentions d.typeNames = false then
       let fields := c.fields.map Field.type
       let head := d.ctorApp i c 0 []
       let result := forallTel fields (d.typeApp i c.fields.length c.ret)
-      (Res.zipWith (· ++ ·) (fieldsClaims so d d.params.reverse c.fields)
+      (Res.zipWith (· ++ ·) (fieldsClaims fo d d.params.reverse c.fields)
         (argsClaims d.uvars (fields.reverse ++ d.params.reverse) c.ret
           (liftTel c.fields.length 0 (d.indicesOf i)))).map fun rest =>
             (d.uvars,d.params.reverse,head,head,result) :: rest
     else .no
 
-def stagedClaims (base later : SortOracle) (d : InductDecl) : Res (List Claim × List Claim) :=
+def stagedClaims (base : SortOracle) (later : FieldOracle) (d : InductDecl) : Res (List Claim × List Claim) :=
   if 0 < d.norig ∧ (d.types.drop d.norig).all (·.container.isSome) = true then
     Res.zipWith Prod.mk
       (Res.zipWith (· ++ ·) (telClaims base d.uvars [] d.params)
         (allClaims (typeClaims base d) (d.types.take d.norig)))
       (Res.zipWith (· ++ ·)
-        (allClaims (applicationClaims present prior later d) (d.types.drop d.norig))
+        (allClaims (applicationClaims present prior later.levels d) (d.types.drop d.norig))
         (allClaims (fun dc : Nat × Constructor => constructorClaims later d dc.1 dc.2) d.ctors))
   else .no
 
@@ -120,8 +120,8 @@ theorem applicationClaims_sound {t : InductiveType} {cs : List Claim}
       exact ⟨good.2.2.1,holds.1,containerIn_of_B known good.2.2.2⟩
     · cases issued
 
-theorem constructorClaims_sound {i : Nat} {c : Constructor} {cs : List Claim}
-    (issued : constructorClaims so d i c = .ok cs) (holds : JT.AllAt cs) :
+theorem constructorClaims_sound {fo : FieldOracle} {i : Nat} {c : Constructor} {cs : List Claim}
+    (issued : constructorClaims fo d i c = .ok cs) (holds : JT.AllAt cs) :
     CtorWF JT d i c := by
   unfold constructorClaims at issued
   split at issued
@@ -137,7 +137,7 @@ theorem constructorClaims_sound {i : Nat} {c : Constructor} {cs : List Claim}
       exact holds.1
     · cases issued
 
-theorem stagedClaims_sound {base later : SortOracle} {cs ts : List Claim}
+theorem stagedClaims_sound {base : SortOracle} {later : FieldOracle} {cs ts : List Claim}
     (known : ∀ c, present c = true → old c)
     (issued : stagedClaims present prior base later d = .ok (cs,ts))
     (first : J.AllAt cs) (second : JT.AllAt ts) : Staged J old JT d := by

@@ -517,9 +517,11 @@ theorem detKinds_projHead :
 /-- **A projection rule is determined**: its premises bind the context, the levels, the parameters
 and indices and the two structures first; each step of the walk reads the body the step before
 bound and a parameter or the projection of an earlier field, and binds the next product's domain
-and body; the last premises bind the field's sort. -/
+and body; the last premises bind the field's sort and, for a type former declared at a definition,
+the sort of its declared type. -/
 theorem projRule_determined (tn : Name) (nL nP nI : ℕ) (lT : VLevel) (ΔC : List Expr) (BC : Expr)
-    (i : ℕ) (guarded : Bool) : (projRule tn nL nP nI lT ΔC BC i guarded).determinedB = true := by
+    (i : ℕ) (guarded : Bool) (unfolding : Option (Expr × Expr)) :
+    (projRule tn nL nP nI lT ΔC BC i guarded unfolding).determinedB = true := by
   have hb : projBase nL nP nI = 1 + nL + nP + nI := rfl
   have hfl : projFieldLvl (projBase nL nP nI) (nP + i) = projBase nL nP nI + 2 + 2 * (nP + i) :=
     rfl
@@ -534,21 +536,27 @@ theorem projRule_determined (tn : Name) (nL nP nI : ℕ) (lT : VLevel) (ΔC : Li
       exact ⟨_, rfl⟩)
   obtain ⟨Df, hDf, subf, hqf⟩ := detKinds_judgs (projFinalPrems nL nP nI lT ΔC i guarded) Dg
     (by cases guarded <;> simp [projFinalPrems])
-  have walk : detKinds (projRule tn nL nP nI lT ΔC BC i guarded).kinds ∅ = some Df := by
+  obtain ⟨Du, hDu, subu, hqu⟩ := detKinds_judgs
+    (projUnfoldPrems nL (projFieldLvl (projBase nL nP nI) (nP + i) + 1) unfolding) Df
+    (by rcases unfolding with _ | ⟨T, D⟩ <;> simp [projUnfoldPrems])
+  have walk : detKinds (projRule tn nL nP nI lT ΔC BC i guarded unfolding).kinds ∅ = some Du := by
     show detKinds ((projHeadPrems tn nL nP nI lT ++ (List.range (nP + i)).map
       (walkPrem nL ΔC BC (projBase nL nP nI + 2) (stepArgP tn nL nP (projBase nL nP nI))) ++
       projGuardPrems nL nP nI ΔC BC i guarded ++
-      projFinalPrems nL nP nI lT ΔC i guarded).map Premise.kind) ∅ = some Df
-    rw [List.map_append, List.map_append, List.map_append, detKinds_append, detKinds_append,
-      detKinds_append, hDh, Option.bind_some, hDw, Option.bind_some, hDg, Option.bind_some, hDf]
+      projFinalPrems nL nP nI lT ΔC i guarded ++
+      projUnfoldPrems nL (projFieldLvl (projBase nL nP nI) (nP + i) + 1) unfolding).map
+        Premise.kind) ∅ = some Du
+    rw [List.map_append, List.map_append, List.map_append, List.map_append, detKinds_append,
+      detKinds_append, detKinds_append, detKinds_append, hDh, Option.bind_some, hDw,
+      Option.bind_some, hDg, Option.bind_some, hDf, Option.bind_some, hDu]
   have hdom : ∀ t v, t ≤ nP + i → v ∈ (walkDomP nL ΔC (projBase nL nP nI + 2) t).vars →
       v < projFieldLvl (projBase nL nP nI) (nP + i) := fun t v ht h => by
     rcases mem_vars_walkDomP h with h | ⟨h0, h⟩ <;> omega
   refine determinedB_of_walk walk (fun p mp v mv => ?_) (fun p mp => ?_) (fun v mv => ?_)
     (fun v hv => ?_)
-  · show v < projFieldLvl (projBase nL nP nI) (nP + i) + 1
+  · show v < projFieldLvl (projBase nL nP nI) (nP + i) + 1 + unfolding.toList.length
     simp only [projRule, List.mem_append] at mp
-    rcases mp with ((mh | mw) | mg) | mf
+    rcases mp with (((mh | mw) | mg) | mf) | mu
     · simp only [projHeadPrems, List.mem_append, List.mem_cons, List.not_mem_nil, or_false,
         List.mem_map, List.mem_range] at mh
       rcases mh with (rfl | rfl) | ⟨j, hj, rfl⟩
@@ -615,8 +623,22 @@ theorem projRule_determined (tn : Name) (nL nP nI : ℕ) (lT : VLevel) (ΔC : Li
           omega
         · omega
       · omega
+    · rcases unfolding with _ | ⟨T, D⟩
+      · simp [projUnfoldPrems] at mu
+      · simp only [projUnfoldPrems, List.mem_singleton] at mu
+        subst mu
+        simp only [Premise.kind, Kind.vars, mem_vars_eqJ, mem_vars_sortP, vars_pv,
+          Finset.mem_singleton] at mv
+        simp only [Option.toList_some, List.length_singleton]
+        rcases mv with h | h | h | h
+        · omega
+        · have := mem_vars_patX T h
+          omega
+        · have := mem_vars_patX D h
+          omega
+        · omega
   · simp only [projRule, List.mem_append] at mp
-    rcases mp with ((mh | mw) | mg) | mf
+    rcases mp with (((mh | mw) | mg) | mf) | mu
     · simp only [projHeadPrems, List.mem_append, List.mem_cons, List.not_mem_nil, or_false,
         List.mem_map, List.mem_range] at mh
       rcases mh with (rfl | rfl) | ⟨j, hj, rfl⟩ <;> rfl
@@ -630,7 +652,12 @@ theorem projRule_determined (tn : Name) (nL nP nI : ℕ) (lT : VLevel) (ΔC : Li
         simp only [projFinalPrems, Bool.false_eq_true, ↓reduceIte, List.mem_cons,
           List.not_mem_nil, or_false] at mf <;>
         rcases mf with rfl | rfl <;> rfl
-  · show v < projFieldLvl (projBase nL nP nI) (nP + i) + 1
+    · rcases unfolding with _ | ⟨T, D⟩
+      · simp [projUnfoldPrems] at mu
+      · simp only [projUnfoldPrems, List.mem_singleton] at mu
+        subst mu
+        rfl
+  · show v < projFieldLvl (projBase nL nP nI) (nP + i) + 1 + unfolding.toList.length
     simp only [projRule, mem_vars_eqJ, mem_vars_projP, vars_pv, Finset.mem_singleton] at mv
     rcases mv with h | h | h | h
     · omega
@@ -638,13 +665,20 @@ theorem projRule_determined (tn : Name) (nL nP nI : ℕ) (lT : VLevel) (ΔC : Li
     · omega
     · have := hdom (nP + i) v le_rfl h
       omega
-  · change v < projFieldLvl (projBase nL nP nI) (nP + i) + 1 at hv
+  · change v < projFieldLvl (projBase nL nP nI) (nP + i) + 1 + unfolding.toList.length at hv
     by_cases h : v < projFieldLvl (projBase nL nP nI) (nP + i)
-    · exact subf (subg (rw (Finset.mem_range.mpr (by omega))))
-    · have hv' : v = projFieldLvl (projBase nL nP nI) (nP + i) := by omega
-      subst hv'
-      refine hqf _ List.mem_cons_self (mem_vars_eqJ.mpr (Or.inr (Or.inr (Or.inr ?_))))
-      simp [sortP, mem_vars_pex, vars_psym, vars_pv]
+    · exact subu (subf (subg (rw (Finset.mem_range.mpr (by omega)))))
+    · by_cases hv' : v = projFieldLvl (projBase nL nP nI) (nP + i)
+      · subst hv'
+        refine subu (hqf _ List.mem_cons_self (mem_vars_eqJ.mpr (Or.inr (Or.inr (Or.inr ?_)))))
+        simp [sortP, mem_vars_pex, vars_psym, vars_pv]
+      · rcases unfolding with _ | ⟨T, D⟩
+        · simp only [Option.toList_none, List.length_nil] at hv
+          omega
+        · simp only [Option.toList_some, List.length_singleton] at hv
+          obtain rfl : v = projFieldLvl (projBase nL nP nI) (nP + i) + 1 := by omega
+          refine hqu _ List.mem_cons_self (mem_vars_eqJ.mpr (Or.inr (Or.inr (Or.inr ?_))))
+          simp [sortP, mem_vars_pex, vars_psym, vars_pv]
 
 end ProjDet
 
@@ -690,8 +724,15 @@ theorem extTable_determined (ext : Bool) (pg : ProjGuardPolicy) (E : Spec.Env) (
       simp only [extTable] at h
       split at h
       next =>
-        obtain ⟨_, _, _, _, _, rfl⟩ := projRuleOf_eq_some h
-        exact projRule_determined _ _ _ _ _ _ _ _ _
+        obtain ⟨_, _, _, _, _, _, _, _, rfl⟩ := projRuleOf_eq_some h
+        exact projRule_determined _ _ _ _ _ _ _ _ _ _
+      next => cases h
+  | projAt tn i guarded Δ l =>
+      simp only [extTable] at h
+      split at h
+      next =>
+        obtain ⟨_, _, _, _, _, _, rfl⟩ := projAtRuleOf_eq_some h
+        exact projRule_determined _ _ _ _ _ _ _ _ _ _
       next => cases h
   | projBeta tn i =>
       simp only [extTable] at h

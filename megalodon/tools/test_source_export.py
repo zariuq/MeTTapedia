@@ -33,7 +33,8 @@ def main():
                ("NaturalClosure.mg", "NaturalRecursion.mg", "NaturalCarrier.mg")]
     inputs = sources + [compiler, baseline, cetta, cetta.parent / "lib/megalodon.metta",
                         Path(__file__).resolve(), root / "tools/checked-proof-stream.patch",
-                        root / "tools/mathdata-export.patch"]
+                        root / "tools/tuple-selector.patch", root / "tools/mathdata-export.patch",
+                        root / "tools/mathdata-substitution.patch", root / "tools/test_mathdata_substitution.ml"]
     pins = {str(path): digest(path) for path in inputs}
     record = dict(qualified=False, m1_qualified=False, inputs=pins, cases=[],
                   scope="Explicit-interface carrier construction; source export and finite native replay")

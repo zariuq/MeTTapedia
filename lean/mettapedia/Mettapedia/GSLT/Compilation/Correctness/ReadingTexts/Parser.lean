@@ -12,8 +12,11 @@ what a whole text is.
 
 What is derived for a text of characters are exactly the trees of its parse trees, after it was cut into longest words
 (`tree_iff`). This holds for every page of syntax, for every automaton that belongs to its kinds of words, and for all
-tables that have the words that can come next. The translated program of the parser finds these trees
-(`execution_agreement`).
+tables that have the words that can come next, for example those of finite sets that are closed under the productions
+(`Tables.ofSets_cover`). The translated program of the parser finds these trees (`execution_agreement`).
+
+A program in MeTTa writes the parser of a page. That the MeTTa program computes such sets and such an automaton is not
+said.
 -/
 
 @[expose] public section

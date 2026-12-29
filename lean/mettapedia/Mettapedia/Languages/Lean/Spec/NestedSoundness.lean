@@ -48,6 +48,7 @@ structure Checked (ext : Bool) (pg : ProjGuardPolicy) (E : Env) (eqs : Equation 
     (fuel : Nat) (src : InductDecl) (p : Expansion) : Prop where
   generated : ∃ eqL, (∀ df ∈ eqL, eqs df) ∧ expand E fuel src ext .safe eqL pg = .ok p
   nested : 0 < p.copies.length
+  written : parametersB p.auxiliary = true
   temporary : Fresh E p.auxiliary
   mutualWF : WF (typedJ ext pg E eqs .safe) (InEnvOf E eqs .safe)
     (typedJ ext pg (headers E p.auxiliary) eqs .safe) p.auxiliary
@@ -123,13 +124,14 @@ theorem check_sound (ok : check E eqL prior src fuel ext pg = .ok (.ok p)) :
     Checked ext pg E eqs fuel src p := by
   obtain ⟨generated,checked⟩ := check_iff.mp ok
   obtain ⟨_,shape,ok⟩ := Res.bind_eq_ok checked
-  obtain ⟨nested,names⟩ := Bool.and_eq_true _ _ |>.mp (Res.guard_eq_ok shape)
+  obtain ⟨shape,written⟩ := Bool.and_eq_true _ _ |>.mp (Res.guard_eq_ok shape)
+  obtain ⟨nested,names⟩ := Bool.and_eq_true _ _ |>.mp shape
   obtain ⟨_,aux,ok⟩ := Res.bind_eq_ok ok
   obtain ⟨_,staged,out⟩ := Res.bind_eq_ok ok
   have aux := Check.verdict_ok_iff.mp aux
   simp only [Check.checkDecl, Bool.and_eq_true] at aux
-  exact ⟨⟨eqL, hL, generated⟩, of_decide_eq_true nested, freshB_sound (Bool.and_eq_true _ _ |>.mpr
-    ⟨aux.1.1.2,aux.1.2⟩), Check.checkB_wf hL aux.2 _, freshB_sound names,
+  exact ⟨⟨eqL, hL, generated⟩, of_decide_eq_true nested, written, freshB_sound
+    (Bool.and_eq_true _ _ |>.mpr ⟨aux.1.1.2,aux.1.2⟩), Check.checkB_wf hL aux.2 _, freshB_sound names,
     checkStaged_sound hL staged, checkOutput_sound hL out⟩
 
 end
@@ -164,6 +166,7 @@ theorem admission (policy : AxiomPolicy) :
   rw [headers_eq] at hwf
   exact .addInductive false p.auxiliary (fun e => nomatch e)
     h.temporary.ordinary h.temporary.unused h.temporary.distinct hwf
+    (.ordinary h.shape.ordinary h.written)
 
 /-- The complete ordered public interface has two equivalent readings. -/
 theorem projection :

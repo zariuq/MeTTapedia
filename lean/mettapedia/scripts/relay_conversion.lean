@@ -1,19 +1,26 @@
 import Mettapedia.Tools.Formats.MeTTa.NaturalTerms
+import Mettapedia.Tools.Formats.MeTTa.SignatureFormation
 
 /-!
-Input is one closed conversion judgment per line. Only the natural number
-tower fragment is admitted. A failed search is not negative evidence.
+Input is one closed conversion judgment per line. A single level
+selects the same universe for all three roles. A failed search is
+not negative evidence.
 -/
 
 open Mettapedia.Tools.Formats.MeTTa.NaturalTerms
 open Mettapedia.Languages.MeTTa.Relay.ConversionArticle
+open Mettapedia.Tools.Formats.MeTTa.SignatureFormation (readOptions)
 
 private def replay (line : String) : Option Bool := do
   let j ← (Lean.Json.parse line).toOption
-  let [.str "Compare",level,budget,T,x,y] ← expression j | none
-  let read := readTerm line.utf8ByteSize
-  return accepts (.const (← level.getNat?.toOption)) (← budget.getNat?.toOption)
-    (← read x) (← read y) (← read T)
+  let (options,T,x,y) ← match ← expression j with
+    | [.str "Compare",level,budget,T,x,y] =>
+      some (Lean.Json.arr #[.str "Levels",budget,level,level,level], T,x,y)
+    | [.str "Compare",spec,T,x,y] => some (spec,T,x,y)
+    | _ => none
+  let config ← (readOptions options).toOption
+  let read := readTerm .conversion line.utf8ByteSize
+  return accepts config.levels config.fuel (← read x) (← read y) (← read T)
 
 def main : IO Unit := do
   let input ← IO.getStdin

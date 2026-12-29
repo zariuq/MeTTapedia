@@ -3,14 +3,14 @@ module
 public import Mettapedia.GSLT.LanguageDef.FormationFibred.SortedFramedAt
 public import Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrence
 public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSemantics
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
 
 /-!
 # Rule instances at a sort
 
-A checked conclusion uses the final binding assignment of one rule instance.
-The instance records the rule and match positions. Its existence characterizes
-the corresponding sorted root reduction, and the same characterization lifts
-through the checked congruence frames.
+The executable conclusion uses all capture sites of the rule. The contextual
+instance records rule and match positions and characterizes the corresponding
+sorted root reduction. On aligned rules, the two conclusions agree.
 -/
 
 @[expose] public section
@@ -40,15 +40,21 @@ open Mettapedia.OSLF.MeTTaIL.GeneralTypedSites
 open Mettapedia.OSLF.MeTTaIL.Match (Bindings matchPattern)
 open Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical (matchPatternForRule_eq_syntactic)
 open Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution (applyBindingsForRule)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep (ruleReduct? ruleReduct?_of_readsByCapture
+  ruleAligned ruleAligned_parts instantiate_right)
 open Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching (Assignment)
 open Mettapedia.OSLF.MeTTaIL.Syntax
 
-/-- Instantiate the conclusion after checking the final bindings and rests. -/
+def checkedBindings (language : LanguageDef) (free : FreeTypeContext) (bound : List TypeExpr)
+    (scope : BinderScope) (rule : RewriteRule) (bindings : Bindings) : Bool :=
+  checkSortedBindings language free bound scope (instanceContext rule) bindings &&
+    checkRestsSpliced rule.right bindings
+
+/-- Instantiate the conclusion at all capture sites, including premise outputs. -/
 def checkedReduct? (language : LanguageDef) (free : FreeTypeContext) (bound : List TypeExpr)
     (scope : BinderScope) (rule : RewriteRule) (bindings : Bindings) : Option Pattern :=
-  if checkSortedBindings language free bound scope (instanceContext rule) bindings &&
-      checkRestsSpliced rule.right bindings then
-    some (applyBindingsForRule language rule bindings)
+  if checkedBindings language free bound scope rule bindings then
+    ruleReduct? rule bindings
   else none
 
 theorem checkedReduct?_eq_some_iff {language : LanguageDef} {free : FreeTypeContext}
@@ -56,10 +62,19 @@ theorem checkedReduct?_eq_some_iff {language : LanguageDef} {free : FreeTypeCont
     {target : Pattern} :
     checkedReduct? language free bound scope rule bindings = some target ↔
       SortedBindings language free bound scope (instanceContext rule) bindings ∧
-        RestsSpliced rule.right bindings ∧ applyBindingsForRule language rule bindings = target := by
-  rw [checkedReduct?, ← checkSortedBindings_eq_true_iff, ← checkRestsSpliced_eq_true_iff, ← and_assoc,
+        RestsSpliced rule.right bindings ∧ ruleReduct? rule bindings = some target := by
+  rw [checkedReduct?, checkedBindings, ← checkSortedBindings_eq_true_iff, ← checkRestsSpliced_eq_true_iff, ← and_assoc,
     ← Bool.and_eq_true]
   split <;> simp_all
+
+theorem checkedReduct?_iff_contextual_of_aligned {language : LanguageDef} {free : FreeTypeContext}
+    {bound : List TypeExpr} {scope : BinderScope} {rule : RewriteRule} {bindings : Bindings}
+    {target : Pattern} (aligned : ruleAligned rule = true) :
+    checkedReduct? language free bound scope rule bindings = some target ↔
+      SortedBindings language free bound scope (instanceContext rule) bindings ∧
+        RestsSpliced rule.right bindings ∧ applyBindingsForRule language rule bindings = target := by
+  rw [checkedReduct?_eq_some_iff, ruleReduct?_of_readsByCapture (ruleAligned_parts aligned).1,
+    instantiate_right language bindings aligned, Option.some.injEq]
 
 /-- Read a checked conclusion back as a sorted step of the selected rule
 and match occurrence, with the supplied scoped premise derivation. -/
@@ -71,15 +86,16 @@ theorem sortedStepAt_of_checkedReduct {base : BasePremiseEvaluator}
     (matched : (matchPattern rule.left source)[matchIndex]? = some initial)
     (premises : SortedPremisesAt base language free fuel initial rule.premises final)
     (typed : RuleTyping language rule scope type)
+    (aligned : ruleAligned rule = true)
     (result : checkedReduct? language free bound scope rule final = some target) :
     SortedStepAt base language free (fuel + 1) bound type source target := by
-  obtain ⟨sorted, spliced, instantiated⟩ := checkedReduct?_eq_some_iff.mp result
+  obtain ⟨sorted, spliced, instantiated⟩ := (checkedReduct?_iff_contextual_of_aligned aligned).mp result
   refine .rule (List.mem_of_getElem? declared) ?_ premises typed sorted spliced instantiated
   rw [matchPatternForRule_eq_syntactic]
   exact List.mem_of_getElem? matched
 
-/-- A rule instance with an indexed declaration, an indexed match and its
-premise derivation, whose conclusion passes the sort and rest checks. -/
+/-- Evidence for the contextual judgment at an indexed declaration and
+match. Its raw conclusion agrees with the scoped computation on aligned rules. -/
 structure CheckedInstance (base : BasePremiseEvaluator) (language : LanguageDef) (free : FreeTypeContext)
     (fuel : Nat) (bound : List TypeExpr) (type : TypeExpr) (source target : Pattern) where
   ruleIndex : Nat
@@ -92,7 +108,16 @@ structure CheckedInstance (base : BasePremiseEvaluator) (language : LanguageDef)
   matched : (matchPattern rule.left source)[matchIndex]? = some initial
   premises : SortedPremisesAt base language free fuel initial rule.premises final
   typed : RuleTyping language rule scope type
-  reduct : checkedReduct? language free bound scope rule final = some target
+  sorted : SortedBindings language free bound scope (instanceContext rule) final
+  spliced : RestsSpliced rule.right final
+  contextual : applyBindingsForRule language rule final = target
+
+theorem CheckedInstance.reduct {base : BasePremiseEvaluator} {language : LanguageDef}
+    {free : FreeTypeContext} {fuel : Nat} {bound : List TypeExpr} {type : TypeExpr}
+    {source target : Pattern} (firing : CheckedInstance base language free fuel bound type source target)
+    (aligned : ruleAligned firing.rule = true) :
+    checkedReduct? language free bound firing.scope firing.rule firing.final = some target :=
+  (checkedReduct?_iff_contextual_of_aligned aligned).mpr ⟨firing.sorted,firing.spliced,firing.contextual⟩
 
 theorem sortedStepAt_iff_nonempty_checkedInstance {base : BasePremiseEvaluator}
     {language : LanguageDef} {free : FreeTypeContext} {fuel : Nat}
@@ -107,10 +132,12 @@ theorem sortedStepAt_iff_nonempty_checkedInstance {base : BasePremiseEvaluator}
         rw [matchPatternForRule_eq_syntactic] at matched
         obtain ⟨matchIndex, matchAt⟩ := List.getElem?_of_mem matched
         exact ⟨⟨ruleIndex, matchIndex, _, _, _, _, ruleAt, matchAt, premises, typed,
-          checkedReduct?_eq_some_iff.mpr ⟨sorted, spliced, instantiated⟩⟩⟩
+          sorted, spliced, instantiated⟩⟩
   · rintro ⟨firing⟩
-    exact sortedStepAt_of_checkedReduct firing.declared firing.matched firing.premises
-      firing.typed firing.reduct
+    refine .rule (List.mem_of_getElem? firing.declared) ?_ firing.premises firing.typed firing.sorted
+      firing.spliced firing.contextual
+    rw [matchPatternForRule_eq_syntactic]
+    exact List.mem_of_getElem? firing.matched
 
 /-- The root relation on the checked signature's fibres uses rule instances
 in the free context at the selected sort. A port supplies the extended free

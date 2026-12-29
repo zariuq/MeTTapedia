@@ -71,8 +71,8 @@ inductive Cmd where
 def Cmd.syntax : Cmd → Atom
   | .plan xs => form "w-plan" xs
   | .beta xs => form "w-beta" xs
-  | .transfer key reads out => form "rule" [.symbol key,form "read" reads,form "make" [out]]
-  | .apart key reads out x y => form "rule" [.symbol key,form "read" reads,form "check" [form "/=" [x,y]],form "make" [out]]
+  | .transfer key reads out => form "transform" [.symbol key,form "read" reads,form "make" [out]]
+  | .apart key reads out x y => form "transform" [.symbol key,form "read" reads,form "check" [form "/=" [x,y]],form "make" [out]]
 
 def Cmd.reads : Cmd → List Atom
   | .plan _ | .beta _ => []
@@ -86,9 +86,9 @@ def Cmd.output : Cmd → Atom
 def parse : Atom → Option Cmd
   | .expression (.symbol "w-plan" :: xs) => some (.plan xs)
   | .expression (.symbol "w-beta" :: xs) => some (.beta xs)
-  | .expression [.symbol "rule",.symbol key,.expression (.symbol "read" :: xs),.expression [.symbol "make",out]] =>
+  | .expression [.symbol "transform",.symbol key,.expression (.symbol "read" :: xs),.expression [.symbol "make",out]] =>
     some (.transfer key xs out)
-  | .expression [.symbol "rule",.symbol key,.expression (.symbol "read" :: xs),
+  | .expression [.symbol "transform",.symbol key,.expression (.symbol "read" :: xs),
        .expression [.symbol "check",.expression [.symbol "/=",x,y]],.expression [.symbol "make",out]] =>
     some (.apart key xs out x y)
   | _ => none

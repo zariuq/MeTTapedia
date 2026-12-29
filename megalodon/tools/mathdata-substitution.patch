@@ -1,0 +1,13 @@
+--- a/src/mathdata.ml
++++ b/src/mathdata.ml
+@@ -954,2 +954,5 @@
+   | All(a,m1) -> All(a,tmsubst m1 (j+1) n)
++  | TTpAp(m1,a) -> TTpAp(tmsubst m1 j n,a)
++  | TTpLam(m1) -> TTpLam(tmsubst m1 j (tmtpshift 0 1 n))
++  | TTpAll(m1) -> TTpAll(tmsubst m1 j (tmtpshift 0 1 n))
+   | _ -> m
+@@ -981,2 +984,4 @@
+   | All(a,m1) -> free_in_tm_p m1 (j+1)
++  | TTpAp(m1,_) -> free_in_tm_p m1 j
++  | TTpLam(m1) | TTpAll(m1) -> free_in_tm_p m1 j
+   | _ -> false

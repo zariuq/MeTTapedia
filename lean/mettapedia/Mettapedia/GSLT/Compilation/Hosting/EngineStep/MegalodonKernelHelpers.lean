@@ -3556,7 +3556,7 @@ structure SupportState where
   knownDepAx : TTerm → TTerm → Prop
   knownDepHole : TTerm → TTerm → Prop
 
-/-- One firing of any of the 9 Part 7b `(rule ...)` entries in `MegalodonKernel.tcalc`. -/
+/-- One firing of any of the 9 Part 7b `(transform ...)` entries in `MegalodonKernel.tcalc`. -/
 inductive SupportStep : SupportState → SupportState → Prop where
   | useKnown {s : SupportState} {t k : TTerm}
       (hr : s.pfCollect t (.app "Known" [k])) :

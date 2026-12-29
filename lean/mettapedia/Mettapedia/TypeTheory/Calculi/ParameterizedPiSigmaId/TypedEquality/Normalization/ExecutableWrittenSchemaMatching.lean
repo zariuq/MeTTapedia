@@ -107,7 +107,7 @@ theorem bindSlot_complete {slots ambient : Nat} {assignment : Assignment Head sl
       have same := realized index term prior
       refine ⟨assignment, ?_, realized⟩
       simp only [bindSlot, prior]
-      exact if_pos same
+      exact ite_eq_left same
 
 /-- The admitted left-side grammar. Binder formation is not pattern matching. -/
 def supported {slots : Nat} : ATm Head slots → Bool
@@ -279,7 +279,7 @@ theorem run_assigned {slots ambient : Nat} (pattern : ATm Head slots) :
       by_cases same : slot = index
       · subst slot
         exact ⟨subject, (bindSlot_sound matched).2⟩
-      · simp only [variableMultiplicity, if_neg same] at occurs
+      · simp only [variableMultiplicity, ite_eq_right same] at occurs
         exact (Nat.not_lt_zero 0 occurs).elim
   | const _ | head _ =>
       intro subject assignment updated matched index occurs

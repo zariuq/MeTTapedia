@@ -9,7 +9,7 @@ public import Mettapedia.Logic.Supervaluation
 A count `(count k P)` whose pattern has an unknown that no take or read binds can be read in two ways, two
 points of the binding axis.
 
-* **Existential** (the step of `RuleSyntax.Core`, and tcalc 0.1): the unknown is an unknown of the firing's
+* **Existential** (the step of `RuleSyntax.Core`, and the calculus): the unknown is an unknown of the firing's
   information, and the count is asked at every solution. This is supervaluation over the solutions
   (`count_check_iff_settles`: the check holds exactly when the count is settled, `Supervaluation.Settles`).
   Some solution sends the unknown to a term that is no row (`count_unbound_reopen`), so only the count `0` can
@@ -20,10 +20,10 @@ points of the binding axis.
   pattern is within the bound unknowns it is the multiplicity count (`wildcard_iff_count`), and its zero is
   the absence (`wildcard_zero_iff_absent`): absences agree under both readings, counts do not.
 
-## The witness, as tcalc 0.1 runs it
+## The witness, as the calculus runs it
 
 At the rows `(lit a)`, `(lit b)`, `(go)`, the rule `probe k` takes `(go)` and asks `(count k (lit $x))`. Under
-the existential reading no firing of `probe 1` or `probe 2` is admitted (`probe_refused`); tcalc 0.1 fires
+the existential reading no firing of `probe 1` or `probe 2` is admitted (`probe_refused`); the calculus fires
 none of `probe 0`, `probe 1`, `probe 2` there. Under the schematic reading the count is `2`
 (`probe_wildcard`).
 -/

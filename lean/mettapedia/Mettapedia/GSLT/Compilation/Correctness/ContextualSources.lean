@@ -2,6 +2,8 @@ module
 
 public import Mettapedia.GSLT.Compilation.Correctness.ContextualMovement
 public import Mettapedia.GSLT.Compilation.Correctness.DependentMovementBinders
+public import Mettapedia.GSLT.Compilation.Correctness.Interpretations.DenialSignatures
+public import Mettapedia.GSLT.Compilation.Correctness.Interpretations.InferenceBindings
 
 /-!
 # Checked source of a contextual rule theory
@@ -52,10 +54,12 @@ def declared (s : Service) : Bool :=
   | [j] => s.valid P.root.entry j
   | _ => false
 
-/-- All permissions are checked, including unused ones. -/
+/-- All permissions and all dependencies of negative premises are
+checked, including those outside the current question. -/
 def validLayout : Bool :=
   P.source.sites.all P.licensed && (P.services.map Service.key).Nodup &&
-    P.services.all P.declared
+    P.services.all P.declared && P.readDenials.toOption.isSome &&
+    (InferenceBindings.checkTheory P.root).toOption.isSome
 
 theorem licensed_iff (s : Site) :
     P.licensed s ↔ ∀ p, position s = some p → (p.field P.root.entry s).isSome := by
@@ -74,8 +78,9 @@ theorem validLayout_iff :
     P.validLayout ↔
       (∀ s ∈ P.source.sites, ∀ p, position s = some p → (p.field P.root.entry s).isSome) ∧
       (P.services.map Service.key).Nodup ∧
-      ∀ s ∈ P.services, (P.root.judgments.filter (·.header.name == s.name) = [] ∧ P.unused s) ∨
-        ∃ j, P.root.judgments.filter (·.header.name == s.name) = [j] ∧ s.valid P.root.entry j := by
+      (∀ s ∈ P.services, (P.root.judgments.filter (·.header.name == s.name) = [] ∧ P.unused s) ∨
+        ∃ j, P.root.judgments.filter (·.header.name == s.name) = [j] ∧ s.valid P.root.entry j) ∧
+      P.readDenials.toOption.isSome ∧ (InferenceBindings.checkTheory P.root).toOption.isSome := by
   simp only [validLayout,Bool.and_eq_true,List.all_eq_true,decide_eq_true_eq,
     licensed_iff,declared_iff,and_assoc]
 
@@ -299,7 +304,9 @@ def submitParsed (s : Source) (p : Reader.Parse) (docs : Files Atom)
       let admitted := P.accepts_iff.mp ⟨h,ok⟩
       return ⟨s,P,⟨docs,(s.parser.fileTrees_iff ..).mp ⟨p,seen⟩,
         (s.pick.read_iff ..).mp ready⟩,admitted.1,admitted.2⟩
-    else throw "invalid context field, provider selection or formation receipt"
+    else throw (match P.readDenials, InferenceBindings.checkTheory P.root with
+      | .error reason, _ | _, .error reason => reason
+      | .ok _, .ok _ => "invalid context field, provider selection or formation receipt")
 
 /-- An installation can also be presented by a concrete parse, a rule
 reading and a specific formation certificate. -/

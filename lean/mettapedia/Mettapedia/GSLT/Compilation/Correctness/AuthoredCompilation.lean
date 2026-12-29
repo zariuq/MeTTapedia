@@ -32,22 +32,50 @@ variable (env : Engine.RelationEnv) (specification : String)
   (input : Files String) (pick : ApplicationPolicy)
 
 def emit (choice : Reader.Parse × Resolution) : Translation :=
-  present env Resolution.language choice.1 choice.2
+  ⟨choice.1,choice.2,choice.2.named.compile env⟩
 
 /-- Invalid grammar fails before search. An empty batch means that no
 parse at this height has yet yielded a checked presentation. -/
 def compileAt (height : Nat) : Option (List Translation) :=
-  interpretAt env specification input pick Resolution.language Resolution.choices height
+  (readGrammar specification).map fun R =>
+    (R.entriesAt input pick height).flatMap fun (p,e) =>
+      (Resolution.choices e).map fun a => emit env (p,a)
 
 def Issued (t : Translation) : Prop :=
-  Produced env specification input pick Resolution.language Resolution.choices t
+  ∃ n batch, compileAt env specification input pick n = some batch ∧ t ∈ batch
 
 theorem issued_iff (t : Translation) :
     Issued env specification input pick t ↔
       (∃ fmt, readFormat specification = some fmt ∧ fmt.parser.entry input pick t.parse = some t.entry.source) ∧
-        t.program = ScopedContexts.compile env t.entry.language := by
-  rw [Issued,produced_iff]
-  simp [Resolution.choices_iff]
+        t.program = t.entry.named.compile env := by
+  constructor
+  · rintro ⟨n,batch,h,member⟩
+    obtain ⟨R,Rok,rfl⟩ := Option.map_eq_some_iff.mp h
+    obtain ⟨fmt,hf,rfl⟩ := (readGrammar_iff _ _).mp Rok
+    obtain ⟨⟨p,e⟩,hp,here⟩ := List.mem_flatMap.mp member
+    obtain ⟨a,choice,rfl⟩ := List.mem_map.mp here
+    obtain rfl := (Resolution.choices_iff _ _).mp choice
+    exact ⟨⟨fmt,hf,fmt.parser.entry_at input pick hp⟩,rfl⟩
+  · rintro ⟨⟨fmt,hf,hp⟩,eq⟩
+    obtain ⟨n,occurs⟩ := fmt.parser.entry_eventually input pick hp
+    refine ⟨n,_,Option.map_eq_some_iff.mpr ⟨fmt.parser,
+      (readGrammar_iff _ _).mpr ⟨fmt,hf,rfl⟩,rfl⟩,?_⟩
+    exact List.mem_flatMap.mpr ⟨(t.parse,t.entry.source),occurs n le_rfl,
+      List.mem_map.mpr ⟨t.entry,(Resolution.choices_iff ..).mpr rfl,by simp [emit,← eq]⟩⟩
+
+theorem program_of_issued {t : Translation} (issued : Issued env specification input pick t) :
+    t.program = ResidualQueries.Scoped.program env t.entry.language :=
+  ((issued_iff ..).mp issued).2.trans (t.entry.named.compile_eq _)
+
+theorem no_guards {t : Translation} (issued : Issued env specification input pick t) :
+    (∀ i, (t.program.image.rules.get i).tests.all ResidualQueries.Scoped.noGuard) ∧
+    ∀ a ∈ t.program.laws, ∀ dir, ResidualQueries.Scoped.noGuardSide (a.atSide dir) := by
+  rw [program_of_issued _ _ _ _ issued]
+  refine ⟨ResidualQueries.Scoped.compiled_without_guards env _,?_⟩
+  intro a member dir
+  obtain ⟨e,_,rfl⟩ := List.mem_map.mp member
+  rw [ResidualQueries.Scoped.at_side]
+  exact ResidualQueries.Scoped.side_compiled _ _ _ _
 
 /-- No assumption about a supplied elaboration is needed. The grammar
 and the selected file produce the indicated core exactly when it occurs
@@ -72,14 +100,20 @@ theorem issued_from_presentation (p : Reader.Parse) (e : Entry) (c : CoreLanguag
       exact ⟨emit env (p,a), (issued_iff ..).mpr ⟨parsed,rfl⟩,rfl,rfl,Except.ok.inj found⟩
 
 theorem persists {t : Translation} (issued : Issued env specification input pick t) :
-    ∃ k, ∀ n ≥ k, ∃ batch, compileAt env specification input pick n = some batch ∧ t ∈ batch :=
-  produced_eventually env specification input pick Resolution.language Resolution.choices issued
+    ∃ k, ∀ n ≥ k, ∃ batch, compileAt env specification input pick n = some batch ∧ t ∈ batch := by
+  obtain ⟨⟨fmt,hf,hp⟩,eq⟩ := (issued_iff _ _ _ _ _).mp issued
+  obtain ⟨k,occurs⟩ := fmt.parser.entry_eventually input pick hp
+  refine ⟨k,fun n h => ⟨_,Option.map_eq_some_iff.mpr ⟨fmt.parser,
+    (readGrammar_iff _ _).mpr ⟨fmt,hf,rfl⟩,rfl⟩,?_⟩⟩
+  exact List.mem_flatMap.mpr ⟨(t.parse,t.entry.source),occurs n h,
+    List.mem_map.mpr ⟨t.entry,(Resolution.choices_iff ..).mpr rfl,by simp [emit,← eq]⟩⟩
 
 theorem sites {t : Translation} (issued : Issued env specification input pick t) :
     (∀ i, t.program.image.rules.get i =
-      ScopedPremiseCorrespondence.RequestInputs.encode .schematic (t.entry.language.rewrites.get i)) ∧
-    t.program.laws.length = t.entry.language.equations.length :=
-  produced_sites env specification input pick Resolution.language Resolution.choices issued
+      ResidualQueries.Scoped.compile (OrderedQueries.width t.entry.language) (t.entry.language.rewrites.get i)) ∧
+    t.program.laws.length = t.entry.language.equations.length := by
+  rw [program_of_issued _ _ _ _ issued]
+  exact ⟨ResidualQueries.Scoped.rule_at env _, List.length_map _⟩
 
 /-- The order is that of the source declarations, including two distinct
 occurrences of the same rule. A resolved site does not expand into a
@@ -92,8 +126,13 @@ theorem source_sites {t : Translation} (issued : Issued env specification input 
 theorem issued_entry (e : Resolution) :
     (∃ t, Issued env specification input pick t ∧ t.entry = e) ↔
       Admits specification input pick e.source := by
-  simpa only [Issued,Resolution.choices_iff,exists_eq_right'] using
-    at_choice env specification input pick Resolution.language Resolution.choices e
+  constructor
+  · rintro ⟨t,h,rfl⟩
+    obtain ⟨⟨fmt,hf,hp⟩,_⟩ := (issued_iff _ _ _ _ _).mp h
+    exact ⟨fmt,hf,(fmt.parser.entry_iff _ _ _).mp ⟨t.parse,hp⟩⟩
+  · rintro ⟨fmt,hf,h⟩
+    obtain ⟨p,hp⟩ := (fmt.parser.entry_iff _ _ _).mpr h
+    exact ⟨emit env (p,e),(issued_iff ..).mpr ⟨⟨fmt,hf,hp⟩,rfl⟩,rfl⟩
 
 /-- A fixed parse is checked and compiled with all its binding sites.
 The fresh names, occurrence choices and ordered child proofs of each
@@ -146,16 +185,30 @@ theorem history (e : Resolution) (m : ScopedContexts.Reading) (select : Nat → 
       ContextualReduction.Trace (ContextualReduction.segment m select frames t.program) events (scope s) z) ↔
       Admits specification input pick e.source ∧
         ∃ v, ContextualReduction.Trace (modulo env e.language m frames) events s v ∧ scope v = z := by
-  simpa only [Issued,Resolution.choices_iff,exists_eq_right'] using
-    produced_history env specification input pick Resolution.language Resolution.choices e m select frames events s z
+  have same (t : Translation) (issued : Issued env specification input pick t) :
+      segment m select frames t.program =
+        segment m select frames (ScopedContexts.compile env t.entry.language) := by
+    rw [program_of_issued _ _ _ _ issued]
+    unfold ContextualReduction.segment ContextualReduction.execute ContextualReduction.reaction
+    simp only [ResidualQueries.Scoped.fires_eq,ResidualQueries.Scoped.conversion_eq]
+  constructor
+  · rintro ⟨t,h,rfl,run⟩
+    rw [same t h] at run
+    exact ⟨(issued_entry _ _ _ _ _).mp ⟨t,h,rfl⟩,(trace_iff _ _ _ _ _ _ _ _).mp run⟩
+  · rintro ⟨chosen,h⟩
+    obtain ⟨t,issued,rfl⟩ := (issued_entry env specification input pick e).mpr chosen
+    refine ⟨t,issued,rfl,?_⟩
+    rw [same t issued]
+    exact (trace_iff _ _ _ _ _ _ _ _).mpr h
 
 theorem recorded_eq (t : Translation) (issued : Issued env specification input pick t)
     (select : Nat → Bool) (e : Resolution) (eq : t.entry = e)
     (r : TypedOccurrenceReader.Reading e.language) (keep : Record r) :
     recorded env t.program select e.source r keep = sourceDerivation env r e.source keep := by
   subst e
-  rw [((issued_iff _ _ _ _ _).mp issued).2]
-  exact recorded_at env select t.entry.source r keep
+  rw [program_of_issued _ _ _ _ issued,← recorded_at env select t.entry.source r keep]
+  funext j x y
+  simp only [recorded,ResidualQueries.Scoped.fires_eq]
 
 /-- Raw and typed executions share the same grammar, applications,
 rule occurrences and output program. The typed observation additionally
@@ -179,6 +232,7 @@ theorem judgments (e : Resolution) (select : Nat → Bool) (declared : List Logi
     rw [recorded_eq _ _ _ _ _ h _ _ same]
     exact run
 
+#print axioms no_guards
 #print axioms issued_from_presentation
 #print axioms authored_firing
 #print axioms firings

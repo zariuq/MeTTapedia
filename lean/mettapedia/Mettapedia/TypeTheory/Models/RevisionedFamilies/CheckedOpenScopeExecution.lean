@@ -282,8 +282,10 @@ theorem ExecutedAnswer.authoredRuleSelected
     ∃ rule,
       CheckedOpenScopeExecution.CombinedLang.rewrites[execution.occurrence.ruleIndex]? = some rule ∧
       rule.name = "WM_ForgetOutside" ∧
-      (applyRuleUsing (engineBasePremises (relationEnv provider)) CheckedOpenScopeExecution.CombinedLang
-        (rewriteAt (engineBasePremises (relationEnv provider)) CheckedOpenScopeExecution.CombinedLang 0)
+      (Mettapedia.OSLF.MeTTaIL.ScopedReduction.applyRuleUsing
+        (engineBasePremises (relationEnv provider)) CheckedOpenScopeExecution.CombinedLang
+        (Mettapedia.OSLF.MeTTaIL.ScopedReduction.rewriteAt (engineBasePremises (relationEnv provider))
+          CheckedOpenScopeExecution.CombinedLang 0)
         rule (pExtract (pForget scopeHandle world) query))[execution.occurrence.alternativeIndex]? =
           some (pExtract world query) := by
   obtain ⟨rule, selected, nameEq, alternative⟩ :=

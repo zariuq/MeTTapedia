@@ -6,7 +6,9 @@ public import Lean.Data.Json
 /-!
 # Numbered source at the natural tower
 
-Conversion and staging read the same annotated terms. The two
+Conversion extends the literal staging fragment with based identity
+elimination and ascription. Staging must not mistake a lowered
+ascription for a literal application in the quoted program. The two
 constructor methods of a natural eliminator are addressed by name.
 Queries that observe literal order must compare the original fields
 as well as their reading here.
@@ -33,12 +35,16 @@ def method (name : String) (branch : J) : Option J := do
   guard (constructor == name)
   return body
 
-def readTerm : ℕ → J → Option Input
+inductive Region where
+  | literal
+  | conversion
+
+def readTerm (region : Region) : ℕ → J → Option Input
   | 0, _ => none
   | _, .str "Nat" => some (.const num)
   | _, .str "zero" => some (.const zero)
   | n+1, node => do
-    let read := readTerm n
+    let read := readTerm region n
     match ← expression node with
     | [.str "idx",i] => return .var (← i.getNat?.toOption)
     | [.str "Sort",l] => return .head (.sort (.const (← l.getNat?.toOption)))
@@ -52,6 +58,13 @@ def readTerm : ℕ → J → Option Input
     | [.str "Fst",p] => return .fst (← read p)
     | [.str "Snd",p] => return .snd (← read p)
     | [.str "Refl",x] => return .refl (← read x)
+    | [.str "Ann",A,t] =>
+      let .conversion := region | none
+      return .app (.lamTyped (← read A) (.var 0)) (← read t)
+    | [.str "J",A,x,P,d,y,p] =>
+      let .conversion := region | none
+      let args ← [A,x,P,d,y,p].mapM read
+      return args.foldl NativeSyntax.Raw.app (.const TypedEquality.Normalization.NumbersWithIdentity.J)
     | [.str "succ",x] => return .app (.const succ) (← read x)
     | [.str "IndG",.str "Nat",params,motive,cases,indices,x] =>
       let [.str "Params"] ← expression params | none

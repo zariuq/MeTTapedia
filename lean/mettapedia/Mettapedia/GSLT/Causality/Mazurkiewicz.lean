@@ -1,7 +1,7 @@
 module
 
 public import Mettapedia.GSLT.Causality.OccurrenceHistory
-public import Mathlib.Data.Setoid.Basic
+public import Mathlib.Order.Setoid.Basic
 
 /-!
 # Generated diamond equivalence (Mazurkiewicz traces)

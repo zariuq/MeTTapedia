@@ -112,7 +112,7 @@ private theorem canonical_instances (a : Atom) : Instances (canonical a) = Insta
   rwa [eq] at back
 
 def frameRow : Atom → Bool
-  | .expression (.symbol "rule" :: .symbol label :: _) =>
+  | .expression (.symbol "transform" :: .symbol label :: _) =>
     ["words.push.","words.pop.","words.guard."].any (fun stem => label.startsWith stem)
   | _ => false
 

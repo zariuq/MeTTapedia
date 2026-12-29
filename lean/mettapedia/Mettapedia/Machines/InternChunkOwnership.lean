@@ -139,7 +139,7 @@ theorem release_spec (owners : List Chunk) (unique : owners.Nodup) (live : Finse
       have distinct := List.nodup_cons.mp unique
       rw [release]
       by_cases alive : first ∈ live
-      · rw [if_pos alive, ih distinct.2]
+      · rw [ite_eq_left alive, ih distinct.2]
         have remaining : (∀ chunk ∈ rest, chunk ∈ live.erase first) ↔
             (∀ chunk ∈ rest, chunk ∈ live) := by
           constructor
@@ -276,7 +276,7 @@ theorem exclusive_extent_refines (extent : Nat) (bounded : extent < 2^32) :
   · simp [nativeNext, referenceNext, last]
   · have room : extent + 1 < 2^32 := by omega
     unfold nativeNext referenceNext
-    rw [if_neg last, if_pos room]
+    rw [ite_eq_right last, ite_eq_left room]
 
 theorem published_extent_stays_bounded (extent next : Nat) (bounded : extent < 2^32)
     (advanced : nativeNext extent = some next) : 0 < next ∧ next < 2^32 := by

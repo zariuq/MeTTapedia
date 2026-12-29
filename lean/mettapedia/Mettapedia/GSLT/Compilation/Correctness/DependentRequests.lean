@@ -51,6 +51,17 @@ def parameters (e : Entry) (args : List Argument) : Option Environment := do
   guard (args.map (·.name)).Nodup
   args.foldlM extendContext ⟨0,.nil,globals e,types e⟩
 
+/-- Local type terms are read in the original telescope. They cannot
+refer to one another and do not add a free variable to the context. -/
+def localTypes {n : Nat} (scope : Names n) (table : JudgmentTelescopes.LocalSorts) : Names n :=
+  fun x => match table.lookup x with
+    | none => scope x
+    | some t => DependentSignatures.read DependentFormation.Standard.defaults.projections scope t
+
+theorem localTypes_empty {n : Nat} (scope : Names n) : localTypes scope [] = scope := by
+  funext x
+  rfl
+
 inductive Condition (ds : Signature) : Nat → Type where
   | claim {n : Nat} (q : Call ds n) : Condition ds n
   | fresh {n : Nat} (hint : String) (domain : Term n) (count : Nat)
@@ -92,7 +103,7 @@ def inference (e : Entry) (ds : Signature) (r : Rule) :
     Option (Inference ds) := do
   let e ← e.atPosition r.afterObjects
   let ctx ← parameters e r.arguments
-  return ⟨r.name,ctx.size,ctx.context,← conditions e ds ctx.names ctx.sorts r.premises,
+  return ⟨r.name,ctx.size,ctx.context,← conditions e ds ctx.names (localTypes ctx.sorts r.localSorts) r.premises,
     ← readCall e ds ctx.names r.conclusion⟩
 
 theorem label_of_inference {e : Entry} {r : Rule} {i : Inference ds}

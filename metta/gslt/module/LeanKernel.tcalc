@@ -64,7 +64,7 @@
 ;      function eta, constructor-guided structure eta, and unit-like eta.
 ; =============================================================================
 
-(store set)
+(space set)
 (native-binder lam)
 (prefix "lp_")
 

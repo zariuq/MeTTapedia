@@ -2,35 +2,16 @@ module
 
 public import Mettapedia.GSLT.Compilation.ScopeLibrary
 import all Mettapedia.GSLT.Compilation.ScopeLibrary
-public import Mettapedia.Languages.MeTTa.PeTTa.ProgramQuotation
-import all Mettapedia.Languages.MeTTa.PeTTa.ProgramQuotation
-import all Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
-import all Mettapedia.GSLT.Compilation.ClauseText
-import all Mettapedia.Languages.MeTTa.PeTTa.StringLiteral
-import all Mettapedia.Languages.ProcessCalculi.MORK.MatchSpec
-import all Mettapedia.Data.FreshString
-import all Mettapedia.GSLT.Compilation.ProgramText
-import all Mettapedia.GSLT.Parsing.ExactDecimalLexeme
-import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreClosure
-import all Mettapedia.Languages.ProcessCalculi.MORK.Space
-import all Mettapedia.Data.String.Utf8
-import all Mettapedia.GSLT.Compilation.EvaluationLocalWordPayload
-import all Mathlib.Data.Multiset.Defs
-import all Mettapedia.Languages.MeTTa.SubstitutionAlgebra
-import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStore
-import all Mettapedia.Languages.ProcessCalculi.MORK.Syntax
-import all Mettapedia.GSLT.Compilation.EvaluationLocalWordPortExecution
-import all Mettapedia.GSLT.OpenEnded.ChaoticIteration
+public import Mettapedia.GSLT.Compilation.ProgramText.PositiveText
+
 /-!
-# The program emitted for Megalodon's conversion
+# A positive Transform presentation for Megalodon conversion
 
-`metta/gslt/lib/gslt_comparison.metta` derives from `MegalodonConversion.module` a program for the transform step that
-compares two terms. Its text is kept beside its tests, and read here (`source`). It has 175 rules: the 102 rules that lift
-and instantiate terms, and the 73 rules below, written with a name for each kind of atom (`comparison`).
-
-**The text is these rules** (`text_rules`).
+The comparison uses a machine for reduction, questions about pairs of
+terms and the library of scope operations. The presentation names each
+contraction used by the observation semantics. The reading theorem
+applies to arbitrary labels, including changes to administrative names.
 -/
-
 
 @[expose] public section
 
@@ -43,7 +24,6 @@ open Mettapedia.GSLT.Compilation.ProgramText
 open Mettapedia.GSLT.Compilation.ProgramText.Scope (zero succ two three clauses)
 open Mettapedia.GSLT.Compilation.EvaluationLocalWords.Publication (form)
 open Mettapedia.GSLT.Compilation.EvaluationLocalWords.PortRules (str cells)
-open scoped Mettapedia.Languages.MeTTa.PeTTa.ProgramQuotation
 
 /-! ## The atoms of the program -/
 
@@ -298,27 +278,80 @@ end Rules
 /-- **The rules of the comparison.** -/
 def comparison : List Rule := machine ++ parts ++ questions ++ etas ++ common
 
-/-! ## The text -/
+/-! ## The positive presentation -/
 
-/-- The emitted text. -/
-def source : Mettapedia.Languages.MeTTa.PeTTa.ProgramQuotation.QuotedProgram :=
-  petta_source_file% "../../../../../metta/gslt/tests/comparison/megalodon_conversion.tcalc"
-    sha256 "f6d1e62043f826a73b2777f8b713f3d5234476d70d0703446fbe2946ac040a9c"
+open PositiveText (statements prepend)
 
-/-- The program it states. -/
-def text : Program := (program source.program.facts).getD ⟨[], []⟩
+/-- Names of the contractions observed during comparison. The auxiliary
+transitions have local names, disjoint from the contractions. -/
+def machineName : Nat → String
+  | 1 => "Beta"
+  | 3 => "TypeBeta"
+  | i => "reduce/" ++ toString i
 
-/-- The text is a program of the kind that only reads, checks and makes. -/
-theorem text_read : program source.program.facts = some text := by decide +kernel
+def questionName : Nat → String
+  | 1 => "again/Tm"
+  | 2 => "first/Tm/right"
+  | 3 => "first/Tm/left"
+  | 4 => "same-place/Tm"
+  | 5 => "only/Tm/right"
+  | 6 => "only/Tm/left"
+  | 7 => "unfold/Tm/right"
+  | 8 => "unfold/Tm/left"
+  | i => "ask/" ++ toString i
 
-/-- **The text is these rules**: the comparison and the library, and no other. -/
+def etaName : Nat → String
+  | 3 => "Eta/right"
+  | 4 => "Eta/left"
+  | 7 => "TypeEta/right"
+  | 8 => "TypeEta/left"
+  | i => "expand/" ++ toString i
+
+def initialFacts := [plain (str "Imp"), plain (str "All"), plain (str "TypeAll")]
+
+def presentation (reduce ask expand : Nat → String) : List Atom :=
+  form "space" [.symbol "set"] :: form "step" [.symbol "every"] ::
+    (statements reduce machine ++ (statements (fun i => "field/" ++ toString i) parts ++
+      (statements ask questions ++ (statements expand etas ++
+        (statements (fun i => "compare/" ++ toString i) common ++
+          (statements (fun i => "scope/" ++ toString i) ((clauses id).flatMap Clause.rules) ++
+            initialFacts))))))
+
+theorem presentation_read (reduce ask expand : Nat → String) :
+    program (presentation reduce ask expand) =
+      some ⟨comparison ++ (clauses id).flatMap Clause.rules,initialFacts⟩ := by
+  have base : program initialFacts = some ⟨[],initialFacts⟩ := by
+    apply PositiveText.initial
+    intro x h
+    simp only [initialFacts,List.mem_cons,List.mem_nil_iff,or_false] at h
+    rcases h with rfl | rfl | rfl <;> rfl
+  have scope := prepend (fun i => "scope/" ++ toString i) ((clauses id).flatMap Clause.rules) base
+  have shared := prepend (fun i => "compare/" ++ toString i) common scope
+  have extra := prepend expand etas shared
+  have demands := prepend ask questions extra
+  have fields := prepend (fun i => "field/" ++ toString i) parts demands
+  simpa only [presentation,comparison,List.append_assoc,List.append_nil] using
+    PositiveText.settings (prepend reduce machine fields)
+
+def comparisonForms := presentation machineName questionName etaName
+
+theorem readable : (program comparisonForms).isSome := by
+  rw [comparisonForms,presentation_read]
+  rfl
+
+def text : Program := (program comparisonForms).get readable
+
+theorem text_read : program comparisonForms = some text := (Option.some_get _).symm
+
+theorem text_spec : text = ⟨comparison ++ (clauses id).flatMap Clause.rules,initialFacts⟩ := by
+  exact Option.some.inj (text_read.symm.trans (presentation_read _ _ _))
+
 theorem text_rules (r : Rule) : r ∈ text.rules ↔ r ∈ comparison ∨ ∃ c ∈ clauses id, r ∈ c.rules := by
-  have within : ∀ r ∈ text.rules, r ∈ comparison ++ (clauses id).flatMap Clause.rules := by decide +kernel
-  have present : ∀ r ∈ comparison ++ (clauses id).flatMap Clause.rules, r ∈ text.rules := by decide +kernel
-  simp only [List.mem_append, List.mem_flatMap] at within present
-  exact ⟨within r, present r⟩
+  rw [text_spec]
+  simp only [List.mem_append,List.mem_flatMap]
 
-/-- The atoms it starts with. -/
-theorem text_facts : text.facts = [plain (str "Imp"), plain (str "All"), plain (str "TypeAll")] := by decide +kernel
+theorem text_facts : text.facts = [plain (str "Imp"), plain (str "All"), plain (str "TypeAll")] := by
+  rw [text_spec]
+  rfl
 
 end Mettapedia.Languages.Megalodon.ComparisonText

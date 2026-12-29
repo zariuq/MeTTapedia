@@ -1,5 +1,6 @@
 module
 
+public import Mettapedia.Machines.ReadOnlyQuerySupport
 public import Mettapedia.Machines.SubstitutionFold
 public import Mettapedia.Machines.ReadOnlyQuery
 public import Mathlib.Tactic
@@ -278,21 +279,8 @@ theorem must_read_changed_coordinate
     (correct : ∀ header, (ReadOnlyQuery.run header program).answer = reference header)
     (header : Header) (key : Fin 4) (replacement : Nat)
     (changed : reference (Function.update header key replacement) ≠ reference header) :
-    key ∈ (ReadOnlyQuery.run header program).reads.map Prod.fst := by
-  by_contra absent
-  have agree : ReadOnlyQuery.Agrees (Function.update header key replacement)
-      (ReadOnlyQuery.run header program).reads := by
-    intro observed member
-    have different : observed.1 ≠ key := by
-      intro same
-      apply absent
-      exact List.mem_map.mpr ⟨observed, member, same⟩
-    have old := ReadOnlyQuery.run_agrees header program observed member
-    simpa [Function.update, different] using old
-  have same := congrArg ReadOnlyQuery.Observation.answer
-    (ReadOnlyQuery.run_eq_of_agrees header (Function.update header key replacement) program agree)
-  rw [correct, correct] at same
-  exact changed same
+    key ∈ (ReadOnlyQuery.run header program).reads.map Prod.fst :=
+  ReadOnlyQuery.must_read_changed reference program correct header key replacement changed
 
 def registeredHeader : Header := ![3, 0, 2, 4]
 def separatingValue : Fin 4 → Nat := ![4, 2, 0, 0]
@@ -394,7 +382,7 @@ theorem sequence_coordinate_matters (key : Fin 4)
     (needed : key ∈ ({0, 1, 3} : Finset (Fin 4))) :
     referenceSequence (Function.update ordinarySequenceHeader key (sequenceSeparatingValue key)) ≠
       referenceSequence ordinarySequenceHeader := by
-  fin_cases key <;> (try simp at needed) <;> decide
+  fin_cases key <;> simp at needed <;> decide
 
 theorem sequence_query_lower_bound
     (program : ReadOnlyQuery.Program (Fin 4) Nat (Option Nat))

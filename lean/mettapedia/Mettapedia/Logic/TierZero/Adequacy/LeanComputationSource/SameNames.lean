@@ -155,7 +155,7 @@ def whySame : List Reasoning.Proof :=
    byPlace 4 [memberTerm (unknownAt 1), memberTerm (unknownAt 1), unknownAt 3, unknownAt 3]
      [memberSame (unknownAt 1) 3, premiseAt 4],
    premiseAt 0, byPlace 6 [] [], byPlace 6 [] [], premiseAt 1,
-   memberSame (termOf "First" []) 1,
+   premiseAt 1, memberSame (termOf "First" []) 2,
    byPlace 3 [firstMember, firstMember, termOf "First" []] [memberSame (termOf "First" []) 1],
    byPlace 4 [firstMember, firstMember, unknownAt 3, unknownAt 3] [memberSame (termOf "First" []) 2, premiseAt 1],
    byPlace 5 [firstMember, firstMember] [memberSame (termOf "First" []) 1]]
@@ -363,7 +363,8 @@ def strangeHead : Tree := evaluated% (.node (operationNamed "Declared")
 
 /-- What a line says of it: that it is a quotient. -/
 def strangeScheme : Tree := evaluated% (.node (operationNamed "Quotient")
-  (.cons 0 strangeHead (.cons 0 (.node (operationNamed "lean:zero") .nil) .nil)))
+  (.cons 0 strangeHead (.cons 0 (.node (operationNamed "lean:zero") .nil)
+    (.cons 0 (.node (operationNamed "FromFeatures") .nil) .nil))))
 
 /-- The line that says this. -/
 def saysLine : Tree := evaluated% (.node (.judgment saysNumber []) (.cons 0 strangeHead (.cons 0 strangeScheme .nil)))

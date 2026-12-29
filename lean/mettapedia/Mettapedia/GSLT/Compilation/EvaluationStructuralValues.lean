@@ -132,6 +132,7 @@ def readCode (target : String) (l : LanguageDef) (b : StrategyBlock) : Except St
   unless b.target = target do throw s!"strategy expects {b.target}, selected {target}"
   let dataRows ← b.patterns.mapM (readValue l)
   let orders ← match b.directives with
+    | .questions _ => throw "a judgment strategy does not order constructor fields"
     | .seq rs => inheritValueOrders dataRows <$> resolveOrders l rs
     | .focus rs => inheritValueOrders dataRows <$> focusOrders l rs
     | .words finish rows fallback => do

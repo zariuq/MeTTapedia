@@ -68,7 +68,7 @@ def binder (name : String) : GrammarRule :=
 
 def equation : MovementTelescopes.Site :=
   ⟨⟨[],0,"InequalityExamples",0,0,0⟩,
-    .movement ⟨"Same",[],[],true,.apply "A" [],.apply "B" []⟩,2⟩
+    .movement ⟨"Same",[],[],true,.apply "A" [],.apply "B" [],[]⟩,2⟩
 
 def selection : MovementTelescopes.Selection where
   target := ["InequalityExamples"]
@@ -412,7 +412,7 @@ def header (name : String) : Header := ⟨name,[],[],.ordinary,none,false⟩
 def premise (place : Nat) (name : String) (x y : Pattern) : MovementTelescopes.Site :=
   ⟨⟨[],0,"Rests",0,0,place⟩,
     .inference ⟨name,[],[.fresh "r" (.collection .hashBag (.base "Proc"))
-      [.proving .apart (.base "Proc") (.base "Proc") x y]],⟨name,[]⟩,none⟩,2⟩
+      [.proving .apart (.base "Proc") (.base "Proc") x y]],⟨name,[]⟩,none,[]⟩,2⟩
 
 def before (first second : String) : Pattern :=
   .apply "Par" [.collection .hashBag [.apply first [],.apply second []] (some "r")]

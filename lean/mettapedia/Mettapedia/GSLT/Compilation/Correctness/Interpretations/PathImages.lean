@@ -2344,7 +2344,7 @@ def selection (moves : Moves) : MovementTelescopes.Selection where
   sites :=
     let step (position : Nat) (name before after : String) : MovementTelescopes.Site :=
       ⟨⟨[],0,"Visits",position,0,0⟩,
-        .movement ⟨name,[],[],false,.apply before [],.apply after []⟩,1⟩
+        .movement ⟨name,[],[],false,.apply before [],.apply after [],[]⟩,1⟩
     match moves with
     | .call => [step 0 "Call" "Ready" "Done"]
     | .split => [step 0 "Admit" "Ready" "Held",step 1 "Release" "Held" "Done"]

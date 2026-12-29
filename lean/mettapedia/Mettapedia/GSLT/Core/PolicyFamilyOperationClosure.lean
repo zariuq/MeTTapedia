@@ -1,7 +1,7 @@
 module
 
 public import Mettapedia.GSLT.Core.PolicyFamilyTransport
-public import Mathlib.Data.Setoid.Basic
+public import Mathlib.Order.Setoid.Basic
 
 /-!
 # Operation-stable policy families

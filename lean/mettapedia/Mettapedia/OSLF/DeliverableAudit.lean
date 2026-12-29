@@ -35,6 +35,21 @@ namespace Mettapedia.OSLF.DeliverableAudit
 open Mettapedia.OSLF.Framework
 open Mettapedia.GSLT
 
+/-! ## Named processes and intrinsic communication -/
+
+example := @Languages.ProcessCalculi.RhoCalculus.Basic.firstStep_iff
+example := @Languages.ProcessCalculi.RhoCalculus.Basic.Step.deterministic
+example := @Binding.ProcMigration.translate_iff
+example := @Binding.ProcMigration.extends_process
+example := @Binding.ProcMigration.substitution_exact
+example := @Binding.ProcMigration.accepts_iff
+example := @Binding.ProcMigration.failure_at
+example := @Binding.ProcMigration.next_iff
+example := @Binding.ProcMigration.next_available
+example := @Binding.ProcMigration.DeliveryExamples.three_inputs
+example := @Binding.ProcMigration.DeliveryExamples.atom_refused
+example := @Binding.ProcMigration.DeliveryExamples.freshens_without_capture
+
 /-! ## Composable transport and its interpretation boundary -/
 
 example := @Mettapedia.OSLF.Binding.RewriteMor.EnvCovering.ident
@@ -85,6 +100,14 @@ example := @RedexRelativeEnabling.Congruence.distinct_agents_same_class
 example := @RedexRelativeEnabling.Congruence.active_and_idle_classes_distinct
 example := @RedexRelativeEnabling.Congruence.context_map_changes_class
 example := @HigherOrderBisimulation.System.progress_mono
+example := @HigherOrderModal.adequate
+example := @HigherOrderModal.Correct.eval_iff
+example := @HigherOrderModal.Correlation.distinct
+example := @Binding.RhoScopedPayloadObservations.report_iff
+example := @Binding.RhoScopedPayloadObservations.forget_iff
+example := @Binding.RhoScopedPayloadObservations.finite_questions
+example := @Binding.RhoScopedPayloadObservations.Messages.same_immediate_results
+example := @Binding.RhoScopedPayloadObservations.Messages.separated
 example := @HigherOrderBisimulation.System.bisimilar_unfold
 example := @HigherOrderBisimulation.System.bisimilar_trans
 example := @HigherOrderBisimulation.System.class_eq_iff
@@ -386,6 +409,40 @@ example := @Mettapedia.Documentation.SourceLedgers.FindingMind.audit_coverage
 example := @Mettapedia.Documentation.SourceLedgers.FindingMind.tally_is_total
 example := @Mettapedia.Documentation.SourceLedgers.FindingMind.chapter21_recorded_resolved
 example := @Mettapedia.Documentation.SourceLedgers.FindingMind.chapter21_refuted_claims
+example := @Mettapedia.Documentation.SourceLedgers.FindingMind.refuted_claims
+example := @Framework.RhoScopeGradeSeparation.grade_zero_does_not_determine_parts
+example := @Framework.RhoScopeGradeSeparation.catalogue_exact
+example := @Framework.RhoScopeGradeSeparation.no_predicate_independent_split
+example := @Binding.RhoScopedOriginDecision.uniqueness_iff
+example := @Binding.RhoScopedOriginDecision.classified_eq_catalogue
+example := @Framework.RhoScopeSharedDescription.supplied_length
+example := @Framework.RhoScopeSharedDescription.unbounded_saving
+example := @Binding.ContextualLocatedEvents.fromRoots
+example := @Binding.ContextualLocatedEvents.unique_lift
+example := @Binding.ContextualLocatedEvents.unique_from_root
+example := @Binding.ContextualLocatedEvents.refine_event
+example := @Binding.FireSparse.inward_failure
+example := @Binding.ContextualLocatedEvents.stepModE_iff_common_cut
+example := @Binding.LinearClass.duplicated_representative
+example := @Binding.Presentation.sat_after_iff_located
+example := @Binding.Presentation.sat_dia_iff_at_cut
+example := @Binding.Presentation.root_adequacy_iff
+example := @Binding.Presentation.LocatedStep.witnesses
+example := @Binding.Presentation.LocatedStep.recoverable_iff
+example := @Binding.IndependentOccurrences.accepted_history
+example := @Binding.IndependentOccurrences.Controls.different_evidence
+example := @Binding.IndependentOccurrences.Controls.exact_use
+example := @Binding.IndependentOccurrences.Controls.endpoints_lose_position
+example := @Binding.Presentation.factor_at_root
+example := @Binding.ParallelFragment.Inventory.all_bounds
+example := @Binding.ParallelFragment.Inventory.minimal_exactly
+example := @Binding.ParallelFragment.Inventory.least_firing
+example := @Binding.ParallelFragment.Inventory.shared_not_minimal
+example := @Binding.GeneratedModal.adequate
+example := @Binding.GeneratedModal.Controls.adequate_here
+example := @Binding.GeneratedModal.Controls.infinite_replies
+example := @Binding.GeneratedModal.Controls.distinct_but_equivalent
+example := @Binding.GeneratedModal.Controls.unit_changes_root
 example := @Mettapedia.Documentation.SourceLedgers.FindingMind.proposition_21_1_source_proof_not_cited
 example := @Mettapedia.Documentation.SourceLedgers.FindingMind.proposition_21_1_recorded_proved
 
@@ -424,6 +481,36 @@ example := @Framework.TypeFormerExtension.no_formers_without_sites
 example := @Framework.TypeFormerExtension.rhoOnce_labels_distinct
 example := @Framework.TypeFormerExtension.rhoTwice_labels_collide
 example := @Framework.TypeFormerExtension.rhoTwice_not_label_distinct
+
+/-! ## Declared and implicit substitution across conditional rules -/
+
+example := @MeTTaIL.OccurrenceDependencies.difference_none
+example := @MeTTaIL.OccurrenceDependencies.difference_some
+example := @MeTTaIL.ReferenceStep.ArgumentSpines.active_iff
+example := @LanguageDef.CollectionRun.Substitution.commutes_iff
+example := @LanguageDef.CollectionRun.receive_value
+example := @LanguageDef.CollectionRun.raw_exact
+example := @LanguageDef.CollectionRun.moved_exact
+example := @LanguageDef.TypedSlots.Check.cell_exact
+example := @Binding.PatternPresentation.Execution.erase_apply
+example := @Binding.PatternPresentation.Execution.erase_project
+example := @Compilation.Correctness.ResultDependencies.compiled_direct
+example := @Compilation.Correctness.TypedTemplate.Check.accepts_iff
+example := @Compilation.Correctness.TypedTemplate.request_object
+example := @Compilation.Correctness.IntrinsicTemplate.written_exact
+example := @Compilation.Correctness.IntrinsicTemplate.written_refusal
+example := @Compilation.Correctness.IntrinsicTemplate.typed_field
+example := @Compilation.Correctness.IntrinsicTemplate.typed_step
+example := @Compilation.Correctness.CaptureComparison.allows_iff
+example := @Compilation.Correctness.CaptureComparison.allows_tail
+example := @Compilation.Correctness.CaptureComparison.implicit_result
+example := @Compilation.Correctness.TypedTemplate.Examples.steps
+example := @Compilation.Correctness.TypedTemplate.Examples.wrong_counts_rejected
+example := @Compilation.Correctness.TypedTemplate.Examples.Implicit.shortening_requires_subtraction
+
+#print axioms Mettapedia.GSLT.Compilation.Correctness.IntrinsicTemplate.typed_step
+#print axioms Mettapedia.GSLT.Compilation.Correctness.CaptureComparison.implicit_result
+#print axioms Mettapedia.GSLT.Compilation.Correctness.TypedTemplate.Examples.steps
 
 /-! ## The three rely-possibly carriers, and the scheme they share -/
 

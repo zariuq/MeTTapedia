@@ -1202,7 +1202,7 @@ termination_by 2 * sizeOf atom
 termination_by 2 * sizeOf atoms + 1
 decreasing_by
   all_goals simp_wf
-  all_goals omega
+  omega
 
 end
 

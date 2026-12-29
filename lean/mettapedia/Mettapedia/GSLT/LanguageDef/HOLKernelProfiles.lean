@@ -3,7 +3,8 @@ module
 public import Mettapedia.OSLF.Framework.TypeSynthesis
 public import Mettapedia.OSLF.MeTTaIL.LogicSemantics
 public meta import Mettapedia.OSLF.MeTTaIL.LogicSemantics
-public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Mettapedia.OSLF.MeTTaIL.ScopedRoot
+public meta import Mettapedia.OSLF.MeTTaIL.ScopedRoot
 
 /-!
 # HOL Kernel Profiles
@@ -33,7 +34,7 @@ namespace Mettapedia.GSLT.LanguageDef.HOLKernelProfiles
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Engine
-open Mettapedia.OSLF.MeTTaIL.ContextualStep
+open Mettapedia.OSLF.MeTTaIL
 open Mettapedia.OSLF.Framework.TypeSynthesis
 open Mettapedia.GSLT.LanguageDef.LogicExtension
 
@@ -77,7 +78,7 @@ def check (name : String) (proof : Pattern) : Pattern :=
 contextual premises, so contextual depth one is exact. -/
 private def kernelReducts (relEnv : RelationEnv) (lang : LanguageDef)
     (term : Pattern) : List Pattern :=
-  rewriteAt (engineBasePremises relEnv) lang 1 term
+  ScopedReduction.rewriteStepWithPremisesUsing relEnv lang term
 
 def ok (name : String) (thm : Pattern) : Pattern :=
   app name [thm]
@@ -588,26 +589,26 @@ def holLightBadSelfImpArticle : ProofArticle :=
       holLightBadSelfImpWitness == []
 
 #guard
-    checkProofArticleWithEnv hol4LogicRelationEnv hol4LcfKernel 4 hol4SelfMPArticle
+    ScopedReduction.checkProofArticleWithEnv hol4LogicRelationEnv hol4LcfKernel 4 hol4SelfMPArticle
 
 #guard
-    checkProofArticleWithEnv holLightLogicRelationEnv holLightEqKernel 4 hol4SelfMPArticle == false
+    ScopedReduction.checkProofArticleWithEnv holLightLogicRelationEnv holLightEqKernel 4 hol4SelfMPArticle == false
 
 #guard
-    checkProofArticleWithEnv hol4LogicRelationEnv hol4LcfKernel 2 hol4BadMPArticle == false
+    ScopedReduction.checkProofArticleWithEnv hol4LogicRelationEnv hol4LcfKernel 2 hol4BadMPArticle == false
 
 #guard
-    checkProofArticleWithEnv holLightLogicRelationEnv holLightEqKernel 6 holLightSelfImpArticle
+    ScopedReduction.checkProofArticleWithEnv holLightLogicRelationEnv holLightEqKernel 6 holLightSelfImpArticle
 
 #guard
-    checkProofArticleWithEnv hol4LogicRelationEnv hol4LcfKernel 6 holLightSelfImpArticle == false
+    ScopedReduction.checkProofArticleWithEnv hol4LogicRelationEnv hol4LcfKernel 6 holLightSelfImpArticle == false
 
 #guard
-    checkProofArticleWithEnv holLightLogicRelationEnv holLightEqKernel 3
+    ScopedReduction.checkProofArticleWithEnv holLightLogicRelationEnv holLightEqKernel 3
       holLightPrimitiveDischShortcutArticle == false
 
 #guard
-    checkProofArticleWithEnv holLightLogicRelationEnv holLightEqKernel 6
+    ScopedReduction.checkProofArticleWithEnv holLightLogicRelationEnv holLightEqKernel 6
       holLightBadSelfImpArticle == false
 
 example : holLightRewrites.length = 10 := rfl

@@ -336,9 +336,12 @@ private theorem both_declared_cut_units_at_one_sort :
 private theorem join_fires (base : BasePremiseEvaluator) (kind : CollType) :
     RuleInstances.Root base (cutLanguage kind) leftIndex (joinCut kind).left (joinCut kind).right := by
   let rule := joinCut kind
+  rw [RuleInstances.root_iff_sortedStep]
   cases kind <;>
-    refine ⟨0, ⟨⟨0, 0, rule, BinderScope.empty, [], [], by decide +kernel, by decide +kernel,
-      .nil _, ruleTyping_of_check (by decide +kernel), by decide +kernel⟩⟩⟩
+    exact ⟨1, RuleInstances.sortedStepAt_of_checkedReduct (ruleIndex := 0) (matchIndex := 0)
+      (rule := rule) (scope := BinderScope.empty) (initial := []) (final := [])
+      (by decide +kernel) (by decide +kernel) (.nil _) (ruleTyping_of_check (by decide +kernel))
+      (by decide +kernel) (by decide +kernel)⟩
 
 /-- A sparse group witness contracts the two selected occurrences of the
 authored bag rule and refills its declared carrier. -/
@@ -543,10 +546,11 @@ theorem both_root_choices (base : BasePremiseEvaluator) :
   refine RuleInstances.sortedStepAt_of_checkedReduct (ruleIndex := if right then 1 else 0)
     (matchIndex := 0) (scope := BinderScope.empty) (rule := itemRule right)
     (initial := [("item", emptyItems)]) (final := [("item", emptyItems)])
-    ?_ ?_ ?_ (ruleTyping_of_check ?_) ?_
+    ?_ ?_ ?_ (ruleTyping_of_check ?_) ?_ ?_
   · cases right <;> decide +kernel
   · cases right <;> decide +kernel
   · exact .nil _
+  · cases right <;> decide +kernel
   · cases right <;> decide +kernel
   · cases right <;> decide +kernel
 
@@ -580,8 +584,11 @@ theorem ccs_tau_at_generated_site (base : BasePremiseEvaluator) :
   have focus := RuleInstances.typeAtVia_focusType licensed rfl read
   have root : RuleInstances.Root base ccs proc site.focus cnil := by
     let bindings : Bindings := [("m", .collection .hashBag [] none), ("p", cnil)]
-    refine ⟨0, ⟨⟨1, 0, tauRule, BinderScope.empty, bindings, bindings,
-      by decide +kernel, by decide +kernel, ?_, ruleTyping_of_check (by decide +kernel), by decide +kernel⟩⟩⟩
+    rw [RuleInstances.root_iff_sortedStep]
+    refine ⟨1, RuleInstances.sortedStepAt_of_checkedReduct (ruleIndex := 1) (matchIndex := 0)
+      (rule := tauRule) (scope := BinderScope.empty) (initial := bindings) (final := bindings)
+      (by decide +kernel) (by decide +kernel) ?_ (ruleTyping_of_check (by decide +kernel))
+      (by decide +kernel) (by decide +kernel)⟩
     rw [tauRule_premises]
     exact .nil _
   have readFocus := read.trans (congrArg some focus)

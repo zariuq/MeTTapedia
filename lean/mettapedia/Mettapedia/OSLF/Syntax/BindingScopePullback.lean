@@ -172,7 +172,7 @@ theorem jointly_injective_terms : ∀ {L R Γ : Ctx S} {left : Ren S L Γ} {righ
       exact congrArg (Term.op operator) (jointly_injective_arguments pullback arguments others
         (eq_of_heq (Term.op.inj sameLeft).2) (eq_of_heq (Term.op.inj sameRight).2))
 termination_by _ _ _ _ _ _ _ first _ _ _ => 2 * termSize first
-decreasing_by all_goals simp only [termSize]; omega
+decreasing_by simp only [termSize]; omega
 
 theorem jointly_injective_arguments : ∀ {L R Γ : Ctx S} {left : Ren S L Γ} {right : Ren S R Γ}
     (pullback : ScopePullback left right) {arities : List (List S.Srt × S.Srt)}

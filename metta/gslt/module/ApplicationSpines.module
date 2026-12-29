@@ -1,0 +1,33 @@
+-- Decompose a left-associated application into its head and arguments in call order.
+Module ApplicationSpines {
+  Theory Expressions() {
+    Types { Expr; Exprs; Pair(A,B); Result(A); Bool; Unit; }
+    Terms {
+      Universe. |- "universe" : Expr;
+      Variable. |- "variable" : Expr;
+      Apply. f:Expr, x:Expr |- f "appliedTo" x : Expr;
+      Empty. |- "empty" : Exprs;
+      Cons. x:Expr, xs:Exprs |- x "before" xs : Exprs;
+      PairOf[A,B]. x:A, y:B |- "pair" x y : Pair(A,B);
+      Spine. t:Expr, xs:Exprs |- "spine" t xs : Pair(Expr,Exprs);
+      Yes. |- "yes" : Bool;
+      No. |- "no" : Bool;
+      Done. |- "done" : Unit;
+      Value[A]. x:A |- "value" x : Result(A);
+      Missing[A]. |- "missing" : Result(A);
+      Map[A,B]. r:Result(A), ^x.b:[A -> B] |- "map" r b : Result(B);
+      Present[A]. r:Result(A) |- "present" r : Bool;
+    }
+    Rewrites {
+      AtUniverse. xs:Exprs |- (Spine Universe xs) ~> (PairOf Universe xs);
+      AtVariable. xs:Exprs |- (Spine Variable xs) ~> (PairOf Variable xs);
+      Peel. f:Expr, x:Expr, xs:Exprs, result:Pair(Expr,Exprs) |
+        (Spine f (Cons x xs)) ~> result |- (Spine (Apply f x) xs) ~> result;
+      MapValue[A,B]. x:A, f:A -> B |- (Map (Value x) ^y.?f[y]) ~> (Value ?f[x]);
+      MapMissing[A,B]. f:A -> B |- (Map Missing ^y.?f[y]) ~> Missing;
+      HasValue[A]. x:A |- (Present (Value x)) ~> Yes;
+      HasNone[A]. |- "Present"[A]("Missing"()) ~> No;
+    }
+  }
+  theory Expressions()
+}
