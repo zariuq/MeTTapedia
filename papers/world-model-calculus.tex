@@ -1477,7 +1477,7 @@ strategy attains $V$ for all horizons. For a delegate subtract its
 actual return from $V$. The difference is the sum, over the nodes
 it reaches, of $V_{n+1}(x)-Q_n(x,a)$ for the chosen action $a$.
 No loss at a later decision is charged to an earlier one
-(\nolinkurl{DelegatedChoice.achievable}, \nolinkurl{loss_eq}).
+(\nolinkurl{SmallController.achievable}, \nolinkurl{loss_eq}).
 
 An exact criterion follows. Cover the initial states with an
 invariant indexed by time left and memory. At each visible label,
@@ -1488,7 +1488,7 @@ Every resulting child must belong to the next part. Such a cover
 exists exactly when a lossless controller with that memory exists.
 For necessity use the states where the delegate attains $V$;
 for sufficiency assemble the local choices
-(\nolinkurl{DelegatedChoice.sufficient_iff}). A material seen only
+(\nolinkurl{SmallController.sufficient_iff}). A material seen only
 at the first decision and required at the second can be handled
 without loss precisely when it can be encoded in memory and recovered
 (\nolinkurl{Recall.memory_iff}).

@@ -16,7 +16,8 @@ numbers (`holds_iff_numbers`). Constraint Handling Rules do the same with identi
 * how many of a value have gone. From this and from what is there follows which numbers are there (`Journal.mem_there`).
   It has to be counted as they go, for the store alone doesn't tell whether an equal thing is the same
   (`Controls.uncounted`). A collection that finds an equal thing in the place of another has found something new
-  (`Controls.renewed`);
+  (`Controls.renewed`). Even when the count is unchanged, each departure renews one copy, up to the number
+  there (`Journal.renewed_count`);
 * whether something has come since the firing that has to be absent (`numbered_ended_iff`). That is all that a memory of
   firings needs (`by_what_came`). So with exclusions or collections it isn't enough to count what goes. Who finds what
   has come only when he looks misses what is gone again by then (`by_looks_anew_iff`, and `Controls.in_between` in
@@ -106,6 +107,38 @@ theorem Journal.mem_there {n : ℕ} {x : Thing} {i : ℕ} :
     (x, i) ∈ J.there n ↔ J.gone n x ≤ i ∧ i < J.gone n x + (J.store n).count x := by
   rw [Journal.there, mem_block, J.balance, Multiset.mem_toFinset, ← Multiset.count_pos]
   have := J.balance n x
+  omega
+
+/-- The numbers of the copies of `x` here now that were absent at the earlier look. -/
+def Journal.newCopies (m n : ℕ) (x : Thing) : Finset ℕ :=
+  (Finset.Ico (J.gone n x) (J.come n x)).filter fun i => (x, i) ∉ J.there m
+
+theorem Journal.mem_newCopies {m n : ℕ} {x : Thing} {i : ℕ} :
+    i ∈ J.newCopies m n x ↔ (x, i) ∈ J.there n ∧ (x, i) ∉ J.there m := by
+  simp only [Journal.newCopies, Finset.mem_filter, Finset.mem_Ico, J.mem_there, J.balance]
+
+/-- At equal multiplicity, the number of departures determines exactly how many copies are new.
+The looks can be many steps apart. Once the last old copy leaves, further turnover adds no more
+to the count seen at the second look. -/
+theorem Journal.renewed_count {m n : ℕ} (le : m ≤ n) (x : Thing)
+    (same : (J.store n).count x = (J.store m).count x) :
+    (J.newCopies m n x).card = min ((J.store n).count x) (J.gone n x - J.gone m x) := by
+  have := J.come_mono le x
+  have := J.balance m x
+  have := J.balance n x
+  have interval : J.newCopies m n x = Finset.Ico (max (J.gone n x) (J.come m x)) (J.come n x) := by
+    ext i
+    rw [J.mem_newCopies, J.mem_there, J.mem_there, Finset.mem_Ico]
+    omega
+  rw [interval, Nat.card_Ico]
+  omega
+
+/-- In a single step with unchanged multiplicity, exactly the taken copies are renewed. -/
+theorem Journal.renewed_step (n : ℕ) (x : Thing)
+    (same : (J.store (n + 1)).count x = (J.store n).count x) :
+    (J.newCopies n (n + 1) x).card = (J.step n).take.count x := by
+  rw [J.renewed_count (Nat.le_succ n) x same, J.gone_succ, Nat.add_sub_cancel_left, same]
+  have := Multiset.count_le_of_le x (J.finds n)
   omega
 
 theorem mem_taken {n : ℕ} {x : Thing} {i : ℕ} : (x, i) ∈ block (J.step n).take.toFinset (J.gone n) (J.gone (n + 1)) ↔
@@ -351,6 +384,9 @@ theorem renewed : renews.store 0 = renews.store 1 ∧ renews.numbered.holds 0 (a
 end Controls
 
 #print axioms Journal.mem_there
+#print axioms Journal.mem_newCopies
+#print axioms Journal.renewed_count
+#print axioms Journal.renewed_step
 #print axioms Journal.numbered_fresh
 #print axioms Journal.there_values
 #print axioms holds_iff_numbers

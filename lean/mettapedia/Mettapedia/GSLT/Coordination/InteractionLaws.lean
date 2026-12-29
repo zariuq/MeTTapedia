@@ -10,10 +10,12 @@ public import Mettapedia.GSLT.Coordination.InteractionLaws.PrivateNames
 public import Mettapedia.GSLT.Coordination.InteractionLaws.WaitingRules
 public import Mettapedia.GSLT.Coordination.InteractionLaws.WaitingRulesControls
 public import Mettapedia.GSLT.Coordination.InteractionLaws.WaitingInLine
+public import Mettapedia.GSLT.Coordination.InteractionLaws.BeforeOrAfter
 public import Mettapedia.GSLT.Coordination.InteractionLaws.FiringAgain
 public import Mettapedia.GSLT.Coordination.InteractionLaws.HoldingAnew
 public import Mettapedia.GSLT.Coordination.InteractionLaws.HoldingAnew.WhatEndsAChoice
 public import Mettapedia.GSLT.Coordination.InteractionLaws.HoldingAnew.EqualThings
+public import Mettapedia.GSLT.Coordination.InteractionLaws.HoldingAnew.Transactions
 public import Mettapedia.GSLT.Coordination.InteractionLaws.HoldingAnew.OrderOfTurns
 public import Mettapedia.GSLT.Coordination.InteractionLaws.HoldingAnew.WithQuestions
 public import Mettapedia.GSLT.Coordination.InteractionLaws.HoldingAnew.MayRest
@@ -41,9 +43,12 @@ breaks the law.
 * `Uses`: what one step needs, what it leaves, and who can still do what.
 * `Absence`: rules that go only if something isn't there: what comes instead, and two that exclude each other.
 * `Order`: what is passed over isn't in the way and keeps its place; first come, first served.
+* `BeforeOrAfter`: whether the transform or the atom comes first matters for who wins and for who is told, and not for
+  what can happen.
 * `FiringAgain`: when a rule that takes nothing fires again.
 * `HoldingAnew`: such a rule that fires once each time that its choice holds and is looked at, whatever the order of the
-  turns, and what it has to keep for that. In `HoldingAnew.MayRest`: when a rule that waits may rest.
+  turns, and what it has to keep for that. In `HoldingAnew.MayRest`: when a rule that waits may rest. In
+  `HoldingAnew.Transactions`: what the others see of several steps that are made as one.
 * `PrivateNames`: who can get to know a name, and who notices what is done at it.
 
 | law | theorem | conditions |
@@ -63,12 +68,14 @@ breaks the law.
 | first come, first served | `Interaction.InOrder.run`, `Interaction.InOrder.oldest` | `InOrder` |
 | what comes instead comes at once, and only if nothing is there now | `Interaction.Answers.decides`, `Interaction.AsksNow.default_only_if_none` | `Answers`; `AsksNow`, `Finds` |
 | of two that make a mark and exclude the mark of the other never both go; exactly one goes | `Interaction.AsksNow.never_both`, `Interaction.exactly_one_goes` | `AsksNow`, `Leaves`; and `Answers`, `Spends` |
+| what can happen while a program leaves transforms and adds atoms is what can happen when all are there at once, in every order | `BeforeOrAfter.puts_iff_run`, `BeforeOrAfter.transform_or_atom_first` | none asks for an absence, and the program is told nothing |
 | a rule that takes nothing fires again with what has ended and holds again | `FiringAgain.fires_again` | `Prompt` |
 | and not with what was there at every look since | `FiringAgain.not_again`, `FiringAgain.unseen` | `Sparing` |
 | if it goes by what has happened, and not by what its looks have found, it fires once each time that its choice holds and is looked at | `HoldingAnew.Anew.each_time`, `HoldingAnew.by_looks_anew_iff` | |
 | and equally often in every order of the turns | `HoldingAnew.same_firings_in_every_order` | each time that the choice holds has a look |
 | for that it keeps of each firing whether something has come since that has to be absent | `HoldingAnew.by_what_came` | equal things are told apart |
 | and nothing, if it takes something each time | `HoldingAnew.Journal.Fresh.takes_keeps_nothing` | the same |
+| a transaction around one step is that step, and what comes and goes inside was never there for the others | `HoldingAnew.Journal.Fresh.one_step`, `HoldingAnew.Journal.Fresh.never_there` | equal things are told apart |
 | a rule that waits may rest when all that kept it from firing still holds: then nothing is left to do, and if it looked again it would fail for the same reasons | `HoldingAnew.MayRest.done`, `HoldingAnew.MayRest.looks_again` | none of its own questions has changed what the question of a choice had read |
 | and rest is reached, if a round leaves nothing over of what a choice uses or excludes | `HoldingAnew.rest_is_reached` | nobody else has touched what a question reads, and no choice has ended with which the rule has fired |
 | a name is private until it is told, and it is told by one who knew it | `Interaction.private_until_told`, `Interaction.told_by_one_who_knew` | `Finds`, `Spends`; who doesn't know the name is `Uninformed` |

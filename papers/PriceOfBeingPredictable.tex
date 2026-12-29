@@ -1,0 +1,270 @@
+% The price of being predictable.  Build twice with XeLaTeX in this directory.
+\documentclass[11pt,a4paper]{article}
+\usepackage[table]{xcolor}
+\usepackage{fontspec,amsmath,amssymb,amsthm,geometry,fancyhdr,titlesec,booktabs,array,tabularx,enumitem,needspace,xurl}
+\usepackage{tikz}\usetikzlibrary{arrows.meta,calc}
+\usepackage{hyperref}
+\setmainfont{SourceSans3}[Extension=.otf,UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-RegularIt,BoldItalicFont=*-BoldIt]
+\newfontfamily\headingfont{LeagueSpartan-Regular.ttf}[Path=PriceOfBeingPredictable/,BoldFont=LeagueSpartan-Bold.ttf]
+\newfontfamily\lighthead{LeagueSpartan-Light.ttf}[Path=PriceOfBeingPredictable/]
+\newfontfamily\semiboldhead{LeagueSpartan-SemiBold.ttf}[Path=PriceOfBeingPredictable/]
+\setmonofont{DejaVu Sans Mono}[Scale=.78]
+\definecolor{sky}{HTML}{3FA9F5}
+\definecolor{yellow}{HTML}{F3D630}
+\definecolor{muted}{HTML}{C5C5C5}
+\definecolor{dim}{HTML}{6A6A6A}
+\definecolor{linegray}{HTML}{3F3F3F}
+\definecolor{panel}{HTML}{141414}
+\pagecolor{black}\color{white}
+\geometry{left=22mm,right=22mm,top=25mm,bottom=22mm,headheight=13mm,headsep=6mm,footskip=11mm}
+\setlength{\parindent}{0pt}\setlength{\parskip}{7pt}\linespread{1.15}
+\setlength{\emergencystretch}{2.5em}\widowpenalty=10000\clubpenalty=10000\raggedbottom
+\setlist[itemize]{leftmargin=1.3em,itemsep=3pt,topsep=2pt,label=\textcolor{sky}{\textbullet}}
+\renewcommand{\arraystretch}{1.3}
+\hypersetup{colorlinks=true,linkcolor=sky,citecolor=sky,urlcolor=sky,pdftitle={The price of being predictable},
+  pdfauthor={Oruži and Zarathustra Goertzel},pdfsubject={How often others can make you change your mind, and two ways to stop it}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\headingfont\fontsize{8}{10}\selectfont\color{sky}WORLD MODELS}
+\fancyhead[R]{\headingfont\fontsize{8}{10}\selectfont\color{muted}RESEARCH NOTE\quad /\quad DEC 2026}
+\fancyfoot[L]{\headingfont\fontsize{8}{10}\selectfont\color{muted}DISCUSSION DRAFT\quad /\quad THE PRICE OF BEING PREDICTABLE}
+\fancyfoot[R]{\headingfont\fontsize{9}{11}\selectfont\color{muted}\thepage}
+\renewcommand{\headrulewidth}{0pt}\renewcommand{\footrulewidth}{0pt}
+\titleformat{\section}{\headingfont\bfseries\fontsize{17}{21}\selectfont\color{white}}{\textcolor{sky}{\thesection}}{.6em}{}
+\titlespacing*{\section}{0pt}{20pt}{7pt}
+\newcommand{\brandrule}{\noindent\begin{tikzpicture}\shade[left color=yellow,right color=sky] (0,0) rectangle (\linewidth,0.65pt);\end{tikzpicture}\par}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\arrayrulecolor{linegray}
+\newtheoremstyle{ff}{8pt}{6pt}{}{}{\bfseries\color{sky}}{.}{.5em}{\thmname{#1}\thmnumber{ #2}\thmnote{ {\normalfont\color{white}(#3)}}}
+\theoremstyle{ff}\newtheorem{proposition}{Proposition}
+\newcommand{\st}[1]{\leavevmode{\headingfont\fontsize{7.6}{9}\selectfont\color{yellow}\MakeUppercase{#1}}}
+\newenvironment{fig}[1]{\par\vspace{7pt}\def\figcaption{#1}\noindent\begin{minipage}{\linewidth}\centering}%
+  {\par\vspace{7pt}\raggedright\small\color{muted}\figcaption\end{minipage}\par\vspace{9pt}}
+\newcommand{\id}[1]{{\ttfamily\detokenize{#1}}}
+\renewcommand{\refname}{References}
+
+% ---- a valley: open, with your camp, or ruled out ----
+\tikzset{card/.style={rounded corners=2.2pt,line width=.7pt},hill/.style={line width=.9pt,line join=round},
+  every node/.style={font=\small}}
+\newcommand{\hills}[2]{\draw[hill,#2] (#1) ++(-.44,-.27) -- ++(.27,.52) -- ++(.17,-.36) -- ++(.17,.36) -- ++(.27,-.52);}
+\newcommand{\valley}[1]{\draw[card,sky!75!black,fill=panel] ($(#1)+(-.56,-.42)$) rectangle ($(#1)+(.56,.42)$);\hills{#1}{sky}}
+\newcommand{\gone}[1]{\draw[card,linegray] ($(#1)+(-.56,-.42)$) rectangle ($(#1)+(.56,.42)$);\hills{#1}{linegray}%
+  \draw[dim,line width=.9pt] ($(#1)+(-.56,-.42)$) -- ($(#1)+(.56,.42)$);}
+\newcommand{\camp}[1]{\draw[card,yellow,fill=panel,line width=1.1pt] ($(#1)+(-.56,-.42)$) rectangle ($(#1)+(.56,.42)$);\hills{#1}{sky}%
+  \fill[yellow] ($(#1)+(-.17,-.29)$) -- ($(#1)+(0,.04)$) -- ($(#1)+(.17,-.29)$) -- cycle;%
+  \fill[black] ($(#1)+(-.045,-.29)$) -- ($(#1)+(0,-.14)$) -- ($(#1)+(.045,-.29)$) -- cycle;}
+
+\begin{document}
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{10mm}
+\begin{tikzpicture}[scale=1.45,transform shape]
+\gone{0,0}\valley{1.42,0}\camp{2.84,0}\valley{4.26,0}
+\end{tikzpicture}\par
+\vspace{18mm}
+{\headingfont\bfseries\fontsize{13}{16}\selectfont\color{yellow}RESEARCH NOTE\par}
+\vspace{6mm}
+{\lighthead\fontsize{38}{45}\selectfont The price of\\being predictable\par}
+\vspace{7mm}
+\brandrule
+\vspace{7mm}
+{\semiboldhead\fontsize{18}{25}\selectfont\raggedright Whoever can predict you can push you around. A~hidden coin toss stops it, and so does a crowd.\par}
+\vspace{8mm}
+{\fontsize{13}{18}\selectfont\raggedright A small game with exact numbers,\\written after reading L.~G.~Meredith’s \emph{The price of agreement}.\par}
+\vfill
+{\fontsize{13}{17}\selectfont Oruži\quad{\color{muted}/}\quad Zarathustra Goertzel\par}
+\vspace{6mm}
+{\headingfont\bfseries\fontsize{11}{14}\selectfont\color{sky}DISCUSSION DRAFT\par}
+\vspace{2mm}
+{\color{muted}29 December 2026\par
+The five propositions are proved in Lean; the status of other claims is marked\par}
+\end{titlepage}
+\setcounter{page}{2}
+
+\section*{In short}
+Somebody who can see or predict what you believe can make you change your mind again and again, without telling a single lie. It is enough to choose which true thing you hear next. Thinking one step further helps only until the other side does the same.
+
+This note counts the changes in a small game and finds two ways out. You can \textbf{toss a coin and keep the result to yourself}. Or you can be \textbf{a crowd whose members openly believe different things}. With four possibilities, both bring the price down from 3 changes to 1.08 for each person, on average.
+
+Some of those who bring the news may lie, and others may be out of reach. Then believe only what enough of them say. Such a quorum keeps the lies out, but somebody can still choose when each truth arrives. Against that, the same two ways out help.
+
+The question comes from Meredith~\cite{agreement}. There a group ends this race of thinking ahead: once enough members have confirmed one value, nobody can confirm a second one. Two people cannot do that. Claims are marked \st{proved}, \st{reading} or \st{conjecture}, as they are there.
+
+\section{The game}
+There is fruit in one of four valleys. You do not know which, so you camp in the valley that you believe in. Now and then there is news: “no fruit in the north”. If you camp in the north, you have to move. If not, you stay.
+
+All news is true. But somebody else decides in which order you hear it. How often can this rival make you move?
+
+\begin{fig}{Figure 1. The rival sees your camp and always tells you about the valley you are in.}
+\begin{tikzpicture}
+\foreach \name [count=\i] in {north,east,south,west} \node[muted,anchor=base] at (1.36*\i,.58) {\name};
+\foreach \r/\t in {0/{at the start},1/{“not in the north”},2/{“not in the east”},3/{“not in the south”}} \node[anchor=east] at (.55,-1.06*\r) {\t};
+\foreach \r in {0,...,3} \foreach \i in {1,...,4} {%
+  \pgfmathtruncatemacro{\where}{\i-\r}
+  \ifnum\where<1 \gone{1.36*\i,-1.06*\r}\fi \ifnum\where=1 \camp{1.36*\i,-1.06*\r}\fi \ifnum\where>1 \valley{1.36*\i,-1.06*\r}\fi}
+\foreach \r/\t in {1/{first move},2/{second move},3/{third move}} \node[anchor=west,yellow] at (6.2,-1.06*\r) {\t};
+\end{tikzpicture}
+\end{fig}
+
+If the rival sees your camp, the answer is three. A valley stands for any picture of the world that is still possible, and a move for a change of mind. With $N$ possibilities the answer is $N-1$. This is the smallest version of a game that we studied in~\cite{coherence}.
+
+\section{Thinking one step further}
+Hiding the camp does not help if you follow a habit. Say you always try north, east, south and west, in this order. A rival who knows this brings the news in the same order, without looking.
+
+But you can think too. If you work out the order of the news, you go at once to the valley that comes last, and never move. So the rival had better work out what you will work out, and so on.
+
+\begin{fig}{Figure 2. Whoever thinks one step further wins everything, for the moment. The hidden toss of Section~\ref{sec:toss} ends this.}
+\begin{tikzpicture}[x=1.22cm,y=1cm]
+\draw[muted,-{Stealth[length=5pt]}] (.4,0) -- (.4,3.6);
+\draw[linegray] (.4,0) -- (8.75,0);
+\foreach \y in {0,1,2,3} {\draw[muted] (.33,\y) -- (.4,\y);\node[muted,anchor=east] at (.3,\y) {\y};}
+\node[muted,anchor=west] at (.5,3.55) {forced moves};
+\draw[sky,line width=1.3pt] (1,3) \foreach \x/\y in {2/0,3/3,4/0,5/3,6/0,7/3,8/0} {-- (\x,\y)};
+\foreach \x in {1,3,5,7} {\fill[sky] (\x,3) circle (2.4pt);\node[muted,anchor=base] at (\x,-.5) {rival};}
+\foreach \x in {2,4,6,8} {\fill[sky] (\x,0) circle (2.4pt);\node[muted,anchor=base] at (\x,-.5) {you};}
+\draw[yellow,line width=1.5pt] (.4,1.083) -- (8.6,1.083);
+\node[yellow,anchor=west,align=left] at (8.65,1.083) {hidden toss:\\1.08 on average};
+\node[muted,anchor=base] at (4.5,-1) {who has just thought one step further};
+\end{tikzpicture}
+\end{fig}
+
+\begin{proposition}[No last step]\label{prop:race}
+\st{proved} Let there be at least two possibilities, and leave nothing to chance. A rival who knows your rule makes you move $N-1$ times. If you know the order of the news, you never move. So no rule and no order are best answers to each other, however far both sides think ahead.
+\end{proposition}
+
+This is the race that Meredith describes: “Between two parties it has no stopping point”~\cite[§6.1]{agreement}.
+
+\section{One way out: a hidden toss}\label{sec:toss}
+Write the names of the valleys on four cards, shuffle them, and show them to nobody. Camp in the first valley of your pile that is still possible, and do not show where you are. The rival may know that you do all this. The rival may even notice every move and find each camp that you have left. Only the present camp and the rest of the pile stay hidden.
+
+With four valleys left, the next news hits you with probability $\frac14$, with three left $\frac13$, with two $\frac12$. That is
+\[\tfrac14+\tfrac13+\tfrac12=\tfrac{13}{12}\approx 1.08\]
+moves on average.
+
+\begin{proposition}[A hidden toss]\label{prop:toss}
+\st{proved} Try $N$ possibilities in a random order, and keep the present one and the rest of the order to yourself. Then nobody can force more than $\frac12+\frac13+\cdots+\frac1N$ changes on average, however far they think ahead, and even if they know your method and see every choice that you have given up. No other method guarantees less.
+\end{proposition}
+
+So the race stops. A deeper model of you gains nothing, because there is nothing left to model. If nobody chose the news and it came in a random order, you would also have to move 1.08 times on average, whatever you did. The toss makes the cleverest rival as harmless as chance. \st{proved}
+
+For a million possibilities the price falls from 999\,999 changes to 13.4. That a toss can end such a race is an old insight of game theory~\cite{neumann}, and the two numbers are known from the theory of learning~\cite{angluin,maass}.
+
+But the present camp has to stay hidden. If the rival always sees it, coins gain nothing, and you are back at $N-1$. \st{proved}
+
+\section{Another way out: a crowd}\label{sec:crowd}
+Now twelve people look for the fruit, and they hide nothing. They spread out, three to a valley. The first news moves three of them, and they join the others. The next news moves four, and the last one six. That makes 13 moves for twelve people, or 1.08 for each.
+
+\begin{fig}{Figure 3. Twelve people in four valleys. Yellow: those who have just moved.}
+\begin{tikzpicture}[x=.62cm,y=.27cm]
+% \pile{x}{number who stayed}{number who came}
+\newcommand{\pile}[3]{\draw[linegray,line width=.8pt] (#1-.36,-.75) -- (#1+.36,-.75);
+  \ifnum#2>0 \foreach \k in {1,...,#2} \fill[sky] (#1,\k-1) circle (2.7pt);\fi
+  \ifnum#3>0 \foreach \k in {1,...,#3} \fill[yellow] (#1,#2+\k-1) circle (2.7pt);\fi}
+\newcommand{\nobody}[1]{\draw[dim,line width=1pt] (#1-.26,-.45) -- (#1+.26,.75) (#1-.26,.75) -- (#1+.26,-.45);\draw[linegray,line width=.8pt] (#1-.36,-.75) -- (#1+.36,-.75);}
+\pile{0}{3}{0}\pile{1}{3}{0}\pile{2}{3}{0}\pile{3}{3}{0}
+\nobody{6}\pile{7}{3}{1}\pile{8}{3}{1}\pile{9}{3}{1}
+\nobody{12}\nobody{13}\pile{14}{4}{2}\pile{15}{4}{2}
+\nobody{18}\nobody{19}\nobody{20}\pile{21}{6}{6}
+\node[muted] at (1.5,-2.3) {at the start};
+\node[yellow] at (7.5,-2.3) {3 move};\node[yellow] at (13.5,-2.3) {4 move};\node[yellow] at (19.5,-2.3) {6 move};
+\foreach \x in {4.5,10.5,16.5} \draw[muted,-{Stealth[length=5pt]}] (\x-.45,1) -- (\x+.45,1);
+\end{tikzpicture}
+\end{fig}
+
+\Needspace{12\baselineskip}
+Compare how likely the next news is to hit you. For the crowd, this is the share of people that it hits.
+
+\begin{center}
+\begin{tabular}{@{}l@{\qquad}c@{\qquad}c@{\qquad}c@{\qquad}r@{}}
+\toprule
+{\color{muted}valleys left} & {\color{muted}four} & {\color{muted}three} & {\color{muted}two} & {\color{muted}together}\\
+\midrule
+alone, seen or predicted & $1$ & $1$ & $1$ & 3\phantom{.00}\\
+alone, with a hidden toss & $1/4$ & $1/3$ & $1/2$ & \textbf{\color{yellow}1.08}\\
+one of twelve who hide nothing & $3/12$ & $4/12$ & $6/12$ & \textbf{\color{yellow}1.08}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{proposition}[A crowd]\label{prop:crowd}
+\st{proved} Whatever $B$ people do who hide nothing, a rival can force them to make
+\[\left\lceil\tfrac B2\right\rceil+\left\lceil\tfrac B3\right\rceil+\cdots+\left\lceil\tfrac BN\right\rceil\]
+changes altogether. If they spread evenly and move only when they must, there are never more. If $B$ is a multiple of $2,3,\dots,N$, this is exactly the price of a hidden toss for each of them.
+\end{proposition}
+
+This price is from~\cite[Theorem~4]{agency}. A crowd does not protect everybody: a rival who is after one person can still move this one $N-1$ times.
+
+Open disagreement does for a community what a secret does for one person. \st{reading}
+
+\section{When some lie and some are away}
+So far all news was true. Now let it come from scouts. Seven of them are out there. One may be a liar, and two may not come back in time. How many have to report the same before you believe it?
+
+\begin{fig}{Figure 4. Seven scouts, one of whom may lie and two of whom may be away: how many reports to wait for.}
+\begin{tikzpicture}[x=1.85cm,y=1cm]
+\draw[card,yellow,fill=panel] (-.3,-.36) rectangle (.3,.36);\node[yellow] at (0,0) {1};
+\foreach \q in {2,3,4} {\draw[card,sky,fill=sky] (\q-1.3,-.36) rectangle (\q-.7,.36);\node[black] at (\q-1,0) {\textbf{\q}};}
+\foreach \q in {5,6,7} {\draw[card,dim] (\q-1.3,-.36) rectangle (\q-.7,.36);\node[dim] at (\q-1,0) {\q};}
+\node[yellow,align=center,anchor=north] at (0,-.5) {the liar alone\\is enough};
+\node[sky,align=center,anchor=north] at (2,-.5) {no lie gets in, and\\nobody can hold up the truth};
+\node[muted,align=center,anchor=north] at (5,-.5) {the truth can\\get stuck};
+\end{tikzpicture}
+\end{fig}
+
+\begin{proposition}[How many reports are enough]\label{prop:quorum}
+\st{proved} Let $n$ scouts report, of whom $f$ may lie and $u$ may be out of reach, and believe what $q$ of them say. If $q>f$, no lie gets in. If $q\le n-f-u$, nobody can hold up what all the others report. Both are possible exactly when $n\ge 2f+u+1$. If $q\le f$, the liars alone can rule out everything except what they want you to believe.
+\end{proposition}
+
+Here $f$ and $u$ are the two numbers of~\cite{agreement}. To agree on one of several values takes more members, \mbox{$n\ge 3f+2u+1$}~\cite[Prop.~1]{agreement}, and every quorum that is large enough for that is large enough here.
+
+So a quorum keeps the lies out. But the rival of Section~1 never told one.
+
+\begin{proposition}[The moment is left]\label{prop:timing}
+\st{proved} Let $q>f$. One scout who never lies, but chooses the moment, can do all that the rival did in the sections before: force $N-1$ changes on somebody whose camp is seen, and the prices of Propositions~\ref{prop:toss} and~\ref{prop:crowd} on a hidden toss and on a crowd. All liars together cannot force more.
+\end{proposition}
+
+It happens when all but one of the voices that you wait for are already there. Then the last scout decides which news gets through next. That scout tells no lie. To be the last one is enough.
+
+So it takes both: a quorum against lies, and a toss or a crowd against timing.
+
+\section{Next to “The price of agreement”}
+Meredith shows how a population ends the race. Once enough members have attested one value, no depth of modelling can produce a second one, and two people, one of whom may be faulty, are too few for this~\cite[Prop.~11]{agreement}. The game adds three things. \st{reading}
+\begin{itemize}
+\item \textbf{One person alone can end the race too}, not with a deeper model but with a toss. This brings no agreement, only rest. So what a pair lacks is the certificate, and not every way out.
+\item \textbf{A population has a second way out}, which needs no certificate. Its members differ, and may do so openly.
+\item \textbf{There are two prices.} One is how many members it takes to agree. The other is how many changes of mind true news can force. A quorum pays the first one and leaves the second one open.
+\end{itemize}
+
+Where nothing can be certified, between two parties for example, \cite[§11]{agreement} expects deeper modelling. In the same places one should also find behaviour that nobody can predict. \st{conjecture} For the social life of primates, unpredictability has been proposed as the answer to being predicted~\cite{miller}.
+
+\section{What this does not say}
+\begin{itemize}
+\item The numbers are for the worst rival. A friendlier one may cost you less.
+\item The rival wants nothing but your moves. Partners who also have something in common play another game.
+\item A toss brings rest, not truth. In the end it is the news that shows you the right valley.
+\item Everybody in the crowd hears the same news. Different stories for different listeners, the second kind of lie in~\cite[§2.2]{agreement}, are not treated here.
+\item What if the rival sees a part, for instance on which side of the river you camp? Then the price lies in between. With two valleys on each side it is 2~\cite[Theorem~1]{agency}.
+\end{itemize}
+
+\Needspace{16\baselineskip}
+\section*{Where to find the proofs}
+They are in Lean~4 in MeTTapedia, \href{https://github.com/godelclaw/MeTTapedia}{github.com/godelclaw/MeTTapedia}, in three files of the folder {\ttfamily Mettapedia/\allowbreak Logic/\allowbreak WorldModel/\allowbreak DefiniteViews}. There a valley is a \emph{picture}, the rival is a \emph{source}, and news is a \emph{fact}. The proofs have no gaps and use only the standard axioms.
+
+{\small\begin{tabularx}{\linewidth}{@{}l@{\quad}l@{\quad}Y@{}}
+\toprule
+\ref{prop:race} & \id{ExclusionGame} & \id{chase_forces}, \id{forced_le}, \id{forced_knowing}, \id{never_at_rest}, \id{ladder}\\
+\ref{prop:toss} & \id{ExclusionGame} & \id{watched_le}, \id{no_toss_does_better}, \id{random_facts}, \id{seen_coins_gain_nothing}\\
+\ref{prop:crowd} & \id{ExclusionGameOfACrowd} & \id{crowd_pays}, \id{spread_pays_no_more}, \id{as_steady_as_hidden}, \id{one_member_can_be_chased}\\
+\ref{prop:quorum} & \id{ExclusionGameOfReports} & \id{no_lie_gets_in}, \id{nobody_can_block}, \id{exists_quorum_iff}, \id{lt_of_agreement}, \id{liars_choose}\\
+\ref{prop:timing} & \id{ExclusionGameOfReports} & \id{timing_is_left}, \id{timing_moves_one}, \id{timing_moves_a_toss}, \id{timing_moves_a_crowd}, \id{forced_by_reports_le}, \id{forced_by_reports_hidden_le}, \id{crowd_by_reports_le}\\
+\bottomrule
+\end{tabularx}}
+
+\begin{thebibliography}{9}\small\setlength{\itemsep}{2pt}
+\bibitem{agreement} L.~G.~Meredith. \emph{The price of agreement}. Discussion draft, revision~4, F1R3FLY.io, 28~December 2026. \href{https://github.com/F1R3FLY-io/publications/tree/main/consensus-types/the-price-of-agreement-v4}{github.com/F1R3FLY-io/publications}, folder consensus-types/the-price-of-agreement-v4.
+\bibitem{neumann} J.~von Neumann. Zur Theorie der Gesellschaftsspiele. \emph{Mathematische Annalen} 100 (1928) 295–320.
+\bibitem{angluin} D.~Angluin. Queries and concept learning. \emph{Machine Learning} 2 (1988) 319–342.
+\bibitem{maass} W.~Maass. On-line learning with an oblivious environment and the power of randomization. \emph{COLT} 1991, 167–175.
+\bibitem{miller} G.~F.~Miller. Protean primates: the evolution of adaptive unpredictability in competition and courtship. In A.~Whiten, R.~W.~Byrne (eds.), \emph{Machiavellian Intelligence~II}. Cambridge University Press, 1997, 312–340.
+\bibitem{coherence} Oruži, Z.~Goertzel. \href{https://github.com/godelclaw/MeTTapedia/blob/main/papers/PriceOfCoherence.pdf}{\emph{The price of coherence}}. Research note, 25~December 2026.
+\bibitem{agency} Oruži, Z.~Goertzel. \href{https://github.com/godelclaw/MeTTapedia/blob/main/papers/AgencyUnderObservation.pdf}{\emph{Agency under observation}}. Research note, 26~December 2026.
+\end{thebibliography}
+\end{document}

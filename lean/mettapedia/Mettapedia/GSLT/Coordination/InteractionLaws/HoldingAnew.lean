@@ -44,8 +44,8 @@ One of these is enough:
   (`keeps_nothing_iff`). So it is if the firing takes something of the choice (`Anew.of_spent`).
 
 What makes a choice end is in `WhatEndsAChoice`, how equal things are told apart in `EqualThings`, that the order of the
-turns doesn't matter in `OrderOfTurns`, choices with a question in `WithQuestions`, when a rule may rest in `MayRest`,
-and the runs of two systems in `Runs`.
+turns doesn't matter in `OrderOfTurns`, what others see of several steps made as one in `Transactions`, choices with a
+question in `WithQuestions`, when a rule may rest in `MayRest`, and the runs of two systems in `Runs`.
 
 ## Where this is known
 

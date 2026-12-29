@@ -1,0 +1,521 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=23mm,bottom=22mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm,newtxtext,newtxmath,microtype}
+\usepackage{booktabs,tabularx,array,xcolor,fancyhdr,enumitem,xurl}
+\usepackage{pgfplots,needspace,etoolbox,fancyvrb}
+\patchcmd{\thebibliography}{\section*{\refname}}{}{}{}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+\definecolor{ink}{HTML}{162D44}
+\definecolor{sea}{HTML}{006C65}
+\definecolor{sand}{HTML}{EAF4F2}
+\definecolor{rust}{HTML}{924623}
+\usepackage[colorlinks,urlcolor=sea,linkcolor=sea,citecolor=sea,
+ pdftitle={Agency under observation},pdfauthor={Oruzi and Zarathustra Goertzel}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{sea}WORLD MODELS \quad/\quad RESEARCH NOTE}
+\fancyhead[R]{\sffamily\small\color{ink}26 December 2026}
+\fancyfoot[L]{\small\color{ink}Agency under observation}
+\fancyfoot[R]{\sffamily\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt plus 1pt}
+\setlength{\emergencystretch}{2.5em}
+\setlist{nosep,leftmargin=1.6em}
+\newtheoremstyle{plainer}{5pt}{3pt}{\itshape}{}{\bfseries\color{ink}}{.}{.5em}{}
+\theoremstyle{plainer}
+\newtheorem{theorem}{Theorem}
+\newcommand{\sect}[1]{\par\Needspace{4\baselineskip}\bigskip\refstepcounter{section}%
+ {\Large\sffamily\bfseries\color{sea}\thesection\quad#1\par}\nobreak\smallskip}
+\newcommand{\topic}[1]{\par\smallskip{\sffamily\bfseries\color{ink}#1}\enspace}
+\newcommand{\note}[1]{\par\smallskip\begingroup\setlength{\fboxsep}{8pt}%
+\noindent\colorbox{sand}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\par\endgroup\smallskip}
+\newcommand{\id}[1]{{\small\ttfamily\detokenize{#1}}}
+\urlstyle{tt}
+\newcommand{\module}[1]{{\small\nolinkurl{#1}}}
+\newcommand{\lean}[1]{{\footnotesize\color{sea}\ttfamily[\detokenize{#1}]}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.12}
+
+\author{Oru\v{z}i \and Zarathustra Goertzel}
+
+\begin{document}
+{\centering{\fontsize{30}{33}\selectfont\bfseries\color{ink}Agency under observation\par}
+\smallskip{\Large\itshape What must stay hidden, what it costs to show it, and when to forget\par}
+\medskip{\large Oru\v{z}i\qquad Zarathustra Goertzel\par}}
+\medskip
+
+\note{\textbf{In one paragraph.} An agent acts among others. They see some of what it relies on, they ask about the rest, and what they told in
+confidence they may take back. What does the agent have to keep to itself, and what does it cost to show it? What must it remember to answer
+honestly, and when does it have to forget? The answers here are exact. If others see only the class of the picture that an agent holds, stability
+costs a harmonic number for each class. If everything is public except one private number with $B$ values, a simple scheme with $B$ open slots is
+best, and there is nothing better. A group that hides nothing is, as a whole, nearly as stable as people with secrets, but then others decide who pays. A
+memory can answer exactly if all pasts behind each of its states share an answer. Two people can be held in a circle that neither can leave
+alone, and what is easy to repair is hard to destroy exactly where influence is mutual. The theorems are proved in Lean, and programs ask
+the same questions of real maps, groups and processes. They answer with evidence that anybody can check.}
+
+\sect{Somebody is watching}
+
+A mind holds one picture of the world out of $N$ that are possible. Laws come in one after the other, and each of them may exclude a picture. When its
+own is excluded, the mind has to change. An earlier note~\cite{first} computes how often. If nobody sees the picture and it is drawn with coins,
+$H_N-1$ changes are enough on average, where $H_n=1+\frac12+\dots+\frac1n$; that is little more than $\ln N$. If the source of the laws sees the
+picture, coins gain nothing, and it takes $N-1$ changes.
+
+Most watchers are in between. They see what somebody does, and not why; the party, and not the opinion. So let the pictures be divided into
+classes, and let the source see the class of the picture that is held.
+
+\begin{theorem}\label{watched}
+Let the possible pictures be divided into classes of sizes $n_1,\dots,n_r$. A source may react to all that it sees, and sooner or later it sees the class of
+the picture that is held, and nothing more as long as this picture is kept. Then the least number of changes that an agent with coins can guarantee
+on average is exactly
+\[ H_{n_1}+H_{n_2}+\dots+H_{n_r}-1. \]
+\end{theorem}
+
+\topic{Why.} The source waits until it knows the class. Among the $n$ pictures of this class that are left, one is held with probability at least
+$1/n$, given what is known. This one it excludes. So the class of size $n_i$ costs $H_{n_i}$ on average, and only the last picture of all is safe. The agent
+in turn tries the pictures of each class in an order that nobody knows. Then a law that excludes one of $n$ pictures hits with probability $1/n$. It does not
+matter how late the class is seen, and looks that differ from time to time count together.
+
+With twelve pictures, to show nothing costs $2.10$ changes. Three classes of four cost $5.25$, and to show everything costs $11$. Classes of ten, one and one cost $3.93$. So
+it is cheap to single out a few pictures and dear to divide them evenly. If the pictures are the answers to yes/no questions,
+every answer that can be seen nearly doubles the price: twenty hidden answers cost $13.4$, one visible answer makes it $26.5$.
+
+What helps is not chance as such. The agent may choose as it likes, as long as the pictures of a class can trade places, so that each of
+them is held with the same probability whatever has happened~\lean{Anonymous}. Coins buy anonymity, and anonymity buys stability.
+
+\topic{If the source has a world in mind.} So far the source could say anything that leaves some picture open. Let it now be bound to one
+world that was fixed before the first law. Then the agent is looking for the class in which this world hides, and to go through a class of size $n$
+costs $H_n$. This is the search for an object that is hidden in one of several boxes, some of which take longer to open.
+
+\begin{theorem}\label{world}
+Against a source that is bound to an unknown world the exact price is $\frac12\left(s+\frac qs\right)-1$, with $s=\sum H_{n_i}$ and $q=\sum H_{n_i}^2$.
+\end{theorem}
+
+The value of the search game is known~\cite{condon,lidbetter,review}. What is added here is that being watched is such a search. If every picture is
+seen, the price is $(N-1)/2$, half of what a source without a world can force.
+
+\sect{One secret number}
+
+Now turn it around. Let everything be public: the program, the laws, whatever the agent says. Only one private number with $B\le N$ possible values is its
+own. How stable can it be?
+
+\begin{theorem}\label{slots}
+Let whoever knows everything public always know $B$ pictures, one of which is held. Then some source makes the agent change at least
+\[ \tfrac12+\tfrac13+\dots+\tfrac1B+\frac{N-B}{B} \]
+times on average, however it uses its number, its coins and its words. There is an agent that never pays more.
+\end{theorem}
+
+\begin{center}
+\begin{tikzpicture}[font=\sffamily\small,>=Latex]
+\foreach \i/\p in {0/g,1/c,2/k,3/a} {
+  \draw[ink,thick,rounded corners=2pt] (\i*1.75,0) rectangle ++(1.35,.95);
+  \node[ink] at (\i*1.75+.675,.475) {picture \p};
+  \node[ink!70] at (\i*1.75+.675,-.25) {slot \i};}
+\draw[rust,thick,dashed,rounded corners=3pt] (3.5-.12,-.5) rectangle ++(1.59,1.6);
+\node[rust,align=center] at (4.175,1.6) {only I know that\\this one counts};
+\draw[sea,thick,rounded corners=2pt] (8.6,0) rectangle ++(3.6,.95);
+\node[sea] at (10.4,.475) {b, d, e, f, h, i, j, \dots};
+\node[sea] at (10.4,-.25) {everything else that is possible};
+\draw[->,sea,thick] (8.5,.475) -- node[above]{refill} (7,.475);
+\end{tikzpicture}
+\end{center}
+
+The agent keeps $B$ slots with a possible picture in each. Everybody can see them. When a law excludes one of these pictures, its slot is refilled from
+the rest by a public rule. Private is only \emph{which slot counts}. A law then hits the picture that is held with probability $1/B$ as long as there is
+something to refill, and with $1/n$ when only $n\le B$ pictures are left. The bound says that nobody can do better.
+
+\begin{center}
+\begin{tikzpicture}
+\begin{semilogxaxis}[width=.72\linewidth,height=6.1cm,log basis x=2,xmin=1,xmax=64,ymin=0,ymax=64,xtick={1,2,4,8,16,32,64},log ticks with fixed point,
+ xlabel={values of the private number, $B$},ylabel={changes on average},axis lines=left,
+ label style={font=\sffamily\small},tick label style={font=\small},legend style={draw=none,font=\sffamily\small,at={(.98,.98)},anchor=north east},legend cell align=left]
+\addplot[rust,thick,mark=square*,mark size=1.6pt] coordinates {(1,63)(2,47)(4,32.33)(8,20.74)(16,12.52)(32,7.12)(64,3.74)};
+\addlegendentry{a fixed division into classes of size $B$}
+\addplot[sea,very thick,mark=*,mark size=1.6pt] coordinates {(1,63)(2,31.5)(4,16.08)(8,8.72)(16,5.38)(32,4.06)(64,3.74)};
+\addlegendentry{open slots, refilled (the least possible)}
+\addplot[ink!60,dashed,domain=1:64] {3.74};
+\addlegendentry{nothing is public}
+\end{semilogxaxis}
+\end{tikzpicture}
+
+{\small Sixty-four possible pictures. With eight private values, three bits, slots pay $8.7$ and fixed classes $20.7$.}
+\end{center}
+
+A fixed division into classes of size $B$ is dearer, by a factor that grows with $\ln B$: what is public does better if it moves with the laws. To pay at
+most $c$ changes, the private number needs at least $N/(c+1)$ values~\lean{card_le_mul_memoryPrice}. So of the $\log_2 N$ bits that name the picture, hardly any
+can be given away.
+
+\topic{A group that hides nothing.} Instead of one agent with a secret, take $B$ members who show everything. They spread over different pictures, so a law
+moves only those who hold the one that it excludes.
+
+\begin{theorem}\label{group}
+For $B$ members whose pictures everybody knows, the exact price is $\left\lceil\frac B2\right\rceil+\left\lceil\frac B3\right\rceil+\dots+\left\lceil\frac BN\right\rceil$ changes, counted for all of
+them together. But for every single member there is a source that makes this one change $N-1$ times.
+\end{theorem}
+
+If every member had secret coins instead, they would pay $B(H_N-1)$ altogether. Openness costs the whole group at most $N-H_N$ changes more than that, however large it is~\lean{groupPrice_add_harmonicSum_le}.
+So a large group as a whole needs no secret. What it cannot do openly is to protect somebody. If a secret lot decides who
+takes which place, everybody pays the same on average~\lean{average_by_lot}. In this sense a secret hardly buys stability here, it buys fairness.
+
+\topic{Relying on several things.} Let an agent rely on $k$ of $n$ sites, which are taken away one after the other, and let what is public leave at most $s$ of them open. Then the least
+number of sites that have to be replaced on average is
+\[ \tfrac k{k+1}+\dots+\tfrac ks+(n-s)\,\tfrac ks , \]
+and $s$ open slots attain it, $k$ of which count in secret~\lean{exists_source_for_open_sites, sitesInSlots_pay}. If nothing is public, this is $k(H_n-H_k)$.
+
+\topic{What has to be told.} To hide is one side. People who want something together also have to tell each other enough. One of $n$ doors is the right one. Ann knows which, and may send one of $M$ messages. Bo may
+try $k$ doors. They can be sure to get through if and only if $n\le M\cdot k$~\lean{doors_iff}. So what is not told has to be tried. In general $M$ messages are enough if and only if some $M$ acts cover
+all cases: in each case one of them is right~\lean{telling_suffices_iff}.
+
+There is a trap in the word ``can''. For each of two doors there is an act that opens it. So whoever asks ``is there always an act that leads out?'' hears yes, and yet nobody who does not see which door it is can be sure to get out~\lean{right_acts_are_not_enough}.
+A guarantee has to be made with what people see. Let a state show something to all members of a group together, and something to each of them alone. The group has to reckon with every state that fits what it has seen together so far. Take this set of states as one state, and a
+plan, that is an act for each thing that a member may see alone, as one act.
+
+\begin{center}
+\begin{tikzpicture}[font=\sffamily\small,>=Latex,st/.style={draw=ink,thick,rounded corners=3pt,minimum width=30mm,minimum height=7mm,align=center}]
+\node[st] (l) at (0,0) {it is the left door};
+\node[st] (r) at (0,-1.15) {it is the right door};
+\draw[rust,thick,dashed,rounded corners=5pt] (-1.85,-1.7) rectangle (1.85,.55);
+\node[rust] at (0,.8) {one state for Bo};
+\node[st] (l2) at (6.2,0) {it is the left door};
+\node[st] (r2) at (6.2,-1.15) {it is the right door};
+\draw[rust,thick,dashed,rounded corners=5pt] (4.35,-.5) rectangle (8.05,.5);
+\draw[rust,thick,dashed,rounded corners=5pt] (4.35,-1.65) rectangle (8.05,-.65);
+\draw[->,sea,very thick] (2.05,-.575) -- node[above,align=center]{Ann says} node[below]{which one} (4.15,-.575);
+\node[st,draw=sea] (o) at (11.4,-.575) {both are out};
+\draw[->,ink,thick] (8.15,0) -- node[above,sloped]{left} (o.west);
+\draw[->,ink,thick] (8.15,-1.15) -- node[below,sloped]{right} (o.west);
+\end{tikzpicture}
+\end{center}
+
+\begin{theorem}\label{sight}
+Let there be finitely many states, and let everybody have the same acts in all of them. Let the states that are possible at first look alike to the group. If the group sees when the goal is reached, then it can make sure of the goal, by some way to act that uses all that the group has seen together and what each member sees now, if and only if it can force the goal in this arena of sets~\lean{assures_iff_exists_plan}.
+\end{theorem}
+
+This arena is one like any other~\lean{assures_iff_forces}. So the same search finds the plans, and the same certificates show that there are none. What a member saw alone \emph{before} is not in it: if Ann sees the door and then the light goes out, she gets out only if her memory is a part of the state, or if she is alone and all that she sees counts as seen
+together~\lean{memory_counts}. For several people who each remember what they alone have seen, such questions can be undecidable~\cite{peterson}.
+
+\sect{What a memory must keep, and what it may}
+
+Something has happened, and a memory keeps a part of it. Later there are questions. There may be several right answers to one of them.
+
+\begin{theorem}\label{memory}
+(a) A memory can answer all questions if and only if, for each of its states and each question, one answer is right for all pasts that lead to this
+state. (b) If a rule allows to keep no more than some view shows, this view itself is the best memory. The whole past can be recovered if and only if the view
+shows all of it.
+\end{theorem}
+
+\begin{center}
+\begin{tikzpicture}[font=\sffamily\small]
+\foreach \a/\n in {90/1,210/2,330/3} \node[draw=ink,thick,circle,minimum size=9mm,inner sep=1pt] (h\n) at (\a:1.35) {past \n};
+\draw[sea,thick] (h1) -- node[left]{both: 3} (h2);
+\draw[sea,thick] (h2) -- node[below]{both: 1} (h3);
+\draw[sea,thick] (h3) -- node[right]{both: 2} (h1);
+\node[align=left,text width=8.1cm] at (7.3,.3) {Past 1 allows the answers 2 and 3, past 2 allows 1 and 3, past 3 allows 1 and 2. Every two of them have a common
+answer, and all three have none. So it is not enough to check whether every two pasts could be confused without harm. A memory that merges the three has no honest answer.};
+\end{tikzpicture}
+\end{center}
+
+Part (a) is almost a definition: a memory is a message to oneself, and it must be enough for whatever is asked. But it corrects a tempting mistake, to compare pasts in pairs. Part (b) says that no clever encoding beats
+the view that is allowed, and that ``it forgets'' and ``it can restore everything'' exclude each other as soon as something is to be hidden.
+
+\topic{Who said it.} Ann and Bo both say that the bridge is open. A mind that may keep \emph{what} it was told, but not \emph{by whom}, can say what stands now. If
+Ann takes it back, the bridge is still open, since Bo said so too. Had only Ann spoken, it would not be. The mind cannot tell these pasts apart. The one honest reply is to
+ask again~\lean{honest_after_withdrawal}. So a right to be forgotten and the ability to correct oneself pull in opposite directions, and one has to choose for each question.
+
+\topic{May it be wrong by a little?} Somebody follows a number below $N$ and may be wrong by $\varepsilon$. If the number never changes, $\lceil N/(2\varepsilon+1)\rceil$ states of memory are enough. Now let it be edited again and again. Each edit says
+exactly how much is added, but the number itself is not shown again. Then the least memory has $N-2\varepsilon$ states, exactly, however it is built, if $2\varepsilon<N$~\lean{least_states_once, least_states_followed}. For a thousand numbers and an error of ten this is $48$ against $980$. A memory that rounds has to know
+how it has rounded, and that is nearly as much as the number itself.
+
+\topic{Reading the rest.} What is not kept can be read again from an archive, bit by bit, if there is one. Let a tag with $S$ values be kept of each value, and let the values come with given weights. The least number of bits that are left to read is found by Huffman's rule~\cite{huffman}: join the two least weights again and again, and
+stop when $S$ of them are left~\lean{least_weighted_length_with_tag}. If all weights are equal, it is best to put equally many values behind each tag. Against somebody who watches the tag it is best to do the opposite (Theorem~\ref{watched}). So one division cannot serve both: with two tags in use they disagree from four values on~\lean{four_values_two_labels, one_division_serves_both_iff}.
+
+\topic{Proofs may be kept as hints.} What about a program that answers questions about a map, and keeps what it has found? The map changes, and
+a kept proof may be broken. Our service treats whatever it keeps as a hint: before it tells a kept way it walks it again on the present map. So keeping can never make an answer wrong. It can
+only save or cost. Twenty questions about places that are near but hard to find, on a map with $211$ places:
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+looks at the map if the service keeps & nothing & everything & only the way & \\
+\midrule
+the map changes far away, or not at all & $300$ & $53$ & $72$ & \\
+the way in use always breaks & $1952$ & $3795$ & $1966$ & \\
+entries kept from round to round, in all & $0$ & up to $8229$ & up to $154$ & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+To keep everything saves most and loses most. To keep only the way that was told has nearly all of the gain and hardly any of the risk.
+
+\topic{How long to keep them.} If no question comes any more, keeping was a waste. If one comes just after letting go, letting go was the mistake. Say that to find a proof costs as
+much as to hold it through $D$ quiet rounds, a whole number, and that an edit makes a round dearer by a repair, if the proof is held.
+
+\begin{theorem}\label{patience}
+Let every repair cost a whole number of quiet rounds. Whoever holds the proof as long as this has cost at most $D-1$ since the last question never pays more than $2-\frac1D$ times what somebody
+pays who knows the future. No rule without coins does better. With a secret lot over the limits $0,\dots,D-1$ the factor is $1/(1-(1-\frac1D)^D)$, always below $1.59$, and no other
+lot does better. Both hold however often the map is edited~\lean{exact_factor, exact_factor_with_coins}.
+\end{theorem}
+
+Without edits this is the question whether to rent or to buy one's skis~\cite{rent}; rents that change have been studied up to constant factors~\cite{prices}. Here edits change nothing, because whoever knows the future has to pay for the repairs as well. But the units matter: if a
+quiet round costs $5$, a proof $15$ and a repair $1$, nobody can keep the factor $\frac53$ any more~\lean{parts_matter}.
+
+Often nobody knows what a proof will cost. Let it cost between $a$ and $b$ rounds, and let the cost show only when it is paid. Let $k$ be the last number with $k(k+1)\le a(b-1)$. Then the best factor is the smaller one of $\frac{k+b}{k+1}$, for the limit $k$, and
+$\frac{k+1+a}a$, for the limit $k+1$~\lean{exact_factor_within_bounds}. It is at most $1+\sqrt{(b-1)/a}$~\lean{factor_within_bounds_le}: whoever knows a cost up to a factor $q$ can still promise about $1+\sqrt q$. To take the middle for the cost is no way out. Between $1$ and $21$ the limit that belongs to $11$ can pay eleven times
+too much, and the best one at most five times~\lean{middle_is_no_price}.
+
+\sect{Circles, and the right to leave}
+
+Several people share a state: what each of them does. Everybody has a habit, a rule that says what to do next, given what all did last. When can
+some of them lead all to a better state, while the others keep their habits?
+
+They cannot exactly if the present state lies in a \emph{trap}: a set of states that every step of these people keeps, and that does not contain the better one. So
+``we cannot get out'' has a proof that one can check state by state~\lean{not_reach_iff}.
+
+\begin{center}
+\begin{tikzpicture}[font=\sffamily\small,>=Latex,st/.style={draw=ink,thick,rounded corners=3pt,minimum width=27mm,minimum height=8mm,align=center}]
+\node[st] (dd) at (0,0) {neither trusts};
+\node[st] (td) at (0,1.9) {only Ann trusts};
+\node[st] (dt) at (4.6,0) {only Bo trusts};
+\node[st] (tt) at (4.6,1.9) {both trust};
+\draw[rust,thick,dashed,rounded corners=5pt] (-1.85,-.75) rectangle (1.85,2.65);
+\node[rust] at (0,-1.1) {the trap for Ann alone};
+\draw[->,ink,thick] ([xshift=-3mm]dd.north) -- ([xshift=-3mm]td.south);
+\draw[->,ink,thick] ([xshift=3mm]td.south) -- ([xshift=3mm]dd.north);
+\draw[->,sea,very thick] (dd.north east) -- node[below right=-1mm,pos=.55]{both at once} (tt.south west);
+\node[align=left,text width=5.4cm] at (9.7,1) {Each of the two trusts only if both have trusted last time. Ann may do anything, for as long as it takes: Bo never sees that both have trusted, and never starts.
+Only both together can end it. If everybody forgave, one would be enough.};
+\end{tikzpicture}
+\end{center}
+
+\begin{theorem}\label{repair}
+Let more trust never lower anybody's trust, and let nobody look at the own last act. Let $R$ be the least number of people who can lead from general
+distrust to general trust, and $D$ the least number who can lead back. Then $R+D\le n$ among $n$ people. Equality holds if and only if influence is mutual: whenever
+the trust of $j$ would win over $i$, the trust of $i$ would win over $j$.
+\end{theorem}
+
+In this case the rule ``trust if you follow from those who trust'' is the closure of a matroid, $R$ is its rank and $D$ its corank. So among equals what is easy to repair
+is hard to destroy. Where influence runs one way, both can be easy. Whoever trusts anyway is a loop of this matroid, and whoever follows nobody a coloop~\lean{isLoop_iff_follows, isColoop_iff_not_follows}. The first belongs to every group that destroys the trust of all, the second to every group that
+repairs it~\lean{needed_to_destroy, needed_to_repair}.
+
+\topic{Leaving.} ``One can always leave'' may mean three things. It is \emph{possible}: all together can bring it about. It is \emph{guaranteed}: one can bring it about whatever the others do. It is
+\emph{affordable}: one can do it with what one has. Each asks for more than the one before. Whether one \emph{wants} to leave, and whether that would be good for all, are two more questions, and none of the five answers another~\lean{wanting_is_another_question}. A bond that is never left does not show which of them holds: there are two that look the same for ever, and one of them
+nobody could have left~\lean{same_history_other_freedom}. In a bond that nobody can leave alone, a partner gains by betrayal. If the betrayed partner leaves, honesty pays under a
+condition that can be computed. Let every round be worth $c$ if both are honest, $d$ to the one who betrays, and $o$ after the bond has ended, and let the next round count $\delta<1$ as much as
+this one. Then honesty pays if and only if
+\[ (1-\delta)(d-c)\le\delta\,(c-o). \]
+With $c=3$, $d=5$, $o=1$ this is $\delta\ge\frac12$. The right to leave protects both: who can leave can be trusted to be treated well.
+
+\sect{When it does not matter who}
+
+A term of a formal language, or a workshop, or a house with many lamps has many places where the same thing can happen: dark, filled, lit. A search that tries them in every order goes through $3^n$
+states. If it does not matter which lamp has got how far, there are only $\binom{n+2}2$. But when does it not matter?
+
+Our programs are rewriting rules with binders, bags and sets. We take a term apart: what the rules can see of a place goes into a bag, and a hole stays where it was.
+
+\begin{center}
+\begin{tikzpicture}[font=\sffamily\small,>=Latex,level distance=9mm,
+ level 1/.style={sibling distance=26mm},level 2/.style={sibling distance=17mm},level 3/.style={sibling distance=15mm},
+ edge from parent/.style={draw=ink!60},pl/.style={draw=rust,thick,rounded corners=2pt,inner sep=2.5pt},ho/.style={draw=sea,thick,dashed,rounded corners=2pt,inner sep=2.5pt}]
+\node at (0,0) {room $x$} child {node[pl]{dark $x$}} child {node{room $y$} child {node[pl]{filled $y$}} child {node{shelf} child {node[pl]{dark $x$}} child {node[pl]{dark $y$}}}};
+\draw[->,thick,ink] (3.6,-1.2) -- (4.7,-1.2);
+\node at (6.9,0) {room $x$} child {node[ho]{$x$}} child {node{room $y$} child {node[ho]{$y$}} child {node{shelf} child {node[ho]{$x$}} child {node[ho]{$y$}}}};
+\node[draw=rust,thick,rounded corners=4pt,align=center,inner sep=5pt] at (11.7,-1.3) {a bag of labels\\[2pt] dark, dark, dark,\\filled};
+\end{tikzpicture}
+\end{center}
+
+A rule such as ``dark becomes filled'' then acts on the bag. This is again a program of the same calculus, so its ordinary runs are the search in which places that are alike count as one. The criterion can be read off the rules:
+no rule starts at anything that holds the place, steps are allowed all the way down to it, its own rules change the label only, and their conditions do not mention what else is written there.
+
+\begin{theorem}\label{alike}
+Under this criterion: (a) To exchange the labels of two places commutes with every step. So a class of terms is reached exactly if one of its terms is, in the same
+number of steps, and every run of the classes can be taken by every term of the first class. (b) A term itself is reached exactly if each of its parts is. (c) Up to an exchange, a goal is reached
+exactly if there is no crowd: no set of places that together could take fewer places of the goal than they are.
+\end{theorem}
+
+A bag of labels and a term with holes say all that there is to say about a class~\lean{exchanged_of_same_labels}, and whatever the bag can do, some place can do~\lean{bag_step_lifts}. The order in which the members of a bag are written
+can be forgotten together with the exchanges~\lean{reaches_in_bags_iff}. The program for the bag does what the given one does, step for step. This is proved for rules as they are written, with sorts and binders, if they meet the criterion~\lean{Reads.goal_reached_iff}, and also if members of bags of any size have no order and no rule starts at
+these bags~\lean{Reads.goal_reached_in_bags_iff}. A word that an equation defines, such as $\mathit{twice}\,x=\mathit{pair}\,x\,x$, is written out first, in the rules and in the judgments that their conditions ask. This changes nothing if no step goes into the word itself, and otherwise it can~\lean{step_up_to_equality_iff, derivable_iff, both_at_once}. Laws that merge or drop members are not covered: a lamp that vanishes in the empty bag is not alike with the others, and the program has to notice that.
+
+Part (b) needs no search over combinations at all, and (c) is Hall's theorem about marriages~\cite{hall}. The three differ: that lamp one is lit and lamp two is dark is the same class as the other way round, but once lamp one is lit it never becomes dark
+again. If places share something, for instance the workers in a hall that has two tools, they are not independent any more. Then counting is what helps, and it is still exact: whether a worker can take a tool
+depends on the number of tools and not on the worker~\lean{sharing_lifts}.
+
+\topic{An error that the proof found.} A lamp hangs behind an open shutter, and the shutter can fall. Then nothing behind it moves any more. This lamp has the same rules as all the others, and today it can be lit. Our first program counted it
+as one of them, and said that a state is out of reach which is reached in two steps. The proof of (a) did not go through at this point. It needs that \emph{no rule at all} starts above a place, not even one that only
+changes a label~\lean{boxes_are_not_alike}.
+
+\topic{Errors that no proof could find.} Then somebody read the program with the intention to break it, and found fourteen ways to get a wrong answer. None of them was in the mathematics. All were in how the program read the rules: two binders one right after
+the other, a rule that asks for the whole bag, a rule written with two cases. And each wrong answer came with evidence that our own check accepted, since the check read the rules in the same wrong way. \emph{Evidence is worth as much as the
+reader behind it.} The errors are repaired. Now the calculus itself runs the same programs step by step, also those that the compiler writes for the presentations in our library, and every answer is compared with that. This comparison found the fifteenth error within the hour.
+But it only knows the programs that somebody thought of. When the module could do more, a second reader came and found six more errors of the same kind: a bound name at the head of a term, a number as a name, a definition that asks for a function that is written out.
+Whatever the program does not understand completely it refuses.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{all terms} & \multicolumn{2}{c}{classes} & the term itself,\\
+compiled program & places & states & seconds & states & seconds & seconds\\
+\midrule
+requests that need a permission & $4$ & $81$ & $0.9$ & $15$ & $0.03$ & $0.07$\\
+ & $16$ & $43\,046\,721^*$ & & $153$ & $1.0$ & $1.2$\\
+jobs in a pair, a bag and a set & $4$ & $324$ & $1.4$ & $90$ & $1.2$ & $0.18$\\
+ & $16$ & $857\,304^*$ & & $918$ & $32$ & $1.0$\\
+workers who share two tools & $4$ & $47$ & $0.02$ & $12$ & $0.05$ & $0.22$\\
+ & $16$ & $1\,939^*$ & & $48$ & $1.1$ & $33$\\
+\bottomrule
+\end{tabular}
+
+{\small $^*$ counted by a formula, not run. Seconds are processor time, the middle one of five runs; the others lie within about a tenth of it.}
+\end{center}
+
+The programs were written by the compiler from presentations with binders. The kernel of the calculus proved every step of every way that was taken back to the term, at the address where it takes place. For four
+places it hardly matters what one does. For sixteen, classes help where a plain search is hopeless; and where places share something it is dear to ask for the term itself, with every worker by name.
+
+\topic{Never, although there is no end.} A street grows: at its end there is always a field, where the next house is built. No search through all streets ends. Still it can be proved that no street ends with a house. The proof is a finite list of pairs, a part and what it would have to become, such
+that every step from a pair leads to a pair of the list again~\lean{Refutes.not_reached}. A search that was cut off says ``not yet''. Such a list says ``never''.
+
+\sect{Programs that can be asked}
+
+The questions of this note can be put to six modules of Relay, a language in which rules, terms and evidence are ordinary data. Every answer comes with a reason, and another operation reads the
+reason and trusts nothing else.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lYY@{}}
+\toprule
+module & question & evidence\\
+\midrule
+\id{reach} & can this place be reached? & a way; all places that can be reached; a fence that no road crosses\\
+\id{minds} & how often does this mind change against this source? & the record of the game, played again by the reader\\
+\id{bonds} & what can this group bring about, once or again and again, whatever the others do, and with what it sees? & acts or plans for every state, with ranks; or the region in which the others keep it\\
+\id{keep} & the same questions, while the map changes & a way that has been walked again on the present map\\
+\id{soup} & what can processes show that meet on channels, and what must they show under every scheduler? & a run, all runs, or a plan against the scheduler\\
+\id{alike} & what can this program do to a term with many places? & a way for the class, the same way for the term, or a closed list of pairs\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+They are used together. \id{alike} makes a map whose places are classes of terms, and \id{reach} searches it. \id{soup} turns processes into an arena in which the scheduler is a player, and \id{bonds} finds out what
+nobody can prevent. An answer that is not known is never given as ``no'': a search that ran out of its budget says so and can go on later.
+A small service puts the memory of \id{keep} beside an older one that keeps proofs about the behaviour of rules. Both work under one licence. While it stands, an act needs evidence that is checked at that moment. When it ends, the map, the kept
+ways and the rules go, and services that differed only in these are equal afterwards. A finished answer may remain, and nobody can act on it. A right that is only written down would survive in every copy. So the licence can be a function
+that belongs to whoever gave it. When it says no, the public operations of the service decline even on an old copy. The service is a value, not a vault: this does not destroy copies that have already left it.
+
+\topic{Three checks on the boundary.} A play of \id{minds} can be read through the service. The observer is a checked function on one answer (yes, no or undecided). It may hide that answer, and does not receive the other answers. The whole play is not added to the service's memory. A separate question asks for the cost of the play.
+For a signed communication, \id{soup:cost-history} checks each derivation against the receiver's rules and the two ends of the step. It counts steps and rule instances, not money or seconds. And when the type of one part of a term depends on another, \id{alike} can keep the term together and ask the calculus about it as a whole. This can cost more search than separating the parts.
+
+\Needspace{11\baselineskip}
+\begin{Verbatim}[fontsize=\footnotesize,xleftmargin=1.5em,formatcom=\color{ink}]
+(= (rules) (quote ((step one) (native-binder lam)
+     (context Room 0 body) (context Beside each)
+     (rewrite fill (Dark $x) ~> (Filled $x))
+     (rewrite light (Filled $x) ~> (Lit $x)))))
+!(bind! &plan (alike:plan (rules) (house 6 Dark)))
+!(alike:search &plan (house 6 Dark) (house 6 Lit) 100)
+\end{Verbatim}
+The answer is a way through $28$ classes, where there are $729$ terms, and \id{alike:lift} takes it with the house itself.
+
+\Needspace{12\baselineskip}
+\sect{What is known, and what is added}
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}YY@{}}
+\toprule
+known & added here\\
+\midrule
+$H_N-1$ against a hidden order, $N-1$ against a source that sees all~\cite{angluin,maass,first} & everything between: a source that sees a class, sooner or later (Theorem~\ref{watched})\\
+the value of the search for an object in boxes with costs~\cite{condon,lidbetter,review} & to be watched by a source that has a world in mind is such a search (Theorem~\ref{world})\\
+few random bits are enough up to a constant factor, and a team is worth as much~\cite{cosson}; an exact trade-off for search on a line~\cite{krizanc}; algorithms with one bit for each item~\cite{reingold} & the exact price for every size of a private state, and for open teams (Theorems~\ref{slots}, \ref{group})\\
+thresholds that spread~\cite{dreyer,zaker}, orders that bring networks to rest~\cite{aracena}, Horn functions of matroids~\cite{horn} & $R+D\le n$, with equality exactly for mutual influence (Theorem~\ref{repair})\\
+whether to rent or to buy~\cite{rent}, also with rents that change~\cite{prices}; words of least weighted length~\cite{huffman} & the exact factors if what is kept has to be repaired (Theorem~\ref{patience}), or if the cost is only known within bounds; what is good for reading is bad against a watcher; the least memory that follows a number\\
+games with hidden states as games with sets of states~\cite{reif}, plans as acts~\cite{nayyar} & Theorem~\ref{sight} is this construction for a group with shared and private sight, with one kind of certificate for both cases\\
+cooperation if partners may leave~\cite{voluntary}; what keeps people in bonds~\cite{rusbult} & possible, guaranteed and affordable as three properties of an arena, with certificates\\
+symmetry in model checking~\cite{emerson,ip}; to reach a marking of a net in which every transition takes one token is NP-complete~\cite{esparza} & a criterion that is read off rules with binders, bags and sets; exact goals without a search over combinations; finite refutations (Theorem~\ref{alike})\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+We looked for each of the results on the right and did not find it. That is no proof that nobody has it, and we would be glad to learn of earlier work.
+
+\sect{What this does not say}
+
+\begin{itemize}
+\item The prices are worst cases on average over the coins of the agent. A source that means well costs less. Changes are counted, and not their size, except where costs are named.
+\item Theorem~\ref{slots} takes coins with countably many outcomes. The others allow any probability space, with the natural conditions on what can be measured.
+\item Theorem~\ref{memory} is about exact answers. For answers that may be wrong by a little only one case is settled here, a number that is followed.
+\item Theorem~\ref{repair} assumes that seeing more trust cannot lower trust and that nobody consults their own last act. People also have other habits.
+\item Whether a bond is \emph{good} is not decided here. We can ask whether each participant would prefer another state by their own standards, and who can bring it about.
+\item The theorems about programs as they are written leave out sets, bags whose empty bag vanishes, and rules for the members of a bag, such as the workers who share tools. There the general theorems hold, and that the rules are read rightly is tested. Definitions may use each other in our programs, but not in the theorem.
+\item The Lean proofs are about the mathematics. The programs are tested, and not proved: on thousands of random cases against independent models and the calculus itself, with forged evidence, and with faults that were planted
+to see whether the tests notice them. That rules of a certain form can be treated as they are is proved. That a program recognizes this form is tested.
+\end{itemize}
+
+\topic{Why the average is not enough.} Take twelve people and four possible pictures. With public places, Theorem~\ref{group} gives $3+4+6=13$ changes altogether in the worst case. With private draws the corresponding bound is also $12(H_4-1)=13$. Yet a source that can follow one named person can make that person change three times. If the assignment of people to places is drawn uniformly and stays hidden, each person's expectation is at most $13/12$ for any schedule fixed independently of the assignment. A measure of the group alone misses this difference.
+
+\topic{When equal members merge.} There is a sharp test for a step that replaces one member of a set. Suppose a summary already preserves and reflects every step of one member. Does taking the set of summaries also work? Exactly when every member that can change its visible value is alone in its class~\lean{set_exact_iff}. If two different waiting workers look alike and one finishes, the set of summaries must now show both a waiting worker and a finished one. Replacing the sole waiting worker in the summary cannot do that. Merging workers that have already finished can be harmless.
+
+In a bag both occurrences remain. We can select several members, move them in one round and leave the rest. If the selection rule sees only the summaries of what it takes, returns and leaves, the moves project and lift~\lean{Exact.bag}. A rule requiring exactly $k$ participants works for terms with binders, under the same reading of the members as before~\lean{scoped_quorum}. This is a result about the collection operation, not a test that recognizes every such program.
+
+\topic{A deadline changes the game.} With four pictures, if each choice becomes public one round late, the computed prices for one, two, three and six rounds are $1/4$, $13/12$, $5/3$ and $3$. Waiting to see the choice now takes time from the source. These finite calculations are separate from the Lean theorem for unrestricted time.
+
+\clearpage
+\sect{Where to find the proofs and the programs}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lYl@{}}
+\toprule
+statement & Lean, in Mettapedia & program\\
+\midrule
+Theorem~\ref{watched} & \module{Logic/WorldModel/DefiniteViews/Watched, Anonymity}: \id{exact_price_of_being_watched} & \id{minds:watched}\\
+Theorem~\ref{world} & \module{.../HiddenWorld}: \id{exact_price_against_a_world} & \\
+Theorem~\ref{slots} & \module{.../PrivateMemory}: \id{exact_price_of_small_memory} & \id{minds:slots}\\
+Theorem~\ref{group} & \module{.../OpenGroups}: \id{exact_price_of_an_open_group}, \id{member_can_be_chased} & \id{minds:crowd}\\
+$k$ of $n$ sites & \module{.../ArmedSites}: \id{exists_source_for_open_sites}, \id{sitesInSlots_pay} & \\
+telling & \module{Cybernetics/Guarantees}: \id{telling_suffices_iff}, \id{doors_iff} & \\
+Theorem~\ref{sight} & \module{Cybernetics/SharedSight}: \id{assures_iff_exists_plan}, \id{assures_iff_forces} & \id{bonds:unseen}\\
+Theorem~\ref{memory} & \module{.../PermittedMemory}: \id{exists_reply_iff}, \id{permitted_iff}, \id{recovery_iff} & \id{keep}, \id{agency-service}\\
+within bounds & \module{.../RevisableMemory/CountingWithinBounds}: \id{least_states_followed} & \id{revisable-memory}\\
+reading the rest & \module{.../RevisableMemory/ArchiveReplies}: \id{least_weighted_length_with_tag}, \id{one_division_serves_both_iff} & \id{revisable-memory}\\
+Theorem~\ref{patience} & \module{Machines/Resources/RepairedDerivations}: \id{exact_factor}, \id{exact_factor_with_coins}, \id{parts_matter} & \id{keep:patience}, \id{keep:limit}\\
+cost within bounds & \module{Machines/Resources/UncertainDerivations}: \id{exact_factor_within_bounds} & \id{keep:limit-within}\\
+Theorem~\ref{repair} & \module{Cybernetics/MutualInfluence}: \id{leastCost_add_eq_iff}, \id{mutual_iff_exists_matroid} & \id{bonds:habitual}\\
+leaving & \module{Cybernetics/Guarantees, RightToLeave}: \id{not_forces_iff}, \id{honesty_pays_iff} & \id{bonds:forces}\\
+Theorem~\ref{alike} & \module{GSLT/Compilation/Correctness/AlikePlaces}: \id{Exchange.step}, \id{reaches_class_iff}, \id{reaches_in_bags_iff}, \id{reach_fill_iff}, \id{reaches_up_to_exchange_iff_hall}, \id{Refutes.not_reached} & \id{alike}\\
+rules as written & \module{.../LabelsAndHoles, PlacesOfScopedRules, PlacesInBags}: \id{step_view_iff}, \id{Reads.goal_reached_iff}, \id{Reads.goal_reached_in_bags_iff}; \module{OSLF/Syntax/StepsUpToDefinitions}: \id{step_up_to_equality_iff} & \id{alike}\\
+member rules & \module{.../MemberObservations}: \id{scoped_set_iff}, \id{scoped_quorum} & \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The proofs contain no gaps and use only the standard axioms of Lean. The programs are in the library of Relay; the examples \id{crossing_together}, \id{right_to_leave}, \id{who_knows}, \id{one_token} and \id{many_hands} tell a story each, and their
+tests are run by \id{make test-relay}.
+
+\sect{References}
+\begin{thebibliography}{99}\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}
+\bibitem{angluin} D. Angluin. Queries and concept learning. \emph{Machine Learning} 2 (1988) 319--342.
+\bibitem{aracena} J. Aracena, M. Gadouleau, A. Richard, L. Salinas. Fixing monotone Boolean networks asynchronously. \emph{Inf. Comput.} 274 (2020) 104540.
+\bibitem{horn} K. B\'erczi, E. Boros, K. Makino. Matroid Horn functions. arXiv:2301.06642 (2023).
+\bibitem{prices} M. Bienkowski. Price fluctuations: to buy or to rent. WAOA 2009, \emph{LNCS} 5893, 25--36.
+\bibitem{condon} A. Condon, A. Deshpande, L. Hellerstein, N. Wu. Algorithms for distributional and adversarial pipelined filter ordering problems. \emph{ACM Trans. Algorithms} 5 (2009) 24:1--24:34.
+\bibitem{cosson} R. Cosson, L. Massouli\'e. Barely random algorithms and collective metrical task systems. NeurIPS 2024, arXiv:2403.11267.
+\bibitem{dreyer} P. A. Dreyer, F. S. Roberts. Irreversible $k$-threshold processes. \emph{Discrete Appl. Math.} 157 (2009) 1615--1627.
+\bibitem{emerson} E. A. Emerson, A. P. Sistla. Symmetry and model checking. \emph{Form. Methods Syst. Des.} 9 (1996) 105--131.
+\bibitem{esparza} J. Esparza. Petri nets, commutative context-free grammars, and basic parallel processes. \emph{Fundam. Inform.} 31 (1997) 13--25.
+\bibitem{voluntary} T. Fujiwara-Greve, M. Okuno-Fujiwara. Voluntarily separable repeated prisoner's dilemma. \emph{Rev. Econ. Stud.} 76 (2009) 993--1021.
+\bibitem{hall} P. Hall. On representatives of subsets. \emph{J. London Math. Soc.} 10 (1935) 26--30.
+\bibitem{huffman} D. A. Huffman. A method for the construction of minimum-redundancy codes. \emph{Proc. IRE} 40 (1952) 1098--1101.
+\bibitem{ip} C. N. Ip, D. L. Dill. Better verification through symmetry. \emph{Form. Methods Syst. Des.} 9 (1996) 41--75.
+\bibitem{rent} A. R. Karlin, M. S. Manasse, L. A. McGeoch, S. Owicki. Competitive randomized algorithms for nonuniform problems. \emph{Algorithmica} 11 (1994) 542--571.
+\bibitem{krizanc} D. Krizanc. A time-randomness trade-off for search on a line. arXiv:2612.17040 (2026).
+\bibitem{lidbetter} T. Lidbetter. Search games with multiple hidden objects. \emph{SIAM J. Control Optim.} 51 (2013) 3056--3074.
+\bibitem{review} T. Lidbetter. A review of minimum cost box searching games. arXiv:2502.10551 (2025).
+\bibitem{maass} W. Maass. On-line learning with an oblivious environment and the power of randomization. COLT 1991, 167--175.
+\bibitem{nayyar} A. Nayyar, A. Mahajan, D. Teneketzis. Decentralized stochastic control with partial history sharing: a common information approach. \emph{IEEE Trans. Automat. Control} 58 (2013) 1644--1658.
+\bibitem{first} Oru\v{z}i, Z. Goertzel. \href{https://github.com/godelclaw/MeTTapedia/blob/main/papers/PriceOfCoherence.pdf}{The price of coherence}. Research note, 25 December 2026.
+\bibitem{peterson} G. Peterson, J. Reif, S. Azhar. Lower bounds for multiplayer noncooperative games of incomplete information. \emph{Comput. Math. Appl.} 41 (2001) 957--992.
+\bibitem{reif} J. H. Reif. The complexity of two-player games of incomplete information. \emph{J. Comput. System Sci.} 29 (1984) 274--301.
+\bibitem{reingold} N. Reingold, J. Westbrook, D. D. Sleator. Randomized competitive algorithms for the list update problem. \emph{Algorithmica} 11 (1994) 15--32.
+\bibitem{rusbult} C. E. Rusbult, J. M. Martz, C. R. Agnew. The investment model scale. \emph{Pers. Relationsh.} 5 (1998) 357--387.
+\bibitem{zaker} M. Zaker. On dynamic monopolies of graphs with general thresholds. \emph{Discrete Math.} (2012), doi:10.1016/j.disc.2011.11.038.
+\end{thebibliography}
+\end{document}

@@ -78,7 +78,7 @@ import Mettapedia.Languages.MeTTa.Relay.PrefixRelocation
 import Mettapedia.Languages.MeTTa.Relay.MethodArguments
 import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.QuestionFold
 import Mettapedia.Languages.MeTTa.Relay.Intention
-import Mettapedia.CognitiveArchitecture.DelegatedChoice
+import Mettapedia.CognitiveArchitecture.SmallController
 import Mettapedia.Languages.MeTTa.Relay.FamilyRelocation
 import Mettapedia.Languages.MeTTa.Relay.TelescopeOrder
 import Mettapedia.Languages.MeTTa.Relay.InterfaceCoherence
@@ -313,7 +313,7 @@ run_cmd do
       throwError "Unexpected choice dependency in {n}"
 
 #audit_standard_axioms [
-  Mettapedia.CognitiveArchitecture.DelegatedChoice,
+  Mettapedia.CognitiveArchitecture.SmallController,
   Mettapedia.SetTheory.Hyperuniverse.Projection,
   Mettapedia.SetTheory.Hyperuniverse.Observation,
   Mettapedia.SetTheory.Hyperuniverse.QueryTransport,

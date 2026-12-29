@@ -44,6 +44,7 @@ public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RhoRunnerExecutio
 public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NativeTypes
 public import Mettapedia.Languages.MeTTa.PeTTa.DispatchCoverage
 public import Mettapedia.Languages.MeTTa.PeTTa.BodyClosureFusion
+public import Mettapedia.Languages.MeTTa.PeTTa.HandedOverValues
 public import Mettapedia.Languages.MeTTa.PeTTa.LPSoundness
 public import Mettapedia.Languages.MeTTa.PeTTa.FunctionFreeLPBridge
 public import Mettapedia.Languages.MeTTa.PeTTa.Effects
@@ -101,6 +102,9 @@ profiles and static-checker/code-generation studies have the explicit umbrella
   copy of each participating atom.
   `LibTransformQuery` states reads alone against `SpaceSemantics.query`;
   `LibTransformControls` has the positive and negative controls.
+- `HandedOverValues`: code that is kept for later has its values beside it, as `let`s of
+  quoted atoms. It means the same whenever it runs, and no text with the values written
+  in does.
 - `DeclarativeSpec`: independent transitions and finite whole-program judgments.
 - `Eval`: the executable machine, its adequacy theorem and execution laws.
 - `OperationalGSLT`: the judgment as an OSLF-generating GSLT, with executable

@@ -3,6 +3,7 @@ module
 public import Mettapedia.CognitiveArchitecture.CognitiveSchematic
 public import Mettapedia.CognitiveArchitecture.CognitiveSchematicAttentionEconomy
 public import Mettapedia.CognitiveArchitecture.SchematicEvidence
+public import Mettapedia.CognitiveArchitecture.OutcomeStrength
 public import Mettapedia.CognitiveArchitecture.Agent.EffectReceiptProjection
 public import Mettapedia.CognitiveArchitecture.Agent.MultiAgentFusionNoGo
 public import Mettapedia.CognitiveArchitecture.Agent.ProtectedSelfRevision
@@ -77,6 +78,10 @@ def claims : List Claim :=
   , ⟨.egiPart1, "Ch. 2 secs. 2.5-2.6",
       "The strength of a cognitive schematic can be estimated from similar past occasions",
       some "SchematicEvidence.estimate_close / choice_good",
+      .formalTheorem⟩
+  , ⟨.egiPart1, "Ch. 2 secs. 2.5-2.6",
+      "How well a goal is being served is its schematics' strength averaged over what was done",
+      some "OutcomeStrength.mean_eq_sum_share_mul_strength / level_of_reports",
       .formalTheorem⟩
   , ⟨.egiPart1, "Ch. 9 secs. 9.2-9.3",
       "Cognitive processes assist one another when one process is stuck",
@@ -192,6 +197,8 @@ theorem assumption_count : countByStanding .explicitAssumption = 2 := by
 #check @Mettapedia.CognitiveArchitecture.CognitiveSchematic.Schematic.mustAchieveEquivCell
 #check @Mettapedia.CognitiveArchitecture.SchematicEvidence.estimate_close
 #check @Mettapedia.CognitiveArchitecture.SchematicEvidence.choice_good
+#check @Mettapedia.CognitiveArchitecture.OutcomeStrength.mean_eq_sum_share_mul_strength
+#check @Mettapedia.CognitiveArchitecture.OutcomeStrength.level_of_reports
 #check @Mettapedia.Cybernetics.MindWorldApproximateFunctor.BoundedPathCorrespondence
 #check @Mettapedia.CognitiveArchitecture.AttentionEconomy.Economy
 #check @Mettapedia.CognitiveArchitecture.AttentionEconomy.Canary.lowLongTerm_alone_not_forgettable

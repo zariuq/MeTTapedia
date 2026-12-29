@@ -78,6 +78,7 @@ public import Mettapedia.GSLT.Core.ExtensibleScheduleDiscipline
 public import Mettapedia.GSLT.Core.UltrainfiniteTransport
 public import Mettapedia.GSLT.Core.IndexedOperational
 public import Mettapedia.GSLT.Core.IndexedOperationalCanary
+public import Mettapedia.GSLT.Core.OperationalPullbacks
 public import Mettapedia.GSLT.Core.SemanticImplementation
 public import Mettapedia.GSLT.Core.ProofRelevantGSLT
 public import Mettapedia.GSLT.Core.ProofRelevantTranslationCategory
@@ -146,6 +147,7 @@ public import Mettapedia.GSLT.Dynamics.RevisionBoundProgramView
 public import Mettapedia.GSLT.Dynamics.ReusableRevisionViewAuthority
 public import Mettapedia.GSLT.Dynamics.RevisionViewRealizationProduct
 public import Mettapedia.GSLT.Dynamics.EquationProjectionRevisionAuthority
+public import Mettapedia.GSLT.Dynamics.RuleChange
 public import Mettapedia.GSLT.Dynamics.PersistentExecutorLifecycle
 public import Mettapedia.GSLT.Dynamics.StagedDefinitionObservation
 public import Mettapedia.GSLT.Dynamics.PartialRegionPlan

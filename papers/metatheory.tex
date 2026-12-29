@@ -265,7 +265,7 @@ A wake asks the reader to try again. A successful publication invalidates rival 
 Receipts followed by pending mail recover the stream so far, even after revocation (\leanname{FIFO.Run.conserved}).\par
 A fresh join sees an insertion iff the row has a partner (\leanname{Column.insert_left}).\par
 With $n>0$ fixed rows at one key, a maximal self-join gives $\lfloor n/2\rfloor$ pairs for two takes, $n-1$ for a take and a read (\leanname{KeyedJoin.drain_length}).\par
-In a finite delegated run the local losses sum to the gap from optimal play (\leanname{DelegatedChoice.loss_eq}).\par
+In a finite delegated run the local losses sum to the gap from optimal play (\leanname{SmallController.loss_eq}).\par
 An entry check suffices for step counts and residuals exactly when permission survives every step that can continue (\leanname{GuardedDispatch.once_iff}).\par
 Fields can hide inherited names before adding their own (\leanname{FieldRevision.preserves_iff}).\par
 Unknown calls can travel unevaluated. Count each reply once (\leanname{Occurrences.exact_iff}). First choice preserves reply and wait counts iff at most one clause survives (\leanname{ClauseOccurrences.exact_iff}).\par

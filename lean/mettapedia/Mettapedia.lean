@@ -281,6 +281,8 @@ public import Mettapedia.Logic.WorldModel.DefiniteViews.PermittedMemory
 public import Mettapedia.Logic.WorldModel.DefiniteViews.Shares
 public import Mettapedia.Logic.WorldModel.DefiniteViews.ShortestWalk
 public import Mettapedia.Logic.WorldModel.DefiniteViews.Credence
+public import Mettapedia.Logic.WorldModel.DefiniteViews.PublicRecord
+public import Mettapedia.Logic.WorldModel.DefiniteViews.ExclusionGameOfReports
 public import Mettapedia.Computability.EffectivelyClosed.SixQuestions
 public import Mettapedia.Computability.EffectivelyClosed.LimitAnswers
 public import Mettapedia.Computability.EffectivelyClosed.Chance

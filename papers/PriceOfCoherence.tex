@@ -1,0 +1,654 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=23mm,bottom=22mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm,newtxtext,newtxmath,microtype}
+\usepackage{booktabs,tabularx,array,xcolor,fancyhdr,enumitem,xurl}
+\usepackage{pgfplots,multicol,needspace,etoolbox}
+\patchcmd{\thebibliography}{\section*{\refname}}{}{}{}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+\definecolor{ink}{HTML}{162D44}
+\definecolor{sea}{HTML}{006C65}
+\definecolor{sand}{HTML}{EAF4F2}
+\definecolor{rust}{HTML}{924623}
+\usepackage[colorlinks,urlcolor=sea,linkcolor=sea,citecolor=sea,
+ pdftitle={The price of coherence},pdfauthor={Oruzi and Zarathustra Goertzel}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{sea}WORLD MODELS \quad/\quad RESEARCH NOTE}
+\fancyhead[R]{\sffamily\small\color{ink}25 December 2026}
+\fancyfoot[L]{\small\color{ink}The price of coherence}
+\fancyfoot[R]{\sffamily\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt plus 1pt}
+\setlength{\emergencystretch}{2.5em}
+\setlist{nosep,leftmargin=1.6em}
+\newtheoremstyle{plainer}{5pt}{3pt}{\itshape}{}{\bfseries\color{ink}}{.}{.5em}{}
+\theoremstyle{plainer}
+\newtheorem{theorem}{Theorem}
+\newcommand{\sect}[1]{\par\Needspace{4\baselineskip}\bigskip\refstepcounter{section}%
+ {\Large\sffamily\bfseries\color{sea}\thesection\quad#1\par}\nobreak\smallskip}
+\newcommand{\topic}[1]{\par\smallskip{\sffamily\bfseries\color{ink}#1}\enspace}
+\newcommand{\note}[1]{\par\smallskip\begingroup\setlength{\fboxsep}{8pt}%
+\noindent\colorbox{sand}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\par\endgroup\smallskip}
+\newcommand{\id}[1]{{\small\ttfamily\detokenize{#1}}}
+\urlstyle{tt}
+\newcommand{\module}[1]{{\small\nolinkurl{#1}}}
+\newcommand{\lean}[1]{{\footnotesize\color{sea}\ttfamily[\detokenize{#1}]}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\lb}{\ell}
+\renewcommand{\arraystretch}{1.12}
+
+\author{Oru\v{z}i \and Zarathustra Goertzel}
+
+\begin{document}
+{\centering{\fontsize{30}{33}\selectfont\bfseries\color{ink}The price of coherence\par}
+\smallskip{\Large\itshape What a mind can keep consistent, in any world\par}
+\medskip{\large Oru\v{z}i\qquad Zarathustra Goertzel\par}}
+\medskip
+
+\note{\textbf{In one paragraph.} A mind is told laws about its world, one after the other. At every moment it answers all its questions, and in the
+end its answers have to fit together. How far does it have to move? A definite picture can be forced through exponentially many changes; the exact number is the length of the shortest walk through everything that is possible. Two people who share the picture can divide
+this price as they like, but not lower it. If the picture is drawn with coins, and the source of the laws does not see it, almost linearly many are enough. A picture in shades, a probability for every
+answer, moves by an almost linear amount in all, whatever the source does. Whoever says only what is shown changes each answer at most once, but stays silent
+about the rest. What patience can reach at all depends on the kind of law. The theorems are proved in Lean, and small programs let the reader play
+the games.}
+
+\sect{Twenty questions without a word}
+
+John Wheeler told of a game of twenty questions in which the friends had not agreed on a word. They only made sure that
+each answer fitted the earlier ones. In this version ``no word is a word until that word is promoted to reality by the choice of questions asked and answers
+given''~\cite[p.\,202]{wheeler}.
+
+Turn the game around. There are twenty yes/no questions about a world, so there are $2^{20}=1\,048\,576$ possible pictures. A source tells laws of the form
+``these answers never occur together''. You hold one picture at every moment. You may change it when a new law contradicts it, and in the end it has to
+satisfy all laws. Some picture always does. Being careful seems enough: change the picture only when you must. It is not. The source can wait for your
+answer and forbid just that picture, as long as another one is left. You have to go through all of them. The source need not have a world in mind;
+in the end some world fits everything that it said.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xrl@{}}
+\toprule
+The mind gives & The source & 20 questions & question $q$, all at once\\
+\midrule
+a definite picture & may react & $1\,048\,575$ & $2^q$\\
+a definite picture, drawn with coins & is fixed in advance & $13.4$ & at most $2(q{+}1)\,\lb(\lb{+}1)$\\
+a probability for each answer & may react & $13.4$ & at most $2(q{+}1)\,\lb(\lb{+}1)$\\
+only what is shown, else ``undecided'' & may react & $20$ & $1$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Here $\lb=\lfloor\log_2(q+2)\rfloor$, and $13.4$ is $\frac12+\frac13+\cdots+\frac1{2^{20}}$. The first, second and fourth rows count changes in the worst case, the second row on
+average over the coins. The third row adds up movements: first the probability that has to pass from one picture to others, then all movements of the probability of one answer. The last column is about one mind
+that answers infinitely many questions. The mind in the last row never takes anything back, but it is silent for ever about what the laws leave open. So it is not coherence
+that costs. What costs is to decide what the laws leave open, before the eyes of a source that reacts.
+
+\sect{Worlds, laws and minds}
+
+\topic{A world is not its description.} Let $W$ be any collection of worlds, $\Lambda$ any collection of laws, and
+let ``$w\models\lambda$'' be any relation between them. A world may be a mathematical structure, a map, the run of a
+machine or a history with real-valued quantities. There are questions $q=0,1,2,\dots$ with possible answers $A_q$,
+and each world answers them: $\mathrm{ask}(w)\in\prod_q A_q$. Two worlds may differ and still answer alike.
+
+\begin{center}
+\begin{tikzpicture}[font=\sffamily\small,>=Latex,scale=.92]
+\draw[fill=sand,draw=sea,rounded corners=14pt] (0,0) rectangle (6.2,3.1);
+\begin{scope}
+\clip[rounded corners=14pt] (0,0) rectangle (6.2,3.1);
+\fill[white] (-.2,1.9) -- (2.6,3.3) -- (-.2,3.3) -- cycle;
+\fill[white] (4.6,-.2) -- (6.4,1.6) -- (6.4,-.2) -- cycle;
+\fill[white] (3.6,3.3) -- (6.4,2.1) -- (6.4,3.3) -- cycle;
+\draw[rust,thick] (-.2,1.9) -- (2.6,3.3) (4.6,-.2) -- (6.4,1.6) (3.6,3.3) -- (6.4,2.1);
+\end{scope}
+\draw[draw=sea,rounded corners=14pt] (0,0) rectangle (6.2,3.1);
+\node[rust] at (.62,2.75) {$\lambda_0$};\node[rust] at (5.75,.33) {$\lambda_1$};\node[rust] at (5.65,2.78) {$\lambda_2$};
+\fill[ink] (3.1,1.35) circle (2.2pt);
+\node[anchor=north] at (3.1,1.3) {$w$};
+\node[text=sea] at (1.55,.35) {still possible};
+\draw[->,ink,thick] (3.35,1.42) .. controls (5.2,1.9) and (6.3,1.7) .. (7.35,1.65);
+\node[draw=ink,rounded corners=2pt,anchor=west,align=center] at (7.45,1.65)
+ {yes\enspace no\enspace no\enspace yes\enspace$\cdots$\\[-1pt]{\footnotesize a definite view: the answers of $w$}};
+\end{tikzpicture}
+\end{center}
+
+\topic{A source} is any sequence of laws $L=(\lambda_0,\lambda_1,\dots)$. It may be printed by a program, produced by
+nature, chosen by other minds, or chosen by an opponent who watches you. A source, a mind or a list of answers may be computable. Nothing below assumes it unless it is said.
+
+\topic{Evidence and views.} What has been told is the state. A new law is added to it, and the evidence is the set of
+worlds that are still possible. This is the world-model calculus with revision by adding laws; its evidence never has
+to be taken back. An \emph{agent} is a definite \emph{view} of the evidence: a function from finite lists of laws to
+$\prod_qA_q$. Let $v_n$ be its view after $n$ laws.
+\begin{itemize}
+\item The \emph{price} of question $q$ is the number of stages $n$ with $v_{n+1}(q)\neq v_n(q)$. The agent
+\emph{settles} on $v$ if every answer changes only finitely often and ends as $v(q)$.
+\item A view $v$ is \emph{coherent} if it is the view of one world that satisfies all laws of the source. It is
+\emph{coherent so far} if every finite part of $v$ fits every finite part of the laws: some world that satisfies these laws gives these answers.
+\item A law is a \emph{never-law} if finitely many answers can refute it. The worlds \emph{leave no gap} if every view whose finite parts all occur in worlds is the
+view of a world. Then, for never-laws, coherent so far is the same as coherent. \lean{coherent_of_coherentSoFar} With gaps it is not. Take as worlds all answer
+sequences with at least one yes. ``No to everything'' has all its finite parts in worlds and is no view of a world. In this way a law of another kind hides in the choice of the worlds.
+\end{itemize}
+
+\sect{One mind for every world}
+
+\begin{theorem}\label{one}
+Let question $q$ have $a_q$ possible answers. One agent settles on every source whose finite parts can be satisfied,
+on a view that is coherent so far, and changes its answer to question $q$ at most
+$(a_q-1)\,a_0a_1\cdots a_{q-1}$ times. For yes/no questions this is $2^q$. \lean{exists_agent, exists_agent_yes_no}
+\end{theorem}
+
+\begin{minipage}[t]{.60\linewidth}\vspace{0pt}
+\topic{How it works.} Put all views in an order in which neighbours differ in one answer. For yes/no questions this is
+the code of Frank Gray~\cite{gray}: the picture shows the walk for three questions. The agent holds the first view
+in this order that is still possible. Laws only remove views, so the agent only walks forward. On the way, question~0
+changes once, question~1 twice, question~2 four times. A step that jumps over several views changes an answer at most
+once, so it can only save. For infinitely many questions the agent compares beginnings.
+
+\topic{As a program.} If a program can test whether some answers to finitely many questions are still possible, the agent
+is a program. For lists of forbidden patterns it is primitive recursive. \lean{patternAgent_primrec, patternAgent_settles}
+\end{minipage}\hfill
+\begin{minipage}[t]{.36\linewidth}\vspace{0pt}\centering
+\begin{tikzpicture}[scale=1.42,font=\footnotesize\sffamily,>=Latex]
+\coordinate (a) at (0,0);\coordinate (b) at (1.5,0);\coordinate (c) at (1.5,1.5);\coordinate (d) at (0,1.5);
+\coordinate (e) at (.62,.5);\coordinate (f) at (2.12,.5);\coordinate (g) at (2.12,2.0);\coordinate (h) at (.62,2.0);
+\foreach \x/\y in {a/b,b/c,c/d,d/a,e/f,f/g,g/h,h/e,a/e,b/f,c/g,d/h} \draw[black!25] (\x)--(\y);
+\begin{scope}[very thick,->,shorten >=2.5pt,shorten <=2.5pt]
+\draw[sea] (a)--(e); \draw[rust] (e)--(h); \draw[sea] (h)--(d);
+\draw[ink] (d)--(c);
+\draw[sea] (c)--(g); \draw[rust] (g)--(f); \draw[sea] (f)--(b);
+\end{scope}
+\foreach \p in {a,b,c,d,e,f,g,h} \fill[ink] (\p) circle (1.3pt);
+\node[below] at (a) {start};\node[below] at (b) {end};
+\node[text=ink] at (.36,1.36) {0};\node[text=rust] at (.5,1.05) {1};\node[text=rust] at (2.24,1.25) {1};
+\node[text=sea] at (.40,.18) {2};\node[text=sea] at (.22,1.86) {2};\node[text=sea] at (1.90,1.64) {2};\node[text=sea] at (1.90,.18) {2};
+\end{tikzpicture}
+
+{\footnotesize The number of the question\\ that changes at each step}
+\end{minipage}
+
+\topic{A computable mind among answers that no program can compute.} Take a sequence of bits that no program can compute, and let the
+source reveal it bit by bit. A simple program that repeats what it is told settles on the
+only coherent view, with at most one change for each question. \lean{program_in_a_world_beyond_programs}
+A program that is told nothing, or only what another program prints, reaches less: what it settles on can be computed from the halting set, the list of all programs that
+stop. \lean{settles_computableIn} By a classical theorem it can reach all of that~\cite{shoenfield,putnam,gold65}.
+
+\sect{What patience can reach depends on the kind of law}
+
+Let the worlds leave no gap, let the source tell never-laws, and let one additional law of another kind be known from the start. The kinds below are the safety,
+guarantee, persistence and recurrence properties of temporal logic~\cite{as,mp}; which of them can be learned in the limit is classical~\cite{gold65,putnam,kelly}. ``None'' means that no agent, computable or not, succeeds on all satisfiable sources.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{38mm}>{\raggedright\arraybackslash}p{54mm}Y@{}}
+\toprule
+Kind of law & Example & Best possible agent\\
+\midrule
+never & ``these answers never occur together'' & settles coherently, with the price of Theorem~\ref{one}\\
+some day; from some day on & ``some day the answer is yes'' & settles coherently, but no number bounds the changes on all sources, not even for one question\\
+again and again & ``if the first answer is yes, later answers are yes again and again; if it is no, at least once'' & none for this law, not even for the first question, although the
+laws determine its answer\\
+\midrule
+never, infinitely many possible answers & ``the first answer says whether something happens for ever; if so, the next ones name later and later stages at which it happens; if not, the
+next one names a stage after which it never happens'' & none for this law, not even for the first question\\
+\bottomrule
+\end{tabularx}
+\end{center}
+{\raggedright\lean{exists_agent_persistence} \lean{no_bound_for_some_day} \lean{no_agent_for_recurrence}
+\lean{no_agent_for_infinite_answers}\par}
+
+The third line has a short reason. Whenever the agent says ``yes'', the source gives evidence for ``no'', and conversely. If the agent
+settles, it has settled on the wrong side; if it does not, it has no answer. The law ``again and again'' lets the source keep
+this up for ever and still be satisfiable.
+
+\topic{Laws that are taken back.} Let the laws that stand be satisfiable at every stage. If a source takes back at most $k$ laws, one agent settles on a view that is coherent so far with the laws that stand in the end, and for yes/no questions answer $q$ changes at most
+$(k+1)2^q+k$ times. The agent need not know $k$. If infinitely many laws may be taken back, no agent ends on every source with an answer that fits the laws that stand in the end,
+even if each law speaks about the same single question and is taken back at most once. \lean{exists_agent_of_few_withdrawals, no_agent_for_all_withdrawals}
+
+\topic{Leaving questions undecided.} A mind may answer a question only when all worlds that are still possible agree on it. Then each answer changes at
+most once, from ``undecided'' to what is shown. \lean{exists_agent_shown} But if every way of answering can be forbidden, whoever has to decide \emph{some day} gains nothing by waiting: the source can wait as
+well, until all answers are given. \lean{exists_patient_opponent}
+
+\sect{The price of a definite picture}
+
+From here to the end of Section~7 all questions are yes/no questions; only where we take a group of questions as one question it has more possible answers. The lower bounds assume that all ways
+of answering finitely many questions occur in worlds, and that for each way some law excludes just this way.
+
+\begin{theorem}\label{exact}
+Consider the first $m$ questions.
+\begin{enumerate}[label=(\alph*)]
+\item Without coins: the agent of Theorem~\ref{one} changes these answers at most $2^m-1$ times in total. For every $m$ there is one
+opponent that makes every agent that settles on a coherent view change them at least $2^m-1$ times. The opponent only
+looks at the laws told so far and at the present answers. \lean{exact_price_yes_no, exists_opponent}
+\item With coins, when the source is fixed before they are tossed: the picture of these answers changes on average exactly
+$H(2^m)-1=\frac12+\frac13+\cdots+\frac1{2^m}\le m$ times, for the best agent that never contradicts what it was told and the worst
+source. \lean{exact_price_with_coins}
+\end{enumerate}
+\end{theorem}
+
+\topic{What $2^q$ means.} Any single question can be made cheap, by asking it first. But no number in the list $1,2,4,8,\dots$ can be lowered without raising another one. Take an agent that settles on a
+coherent view on every satisfiable source and never pays more than $2^q$ for any question $q$. For every $m$, one source makes it pay exactly $2^q$ for all of the first $m$ questions.
+\lean{no_better_profile} But no source does this to the agent of Theorem~\ref{one} for all questions: its first $k$ answers rest some day, and from then on its answer to a question $q\ge k$ changes at most
+$2^{q-k}$ times more. \lean{price_along_one_source}
+
+\topic{What the coins need.} One agent serves all sources; every agent that is right in the end meets a source that makes it pay. On one
+fixed source an agent with the right answers built in pays nothing. \lean{exists_agent_of_satisfiable} The rest depends on what the source gets to see. Since the opponent of (a) serves for all
+agents at once, coins gain nothing when it sees the present picture. It does not even help to show each picture late. The source tells nothing new until it sees the picture that was held, and then forbids it. Whoever still holds it
+has to change; whoever does not has changed already. So there are again $2^m-1$ changes, whatever the coins say. If the source is bound to one world from the start, it can do this until it meets that world, and coins halve the price. But it may be told every
+picture that you have given up: for a source bound to one world (b) still holds then~\cite[Remark 2.2]{maass}.
+
+\topic{No best agent with coins.} The agent of (a) is the best one for every $m$ at once. With coins this is impossible, already
+for one and two questions. Take an agent with coins that never contradicts what it was told. Let $V_1$ be the average number of changes of its first answer, and $V_2$ that of the pair of its first two answers, each
+on the source that is worst for it. Then $V_1+2V_2\ge3$, although one agent reaches $V_1=\frac12$ and another one $V_2=\frac{13}{12}$. \lean{one_and_two_questions, not_best_for_one_and_two} Steadiness of one answer is paid by the others. Every
+exchange on this line is possible. \lean{exchange_line} For example, start with equal chances for the four pictures. When the first one is excluded, give the chance $t$, between $\frac13$ and $\frac12$, to the picture with the same first answer and
+$\frac{1-t}2$ to each of the other two; after that, equal chances for all that is left. Move only the chance that an exclusion takes away. Then $V_1=\frac32-2t$ and $V_2=\frac34+t$. How well can one
+agent do for all questions?
+
+\begin{theorem}\label{linear}
+There is one agent with coins that settles, with probability one, on every source whose finite parts can be satisfied, on a view that is
+coherent so far, and changes its answer to every question $q$ at most $2(q+1)\,\lb(\lb+1)$ times on average, where
+$\lb=\lfloor\log_2(q+2)\rfloor$. \lean{averagePrice_budgetAgent_le, settles_budgetAgent}
+
+Conversely, every agent with coins that never contradicts what it was told meets, for every $n$, a source fixed in advance
+on which the prices of the first $8n$ questions add up to at least $n(n+1)$ on average. \lean{quadratic_price}
+\end{theorem}
+
+So the prices of the first $m$ questions add up to about $m^2$, up to logarithms. The first half is a case of a
+general rule. Let question $k$, or a group $k$ of questions taken together, have $a_k$ possible answers.
+
+\begin{theorem}\label{budget}
+Let every $a_k\ge2$. Give question $k$ any share $c_k>0$ of a budget, with $\sum_kc_k\le1$ and $c_k/\ln a_k$ not increasing. One agent with coins keeps this
+budget: on every source whose finite parts can be satisfied, with probability one it never contradicts what it was told and settles on a view that is coherent so far, and it changes its answer to
+question $q$ on average at most $\sum_{k\le q}\frac{\ln a_k}{c_k}$ times.
+\lean{exists_agent_of_budget}
+\end{theorem}
+
+\begin{minipage}[t]{.52\linewidth}\vspace{0pt}
+\topic{Weights that look ahead.} Suppose question~0 can still be answered with yes or no. Behind ``yes'' thousands of
+pictures are possible, behind ``no'' only one. How likely should ``yes'' be? If we count pictures, a source that keeps removing
+pictures on the heavier side moves question~0 again and again. If we toss a fair coin at every branch, the later questions
+pay too much. The right choice lies between:
+\[
+ \mathrm{weight}(v)=\Bigl(\sum_{v'\text{ continues }v}\mathrm{weight}(v')\Bigr)^{\beta},\quad 0<\beta\le1 .
+\]
+\end{minipage}\hfill
+\begin{minipage}[t]{.44\linewidth}\vspace{0pt}\centering
+\begin{tikzpicture}[font=\footnotesize\sffamily,level distance=9.5mm,
+ every node/.style={inner sep=1.6pt},
+ level 1/.style={sibling distance=30mm},level 2/.style={sibling distance=15mm},level 3/.style={sibling distance=7mm}]
+\node[fill=ink,circle] {}
+ child {node[fill=sea,circle,inner sep=3pt] (y) {}
+  child {node[fill=sea,circle] {} child {node[fill=sea,circle] {}} child {node[fill=sea,circle] {}}}
+  child {node[fill=sea,circle] {} child {node[fill=sea,circle] {}} child {node[fill=sea,circle] {}}}}
+ child {node[fill=rust,circle] (n) {}
+  child {node[fill=rust,circle] {} child {node[fill=rust,circle] {}}}};
+\node[left=2pt of y,text=sea] {yes}; \node[right=2pt of n,text=rust] {no};
+\end{tikzpicture}
+
+{\footnotesize\begin{tabular}{@{}rccc@{}}
+exponent $\beta$ & $1$ & $\tfrac12$ & $0$\\
+chance of yes & $0.80$ & $0.63$ & $0.50$\\
+\end{tabular}}
+\end{minipage}
+
+Give weight 1 to every possible beginning that answers a large number of questions, compute backwards, and let this number grow; the weights increase to a limit. Then choose answer after
+answer, each in proportion to its weight. Economists know this as nested logit choice~\cite{mcfadden}. For finitely many questions Bai, Coester and Cosson~\cite{bcc} use it on trees and bound its
+movement; our discrete argument for infinitely many questions follows.
+
+\topic{Why it is cheap.} Let $Z$ be the sum in the bracket for a beginning $v$. When laws remove pictures behind $v$, $Z$
+falls to $rZ$, and what is held behind $v$ has to change with probability $1-r$. At the same time the weight of $v$ falls from
+$Z^\beta$ to $r^\beta Z^\beta$. By Bernoulli's inequality $1-r\le\frac1\beta(1-r^\beta)$. So a change behind $v$ is paid,
+at the rate $1/\beta$, by what $v$ itself loses against its rivals. Question by question everything is paid at the very beginning, where all losses
+together are at most the logarithm of the largest possible weight. \lean{weighted_loss_le, sum_expectedLoss_le}
+
+\note{\textbf{The calculation.} Say that a change \emph{begins} at question $k$ if the answers held for the questions before $k$ survive and the answer to $k$ does not. Let $D_k$ be the
+average number of these changes. Let $\gamma_k=c_k/\ln a_k$ and take the exponents $\beta_k=\gamma_{k+1}/\gamma_k$. If everything is still open, the weight $w_k$ of a
+beginning that ends with question $k$ satisfies $\ln w_k=\beta_k(\ln a_{k+1}+\ln w_{k+1})$, and the limit described above is $\ln w_k=\frac1{\gamma_k}(c_{k+1}+c_{k+2}+\cdots)$. At
+question 0 a fall from $Z$ to $Z'$ causes a change with probability $1-\frac{Z'}Z\le\ln\frac Z{Z'}$. Since $Z$ is at most $a_0w_0$ at the start and never falls below 1, all falls together give
+$D_0\le\ln a_0+\ln w_0=\frac1{\gamma_0}\sum c_k\le\frac1{\gamma_0}$. By Bernoulli $D_{k+1}\le D_k/\beta_k$, hence $D_k\le\frac1{\gamma_k}=\frac{\ln a_k}{c_k}$.\\[3pt]
+For Theorem~\ref{linear} take the questions in groups of $2,4,8,\dots$, so that $a_k=2^{2^{k+1}}$, and the shares $c_k=\frac1{(k+1)(k+2)}$, whose sum is one. The exponents are
+$\beta_k=\frac{k+1}{2k+6}$. Question $q$ lies in the group $k$ with $2^{k+1}\le q+2<2^{k+2}$, so $\lb=k+1$. Its answer changes only if a change begins in one of the groups $0,\dots,k$:
+\[D_0+\dots+D_k\;\le\;\ln2\sum_{j\le k}2^{j+1}(j+1)(j+2)\;\le\;2\ln2\,(k+1)(k+2)(2^{k+1}-1)\;\le\;2\,(q+1)\,\lb(\lb+1).\]}
+
+\topic{How the coins are used.} For each question, or group, the agent prepares an endless list of random proposals. Each consists of answers up to this question and a random height between 0 and 1.
+The agent holds the first proposal that continues what it holds for the earlier questions and whose height is below its weight, as a fraction of the largest possible weight. Weights only go
+down, so it changes its mind only when the proposal that it holds fails. \lean{prob_held, prob_change_le} At one question this is known as correlated sampling~\cite{kt,holenstein} and as
+the shrinking dartboard~\cite{gvw}.
+
+\topic{Why not much cheaper.} A code is a set of pictures any two of which differ in many answers. Among the pictures of $8n$ answers
+there are $8^n$ that differ pairwise in more than $n$ answers~\cite{gilbert}. The source first leaves only these. If it then removed them in a random order, each change of mind would change more
+than $n$ answers at once, and at least $n$ changes would be needed on average. Some fixed order costs at least this average.
+
+\begin{center}
+\begin{tikzpicture}
+\begin{semilogyaxis}[width=.84\linewidth,height=43mm,xmin=0,xmax=40,ymin=1,ymax=1e8,ytick={1,1e2,1e4,1e6,1e8},
+ xlabel={\small question $q$},ylabel={\small changes, or movement},
+ tick label style={font=\footnotesize},label style={font=\small},axis lines=left,
+ legend style={draw=none,fill=none,font=\footnotesize,at={(.5,1.04)},anchor=south,legend columns=2},legend cell align=left]
+\addplot[rust,very thick,domain=0:26.5,samples=60] {2^x};
+\addplot[sea,very thick,const plot] coordinates {
+(0,4)(1,8)(2,36)(3,48)(4,60)(5,72)(6,168)(7,192)(8,216)(9,240)(10,264)(11,288)(12,312)(13,336)(14,600)(15,640)(16,680)(17,720)(18,760)(19,800)(20,840)(21,880)(22,920)(23,960)(24,1000)(25,1040)(26,1080)(27,1120)(28,1160)(29,1200)(30,1860)(31,1920)(32,1980)(33,2040)(34,2100)(35,2160)(36,2220)(37,2280)(38,2340)(39,2400)(40,2460)};
+\legend{definite{,} without coins: $2^q$,with coins{,} or in shades: at most $2(q+1)\lb(\lb+1)$}
+\end{semilogyaxis}
+\end{tikzpicture}
+\end{center}
+
+\sect{Shades of belief}
+
+A mind need not choose. It can give a probability to every way of answering the first questions, consistently, and move these
+probabilities when laws come in. Call this a \emph{graded view}. It needs no coins: it is a function of what was told. Therefore
+a source that reacts to it is just one more source, and every bound for sources fixed in advance applies. In the theory of online algorithms this step is
+standard~\cite{bcll}.
+
+\begin{theorem}\label{graded}
+There is one agent with graded views for all sources. It gives probability zero to whatever the laws exclude. Along every source
+whose finite parts can be satisfied, even if each law is chosen after looking at the graded view, all movements of the probability of an
+answer to question $q$ add up to at most $2(q+1)\,\lb(\lb+1)$. So all these probabilities converge.
+\lean{sum_abs_budgetBelief_le, budgetBelief_possible, sum_abs_budgetBelief_partner_le}
+\end{theorem}
+
+It is what the agent of Theorem~\ref{linear} believes before it tosses its coins.
+
+\topic{Which belief is it?} \emph{The most undecided one that respects the laws,} for the shares of our budget. Let $p(u)$ be the probability that a graded view gives to the answers $u$ to
+the questions before $k$. How undecided it is about question $k$ is measured by the entropy $H_k=\sum_up(u)\sum_y p(y\mid u)\ln\frac1{p(y\mid u)}$, which is at most $\ln a_k$. Count
+$H_k/\ln a_k$ with the share $c_k$. Among all graded views that exclude what the laws exclude, the belief with the weights above reaches the largest sum.
+\lean{sum_entropy_le, tendsto_sum_entropy_belief, budgetBelief_eq} The reason is Gibbs' inequality at each branch: $\sum_ip_i\ln\frac{w_i}{p_i}\le\ln\sum_iw_i$, with
+equality for $p_i\propto w_i$; and $\ln Z^\beta=\beta\ln Z$. For finitely many questions this is known~\cite{bcc,asadi}. It is the principle of maximal entropy~\cite{jaynes}, with one
+difference: earlier questions count more. It explains the price. The laws can only lower the largest possible sum. At
+the start it is at most one, it never falls below zero, and every movement of the belief costs some of it.
+
+\begin{minipage}[t]{.47\linewidth}\vspace{0pt}
+\topic{Conditional probability can swing for ever.} Let all pictures be equally likely at first, and condition on the
+laws. Consider the laws ``if the answer to question 0 is yes, the next $n$ answers are no'' and the same with ``if it is no'',
+for longer and longer $n$ in turn. ``No to everything'' satisfies all of them. But the probability of ``yes'' to
+question~0 comes as near to zero and as near to one as one likes, again and again. \lean{credence_swings} The most undecided
+belief comes to rest on the same laws.
+\end{minipage}\hfill
+\begin{minipage}[t]{.50\linewidth}\vspace{0pt}\centering
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth,height=45mm,xmin=0,xmax=13,ymin=0,ymax=1,axis lines=left,
+ xlabel={\small laws told},ylabel={\small chance of ``yes''},
+ tick label style={font=\footnotesize},label style={font=\footnotesize},
+ legend style={draw=none,fill=none,font=\footnotesize,at={(.5,1.02)},anchor=south,legend columns=2}]
+\addplot[rust,thick,mark=*,mark size=1.2pt] coordinates {(0,.5)(1,.5)(2,.3333)(3,.8889)(4,.0303)(5,.9922)(6,.0019)(7,.9995)(8,.0001)(9,1)(10,0)(11,1)(12,0)(13,1)};
+\addplot[sea,very thick,mark=*,mark size=1.2pt] coordinates {(0,.5)(1,.5)(2,.3333)(3,.5858)(4,.4425)(5,.5353)(6,.4805)(7,.5137)(8,.4906)(9,.5094)(10,.4956)(11,.5049)(12,.4946)(13,.5029)};
+\legend{conditional,most undecided}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+
+\topic{When it comes to rest.} If the lawful worlds have a positive probability $p$, conditional probabilities do converge \lean{tendsto_credence}, and an
+agent that draws worlds and holds the first one that is still possible changes its view on average at most $\ln(1/p)$ times and ends with a lawful
+world~\cite{podnieks77}. This holds for measurable laws of \emph{every} kind,
+``again and again'' included. \lean{prior_settles, prior_price} There is no conflict with Section~4: there the source is
+chosen to defeat a given agent, here the lawful worlds must have positive probability from the start.
+
+\topic{Do not read off shades one by one.} If each of three answers has probability $\frac23$, all three together may be
+impossible. This is the lottery paradox~\cite{kyburg}. Who must act on one picture has to \emph{draw} it, as in
+Theorem~\ref{linear}, or pay the definite price.
+
+\sect{Independence makes coherence cheap}
+
+Divide the questions into groups, and give each group to a specialist. All of them hear the same laws, but they never talk to each other.
+
+\begin{theorem}
+Let the finite parts of the source be satisfiable. If the views that are coherent so far form a product over the groups, the specialists together settle on a view that is coherent so far, and
+each pays only for the questions of its own group. \lean{groupwise_coherentSoFar}
+\end{theorem}
+
+The condition is about meaning, not about wording. The laws $x\vee y$ and $x\vee\neg y$ both mention $x$ and $y$. Together they
+say that $x$ is true and leave $y$ free, so two specialists are enough. With $x\vee y$ alone both may settle on ``no'', and
+together they break the law. \lean{connected_but_independent, dependent_groups_fail}
+
+\topic{The price of a bond.} Two people answer $a$ and $b$ questions. If no law links their answers, they pay at most $2^a-1$ and $2^b-1$. If laws may link all their answers, they pay $2^{a+b}-1$ together, that is
+$(2^a-1)(2^b-1)$ more. Who pays it? The order of the questions decides: the question in place $p=0,1,2,\dots$ pays $2^p$. \lean{exists_agent_ranked}
+
+\begin{theorem}\label{shares}
+Let a mind draw one of finitely many lots at the start, and then settle on a coherent view on every satisfiable source. Let the source know everything, also the lot. The mind can keep the average prices of all $m$
+questions at once at or below given numbers exactly when any $k$ of these numbers add up to at least $2^k-1$, for every $k$. It is enough to draw lots for the order of the questions. \lean{shares_iff}
+
+So two people, who share these questions, can keep the average sums of their own prices at or below $x$ and $y$ exactly when $x\ge2^a-1$, $y\ge2^b-1$ and $x+y\ge2^{a+b}-1$. \lean{shares_of_two}
+\end{theorem}
+
+\begin{minipage}[t]{.55\linewidth}\vspace{0pt}
+Whoever always goes first pays as if alone. Whoever always follows pays $2^a$ times as much as alone. If a lot decides who goes first, every division in between is possible on average. A lot can even give all $m$
+questions the same average price. \lean{equal_shares} But the sum stays the same. It falls only in the ways of this note: loosen the links, toss coins that the source does not see, believe in shades, or leave questions open.
+
+Without lots the prices are whole numbers. Which lists with the smallest sum occur is then a question about paths through all corners of a cube, open for closed paths~\cite[Section 3.2]{muetze}.
+\end{minipage}\hfill
+\begin{minipage}[t]{.42\linewidth}\vspace{0pt}\centering
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth,height=50mm,xmin=0,xmax=17.5,ymin=0,ymax=17.5,axis lines=left,xtick={3,12},ytick={3,12},
+ xlabel={\small one pays},ylabel={\small the other pays},tick label style={font=\footnotesize},label style={font=\footnotesize}]
+\addplot[fill=sand,draw=none] coordinates {(3,17.5)(3,12)(12,3)(17.5,3)(17.5,17.5)} \closedcycle;
+\addplot[sea,thick] coordinates {(3,17.5)(3,12)};\addplot[sea,thick] coordinates {(12,3)(17.5,3)};
+\addplot[rust,very thick] coordinates {(3,12)(12,3)};
+\addplot[only marks,mark=*,mark size=1.7pt,ink] coordinates {(3,12)(12,3)(7.5,7.5)(3,3)};
+\node[font=\footnotesize,anchor=south west] at (axis cs:3.1,12) {one always goes first};
+\node[font=\footnotesize,anchor=south west] at (axis cs:7.6,7.4) {a fair lot};
+\node[font=\footnotesize,anchor=south west] at (axis cs:11.4,4.2) {the other first};
+\node[font=\footnotesize,anchor=north] at (axis cs:3.2,2.7) {apart};
+\end{axis}
+\end{tikzpicture}
+
+{\footnotesize Two questions each: every point of the coloured region is possible, and no other.}
+\end{minipage}
+
+\topic{It is not the strength of a bond that costs.} So far laws may link the answers in any way. In general the worlds, or a law that is known from the start, allow only some pictures of the first $m$ answers. Walk
+from picture to picture, and call the number of answers that change on the way the length of the walk. As before the price counts changed answers; how often the picture as a whole changes is another number.
+
+\begin{theorem}\label{walk}
+Let the worlds leave no gap, and let the source tell never-laws, one of which excludes each single picture. Then the exact price of the first $m$ answers, against a source that reacts, is the length of the shortest walk
+through all pictures that occur in worlds. \lean{exact_price_of_possible}
+\end{theorem}
+
+The opponent makes every agent visit all these pictures, and an agent can follow any walk through them, since leaps only save. If $m$ people must all agree, two pictures are possible, and the price is only $m$: the
+picture changes once, and all answers change together. \lean{shortestWalk_unanimous} If the number of yes answers must be even, any $m-1$ people can answer as they like, and yet the price is $2^m-2$. \lean{shortestWalk_even} What
+costs is how many joint possibilities stay open and how far they are apart. Even to compute the price can be hard: it is the travelling salesman problem for strings of answers, which is NP-complete for closed
+tours~\cite{ekp}.
+
+\sect{Local tests do not show coherence}
+
+\begin{theorem}
+There is one computable list of never-laws such that more than $99\%$ of all views are lawful, and any answers to any six questions belong to a
+lawful view. Yet no program whose changes are bounded by one number for all questions settles on a lawful view. The same
+holds for every computable budget $h$ whose sums $h(0)+\dots+h(m-1)$ become small compared with $2^m$ for suitable $m$.
+\lean{no_bounded_program_in_contrary_world, exists_contrary_world}
+\end{theorem}
+
+Whoever tosses coins once and for all is right with probability over $99\%$. Every test on six questions finds nothing wrong with a program that is wrong. The word ``computable'' matters: some
+program does settle on a lawful view, and all changes of its first $m$ answers together become small compared with $2^m$. It is thrifty, but nobody can compute in advance how
+thrifty. \lean{thrifty_and_right_in_contrary_world}
+
+Elsewhere it is the coins that fail. Take a machine whose runs can stop on two sides, and ask about every run: yes if it stops on the first side, no if it stops on the second. For a run that never stops
+either answer will do, but nobody tells us which runs these are. For a suitable machine no program answers all these questions rightly without ever changing an answer. A program that may change
+each answer once does: it settles on the answers of some model of the laws. A program that tosses coins and never takes an answer back succeeds with probability zero.
+\lean{one_revision_describes_a_model, coinMeasure_answers_theory_eq_zero}
+
+\sect{Six different questions about answers}
+
+``Is the answer to $q$ yes?'' can mean several things, and in general they differ.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{58mm}Y@{}}
+\toprule
+ & Question & Example that separates it\\
+\midrule
+is & What is it in this world? & every world has its answers, though the laws determine none\\
+determined & Do all lawful worlds agree on it? & determined by ``again and again'', yet no agent learns it\\
+shown & Do finitely many laws already decide it? & ``some day'': learned, though no finite stage shows it\\
+learnable & Does one agent settle on it, on every source? & learned with ``some day'', not with ``again and again''\\
+computable & Can one program find \emph{all} answers without being told? & bits revealed one by one: each is shown, but no program finds the whole sequence\\
+maintainable & Does one agent settle on \emph{some} coherent view of all questions? & maintained, though no question is determined\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\lean{exists_not_determined, shown_not_computable, determined_not_learnable, learnable_not_shown}
+
+\topic{Is it an atom?} The example is Kelly's~\cite[pp.\,40--54]{kelly}. Someone keeps trying to split a thing. That it has parts is shown by the first attempt that succeeds. That it has none is never shown by finitely many failures. Still, whoever says
+``atom'' until a part is found changes this answer at most once and ends up right about whether a part is ever found. \lean{exists_agent_for_parts} This is right about the thing itself if whatever has parts is split by some attempt; \lean{isAtom_iff} with a worse instrument an atom and a thing with parts can give the same reports
+for ever. \lean{exists_same_reports} ``Are new parts found for ever?'' is harder. No mind, computable or not, is right in the end on every such history: attempts can begin to fail when it says yes, and succeed
+again when it says no. So even with a perfect instrument nobody can be sure to find out, from the reports of success and failure alone, whether the splitting ever reaches an atom. \lean{no_agent_for_smallest_parts}
+
+For never-laws, finitely many possible answers and worlds that leave no gap, what is determined is shown at a finite stage.
+\lean{determined_iff_shown} So there patience is enough to learn whatever the laws determine. The price is paid before
+that stage, and for the answers that the mind must choose.
+
+\sect{When not finding shows absence}
+
+A traveller asks: can I reach the sea? A walk shows that a place can be reached. When does \emph{not finding} a walk show that it
+cannot?
+
+\begin{center}
+\begin{tikzpicture}[font=\sffamily\footnotesize,>=Latex,
+ p/.style={circle,draw=ink,fill=white,inner sep=2.2pt},lab/.style={below=2pt}]
+\draw[fill=sand,draw=sea,rounded corners=9pt] (3.75,-.72) rectangle (10.35,.62);
+\node[p] (a) at (0,0) {};\node[p] (b) at (1.1,0) {};\node[p] (c) at (2.2,0) {};
+\draw[->] (a)--(b);\draw[->] (b)--(c);
+\node[lab] at (a.south) {here};\node[lab] at (b.south) {mill};\node[lab] at (c.south) {lake};
+\node[p] (h) at (4.2,0) {};\node[lab] at (h.south) {here};
+\foreach \i/\x in {0/5.5,1/6.8,2/8.1} {\node[p] (k\i) at (\x,0) {};\node[lab] at (k\i.south) {km \i};}
+\draw[->] (h)--(k0);\draw[->] (k0)--(k1);\draw[->] (k1)--(k2);\draw[->] (k2)--(9.2,0);\node at (9.6,0) {$\cdots$};
+\node[text=sea] at (7,1.0) {a region that every road keeps};
+\node[p,fill=sea] (s) at (11.6,0) {};\node[lab,text=sea] at (s.south) {sea};
+\end{tikzpicture}
+\end{center}
+
+\begin{enumerate}
+\item \emph{A finished search.} On the left all places have been seen, and the sea is not among them. In the old Indian logic of
+Dharmak\={\i}rti (\emph{Ny\=ayabindu}~II), not perceiving a thing proves its absence if it would have been perceived had it been there. This is evidence about one start
+and the present map. Build a road, and it has to be checked again.
+\item \emph{A region.} On the right no search ends. Still the sea cannot be reached: ``here or at a milestone'' holds at the start,
+every road leads from there to there, and the sea is outside. The goal cannot be reached exactly when there is such a region.
+\lean{exploring_absent_iff}
+\item \emph{An unfinished search} shows nothing. \emph{A region that does not fit} shows nothing either: another one may fit.
+\end{enumerate}
+
+The transform calculus can state this with a predicate \texttt{\$r} as an unknown. Read the rule from left to right: if \texttt{\$r} holds at \texttt{\$x}, if each road of the map keeps
+\texttt{\$r}, and if \texttt{\$r} is known to be absent at \texttt{\$y}, then \texttt{\$r} keeps \texttt{\$x} and \texttt{\$y} apart (slightly simplified):
+\begin{center}\small\ttfamily
+\begin{tabular}{l}
+(infer Region (holds (\$r \$x)) (each \$road \$map (kept \$r \$road))\\
+\qquad\qquad\qquad(absent (holds (\$r \$y))) -{}-{}- (apart \$r \$map \$x \$y))
+\end{tabular}
+\end{center}
+In our example two regions are declared. Asked whether the sea can be reached on the endless road, and not told which region to use, the calculus finds the one that fits and proves the
+absence. If a road from milestone 2 to the sea is added, it finds none and answers ``incomplete''. One warning: to prove something for \emph{all} milestones, the calculus proves it for a new
+name $n$ about which nothing is known. This is right as long as no rule for the predicates uses absence, or asks whether two names differ. ``Not known to be milestone 2'' is true of the new name, but not of every milestone.
+
+There is a limit. Absence can often be proved; that a question is \emph{open} often cannot. For the machine of Section~8, every sound and enumerable way to certify ``the laws leave this open''
+misses infinitely many open questions. \lean{open_questions_missed}
+
+\sect{Beyond Turing machines?}
+
+What does all this say about minds and hypercomputation?
+\begin{itemize}
+\item A program that may revise its answers settles on more than any program can compute without revising. This is no magic: if it is told nothing from outside, it is
+exactly what can be computed from the halting set~\cite{shoenfield}. The gap shows elsewhere. Many single answers come with a certificate that they are final, but no program can say
+\emph{for all} answers when they are. \lean{exists_settling_without_bound, computable_of_bound}
+\item A computable mind can live with answers that no program computes. It needs computable ways of responding to what the world reveals. Whether the
+answers follow a program can never be read off finitely many of them, a point that Goertzel makes for science as a whole~\cite{goertzel}.
+\item Holding one coherent view means choosing among lawful ones. One can choose by a rule, by coins, or by asking an oracle.
+One can treat principles of choice as specifications and schedulers as the programs that meet them~\cite{meredith}. From this side the theorems above are prices of
+schedulers: a rule that may revise pays $2^q$, and coins pay about $q$ if nobody looks. An oracle that names one lawful picture at the start pays nothing. But that is an oracle about the source. The halting set
+gives such a picture if a known program prints the laws; against a source that reacts Theorem~\ref{exact}(a) holds for every rule, computable or not.
+\item Chalmers asks what follows from a complete description of the world~\cite{chalmers}. His base for this contains a clause ``that's all''. The clause is needed
+here too: that something is absent never follows from the positive facts alone. A finished search and a region are two ways in which a
+bounded mind earns its ``that's all''.
+\end{itemize}
+
+\sect{Advice for builders}
+
+\begin{enumerate}
+\item \textbf{Keep the evidence; derive the view.} Store what was told, with its sources. Then no revision loses anything, and a law can be taken back.
+\item \textbf{Prefer shades to verdicts,} or say only what is shown. Shades move little in all, whatever the source does.
+\item \textbf{Do not only condition.} Where the truth may have prior probability zero, conditional probabilities need not settle. A belief of maximal entropy in
+which early questions count more does.
+\item \textbf{When you must act on one picture, draw it,} and do not show it while you hold it, not even with a delay.
+\item \textbf{Look for independence in what is possible,} not in how the laws are written. Where groups must be linked, a link that leaves few joint possibilities is cheap; otherwise let the groups take
+turns in going first.
+\item \textbf{Treat ``complete'' as evidence with a date and a start.} Not finding shows absence only after a finished search, or with a region. ``Unknown'' is an answer.
+\item \textbf{A type checker may delay its checks} and trust until a check fails. In our protocol for gradual execution the verdict of a check
+changes at most once, from trust to blame, because a failed check stays failed. \lean{verdicts_change_at_most_once}
+\end{enumerate}
+
+\sect{What is known, and what we did not find}
+
+\topic{Known.} That one definite picture has to be changed $2^m-1$ times is due to Angluin~\cite{angluin} and Maass~\cite{maass}. Podnieks~\cite{podnieks,podnieks77} counted the changes of learners that draw
+hypotheses: about $\ln n$ for the $n$th hypothesis of a list, and at most $\ln(1/p)$ for one of prior probability $p$. The exact average $H(2^m)-1$ as an optimum is due to Maass~\cite{maass}; see also Borodin, Linial and
+Saks~\cite{bls}. Holding the first possible world of a list is Gold's identification by enumeration~\cite{gold}. That coins do not help against an opponent who sees them is due to Ben-David and
+others~\cite{bbktw}.
+
+The belief with powers of sums, its weighted entropy, and the bound of its movement by the loss of this entropy are in Bai, Coester and Cosson~\cite[Lemmas 2.2 and 2.3, (9)]{bcc}. If the levels of their tree get the
+right heights, their lemmas give our bound for any finite number of questions; they also show that equal chances for all remaining leaves can move without bound. Entropic methods for tasks on trees are older~\cite{bcll,cl}.
+
+The negative lines of the table in Section~4 follow from stronger results on closed choice~\cite{bdp}. Saying only what all possible worlds agree on is van Fraassen's
+supervaluation~\cite{vf}. That thrifty programs can fail where a random guess succeeds, and that some succeed whose thrift nobody can compute, is due, in the language of random sequences, to Figueira,
+Hirschfeldt, Miller, Ng and Nies~\cite{fhmnn}. That coins do not separate inseparable sets is due to Jockusch and Soare~\cite{js}. The nearest relatives in logic are Demski's logical prior~\cite{demski} and logical induction~\cite{li}.
+There, too, probabilities converge as laws are found; we know of no bound on how far they move.
+
+\topic{Not found} in the literature we searched: that the order of Section~3 gives every single question its price and the optimal total for all $m$ at once, a short combination of Gold and Gray; a budget
+that serves infinitely many questions, at an almost linear price; the lower bound $n(n+1)$ for the first $8n$ questions; that with coins no agent is best for one question and for two; the possible divisions of the price in Theorem~\ref{shares}, whose two halves are the opponent of Theorem~\ref{exact} and an inequality of
+Rado~\cite{rado} that also describes the core of a convex game~\cite{shapley}; and the shortest walk as the exact price, which is easy to prove.
+
+\topic{Open.} What is the best price with coins for all questions at once? By Theorem~\ref{budget} the price $q\,g(\log_2q)$ is possible, up to a constant, for every nondecreasing $g$ for which
+$\sum_k1/g(k)$ converges, for example $q\log q\,(\log\log q)^2$. Is the condition necessary? Small linear programs point that way. For a question with two answers followed by one with $n\le48$ answers they compute how much the whole picture has to move if the first answer
+is kept steady. The excess over the best value $H(2n)-1$ grows, for many answers, by about the same amount each time their number doubles, and by more, the steadier the first answer is kept. (Here beliefs depend only on what is still possible; remembering the order of the laws gained less than $1\,\%$ in small cases.) What do ``again and again'' laws cost
+where agents exist? And if two minds are each other's source, the same laws between them can lead to rest or to an endless circle: a theory of such circles begins in \module{Cybernetics.HabitCircles}.
+
+\sect{Where to find the proofs and the programs}
+
+All theorems marked with a name are proved in Lean~4 in Mettapedia, without gaps and with the standard axioms only: in \module{Logic.WorldModel.DefiniteViews},
+\module{Computability.EffectivelyClosed}, \module{Logic.NonPerception}, \module{Logic.SaturatedModels.RecognizableSaturation.RevisedAnswers} and
+\module{Languages.MeTTa.PrimeCandidates.Native.GradualExecutionPlan}. Charts and remarks without a name are calculations of this note. The linear programs are in
+\module{price_of_coherence_tradeoff.py}.
+
+In Relay, the module \id{minds} plays agents against sources and counts the price from the record of a play, and \id{reach} explores maps and checks walks, finished searches and regions. Examples:
+\id{minds_and_worlds.metta}, \id{road_to_the_sea.metta}, and \id{two_beliefs.metta} for the second chart. In the transform calculus, \id{road_to_the_sea.tcalc} proves the absence, and
+\id{absence_for_a_fresh_name.tcalc} shows the warning. In HE and PeTTa, \id{transform_non_perception.metta} states the rule of non-perception for every relation at once.
+
+\bigskip{\Large\sffamily\bfseries\color{sea}References\par}
+\begingroup\footnotesize\setlength{\parskip}{0pt}\setlength{\columnsep}{6mm}
+\begin{multicols}{2}\raggedright
+\begin{thebibliography}{99}\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}
+\bibitem{as} B. Alpern, F. B. Schneider. Defining liveness. \emph{Inf. Process. Lett.} 21 (1985) 181--185.
+\bibitem{angluin} D. Angluin. Queries and concept learning. \emph{Machine Learning} 2 (1988) 319--342.
+\bibitem{asadi} A. R. Asadi, E. Abbe. Maximum multiscale entropy and neural network regularization. arXiv:2006.14614 (2020).
+\bibitem{bcc} X. Bai, C. Coester, R. Cosson. Unweighted layered graph traversal: passing a crown via entropy maximization. SODA 2025, 3884--3900.
+\bibitem{bbktw} S. Ben-David, A. Borodin, R. Karp, G. Tardos, A. Wigderson. On the power of randomization in on-line algorithms. \emph{Algorithmica} 11 (1994) 2--14.
+\bibitem{bls} A. Borodin, N. Linial, M. Saks. An optimal on-line algorithm for metrical task system. \emph{J. ACM} 39 (1992) 745--763.
+\bibitem{bdp} V. Brattka, M. de Brecht, A. Pauly. Closed choice and a uniform low basis theorem. \emph{Ann. Pure Appl. Logic} 163 (2012) 986--1008.
+\bibitem{bcll} S. Bubeck, M. B. Cohen, J. R. Lee, Y. T. Lee. Metrical task systems on trees via mirror descent and unfair gluing. \emph{SIAM J. Comput.} 50 (2021) 909--923.
+\bibitem{chalmers} D. J. Chalmers. \emph{Constructing the World}. Oxford University Press, 2012.
+\bibitem{cl} C. Coester, J. R. Lee. Pure entropic regularization for metrical task systems. COLT 2019, PMLR 99, 835--848.
+\bibitem{demski} A. Demski. Logical prior probability. AGI 2012, LNCS 7716, 50--59.
+\bibitem{ekp} J. Ernvall, J. Katajainen, M. Penttonen. NP-completeness of the Hamming salesman problem. \emph{BIT} 25 (1985) 289--292.
+\bibitem{fhmnn} S. Figueira, D. Hirschfeldt, J. S. Miller, K. M. Ng, A. Nies. Counting the changes of random $\Delta^0_2$ sets. \emph{J. Logic Comput.} 25 (2015) 1073--1089.
+\bibitem{li} S. Garrabrant, T. Benson-Tilsen, A. Critch, N. Soares, J. Taylor. Logical induction. arXiv:1609.03543 (2016).
+\bibitem{gvw} S. Geulen, B. V\"ocking, M. Winkler. Regret minimization for online buffering problems using the weighted majority algorithm. COLT 2010, 132--143.
+\bibitem{gilbert} E. N. Gilbert. A comparison of signalling alphabets. \emph{Bell Syst. Tech. J.} 31 (1952) 504--522.
+\bibitem{goertzel} B. Goertzel. Might human-like intelligence require hypercomputation? Draft, 2008.
+\bibitem{gold65} E. M. Gold. Limiting recursion. \emph{J. Symb. Logic} 30 (1965) 28--48.
+\bibitem{gold} E. M. Gold. Language identification in the limit. \emph{Inf. Control} 10 (1967) 447--474.
+\bibitem{gray} F. Gray. Pulse code communication. U.S. Patent 2\,632\,058, 1953.
+\bibitem{holenstein} T. Holenstein. Parallel repetition: simplifications and the no-signaling case. STOC 2007, 411--419.
+\bibitem{jaynes} E. T. Jaynes. Information theory and statistical mechanics. \emph{Phys. Rev.} 106 (1957) 620--630.
+\bibitem{js} C. G. Jockusch, R. I. Soare. $\Pi^0_1$ classes and degrees of theories. \emph{Trans. Amer. Math. Soc.} 173 (1972) 33--56.
+\bibitem{kelly} K. T. Kelly. \emph{The Logic of Reliable Inquiry}. Oxford University Press, 1996.
+\bibitem{kt} J. Kleinberg, E. Tardos. Approximation algorithms for classification problems with pairwise relationships. \emph{J. ACM} 49 (2002) 616--639.
+\bibitem{kyburg} H. E. Kyburg. \emph{Probability and the Logic of Rational Belief}. Wesleyan University Press, 1961.
+\bibitem{maass} W. Maass. On-line learning with an oblivious environment and the power of randomization. COLT 1991, 167--175.
+\bibitem{mp} Z. Manna, A. Pnueli. A hierarchy of temporal properties. PODC 1990, 377--410.
+\bibitem{mcfadden} D. McFadden. Modeling the choice of residential location. \emph{Transportation Research Record} 673 (1978) 72--77.
+\bibitem{meredith} L. G. Meredith. \href{https://github.com/F1R3FLY-io/publications/blob/01af9e04352637564ae4c938fb606a9910c5f515/choice-types/choice-scheduling.pdf}{From the Axiom of Choice to Fair Scheduling} and
+\href{https://github.com/F1R3FLY-io/publications/blob/01af9e04352637564ae4c938fb606a9910c5f515/non-determinism-as-oracle/agency.pdf}{Where Does Agency Live?} Research notes, F1R3FLY.io, 2026.
+\bibitem{muetze} T. M\"utze. Combinatorial Gray codes: an updated survey. arXiv:2202.01280 (2024).
+\bibitem{podnieks} K. Podnieks. Probabilistic synthesis of enumerated classes of functions. \emph{Soviet Math. Dokl.} 16 (1975) 1042--1045.
+\bibitem{podnieks77} K. Podnieks. Probabilistic program synthesis (Russian). \emph{Theory of Algorithms and Programs} 3, Latvia State University, 1977, 57--88.
+\bibitem{putnam} H. Putnam. Trial and error predicates and the solution to a problem of Mostowski. \emph{J. Symb. Logic} 30 (1965) 49--57.
+\bibitem{rado} R. Rado. An inequality. \emph{J. London Math. Soc.} 27 (1952) 1--6.
+\bibitem{shapley} L. S. Shapley. Cores of convex games. \emph{Int. J. Game Theory} 1 (1971) 11--26.
+\bibitem{shoenfield} J. R. Shoenfield. On degrees of unsolvability. \emph{Ann. of Math.} 69 (1959) 644--653.
+\bibitem{vf} B. C. van Fraassen. Singular terms, truth-value gaps, and free logic. \emph{J. Philos.} 63 (1966) 481--495.
+\bibitem{wheeler} J. A. Wheeler. Law without law. In: J. A. Wheeler, W. H. Zurek (eds.), \emph{Quantum Theory and Measurement}. Princeton University Press, 1983, 182--213.
+\end{thebibliography}
+\end{multicols}
+\endgroup
+\end{document}
