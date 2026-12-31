@@ -13,6 +13,7 @@ public import Mettapedia.OSLF.NativeTypes.Product.FormerRows
 public import Mettapedia.OSLF.NativeTypes.Product.ReaderParityControls
 public import Mettapedia.OSLF.NativeTypes.Product.ScopeCoverage
 public import Mettapedia.OSLF.NativeTypes.Product.OwnershipControls
+public import Mettapedia.OSLF.NativeTypes.Product.WorldQuestions
 public import Mettapedia.OSLF.NativeTypes.Product.FileRoundTrip
 
 /-!
@@ -42,6 +43,8 @@ public import Mettapedia.OSLF.NativeTypes.Product.FileRoundTrip
   parallel bag with and without a step under a restriction.
 - `LanguageRows`: the tree's instance languages (λ, TinyML, a Petri net, Peano arithmetic in λΠ modulo, π, CCS,
   ambients, ρ) asked as the executable asks them, every one written to the executable's matrix and run from its file.
+- `WorldQuestions` asks about revision, conflicting observations and zero evidence
+  using the same five core rules as the WM calculus.
 - `FormerRows`: the matrix grown to formers × languages: every former a language's signature supports, at its sample
   terms, with the library's answers, and the coverage of each former by proved and refuted rows.
 

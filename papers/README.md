@@ -12,7 +12,7 @@
 | `nuPLN_v1.pdf` | nuPLN: next-generation PLN |
 | `xiPLN.pdf` | ξPLN: PLN with imprecise probabilities |
 | `PLN-kNN-NB.pdf` | PLN ↔ kNN / Naive Bayes bridge |
-| `leanOSLF.pdf` | OSLF Lean formalization |
+| [From rewrite rules to behavioral types](OSLF.pdf) · [TeX](OSLF.tex) | Executable OSLF in [CeTTa](https://github.com/zariuq/CeTTa/blob/2db69bfab3320ca5dfa77a7e2c5062777a4f76eb/docs/oslf.txt) and Lean. [Run the examples](../lean/mettapedia/Mettapedia/OSLF/README.md) |
 | `MeTTaIL.pdf` | MeTTa Intermediate Language |
 | [cetta-atp.pdf](cetta-atp.pdf) | Proof search in CeTTa, with checked connections, equality evidence, clause guidance and [measurements](cetta-atp/) |
 | `modal-bridges.pdf` | Modal logic bridges |
@@ -29,6 +29,8 @@
 | `doctext-gf-readme-v1.pdf` | DocText / GF readme |
 | `source-scoped-evidence-path-relevant-truth-and-weakness.pdf` | Source-scoped evidence, NARS path relevance, PLN/constructible-duality bridges, Bennett and quantale weakness, Ozkural task laws and priors, and Hammer/ONA bounded control |
 | `open-ended-plural-intelligence.pdf` | Typed completion fibres, observer-relative variety, distinction conservation, processual individuation, constrained metasystems, relational worlds of views, stigmergy, weakest sufficient open-ended contexts, protected freedom, and source-scoped native realization |
+
+The [OSLF framework](../lean/mettapedia/Mettapedia/OSLF/Framework/README.md) includes the [modal hypercube](../lean/mettapedia/Mettapedia/OSLF/Framework/ModalHypercube.lean) and [language instances](../lean/mettapedia/Mettapedia/OSLF/Framework/). The [ρ-calculus soundness proofs](../lean/mettapedia/Mettapedia/Languages/ProcessCalculi/RhoCalculus/Soundness.lean) and [PLN proof system](../lean/mettapedia/Mettapedia/Examples/PLN/ProofSystemShowcase.lean) have separate developments.
 
 The two research notes on observation and coherence give theorem names and module locations in their closing sections. Some of the cited Lean proofs and Relay examples are outside this checkout.
 

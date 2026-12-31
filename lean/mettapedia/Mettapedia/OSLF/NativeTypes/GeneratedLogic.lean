@@ -25,9 +25,11 @@ public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.InterleavingCounts
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.QuantifiedControls
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.QuantifiedOperationControls
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ConditionalControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ClassPredecessors
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ThresholdControls
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ValuedNativeControls
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Inevitable
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ReachabilityPolicy
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ScheduledProgress
 public import Mettapedia.GSLT.Core.KeyedProgressControls
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PartialProgress
@@ -209,6 +211,7 @@ public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ObservedSystems
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RelationalAnswerFrontDoor
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PathSystems
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SortWitnesses
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ScopedEnumeration
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.StaticDecider
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ContextLabels
 public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.TokenNets
@@ -299,6 +302,10 @@ public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipFixedPoint
   `QuantifiedSelectors` separates common witnesses from total functional selection.
   `QuantifiedTelescopes` and `QuantifiedOperations` extend the test to arbitrary
   finite dependent input lists. All arguments and the output must come from one row.
+- `ClassPredecessors` covers incoming labelled steps using representatives of the
+  target class and the original, forward rule premises.
+- `ScopedEnumeration` computes exact finite domains for definable abstractions
+  over a grammar with plain constructor fields, including products.
 - `ConditionalCompilation` and `ConditionalConversions` relate scoped argument and
   result observations of an authored derivation to the same compiled firing.
 - `InterleavingObservations` characterizes observers that preserve answers after
@@ -318,6 +325,9 @@ public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipFixedPoint
   selection of legal steps, one normalizing path with local diamonds determines the common length.
   Grouping positive runs keeps an upper bound. `KeyedProgress` gives the minimum number of rounds
   and every admissible first choice when independent jobs have known unit-step counts.
+- `ReachabilityPolicy` gives one positional policy for all states that satisfy the
+  turn-based reachability formula, and characterizes failure by a region the controller
+  cannot escape against every reply.
 - `PartialProgress` decides universal progress on a finite region of witnessed steps, even when
   some states have unlisted successors. `InevitableCompletions` characterizes the two extremes
   over independent completions. `InevitableListings` removes the need to enumerate missing edges.

@@ -35,9 +35,14 @@
 \newcommand{\sem}[1]{\ensuremath{[\![#1]\!]}}
 
 \title{\CertificateGSLT{}: Compositional Proof Checking over Validated \GSLT{} Presentations\\
-\large Open Derivations, DAG Evidence, and Multisorted-Clone Semantics\\
-\texttt{(DRAFT --- \today)}}
+\large Open Derivations, DAG Evidence, and Multisorted-Clone Semantics}
 \author{Oru\v{z}i \and Zarathustra Goertzel}
+\date{Draft of 25 August 2026}
+
+\usepackage[margin=1.25in]{geometry}
+\usepackage{xurl,microtype}
+\usepackage[nohyphen]{underscore}
+\setlength{\emergencystretch}{3em}
 
 \begin{document}
 \maketitle
@@ -92,13 +97,13 @@ constructible-duality logic, or a colimit of all languages.
 \section{Introduction}
 \label{sec:intro}
 
-A validated \code{LanguageDef} finitely presents a language: sorts,
-constructors, binders, equations, and rewrite rules.  Its \emph{generated
-syntactic labelled transition system} (\GSLT{}) is the derived rewriting
-theory --- terms, equations, steps --- and downstream tooling (parsers,
-rewrite engines, behavioral type systems) is \emph{derived} from the one
-presentation rather than authored separately.  The companion formalization
-\code{leanOSLF.tex} develops this pipeline for operational semantics.  This
+A validated \code{LanguageDef} finitely presents a language through its
+sorts, constructors, binders, equations and rewrite rules.  These determine
+the terms, equations and steps of a \emph{graph-structured lambda theory}
+(\GSLT{}). The same presentation can supply a parser, a rewrite engine
+and a behavioral type system. The companion paper
+\href{https://github.com/zariuq/MeTTapedia/blob/main/papers/OSLF.pdf}{\code{OSLF.tex}}
+develops this construction for operational semantics.  This
 paper develops the proof-theoretic lane of the same programme: as the
 rewrite lane generates a transition system from rewrite rules, the proof
 lane generates \emph{derivations} from inference rules, and a
@@ -220,8 +225,9 @@ the verification statement.
 
 \subsection{Position in the formalization suite}
 
+\begingroup\small
 \begin{verbatim}
-leanOSLF ------- categorical GSLT foundations (syntax, OSLF types)
+    OSLF ------- categorical GSLT foundations (syntax, OSLF types)
     |
     v
 CertificateGSLT ------ generic proof-checkable semantics of presentations
@@ -231,6 +237,7 @@ CertificateGSLT ------ generic proof-checkable semantics of presentations
     |
     +----------> CeTTa / Prime proof packs, MettaKernel curriculum
 \end{verbatim}
+\endgroup
 
 \section{Validated proof presentations}
 \label{sec:presentations}
@@ -541,8 +548,8 @@ variance split of a theory/model duality.  Context substitution inside one
 fiber is the separate axis supplied by \code{bind}, and the two axes
 commute (\code{bind\_natural}).
 
-Each functor has its concrete Mathlib category of elements ---
-\code{DerivationTotal}, \code{OpenDerivationTotal}, \code{ModelTotal} ---
+Each functor has a Mathlib category of elements,
+\code{DerivationTotal}, \code{OpenDerivationTotal}, \code{ModelTotal},
 with projection functors to the base.  An object of
 \code{DerivationTotal goal} is a presentation together with one closed proof
 of \code{goal}; a morphism is an interpretation whose action sends the
@@ -682,14 +689,16 @@ The surviving design satisfies the three laws that make it the artifact
 presentation of clone substitution.  Write $D[\vec{E}]$ for the composite
 and $\widehat{D}$ for the ghost expansion of an accepted artifact.
 
-\begin{theorem}[\code{substituteDAGBlocks\_accepts};
-\code{substituteDAGBlocks\_expands};
-\code{CheckedOpenDAG.substitute\_expansion}]
-The composite is accepted, and expansion commutes with composition
-exactly:
+\begin{theorem}[Substitution and expansion]
+The composite is accepted. Its expansion satisfies
 $\widehat{D[\vec{E}]} = \widehat{D}\,[\widehat{E_1},\dots,\widehat{E_n}]$,
 where the right-hand side is raw substitution of proof trees.
 \end{theorem}
+
+The Lean lemmas \code{substituteDAGBlocks\_accepts} and
+\code{substituteDAGBlocks\_expands} establish these properties for
+blocks. For accepted proofs see
+\code{CheckedOpenDAG.substitute\_expansion}.
 
 \begin{theorem}[\code{OpenDerivation.eraseOpen\_bind};
 \code{CheckedOpenDAG.substitute\_erases\_bind}]
@@ -1211,7 +1220,7 @@ All results live in the Lean~4 tree under
 \codepath{Mettapedia/GSLT/LanguageDef/}:
 
 \begin{center}
-\begin{tabular}{ll}
+\begin{tabular}{@{}ll@{}}
 \toprule
 Module & Content \\
 \midrule

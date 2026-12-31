@@ -1,4 +1,4 @@
-%% MeTTaIL companion note for leanOSLF
+%% MeTTaIL companion note for OSLF
 %%
 %% Build:
 %%   pdflatex MeTTaIL.tex
@@ -27,9 +27,13 @@
 \newcommand{\codepath}[1]{\path{#1}}
 
 \title{MeTTaIL + MeTTaCore in Lean and Rust\\
-\large A Focused Companion to \code{leanOSLF.tex}}
+\large A Companion to \href{https://github.com/zariuq/MeTTapedia/blob/main/papers/OSLF.pdf}{\code{OSLF.tex}}}
 \author{Mettapedia Project Notes (Draft)}
-\date{\today}
+\date{21 September 2026}
+
+\usepackage{xurl}
+\usepackage[nohyphen]{underscore}
+\setlength{\emergencystretch}{4em}
 
 \begin{document}
 \maketitle
@@ -513,7 +517,8 @@ Each translation rule is a single, auditable \code{translate\_term/2}
 clause:
 
 \begin{center}
-\begin{tabular}{lll}
+\footnotesize
+\begin{tabular}{@{}lll@{}}
 \toprule
 Direction & Rule & Clause \\
 \midrule
@@ -939,7 +944,8 @@ Table~\ref{tab:matt}.
 
 \begin{table}[h]
 \centering
-\begin{tabular}{lll}
+\small
+\begin{tabular}{@{}p{.36\linewidth}p{.47\linewidth}l@{}}
 \toprule
 Claim & Lean declaration & Status \\
 \midrule
@@ -1289,7 +1295,6 @@ renormalized.
   arenas, then instantiate further status-sensitive calculus services.
 \item Complete concrete TPTP printing and E/Vampire TSTP reconstruction
   before extending the semantic pipeline through TFF and THF.
-\item Tie this note into \code{leanOSLF.tex} as a companion reference once stable.
 \end{enumerate}
 
 %% ============================================================

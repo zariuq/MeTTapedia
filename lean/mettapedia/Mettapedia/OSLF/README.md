@@ -1,368 +1,249 @@
-# OSLF — Operational Semantics in Logical Form (Lean 4)
+# Operational Semantics in Logical Form (OSLF)
 
-OSLF turns operational systems into a logical/type-theoretic interface.
-This development proves relational modal constructions and executable results
-for specified fragments, starting from `LanguageDef`. The full source
-construction remains open: context-labelled transitions, higher-order label
-comparison, freely generated type-system structure, and several NTT categorical
-obligations are not established by the elementary modal adjunction.
+A rewrite rule describes one possible move.
+OSLF derives behavioral types from the operational rules of a language.
+[CeTTa](https://github.com/zariuq/CeTTa/blob/2db69bfab3320ca5dfa77a7e2c5062777a4f76eb/docs/oslf.txt) answers questions about programs with replayable evidence.
+MeTTapedia formalizes the construction and the soundness theorems in Lean 4.
+The [paper](../../../../papers/OSLF.pdf) explains the connection between proof and execution ([TeX](../../../../papers/OSLF.tex)).
 
-Reference orientation: OSLF is the Lean-formalized bridge from operational rules to modal/type-theoretic structure; [Native Type Theory](https://arxiv.org/abs/2102.04672) supplies the broader categorical foundation, [Generating Hypercubes of Type Systems](https://github.com/F1R3FLY-io/publications/blob/main/drafts/Hypercube/main.pdf) refines the generated type-system family, and [MeTTaIL](https://github.com/F1R3FLY-io/mettail-rust) is the executable-language-generation side.
+## A coin with two outcomes
 
-## OSLF is a construction
+The [coin example](../../artifacts/oslf-languages/Coins.module) allows two outcomes for `Toss`.
+`(Show s)` leads to `s`.
 
-OSLF is a construction.
-
-- It takes a rewrite system with premises.
-- It defines a one-step reduction relation.
-- Executable correspondence has its own fuel, premise, and matching hypotheses.
-- It derives modal operators for `◇` and `□`.
-- It proves `◇ ⊣ □`.
-- It provides a formula semantics and a sound checker for modal properties.
-
-The proved outcome is a reusable relational logical interface on top of the
-specified operational semantics. Its theorem-level contracts do not imply
-correspondence with every runtime implementation or with the full source OSLF.
-
-### End-to-end survey
-
-`RelationEnv` is needed for premise evaluation.
-`langRewriteSystemUsing` gets the step relation.
-`langDiamondUsing` and `langBoxUsing` derive modal operators.
-`langGaloisUsing` proves the adjunction.
-`langOSLF` packages the derived type system.
-`checkLangUsing` provides an executable checker.
-Checker soundness connects the checker to semantics.
-
-## OSLF usage in Lean
-
-### Minimal path sketch
-
-```lean
-import Mettapedia.OSLF.CoreMain
-
-open Mettapedia.OSLF
-
--- 1) Define a LanguageDef with types, terms, equations, and conditional rewrites.
--- 2) Supply a RelationEnv for external premises if needed.
--- 3) Use langOSLF to derive the type system and modal operators.
--- 4) Use Formula.sem and checkLangUsing for properties.
+```text
+Show(H) ──Reveal──▶ H ◀──TossH── Toss ──TossT──▶ T ◀──Reveal── Show(T)
 ```
 
-### Inspect a LanguageDef and its native predicate interface
+`(dia (is H))` requires at least one step to `H`.
+`(box (is H))` requires `H` after every step.
 
-A `LanguageDef` records declared syntax, equations, and conditional rewrite
-rules. The relational construction exposes an `OSLFTypeSystem`
-(predicates-as-frames with `◇`/`□` and a proven Galois connection), native
-predicate objects `(sort, predicate)`, and a sort-crossing constructor diagram.
-These components are not the full freely generated type system or the complete
-categorical Native Type Theory construction.
+## Questions in CeTTa
 
-Inspect the worked ρ-calculus declaration (requires a built tree) from
-`lean/mettapedia/`:
+Install the [toolchain for CeTTa](https://github.com/zariuq/CeTTa/blob/2db69bfab3320ca5dfa77a7e2c5062777a4f76eb/README.md#requirements).
+These commands use [CeTTa revision `2db69bfab`](https://github.com/zariuq/CeTTa/tree/2db69bfab3320ca5dfa77a7e2c5062777a4f76eb).
+The module path precedes the formula, the subject and the round limit.
 
 ```bash
-lake env lean Mettapedia/OSLF/Tools/OSLFRunDemo.lean
+rev=2db69bfab3320ca5dfa77a7e2c5062777a4f76eb
+curl -fL "https://github.com/zariuq/CeTTa/archive/$rev.tar.gz" -o CeTTa.tar.gz
+tar -xzf CeTTa.tar.gz
+cd "CeTTa-$rev"
+make BUILD=core oslf
+
+p=tests/tcalc/modules/oslf/Coins.module
+runtime/oslf "$p" '(dia (is H))' Toss 1
+q='(box (is H))'
+runtime/oslf "$p" "$q" Toss 1 > runtime/toss.json
+runtime/oslf --replay "$p" "$q" Toss runtime/toss.json
 ```
 
-which prints the declared unary sort crossings:
-
-```
-"rho NTT crossing count = 2"
-[("PDrop", "Name", "Proc"), ("NQuote", "Proc", "Name")]
-```
-
-Those rows inspect the declared operations `NQuote : Proc → Name` and
-`PDrop : Name → Proc`; they do not construct generated logical formers or prove
-a function-object adjunction. `langNativeType` separately packages a chosen
-`(sort, predicate)` as a native predicate object.
-
-To inspect the same interface for another definition (fill in `myGSLT`; `procSort`
-defaults to `"Proc"`):
-
-```lean
-import Mettapedia.OSLF.CoreMain
-import Mettapedia.OSLF.Framework.ConstructorCategory
-open Mettapedia.OSLF
-open Mettapedia.OSLF.Framework.ConstructorCategory
-
-def myGSLT : LanguageDef := { /- name, types, terms, equations, rewrites -/ }
-
--- OSLF type system + modal operators (◇ ⊣ □):
-#check langOSLF myGSLT                    -- : OSLFTypeSystem …
-#check langDiamond myGSLT                 -- ◇ : (Pattern → Prop) → (Pattern → Prop)
-#check langBox myGSLT                     -- □
-#check langGaloisUsing RelationEnv.empty myGSLT  -- proof ◇ ⊣ □ (use a non-empty RelationEnv if the GSLT has premise relations)
-
--- Native predicate objects and declared sort crossings:
-#check langNativeType myGSLT              -- native (sort, predicate) type
-#eval  unaryCrossings myGSLT              -- declaration inspection, as above
-
--- Check a modal property of a term (see Formula.lean: `sem`, `checkLang`/`checkLangUsing`):
-#check checkLang myGSLT
-```
-
-Fuller worked GSLTs to copy from: `Framework/TinyMLInstance.lean`,
-`Framework/MeTTaMinimalInstance.lean`, `Framework/MeTTaFullInstance.lean`; the
-ρ-calculus DSL at `Languages/ProcessCalculi/RhoCalculus/LanguageDefDSL.lean`.
-
-### Canonical APIs
-
-- `Mettapedia/OSLF/Framework/TypeSynthesis.lean`
-  - `langRewriteSystemUsing`
-  - `langDiamondUsing`
-  - `langBoxUsing`
-  - `langGaloisUsing`
-  - `langOSLF`
-- `Mettapedia/OSLF/Formula.lean`
-  - `OSLFFormula`
-  - `sem`
-  - `checkLangUsing`
-- `Mettapedia/OSLF/MeTTaIL/ContextualStep.lean`
-
-- `Mettapedia/OSLF/MeTTaIL/ContextualStep.lean` derives the least contextual
-  reduction from authored congruence premises and proves its bounded executor exact.
-  This least authored closure is distinct from constructing least enabling
-  context labels by relative pushouts.
-
-### Starting points
-
-- `Mettapedia/OSLF/CoreMain.lean`
-- `Mettapedia/OSLF/Main.lean`
-
-### Beginner paths
-
-- `Mettapedia/OSLF/CoreMain.lean`
-- `Mettapedia/OSLF/Framework/TypeSynthesis.lean`
-- `Mettapedia/OSLF/Formula.lean`
-- `Mettapedia/OSLF/MeTTaIL/Syntax.lean`
-
-### OSLF limit
-
-- It isn't a claim of global decidability.
-- It isn't a full MeTTa interpreter or a parser.
-- It doesn't promise computability for premise relations in Lean.
-
-### Paper/literature alignment boundary
-
-- `Mettapedia/OSLF/Framework/PaperClaimTracker.lean`
-- `Mettapedia/OSLF/Framework/NTTClaimTracker.lean`
-- `Mettapedia/OSLF/Framework/FULLStatus.lean`
-
-## MeTTa spec-facing slice
-
-The spec-facing MeTTa slice uses `Mettapedia/Languages/MeTTa/OSLFCore/FullLanguageDef.lean`.
-
-It uses explicit syntax patterns for display.
-
-### Examples from the definition
-
-- State syntax: `"<" instr "|" space "|" out ">"`
-- Instruction syntax: `eval(src), unify(lhs,rhs), type-of(atom,ty), cast(atom,ty)`
-- Grounded operations: `grounded1(op,arg), grounded2(op,lhs,rhs)`
-- Atom constructors: `true, false, gint(token), gstring(token)`
-
-### Positive example
-
-```
-< eval(true) | space(nil, nil) | false >
-```
-
-### Negative example
-
-```
-< eval(true) | true | false >
-```
-
-### Same example at the Lean level
-
-```lean
-import Mettapedia.Languages.MeTTa.OSLFCore.FullLanguageDef
-import Mettapedia.Languages.MeTTa.OSLFCore.Premises
-
-open Mettapedia.OSLF.MeTTaIL.Syntax
-
-def exState : Pattern :=
-  .apply "State"
-    [ .apply "Eval" [.apply "ATrue" []]
-    , Mettapedia.Languages.MeTTa.OSLFCore.Premises.space0Pattern
-    , .apply "AFalse" [] ]
-```
-
-This is the canonical spec-facing representation.
-
-The engine and the OSLF synthesis pipeline use this canonical representation.
-
-## MeTTaIL vs runtime boundary
-
-`Mettapedia/OSLF/MeTTaIL` holds this development's authored language-definition
-format, semantic rules and export boundary. Its `language!` notation follows
-[MeTTaIL's Rust language framework](https://github.com/F1R3FLY-io/mettail-rust).
-The Lean construction has its own explicit semantic and execution contracts:
-
-- `Syntax`, `LanguageDef`, declarative/executable reduction bridges
-- OSLF synthesis hooks (`langRewriteSystem`, `langOSLF`, `langGalois`)
-- export-oriented tooling and metadata paths
-
-GSLT-ML is the language for computing in and transporting between GSLT fibres.
-Its semantics comes from the indexed operational theory; the `GSLTIL` module
-family supplies its command intermediate representation. It is authored using
-the shared MeTTaIL `LanguageDef` format. The guest-fibre comparison is in
-`GSLT/LanguageDef/GSLTILFibreExecution`, with explicit equation and premise
-conditions rather than a claim that every relation query is already qualified.
-
-`CoreSyntaxBridge` converts to the separate Algorithms `MeTTailCore` data types.
-It rejects constructs that the flat core cannot represent, including collection
-algebras and rule-local binding declarations, and erases source binder metadata
-where conversion allows it. Its type abbreviations do not make
-the two syntax definitions identical. Consolidating them requires preserving
-their current consumers and the stronger language-definition contracts.
-
-Executable runtime implementations belong in the separate lightweight project:
-
-- `Mettapedia/lean/algorithms/Algorithms/MeTTa/...`
-- simple interpreter/runtime path
-- staged/specialized runtime path
-
-### Positive example
-
-- proving a language-level property (`langGalois` / `ContextualStep.Step`) belongs in `OSLF/MeTTaIL`.
-
-### Negative example
-
-- putting mutable runtime/session implementation details into `OSLF/MeTTaIL` does not belong there; keep that in `algorithms`.
-
-## Current entry point
-
-- `Mettapedia/OSLF/CoreMain.lean`
-- `Mettapedia/OSLF/Main.lean`
-- `Mettapedia/Languages/ProcessCalculi.lean`
-
-## Implemented components
-
-### LanguageDef derives RewriteSystem and OSLFTypeSystem
-
-- `Mettapedia/OSLF/Framework/TypeSynthesis.lean`
-  - `langRewriteSystemUsing`
-  - `langDiamondUsing`
-  - `langBoxUsing`
-  - `langGaloisUsing`
-  - `langOSLF`
-
-This is the core "derive a type system from operational semantics" path.
-
-### Premise-aware operational semantics
-
-- `Mettapedia/OSLF/MeTTaIL/Syntax.lean`
-  - `Premise`
-  - `RewriteRule`
-  - `LanguageDef`
-- `Mettapedia/OSLF/MeTTaIL/Engine.lean`
-  - `RelationEnv`
-  - `applyRuleWithPremisesUsing`
-  - `rewriteStepWithPremisesUsing`
-- `Mettapedia/OSLF/MeTTaIL/ContextualStep.lean`
-
-- `Mettapedia/OSLF/MeTTaIL/ContextualStep.lean` defines the least authored
-  contextual relation and proves the fuel-indexed compiler sound and complete.
-
-### Formula-layer checker-soundness status
-
-- `Mettapedia/OSLF/Formula.lean`
-  - `OSLFFormula`
-  - `sem`
-  - `checkLangUsing`
-
-- `Mettapedia/OSLF/Formula.lean` includes checker-soundness bridges.
-- `Mettapedia/OSLF/Formula.lean` includes graph-object checker corollaries for .dia and .box.
-
-### Native-type endpoints
-
-`Mettapedia/OSLF/PresheafNativeType/` and `Mettapedia/GSLT/Topos/` implement the
-components identified by `Mettapedia/OSLF/Framework/NTTClaimTracker.lean`. The tracker
-distinguishes proved endpoints from remaining source obligations; its metadata checks
-do not prove that an endpoint has the mathematical strength of the cited paper
-statement.
-
-- `Mettapedia/OSLF/PresheafNativeType/PresheafSemantics.lean`
-  - `piType`
-  - `sigmaType`
-  - `TheoryMorphism`
-- `Mettapedia/OSLF/PresheafNativeType/InternalLanguage.lean`
-  - Prop 12: `prop12_package`, `prop12_beckChevalley`
-  - Prop 14: `prop14_cosmicFibration`
-  - Def 21: `def21_codomainFibration`
-  - Sec 4: the image–comprehension adjunction
-  - Thm 23: `thm23_internalLanguagePackage`
-- `Mettapedia/GSLT/Topos/PresheafPredicateReification.lean`
-  - Prop 17: `reify_adjunction`
-- `Mettapedia/OSLF/Framework/NTTClaimTracker.lean`
-  - `AssumptionNecessity.types_nonempty_necessary_for_piSigma`
-
-### Presheaf/topos-lift status
-
-- `Mettapedia/OSLF/Framework/FULLStatus.lean`
-
-### Concrete clients
-
-- `Mettapedia/OSLF/Framework/TinyMLInstance.lean`
-- `Mettapedia/OSLF/Framework/MeTTaMinimalInstance.lean`
-- `Mettapedia/OSLF/Framework/MeTTaFullInstance.lean`
-- `Mettapedia/Languages/MeTTa/OSLFCore/FullLanguageDef.lean`
-- `Mettapedia/Languages/MeTTa/OSLFCore/Premises.lean`
-
-## Practical workflow
-
-- LanguageDef: `name, types, terms, equations, rewrites`; premises belong to rules.
-- RelationEnv: `if needed`
-- langOSLF: `instantiation`
-- checkLangUsing: `plus soundness bridges`
-
-- Each instance needs correspondence theorems for its advertised executable domain.
-
-## Build
+Read the `answer` field in each JSON record.
+The first query returns `established` via `TossH`.
+`TossT` supplies a counterexample to the second query, so the answer is `refuted`.
+`--replay` returns `{"checked":"refuted"}`.
+
+Remove `TossT` from a copy of the language.
+The universal claim becomes `established`.
+`observations[0].complete` is `true` in the new answer.
+`H` is the only successor.
+`--replay` rejects the old counterexample with exit status 2.
 
 ```bash
-cd Mettapedia/lean/mettapedia
-lake build Mettapedia.OSLF.CoreMain
-lake build Mettapedia.OSLF.Main
+sed '/TossT :/d' "$p" > runtime/Heads.module
+runtime/oslf runtime/Heads.module "$q" Toss 1
+runtime/oslf --replay runtime/Heads.module "$q" Toss runtime/toss.json
 ```
 
-## Notes
+The [replay procedure](https://github.com/zariuq/CeTTa/blob/2db69bfab3320ca5dfa77a7e2c5062777a4f76eb/docs/oslf-replay.txt) shares the language reader, the equality test and the transition engine with the original search.
 
-- `CoreMain` is the recommended target for core OSLF/GSLT validation.
-- `Main` aligns the same focused OSLF boundary.
-- Process-calculus modules are available.
-- Use `FULLStatus.lean`, source-ledger obligations, and actual theorem statements
-  together when assessing completion.
-- Source placeholder searches, compiled axiom-closure audits, and completed
-  dependency builds check different boundaries. None establishes source fidelity
-  by itself; claim-tracker checks validate the inventory, not full paper parity.
+### Successors and predecessors
 
-- `Mettapedia/Languages/ProcessCalculi/PiCalculus.lean`
-- `Mettapedia/Languages/ProcessCalculi/RhoCalculus.lean`
+`before` requires at least one matching predecessor.
+`alwaysBefore` checks every predecessor.
+`Toss` and `(Show H)` lead to `H`.
 
-## OSLF limit
+```bash
+runtime/oslf "$p" '(before (is Toss))' H 1
+runtime/oslf "$p" '(alwaysBefore (is Toss))' H 1
+```
 
-- It isn't a parser or a concrete syntax standard.
-- It isn't a proof of "all desired properties".
-- It isn't a substitute for a concrete semantics implementation.
+`(Show H)` refutes the claim about all predecessors.
+The [Lean adjunction](Framework/TypeSynthesis.lean) pairs `dia` with `alwaysBefore`.
 
-## Lean-Rust-roundtrip status
+No term satisfies `bot`.
+`(box bot)` holds at `H` because no rule starts at `H`.
+`(and (dia top) (box P))` requires progress and agreement on `P`.
 
-It validates roundtrip scripts in `hyperon/mettail-rust`.
+### Reachability with a search budget
 
-- `scripts/roundtrip_tinymlsmoke.sh`
-- `scripts/roundtrip_mettaminimal.sh`
+Each trailing number sets a round limit.
+`Low` leads to `High` through `Mid`.
 
-It exports a premise-free subset for current Rust ingestion.
-The current boundary isn't full premise-rich MeTTaFull ingestion.
+```bash
+runtime/oslf tests/tcalc/modules/oslf/Levels.module '(reach High)' Low 0 1 2
+```
 
-## References
+The first two queries return `suspended`.
+The third query returns `established`.
+A suspension leaves the question open.
 
-- L. Gregory Meredith and Mike Stay, ["Operational Semantics in Logical Form" (2020)](../../../../papers/references.bib) — the source OSLF algorithm, cited in the local bibliography; see also this project's [Lean 4 OSLF writeup](../../../../papers/leanOSLF.pdf).
-- Christian Williams and Mike Stay, ["Native Type Theory"](https://arxiv.org/abs/2102.04672) — categorical foundation for the [`PresheafNativeType/`](PresheafNativeType/) endpoints and [`NTTClaimTracker.lean`](Framework/NTTClaimTracker.lean).
-- Mike Stay, L. Gregory Meredith, and Christian Wells, ["Generating Hypercubes of Type Systems"](https://github.com/F1R3FLY-io/publications/blob/main/drafts/Hypercube/main.pdf) — modal type-former and hypercube background for [`ModalHypercube.lean`](Framework/ModalHypercube.lean) and related GSLT functor files.
-- [`../../../../papers/leanOSLF.pdf`](../../../../papers/leanOSLF.pdf) — this project's Lean 4 formalization writeup.
-- [`../../../../papers/MeTTaIL.pdf`](../../../../papers/MeTTaIL.pdf) and [`F1R3FLY-io/mettail-rust`](https://github.com/F1R3FLY-io/mettail-rust) — the MeTTaIL specification/runtime-generation companion.
-- [`../../../../papers/process-calculi.pdf`](../../../../papers/process-calculi.pdf) — the ρ/π/Petri-net instance writeups.
+The reader rejects `(Show Z)` before search.
+`Show` expects a side, and `Z` is a number.
+
+The [parcel tutorial](https://github.com/zariuq/CeTTa/blob/2db69bfab3320ca5dfa77a7e2c5062777a4f76eb/docs/oslf-start.txt) starts with a complete `.module` file.
+The [syntax reference](https://github.com/zariuq/CeTTa/blob/2db69bfab3320ca5dfa77a7e2c5062777a4f76eb/native/gslt/INTERFACE.txt) describes the supported declarations.
+
+## Proof in Lean
+
+Use `git clone https://github.com/zariuq/MeTTapedia.git ../MeTTapedia` for a fresh checkout.
+Follow the [Lean setup](../../README.md#build) in the MeTTapedia repository.
+Save the following example as `lean/mettapedia/Toss.lean`.
+It imports the [definition of `coins`](NativeTypes/GeneratedLogic/JudgmentControls.lean).
+
+```lean
+import Mettapedia.OSLF.Framework.TypeSynthesis
+import Mettapedia.OSLF.NativeTypes.GeneratedLogic.JudgmentControls
+
+open Mettapedia.OSLF.Framework.TypeSynthesis
+open Mettapedia.OSLF.NativeTypes.GeneratedLogic
+open Mettapedia.OSLF.NativeTypes.GeneratedLogic.JudgmentControls
+
+#check langGalois coins
+#eval judge [] (.possibly .any (.is heads)) toss
+#eval judge [] (.necessarily .any (.is heads)) toss
+
+example : OpenHolds Coins [] (.possibly .any (.is heads)) toss :=
+  askOpen_proved (show judge [] (.possibly .any (.is heads)) toss =
+    .proved (.instances 1) by decide +kernel)
+
+example : ¬ OpenHolds Coins [] (.necessarily .any (.is heads)) toss :=
+  askOpen_refuted (show judge [] (.necessarily .any (.is heads)) toss =
+    .refuted (.atInstance toss (.closedRegion 4)) by decide +kernel)
+```
+
+Run these commands in `lean/mettapedia`.
+
+```bash
+lake build Mettapedia.OSLF.Framework.TypeSynthesis \
+  Mettapedia.OSLF.NativeTypes.GeneratedLogic.JudgmentControls
+lake env lean Toss.lean
+```
+
+`judge` returns `.proved` for the first question and `.refuted` for the second question.
+`.necessarily` corresponds to `box`.
+[`askOpen_proved`](NativeTypes/GeneratedLogic/Judgments.lean) and [`askOpen_refuted`](NativeTypes/GeneratedLogic/Judgments.lean) justify these conclusions.
+
+These proofs concern the Lean definitions.
+Native tests check the C implementation separately.
+
+## Worked examples
+
+Run these commands from the CeTTa directory.
+
+### Evaluation orders
+
+The [lambda example](https://github.com/zariuq/CeTTa/blob/2db69bfab3320ca5dfa77a7e2c5062777a4f76eb/tests/tcalc/modules/cek/LocalStrategies.module) defines `ByName` and `ByValue`.
+The body of the function is `Ok`.
+
+```bash
+p=tests/tcalc/modules/cek/LocalStrategies.module
+t='(RunTerm (App (Lam (lam x Ok)) (App Ok Ok)))'
+q='(reach (ResultTerm Ok))'
+runtime/oslf "$p" "$q" "$t" 8 strategy=ByName
+runtime/oslf "$p" "$q" "$t" 8 strategy=ByValue
+```
+
+CeTTa reports `established` for `ByName` and `refuted` for `ByValue`.
+`ByName` skips the argument.
+`ByValue` requires a value for `(App Ok Ok)`.
+No rule reduces this application.
+
+### Quorum intersection
+
+[`Pair`](https://github.com/zariuq/CeTTa/blob/2db69bfab3320ca5dfa77a7e2c5062777a4f76eb/examples/oslf/Consensus.module) reaches the common members of two groups.
+`atLeast` counts distinct successors.
+Every pair of groups shares at least two voters.
+`East` and `North` share `Ben` and `Cid` only.
+
+```bash
+p=examples/oslf/Consensus.module
+runtime/oslf --ask "$p" '(everyOf PairSort (atLeast 2 top))' 4
+runtime/oslf --ask "$p" '(everyOf PairSort (atLeast 3 top))' 4
+```
+
+### Communication with a purse
+
+[`PaidRho`](https://github.com/zariuq/CeTTa/blob/2db69bfab3320ca5dfa77a7e2c5062777a4f76eb/examples/Purses.module) consumes one coin per communication.
+The empty purse blocks `Comm`.
+Both answers assume `QuoteDrop`.
+Each answer record lists the equation under `assuming`.
+
+```bash
+p=examples/Purses.module#PaidRho
+r='(Par (bag (Receive (fvar a) (lam x (Drop x))) (Send (fvar a) Nil)))'
+runtime/oslf "$p" '(dia (rule Comm) top)' "(Paid $r (Coin None))" 4
+runtime/oslf "$p" '(dia (rule Comm) top)' "(Paid $r None)" 4
+```
+
+### Conflicting reports
+
+[`Forecast`](../../artifacts/oslf-languages/world/WorldModel.module) combines two weather reports in the [world model](NativeTypes/Product/WorldQuestions.lean).
+The reports disagree about rain.
+`Dusk` contributes zero evidence about the wind.
+An explicit rule supplies this zero.
+An open relation supplies no such default.
+
+Place the MeTTapedia checkout beside the CeTTa directory.
+
+```bash
+wm=../MeTTapedia/lean/mettapedia/artifacts/oslf-languages/world/WorldModel.module
+runtime/oslf "$wm" '(reach (Combine Support Oppose))' '(Extract (Revise Dawn Dusk) Rain)' 6
+runtime/oslf "$wm" '(reach Oppose)' '(Extract (Revise Dawn Dusk) Wind)' 6
+```
+
+## Compiler outputs
+
+- `--ntt` lists the available operations.
+- `--ntt-module` generates a grammar for typed predicates.
+- `--transform` emits the step program.
+
+The observer handles equations and search coverage separately.
+`./cetta --oslf` and `runtime/oslf` use the same library.
+
+```bash
+p=tests/tcalc/modules/oslf/Coins.module
+runtime/oslf --ntt "$p"
+runtime/oslf --ntt-module "$p" > runtime/CoinPredicates.module
+runtime/oslf --ntt runtime/CoinPredicates.module
+runtime/oslf --transform "$p" > runtime/Coins.tcalc
+make BUILD=core cetta
+./cetta --oslf "$p" '(dia (is H))' Toss 1
+```
+
+The [C interface](https://github.com/zariuq/CeTTa/blob/2db69bfab3320ca5dfa77a7e2c5062777a4f76eb/native/oslf/oslf.h) reuses an installed [graph-structured lambda theory](../GSLT/README.md) through `cetta_oslf_from_gslt`.
+The [comparison suite](https://github.com/zariuq/CeTTa/blob/2db69bfab3320ca5dfa77a7e2c5062777a4f76eb/tests/oslf/matrix.metta) checks answers and evidence replay on the [published question tables](../../artifacts/oslf-languages/).
+
+## Results in Lean
+
+[`CoreMain`](CoreMain.lean) collects the core results.
+[`GeneratedLogic`](NativeTypes/GeneratedLogic.lean) collects the executable constructions.
+
+- [`LanguageDef`](MeTTaIL/Syntax.lean) describes sorts, constructors, equations and rewrite rules.
+- [`ContextualStep`](MeTTaIL/ContextualStep.lean) derives contextual steps from declared premises.
+- [`langOSLFUsing`](Framework/TypeSynthesis.lean) uses equation-invariant predicates.
+- [`TinyML`](Framework/TinyMLInstance.lean) illustrates modal typing rules for thunks and injection.
+- [`FiniteStructure.check_iff`](NativeTypes/GeneratedLogic/Finite.lean) relates evaluation to satisfaction on finite structures.
+- [`ask_decides`](NativeTypes/GeneratedLogic/Completeness.lean) and [`ask_decides_modulo`](NativeTypes/GeneratedLogic/CompletenessModulo.lean) give sufficient conditions for a definite answer.
+- The [halting reduction](SatisfactionUndecidable.lean) excludes a general decision procedure.
+
+[`canForce`](NativeTypes/GeneratedLogic/ReachabilityPolicy.lean) expresses strategic reachability in turn-based games.
+[`uniform_reachability_policy`](NativeTypes/GeneratedLogic/ReachabilityPolicy.lean) gives one positional policy for all winning states.
+The policy preserves every reply of the environment.
+
+## Further reading
+
+Meredith and Stay derive spatial-behavioral types in [Operational Semantics in Logical Form](https://github.com/leithaus/rho4u/blob/main/oslf/oslf.pdf).
+Williams and Stay develop the categorical construction in [Native Type Theory](https://doi.org/10.4204/EPTCS.372.9).
+The [CeTTa paper](../../../../papers/CeTTa.pdf) describes the MeTTa dialects, the C runtime and the embedding interface.
+The [OSLF inventory](Framework/FULLStatus.lean) and the [NTT inventory](Framework/NTTClaimTracker.lean) record proved results and open questions.

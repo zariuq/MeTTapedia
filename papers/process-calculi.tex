@@ -74,6 +74,10 @@ with Cross-Calculus Bridges}
 using Claude Code (Anthropic), ChatGPT, and Codex (OpenAI).}}
 \date{March 2026}
 
+\hypersetup{hypertexnames=false}
+\usepackage[nohyphen]{underscore}
+\setlength{\emergencystretch}{6em}
+
 \begin{document}
 \maketitle
 
@@ -237,18 +241,16 @@ If \texttt{engineStep fuel p = some q} then \texttt{Reduces p q}.
 \end{theorem}
 
 \begin{remark}[COMM and Predecessor-Finiteness]
-The COMM rule erases the channel name: the variable~$n$ binding the
-communication channel appears in the LHS but not in the RHS.
-Consequently, for any fixed target~$q'$, infinitely many distinct
-predecessors exist (one per choice of~$n$), and the
-$\rho$-calculus reduction is not predecessor-finite
-(\texttt{not\_global\_hPredFinite\_langReduces\_rhoCalc}).
-A companion formalization~\cite{leanOSLF2025} identifies a decidable
-structural sufficient condition (\texttt{LangPredFiniteSafe}) under which
-predecessor-finiteness holds; the $\rho$-calculus provably fails it
+The COMM rule can erase the channel name. Varying the channel in one
+family of communications gives infinitely many syntactically distinct
+predecessors of a single target
+(\texttt{infinite\_predecessors\_rhoStep}). Thus the predecessor-finiteness
+hypothesis of the two-way modal theorem fails globally for this relation.
+Counting classes modulo equations is a separate question.
+For the reflection-free relation, the companion
+paper~\cite{GoertzelOSLF2026} describes a sufficient condition
+(\texttt{LangPredFiniteSafe}). The $\rho$ presentation fails this test
 (\texttt{rhoCalc\_not\_langPredFiniteSafe}).
-This is the precise structural reason that global Hennessy--Milner
-equivalence requires additional quotienting for the $\rho$-calculus.
 \end{remark}
 
 \subsection{Spice Calculus: Present Moment and Lookahead}
@@ -282,7 +284,7 @@ congruence laws.
 %% ====================================================================
 
 The $\pi$-calculus~\cite{Milner1999,SangiorgiWalker2001} is formalized
-in 19~files totaling 8{,}967~lines under \texttt{ProcessCalculi/PiCalculus/}.
+under \path{Mettapedia/Languages/ProcessCalculi/PiCalculus/}.
 We follow the Lybech 2022 encoding~\cite{Lybech2022} of $\pi$-calculus
 into $\rho$-calculus via a name-server approach.
 
@@ -695,7 +697,7 @@ Paper-mapped equivalence theorems:
 \subsection{Reduction Semantics}
 \label{sec:metta-reduction}
 
-\paragraph{The capture-avoiding \textsc{Comm}.}
+\paragraph{The capture-avoiding Comm.}
 Two guarded inputs on the same channel communicate when their patterns
 unify:
 \begin{equation}
@@ -808,7 +810,7 @@ Each claim holds on the fragment named.
   is a step $P \longrightarrow Q$ of the relational rules with the uniform
   dot (\texttt{cstep\_sound\_uniform}).
 \item \emph{Completeness up to alpha, the closing fragment:} for every step
-  $P \longrightarrow Q$ whose \textsc{Comm} instances are closing there is
+  $P \longrightarrow Q$ whose \textnormal{\textsc{Comm}} instances are closing there is
   $Q' \in \mathtt{cstep}\,P$ with $Q' \equiv_\alpha Q$
   (\texttt{cstep\_complete}, \texttt{cstep\_adequate}).
 \item \emph{Completeness up to renaming, guard-free patterns:} for every
@@ -820,17 +822,17 @@ Each claim holds on the fragment named.
   renaming of their residual variables (\texttt{principal\_renaming}).
 \item \emph{Parallel composition:} modulo the commutativity, associativity
   and unit laws, applied to the composition being executed and never inside
-  patterns, the step that fires \textsc{Comm} at any pair of guards and
-  \textsc{Refl} at any reflected component is sound for calculus processes
+  patterns, the step that fires \textnormal{\textsc{Comm}} at any pair of guards and
+  \textnormal{\textsc{Refl}} at any reflected component is sound for calculus processes
   (\texttt{cstepBag\_sound}), and on the closing fragment it is complete for
-  the rules without \textsc{Refl} (\texttt{cstepBag\_complete}).  When
-  \textsc{Refl} quotes the canonical representative of its reduct, the
+  the rules without \textnormal{\textsc{Refl}} (\texttt{cstepBag\_complete}).  When
+  \textnormal{\textsc{Refl}} quotes the canonical representative of its reduct, the
   listener depends only on the class of the reduct
   (\texttt{reflect\_respects\_bagEq}), and the step is complete on the
   closing fragment for all four rules (\texttt{cstepCanon\_complete}).
 \item \emph{Firing:} for any principal unifier of inputs that are apart,
   with first-order continuations and a store whose variables are apart
-  from the patterns, \textsc{Comm} is one valid firing of a multiset
+  from the patterns, \textnormal{\textsc{Comm}} is one valid firing of a multiset
   rewriting step with an equation store; every solution of the resulting
   store reads each output as the uniform dot below, which is the dotted
   continuation wherever the unifier binds the variables it reads
@@ -997,7 +999,7 @@ The following are proven:
   \texttt{runtime\_covers\_declared\_builtins}: every declared relation and
   builtin is implemented by the runtime dispatcher.
 \item \texttt{comm\_witness\_adapter\_spec}: the witness for
-  $\mathit{mettaCommWitness}(t, u, P, Q)$ is the corrected \textsc{Comm} of
+  $\mathit{mettaCommWitness}(t, u, P, Q)$ is the corrected \textnormal{\textsc{Comm}} of
   the two inputs, closed, opened apart with names fresh for its four
   arguments and the supplied names, unified, and dotted once.
 \item \texttt{comm\_witness\_sound}: at a root redex of calculus terms, on
@@ -1033,7 +1035,7 @@ name of the surrounding bag (\texttt{supply\_keeps\_residuals\_fresh}).
 \subsection{Interoperability with \texorpdfstring{$\rho$}{rho}-Calculus}
 
 \texttt{Interoperability.lean} (319~lines) provides a shared-fragment
-translation from the quote/drop/parallel subset of MeTTa-calculus into
+translation from the quote/\allowbreak drop/\allowbreak parallel subset of MeTTa-calculus into
 $\rho$-calculus.  The translation \texttt{toRhoSharedProc?}~succeeds on
 the translatable fragment and fails gracefully outside it.
 
@@ -1052,7 +1054,7 @@ forward/backward simulation:
 \item \texttt{rhoSharedCore\_stepStar\_inversion}: intrinsic inversion of
   \texttt{RhoSharedCoreReducesStar}.
 \item \texttt{sharedCore\_step\_forward\_restricted}: one-step forward
-  simulation on the quote/drop/parallel shared-core fragment.
+  simulation on the quote/\allowbreak drop/\allowbreak parallel shared-core fragment.
 \item \texttt{sharedCore\_step\_backward\_restricted}: source-anchored
   one-step backward simulation.
 \item \texttt{sharedCore\_step\_bisimulation}: combined one-step
@@ -1153,7 +1155,7 @@ This is exactly $\langle\rangle \phi \subseteq \psi \iff
 \noindent
 The proof is by direct unfolding of definitions
 (\texttt{galois\_connection} in \texttt{Reduction.lean}).
-This validates the OSLF construction~\cite{MeredithStayOSLF2020,leanOSLF2025}:
+This validates the OSLF construction~\cite{MeredithStayOSLF2020,GoertzelOSLF2026}:
 operational semantics naturally gives rise to modal logic.
 
 \subsection{Spice Calculus as Iterated Diamond}
@@ -1374,9 +1376,9 @@ Key results include:
     predecessor-finiteness for the global relation.  Forward
     image-finiteness is auto-discharged for all
     \texttt{LanguageDef}-based relations.  A structural sufficient condition
-    for predecessor-finiteness (\texttt{LangPredFiniteSafe}~\cite{leanOSLF2025})
-    identifies exactly which languages admit the global HM~iff without
-    quotienting; the $\rho$-calculus is provably excluded.
+    for predecessor-finiteness (\texttt{LangPredFiniteSafe}~\cite{GoertzelOSLF2026})
+    supplies the extra hypothesis for the two-way theorem.
+    The $\rho$ presentation fails the test.
   \item MeTTa-calculus with executable COMM/REFL reduction, premise-IR
     adequacy bridge, and a shared-fragment translation into
     $\rho$-calculus with forward/backward shared-core simulation and
@@ -1396,7 +1398,7 @@ Key results include:
   \item \textbf{Global Hennessy-Milner for $\rho$-calculus}: lift the
     finite-carrier SC-quotiented HM~iff to the global unquotiented
     $\rho$-relation.  A decidable sufficient condition for
-    predecessor-finiteness (\texttt{LangPredFiniteSafe}~\cite{leanOSLF2025})
+    predecessor-finiteness (\texttt{LangPredFiniteSafe}~\cite{GoertzelOSLF2026})
     now provides the positive direction, but the $\rho$-calculus provably
     fails it (COMM erases the channel name).  The remaining path is
     quotienting to a finite-image semantics or proving an alternative

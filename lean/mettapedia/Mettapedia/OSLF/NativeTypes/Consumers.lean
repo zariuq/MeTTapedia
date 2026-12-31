@@ -6,6 +6,7 @@ public import Mettapedia.OSLF.NativeTypes.Consumers.MM0Admission
 public import Mettapedia.OSLF.NativeTypes.Consumers.MM0AdmissionControls
 public import Mettapedia.OSLF.NativeTypes.Consumers.PLNEvidence
 public import Mettapedia.OSLF.NativeTypes.Consumers.PLNEvidenceControls
+public import Mettapedia.OSLF.NativeTypes.Consumers.WorldObservations
 public import Mettapedia.OSLF.NativeTypes.Consumers.MM2Batch
 public import Mettapedia.OSLF.NativeTypes.Consumers.MM2BatchControls
 public import Mettapedia.OSLF.NativeTypes.Consumers.ExecutorQualification
@@ -28,7 +29,10 @@ public import Mettapedia.OSLF.NativeTypes.Consumers.DependentCheckingFrontDoorCo
 
 /-! # Executable observations for existing dependent, proof and runtime consumers.
 
-Each consumer also answers through the generated front door (`*FrontDoor`): its own check or generated native type is
+WorldObservations decides agreement on finitely supported ledgers and returns
+a distinguishing query on disagreement. The executable WM examples are in
+`Product.WorldQuestions`. The `*FrontDoor` modules present the other consumers
+through generated native types. Each check or generated native type is
 a formula of Φ(L) over the consumer's system, with controls the kernel evaluates where the inputs are pure. -/
 
 @[expose] public section

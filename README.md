@@ -34,6 +34,13 @@ A cross-system thread: the four-color theorem is attacked in Lean
 (`lean/fourcolor`), Mizar (`mizar/4cp`), Isabelle (`isabelle/4CP`), and
 Megalodon (`megalodon/4CT`); Ramsey R(3,6) likewise spans Lean and Megalodon.
 
+### Operational Semantics in Logical Form
+
+Can a coin land on heads? Must it? The [OSLF walkthrough](lean/mettapedia/Mettapedia/OSLF/README.md)
+answers both questions from the same rules in Lean and CeTTa. The
+[paper](papers/OSLF.pdf) develops the construction and explains when
+a finite search can settle a question.
+
 ### PLN / WM-PLN curriculum
 
 The flagship Lean package has a focused PLN/WM-PLN curriculum and bridge map:
@@ -54,7 +61,7 @@ lake exe cache get   # mathlib oleans
 scripts/check_library_sanity.sh
 ```
 
-The flagship package uses Lean 4.33.1, with Mathlib pinned in
+The flagship package uses [Lean 4.36.0](lean/mettapedia/lean-toolchain), with Mathlib pinned in
 `lean/mettapedia/lakefile.lean` and `lake-manifest.json`. Its external Lean
 dependencies use editable local checkouts prepared by the bootstrap script;
 the migration bundle records their required source profiles. See

@@ -1,11 +1,9 @@
 # OSLF Framework
 
-Core construction and applications of **OSLF** (Operational Semantics as
-a Logical Framework).
-
-Paper: `../../../../../papers/leanOSLF.pdf` — "Verified Operational Semantics in
-Logical Form: A Lean 4 Formalization of the OSLF Algorithm"
-(Meredith & Stay 2020; Lean 4 formalization 2026).
+This directory develops the mathematical foundations of **Operational
+Semantics in Logical Form (OSLF)**. The [walkthrough](../README.md) runs
+the same example in CeTTa and Lean. The accompanying paper is
+[From rewrite rules to behavioral types](../../../../../papers/OSLF.pdf).
 
 ## What OSLF Does
 
@@ -167,6 +165,11 @@ Binding constructors are outside all of these carriers.
 
 ## Executable world-model queries
 
+Start with [the two weather reports](../README.md#conflicting-reports)
+to run CeTTa on [a small world model](../../../artifacts/oslf-languages/world/WorldModel.module).
+The [Lean example](../NativeTypes/Product/WorldQuestions.lean) asks
+which evidence the revised world supplies.
+
 `WMCalculusNativeExecutable.lean` compiles the six-axis authored WM calculus,
 typed handles and explicit relation rows into the current native explorer.
 `WMCalculusFullNativeExecutable.lean` supplies the missing extension grammar
@@ -182,25 +185,23 @@ resource/refusal boundaries. Probabilistic likelihood revision is developed
 separately in `../../PLN/WorldModel/FiniteProbabilisticPrograms.lean`; it does
 not satisfy the additive extraction law of the existing WM core calculus.
 
-## Audit and Status Tracking
+## Results and limitations
 
-| File | Contents |
-|------|----------|
-| `AssumptionNecessity.lean` | Proves what cannot be proven globally (image-finiteness, atom-all, commDi) with counterexamples |
-| `FULLStatus.lean` | Machine-readable milestone tracker (60+ rows); paper parity gated by `paperParityRemaining` |
-| `NTTClaimTracker.lean` | NTT proposition parity (Prop 12, 14, 17, 21, 23) |
-| `PaperClaimTracker.lean` | Paper-level claims tracking |
-| `MATTProvableNow.lean` | MATT (MeTTa Type Theory) provability status |
+The [finite search theorems](../NativeTypes/GeneratedLogic/Completeness.lean)
+give hypotheses under which a behavioral question has a definite answer.
+External premises may themselves be undecidable. Even for a fixed formula,
+[a reduction from halting](../SatisfactionUndecidable.lean) rules out a
+general decision procedure.
 
-## Scope Non-Claims
-
-OSLF is **not**:
-- A claim of global decidability (premises may be undecidable)
-- A full MeTTa interpreter or parser
-- A guarantee that premise relations are computable in Lean
+| File | What to look for |
+|------|------------------|
+| [AssumptionNecessity](AssumptionNecessity.lean) | A single target with infinitely many syntactically distinct predecessors |
+| [FULLStatus](FULLStatus.lean) | Proved results and open questions across the framework |
+| [NTTClaimTracker](NTTClaimTracker.lean) | Which parts of Native Type Theory have Lean counterparts |
+| [PaperClaimTracker](PaperClaimTracker.lean) | Correspondence between paper statements and Lean declarations |
+| [MATTProvableNow](MATTProvableNow.lean) | Results on MeTTa type theory |
 
 ## References
 
-- Meredith, L.G. & Stay, M. (2020). "Operational Semantics as a
-  Logical Framework"
-- Paper: `../../../../../papers/leanOSLF.pdf` (March 2026 draft)
+- L. Gregory Meredith and Mike Stay, [Operational Semantics in Logical Form](https://github.com/leithaus/rho4u/blob/main/oslf/oslf.pdf).
+- Christian Williams and Michael Stay, [Native Type Theory](https://doi.org/10.4204/EPTCS.372.9).

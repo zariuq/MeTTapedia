@@ -1,0 +1,43 @@
+-- The common calculus works with arbitrary states, queries and evidence.
+-- The extension is a closed two-source ledger for two weather questions.
+Module WorldModel {
+  Theory WMCalculusCore() {
+    Types { State; Query; BinaryEvidence; }
+    Terms {
+      "Revise" . first:State, second:State |- "(" "Revise" first second ")" : State;
+      "Extract" . world:State, query:Query |- "(" "Extract" world query ")" : BinaryEvidence;
+      "Combine" . first:BinaryEvidence, second:BinaryEvidence |- "(" "Combine" first second ")" : BinaryEvidence;
+      "EvidenceZero" . |- "EvidenceZero" : BinaryEvidence;
+    }
+    Rewrites {
+      "WM_EvidenceAdd" . W1:State, W2:State, q:Query |-
+        "Extract"("Revise"(W1,W2),q) ~> "Combine"("Extract"(W1,q),"Extract"(W2,q));
+      "WM_RevisionComm" . W1:State, W2:State |- "Revise"(W1,W2) ~> "Revise"(W2,W1);
+      "WM_RevisionAssoc" . W1:State, W2:State, W3:State |-
+        "Revise"("Revise"(W1,W2),W3) ~> "Revise"(W1,"Revise"(W2,W3));
+      "WM_CombineComm" . e1:BinaryEvidence, e2:BinaryEvidence |- "Combine"(e1,e2) ~> "Combine"(e2,e1);
+      "WM_CombineZero" . e:BinaryEvidence |- "Combine"(e,"EvidenceZero"()) ~> e;
+    }
+  }
+
+  Theory Forecast() {
+    WMCalculusCore()
+    Terms {
+      "Dawn" . |- : State;
+      "Dusk" . |- : State;
+      "Rain" . |- : Query;
+      "Wind" . |- : Query;
+      "Support" . |- : BinaryEvidence;
+      "Oppose" . |- : BinaryEvidence;
+    }
+    Rewrites {
+      DawnRain : "Extract"("Dawn"(),"Rain"()) ~> "Support"();
+      DuskRain : "Extract"("Dusk"(),"Rain"()) ~> "Oppose"();
+      DawnWind : "Extract"("Dawn"(),"Wind"()) ~> "Oppose"();
+      DuskWind : "Extract"("Dusk"(),"Wind"()) ~> "EvidenceZero"();
+      First : if x ~> y then "Combine"(x,z) ~> "Combine"(y,z);
+      Second : if x ~> y then "Combine"(z,x) ~> "Combine"(z,y);
+    }
+  }
+  theory Forecast()
+}

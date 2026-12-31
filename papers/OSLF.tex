@@ -1,0 +1,1267 @@
+% Build from papers/ with latexmk -pdf OSLF.tex.
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[top=26mm,bottom=24mm,left=25mm,right=25mm,headheight=23pt,headsep=7mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{libertinus}
+\usepackage{microtype,booktabs,tabularx,array,enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{listings,xcolor,fancyhdr,titlesec,xurl}
+\usepackage[unicode,bookmarksnumbered]{hyperref}
+\definecolor{ink}{HTML}{152F43}
+\definecolor{teal}{HTML}{006660}
+\definecolor{rust}{HTML}{9C4226}
+\definecolor{faint}{HTML}{EFF5F4}
+\definecolor{linegray}{HTML}{B5C9CB}
+\hypersetup{colorlinks=true,linkcolor=teal,urlcolor=teal,citecolor=teal,
+  pdftitle={From rewrite rules to behavioral types},
+  pdfsubject={Operational Semantics in Logical Form with CeTTa and Lean},
+  pdfauthor={Zar Goertzel and Oru\v{z}i},
+  pdfkeywords={OSLF, operational semantics, behavioral types, modal logic, Lean, CeTTa}}
+\urlstyle{tt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus .6pt minus .4pt}
+\setlength{\emergencystretch}{1.5em}
+\setlist{leftmargin=1.55em,itemsep=2.2pt,topsep=2pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{ink}Operational Semantics in Logical Form}
+\fancyhead[R]{\sffamily\small\color{teal}MeTTapedia}
+\fancyfoot[R]{\sffamily\color{ink}\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{linegray}\leaders\hrule height .45pt\hfill}}
+\titleformat{\section}{\normalfont\sffamily\bfseries\color{ink}\LARGE}{\color{teal}\thesection}{.65em}{}
+\titleformat{\subsection}{\normalfont\sffamily\bfseries\color{ink}\large}{}{0pt}{}
+\titlespacing*{\section}{0pt}{0pt}{7pt}
+\titlespacing*{\subsection}{0pt}{8pt}{2.5pt}
+\linespread{1.055}
+\DisableLigatures{encoding=T1,family=\ttdefault}
+\raggedbottom
+\lstset{basicstyle=\ttfamily\small,columns=fullflexible,keepspaces=true,
+  showstringspaces=false,breaklines=true,upquote=true,
+  frame=single,framesep=5pt,framerule=0pt,backgroundcolor=\color{faint},
+  xleftmargin=5pt,xrightmargin=5pt,aboveskip=7pt,belowskip=7pt}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\leanroot}{https://github.com/zariuq/MeTTapedia/blob/main/lean/mettapedia/Mettapedia}
+\newcommand{\cecommit}{2db69bfab3320ca5dfa77a7e2c5062777a4f76eb}
+\newcommand{\ceroot}{https://github.com/zariuq/CeTTa/blob/\cecommit}
+\newcommand{\guide}{\leanroot/OSLF/README.md}
+\newcommand{\lean}[2]{\href{\leanroot/OSLF/#1.lean}{\code{#2}}}
+\newcommand{\logic}[2]{\lean{NativeTypes/GeneratedLogic/#1}{#2}}
+\newcommand{\framework}[2]{\lean{Framework/#1}{#2}}
+\newcommand{\ce}[2]{\href{\ceroot/#1}{\code{#2}}}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\TT}{\mathsf T}
+\newcommand{\Toss}{\mathsf{Toss}}
+\newcommand{\Show}{\mathsf{Show}}
+\newcommand{\Step}{\longrightarrow}
+\newcommand{\fut}{\Diamond_{\to}}
+\newcommand{\pastbox}{\Box_{\leftarrow}}
+\newcommand{\futbox}{\Box_{\to}}
+\newcommand{\pastdia}{\Diamond_{\leftarrow}}
+\newcommand{\lab}[1]{{\sffamily\bfseries\color{teal}#1}}
+\newcommand{\ok}{\textcolor{teal}{\textsf{established}}}
+\newcommand{\noresult}{\textcolor{rust}{\textsf{refuted}}}
+\newcommand{\pending}{\textcolor{ink}{\textsf{suspended}}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\renewcommand{\proofname}{Proof}
+\title{From rewrite rules to behavioral types}
+\author{Zar Goertzel \and Oru\v{z}i}
+\date{December 2026}
+\makeatletter
+\renewcommand{\maketitle}{%
+  \thispagestyle{empty}
+  {\sffamily\bfseries\color{teal}MeTTapedia\hfill\@date\par}
+  \vspace{9pt}
+  {\sffamily\bfseries\color{ink}\fontsize{25}{29}\selectfont\@title\par}
+  {\sffamily\large\color{teal}Operational Semantics in Logical Form with CeTTa and Lean\par}
+  \vspace{3pt}
+  {\def\and{\quad\textperiodcentered\quad}\large\@author\par}
+  \vspace{6pt}{\color{linegray}\hrule}\vspace{7pt}}
+\makeatother
+
+\begin{document}
+\color{ink}
+\maketitle
+
+\lab{Abstract}\quad
+Which properties of a program can we derive from the rules that run it?
+Operational Semantics in Logical Form (OSLF) turns a presentation of a
+language into a logic for its terms. CeTTa computes answers and replays
+the evidence for them. MeTTapedia formalizes the construction in Lean~4.
+We derive an adjunction on predicates that respect the language's equations,
+give conditions under which finite search decides a question, and exhibit
+a limit by reduction from halting. A communication rule, a family of
+quorums and a pair of weather reports illustrate how the choice of
+observation determines what counts as an answer.
+
+\section{One toss, two questions}\label{sec:coin}
+
+A machine offers to toss a coin. Can it show heads? Must it show heads?
+A single path to heads answers the first question. To guarantee heads,
+we have to account for every outcome.
+
+In the \ce{tests/tcalc/modules/oslf/Coins.module}{Coins} language the term
+$\Toss$ has sort $\mathsf{Coin}$. Heads ($\HH$) and tails ($\TT$)
+have sort $\mathsf{Side}$. The constructor
+$\Show(s)$ reveals a chosen side. Each arrow below is one application
+of a rule. The two middle arrows express a choice without assigning
+probabilities.
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,thick,
+  term/.style={draw=teal,rounded corners=3pt,minimum width=19mm,minimum height=8mm,fill=faint},
+  side/.style={draw=ink,circle,minimum size=8mm},
+  rule/.style={font=\small\sffamily,above=2pt}]
+  \node[term] (sh) at (-6.2,0) {$\Show(\HH)$};
+  \node[side] (h) at (-3.05,0) {$\HH$};
+  \node[term] (toss) at (0,0) {$\Toss$};
+  \node[side] (t) at (3.05,0) {$\TT$};
+  \node[term] (st) at (6.2,0) {$\Show(\TT)$};
+  \draw[->] (sh) -- node[rule]{Reveal} (h);
+  \draw[->,teal] (toss) -- node[rule]{TossH} (h);
+  \draw[->,rust] (toss) -- node[rule]{TossT} (t);
+  \draw[->] (st) -- node[rule]{Reveal} (t);
+\end{tikzpicture}
+\end{center}
+
+\begin{tabularx}{\linewidth}{@{}Yll@{}}
+\toprule
+Question at $\Toss$ & Formula in CeTTa & Answer \\
+\midrule
+Can the next side be heads? & \code{(dia (is H))} & \ok \\
+Must the next side be heads? & \code{(box (is H))} & \noresult \\
+\bottomrule
+\end{tabularx}
+
+The rule \code{TossH} witnesses the first claim. The rule \code{TossT}
+refutes the second. Delete the latter rule and the first answer survives.
+To justify the new universal answer we must also know that the remaining
+list of successors is complete. In CeTTa's new answer, the observation
+for $\Toss$ lists just $\HH$ and records \texttt{"complete":true}.
+
+The examples use CeTTa~\cite{CeTTaOSLF} and the Lean library and
+reference tables in MeTTapedia~\cite{MeTTapediaOSLF}.
+Meredith and Stay propose deriving spatial and behavioral types from
+operational rules~\cite{MeredithStayOSLF2020}. The coin illustrates the
+behavioral part. A type such as \emph{can show heads} classifies both
+$\Toss$ and $\Show(\HH)$. A spatial test can distinguish them by their
+constructors. These observations lead to different notions of equivalence.
+
+\lab{Reading guide}\quad
+Section~\ref{sec:engine} follows a question through CeTTa.
+Sections~\ref{sec:rules}--\ref{sec:base} develop the mathematics.
+Section~\ref{sec:examples} applies it to communication and evidence.
+To run the example, go to Section~\ref{sec:native} for CeTTa or
+Section~\ref{sec:lean} for Lean. Section~\ref{sec:control} asks who
+controls a choice. The \href{\guide}{online walkthrough}
+contains the commands and links to the definitions.
+
+\clearpage
+\section{How CeTTa answers a question}\label{sec:engine}
+
+CeTTa is a C runtime for the MeTTa family~\cite{GoertzelCeTTa2026}.
+Its OSLF library~\cite{CeTTaOSLF} accepts a language definition as
+data. For example, all the observer knows about tossing a coin comes
+from the module. Here are the three clauses of its
+\ce{tests/tcalc/modules/oslf/Coins.module}{rewrite block}.
+
+\begin{lstlisting}
+TossH : "Toss" ~> "H";
+TossT : "Toss" ~> "T";
+"Reveal" . s:Side |- "Show"(s) ~> s;
+\end{lstlisting}
+
+Cesta parses the module. The \ce{native/gslt/gslt.h}{reader} resolves
+the selected theory and its imports, checks the declarations and
+prepares a typed presentation of a graph-structured lambda theory
+(GSLT). It includes a higher-order Transform
+program for the directed rules. The OSLF observer takes a formula and
+a subject, requests the relevant transitions and interprets them with
+the equations and premises of the selected theory.
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,thick,
+  part/.style={draw=teal,rounded corners=3pt,align=center,inner sep=5pt,
+    fill=faint,font=\small\sffamily},
+  port/.style={draw=ink,rounded corners=2pt,align=center,inner sep=4pt,font=\small\ttfamily}]
+  \node[part] (module) at (0,0) {Language\\definition};
+  \node[part] (g) at (3.3,0) {Typed\\presentation};
+  \node[part] (o) at (6.6,0) {OSLF\\observer};
+  \node[port] (cli) at (10.4,.85) {runtime/oslf};
+  \node[port] (host) at (10.4,0) {cetta -{}-oslf};
+  \node[port] (lib) at (10.4,-.85) {liboslf.a};
+  \draw[->] (module) -- node[above,font=\small]{Cesta} (g);
+  \draw[->] (g) -- node[above,font=\small]{steps} (o);
+  \foreach \p in {cli,host,lib} {\draw[<->] (o.east) -- (\p.west);}
+\end{tikzpicture}
+\end{center}
+
+\subsection{What a counterexample contains}
+
+For the universal coin question, the observer records both outgoing
+edges. Its refutation uses just the one labelled \code{TossT}.
+These are different parts of the JSON result. An observation describes
+what the search inspected. The proof records which premises justify the
+conclusion. A single genuine counterexample would suffice even if the
+successor list were incomplete.
+
+\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+Field & What to inspect\\
+\midrule
+\code{answer} & The verdict for this question and search budget.\\
+\code{observations} & For each inspected row, its subject, direction, edges, targets and coverage.\\
+\code{proof} & A derivation for replay, including references to shared premises.\\
+\code{assuming} & The declared equations on which the reading rests, when present.\\
+\bottomrule
+\end{tabularx}
+
+\smallskip
+The same observer serves the standalone command, the CeTTa runtime
+and programs that link the library. Page~\pageref{app:embed} gives
+working C and MeTTa clients.
+
+\subsection{Relation to other executable semantics}
+
+In the K framework, all-path reachability logic derives partial
+correctness claims from operational rules. Its quantifier ranges over
+terminating executions~\cite{StefanescuAllPath2019}. Maude supports
+rewriting, search and model checking, including branching-time
+properties of strategy-controlled systems~\cite{RubioMaude2021}.
+Here the starting question is which \emph{types of terms} a language
+presentation determines. We combine tests of term structure with
+modal operators on equation classes, including a backward operator
+adjoint to forward possibility. CeTTa lets a reader inspect and replay
+a derivation of membership or of its failure.
+
+\clearpage
+\section{What counts as one step?}\label{sec:rules}
+
+A language presentation supplies sorts, constructors with their binding
+structure, equations and directed rules. A rule can depend on other
+steps, a freshness condition or a relation supplied by the user. We fix
+the interpretation of these premises throughout a question. The Lean
+input is a \lean{MeTTaIL/Syntax}{LanguageDef} together with a
+\lean{MeTTaIL/Engine}{RelationEnv} for the external relations.
+
+\subsection{Steps in context}
+
+Write $p\rightsquigarrow q$ for a step derived from the rules before closing under
+equations. For instance, a context rule might say that a step $p\rightsquigarrow p'$ licenses
+$\mathsf{App}(p,r)\rightsquigarrow\mathsf{App}(p',r)$. This rule authorizes a
+change in the function position. A step in the argument needs its own
+justification. The same issue arises under a binder, where a match must
+respect the scope of the bound variables.
+
+The \lean{MeTTaIL/ContextualStep}{ContextualStep} construction indexes
+derivations by their available depth. Let $R_d$ be the inductive
+judgment at depth $d$ and $E_d(p)$ the list returned by the corresponding
+recursive rule evaluator. Both use the same matcher and interpretation
+of base premises. For each fixed presentation and environment,
+\begin{equation}\label{eq:depth}
+    q\in E_d(p)\ \Longleftrightarrow\ R_d(p,q),
+    \qquad
+    p\rightsquigarrow q\ \Longleftrightarrow\ \exists d.\ q\in E_d(p).
+\end{equation}
+The first equivalence follows by decomposing a successful rule application
+into a match and successive solutions to its premises. Each recursive
+step premise consumes depth. Conversely, those same choices in a derivation
+supply entries in the evaluator's lists. The second equivalence follows by taking the union over finite
+depths. Lean proves both statements in
+\framework{TypeSynthesis}{mem_rewriteAt_iff_langReducesAtUsing} and
+\framework{TypeSynthesis}{langReducesUsing_iff_execUsing}.
+An empty list at one depth alone cannot exclude a deeper derivation.
+
+\subsection{Equations change the representatives}
+
+A \href{\leanroot/GSLT/Core/GSLT.lean}{graph-structured lambda theory}
+(GSLT) has terms $T$, an equivalence $\sim$ on terms and a step
+relation that respects this equivalence. Given an authored equation
+theory, \framework{TypeSynthesis}{langSemanticReducesUsing} allows a
+change of representative at either end of a directed rule application.
+Writing $[p]$ for the class of $p$, its induced relation on classes is
+\begin{equation}\label{eq:class}
+  [p]\,R\,[q]\quad\Longleftrightarrow\quad
+  \exists p',q'.\ p\sim p' \ \land\ p'\rightsquigarrow q' \ \land\ q'\sim q .
+\end{equation}
+One directed step is still required. Equivalence by itself introduces
+no step. If the language is equation-free, the two readings coincide.
+
+For example, the \ce{tests/oslf/Directional.module}{Directional}
+presentation contains
+\[
+  \mathsf{Start}\rightsquigarrow G(A),\qquad A\rightsquigarrow B,\qquad
+  F(x)\sim G(x)\ \text{if }x\rightsquigarrow B .
+\]
+Thus $[F(A)]$ is a successor of $[\mathsf{Start}]$ and
+$[\mathsf{Start}]$ is a predecessor of $[F(A)]$. Searching backward
+reverses the question about the endpoints. The guard still asks whether
+$A$ steps to $B$. Changing the rule to $B\rightsquigarrow A$ invalidates both
+answers. Both runs disclose the equation \code{Left} as an assumption.
+
+The separate \logic{ClassPredecessors}{incoming_sound} and
+\logic{ClassPredecessors}{incoming_complete} results isolate the two
+obligations for labels at the root. A reported predecessor needs a
+valid forward firing into the target class. Completeness requires
+coverage of the possible endpoint representatives and the admitted
+redexes there. Different witnesses for the same redex can suffice.
+
+\clearpage
+\section{Four ways to ask about a step}\label{sec:adjoint}
+
+A behavioral type is a predicate on terms. For the semantics
+of~\eqref{eq:class}, a predicate $P$ must satisfy
+$p\sim p'\Rightarrow(P(p)\leftrightarrow P(p'))$. Such predicates
+correspond exactly to subsets of $X=T/{\sim}$. Lean's
+\framework{GSLTTypeSynthesis}{EquationPredicate} keeps the predicate
+on authored terms together with the proof of invariance.
+
+The result of a rule can have a different sort from its source. Let $R\subseteq X\times Y$ be the
+relation of interest, for example from coins to sides. Fix $A\subseteq X$
+and $B\subseteq Y$. The two choices of direction and the two quantifiers
+give four operators.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.23}
+\begin{tabularx}{\linewidth}{@{}llY@{}}
+\toprule
+CeTTa & Membership & Meaning \\
+\midrule
+\code{dia} & $x\in\fut B \iff \exists y.\ xRy\land y\in B$ & Some successor lies in $B$. \\
+\code{box} & $x\in\futbox B \iff \forall y.\ xRy\Rightarrow y\in B$ & Every successor lies in $B$. \\
+\code{before} & $y\in\pastdia A \iff \exists x.\ xRy\land x\in A$ & Some predecessor lies in $A$. \\
+\code{alwaysBefore} & $y\in\pastbox A \iff \forall x.\ xRy\Rightarrow x\in A$ & Every predecessor lies in $A$. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{theorem}[Modal adjunction]\label{thm:galois}
+For any relation $R$, $\fut B\subseteq A$ if and only if
+$B\subseteq\pastbox A$. The same adjunction holds on the invariant
+predicates of a GSLT.
+\end{theorem}
+
+\begin{proof}
+Both inclusions say that for every edge $xRy$, if $y\in B$ then $x\in A$.
+For the second assertion, transport the relation to equation classes
+and read the inclusions back on terms. Equivalently, replacing the source
+or target of a step by an equivalent representative preserves the
+corresponding modal predicate.
+\end{proof}
+
+Lean's \framework{GSLTTypeSynthesis}{semanticGalois} gives the abstract result.
+For a language with a fixed relation environment,
+\framework{TypeSynthesis}{langGaloisUsing} relates the forward diamond
+to the backward box. Lean calls this right adjoint \code{langBoxUsing}.
+CeTTa spells it \code{alwaysBefore}. The forward \code{box} is the
+Boolean dual of \code{dia}.
+
+\subsection{Why the direction matters}
+
+Take $B=\{\HH\}$ and $A=\{\Toss\}$ in the coin example.
+The left inclusion fails because $\Show(\HH)$ can reach $\HH$.
+The right inclusion fails for the same reason. If we use the whole
+graph as a single carrier and replace $\pastbox$ with $\futbox$, the
+right inclusion becomes true. There is no outgoing edge from $\HH$.
+In fact $\futbox\bot$ holds exactly at states without a successor.
+To require progress as well as a guarantee $B$, use
+$\fut\top\land\futbox B$.
+
+\subsection{The reduction span}
+
+Let $s:R\to X$ and $t:R\to Y$ project an edge to its endpoints.
+For a map $f$, inverse image $f^*$ has an existential left adjoint
+$\exists_f$ and a universal right adjoint $\forall_f$. Each quantifier
+ranges over the preimages of a point.
+The factorization
+\[
+  \fut=\exists_s\,t^*
+  \quad\dashv\quad
+  \forall_t\,s^*=\pastbox
+\]
+explains why the adjunction is available uniformly. The language
+determines the span. The adjoints supply the modalities.
+
+\clearpage
+\section{Types that inspect structure}\label{sec:constructors}
+
+A predicate about the next step cannot, on its own, say that a process
+contains two components. OSLF also draws on the way terms are built.
+A generated native type in \framework{GeneratedTyping}{GenNativeType}
+pairs a declared sort with a predicate invariant under the equations.
+The sort names the kind of term under discussion. The predicate refines
+what we know about such a term.
+
+\subsection{From a constructor to a typing rule}
+
+An input predicate $P$ for a unary constructor $c:S\to T$ induces
+an output predicate. In the term model its structural reading is
+\[
+  \mathsf{built}_{c}(P)(z)
+  \ \Longleftrightarrow\
+  \exists x.\ z\sim c(x)\land P(x).
+\]
+In a free algebra this inspects the outer constructor. With equations
+one element can have several presentations. A single chosen syntax tree
+may hide a decomposition that makes the existential true.
+
+The \framework{ConstructorCategory}{unaryCrossings} construction reads
+unary changes of sort from the grammar. Their paths form a free category.
+For the reflective calculus of Meredith and Radestock~\cite{MeredithRadestock2005}
+two such arrows are
+\[
+  \mathsf{Proc}\xrightarrow{\mathsf{NQuote}}\mathsf{Name}
+              \xrightarrow{\mathsf{PDrop}}\mathsf{Proc}.
+\]
+The typing construction also assigns a \emph{behavioral} action to an
+arrow, relative to a designated process sort. An arrow out of the
+process sort gets $\fut$. An arrow into it from another sort gets
+$\pastbox$. A crossing between other sorts acts by the identity.
+These are the clauses of \framework{DerivedTyping}{classifyArrow} and
+\framework{DerivedTyping}{roleAction}. They are a choice of typing
+discipline. The shape of a unary function alone does not force that choice.
+
+For example, the induced quote and drop rules in this discipline are
+\[
+  \frac{\Gamma\vdash p:(\mathsf{Proc},P)}
+       {\Gamma\vdash \mathsf{NQuote}(p):(\mathsf{Name},\fut P)}
+  \qquad
+  \frac{\Gamma\vdash a:(\mathsf{Name},Q)}
+       {\Gamma\vdash \mathsf{PDrop}(a):(\mathsf{Proc},\pastbox Q)} .
+\]
+Here the predicates share the carrier of patterns, with the sort recorded
+separately. Lean proves agreement with the corresponding specific rules
+in \framework{DerivedTyping}{nquote_derived_gives_generated} and
+\framework{DerivedTyping}{pdrop_derived_gives_generated}.
+
+\subsection{Decomposition depends on the collection}
+
+For a bag $m$, the spatial formula $P*Q$ asks whether
+$m=m_1\uplus m_2$ with $P(m_1)$ and $Q(m_2)$. Let $P$ require a
+nonempty part. Then $P*P$ holds of the bag $[a,a]$ and fails for $[a]$.
+Replacing the first bag by a set would discard the very distinction under
+test. The \logic{Semantics}{NativeStructure.sat} clauses use a
+kind-indexed relation for splits. They also allow tests of a binder's
+body and application to an argument, with the scope supplied by the
+interpretation.
+
+\subsection{An argument supplied by a binder}
+
+In \ce{tests/gslt/Availability.module}{Availability}, a rule for
+$\mathsf{Test}(p)$ requires a value of sort $E$. No constructor
+produces one. The closed subject $\mathsf{Test}(A)$ has no step, but
+under a binder for $x:E$ the same body can step. The extended theory
+adds a constant of sort $E$, so even the closed subject can step.
+The scope and the theory are both part of the question.
+For a corresponding finite enumeration of function terms,
+\logic{ScopedEnumeration}{mem_arrows_iff} characterizes the returned
+list when enumeration succeeds.
+
+\clearpage
+\section{When do two programs have the same types?}\label{sec:distinction}
+
+Substitutability is a central question in the original proposal
+\cite{MeredithStayOSLF2020}. Its answer depends on the observations
+allowed in a type. We give one precise version in the tradition of
+Hennessy and Milner~\cite{HennessyMilner1985}.
+
+Fix a relation $R$ on patterns and an interpretation $I$ of atomic
+propositions. Consider the finitary fragment generated by atoms,
+$\top,\bot,\land,\lor,\Rightarrow,\fut$ and $\pastbox$.
+In this section $p\equiv_{\mathrm m}q$ means agreement on every
+formula in this fragment. In classical logic, implication into $\bot$ supplies negation,
+so we can also test for an incoming edge by $\neg\pastbox\neg P$.
+
+A two-way bisimulation relates states with the same atomic observations.
+For each related pair, a step on either side has a matching step on
+the other side to related states. The same matching condition applies
+to incoming steps. Write $p\simeq q$ if some such relation connects them.
+
+\begin{theorem}[Modal indistinguishability]\label{thm:substitution}
+For any $R$ and $I$, $p\simeq q$ implies $p\equiv_{\mathrm m}q$.
+If every state has finitely many successors and finitely many
+predecessors, then $p\simeq q$ if and only if $p\equiv_{\mathrm m}q$.
+\end{theorem}
+
+\begin{proof}
+For the forward implication, induct on the formula. Atomic agreement
+handles the base case. Matching outgoing edges transports a witness for
+$\fut$, and matching incoming edges transports a universal statement
+for $\pastbox$.
+
+For the converse use $\equiv_{\mathrm m}$ itself as the candidate
+relation. Suppose $pRp'$ but no successor $q_i$ of $q$ is equivalent
+to $p'$. For each $q_i$ choose a formula true at $p'$ and false at
+$q_i$, negating a distinguishing formula if needed. The conjunction
+$C$ of these finitely many formulas holds at $p'$ and at no $q_i$.
+For an empty family take $C=\top$. Thus $\fut C$ separates $p$ and $q$.
+The same argument with $\pastdia$ handles incoming steps. Interchanging
+$p$ and $q$ gives the other two matching conditions.
+\end{proof}
+
+Lean separates the forward implication from the converse in
+\framework{SubstitutabilityTheorem1}{SubstitutabilityTheorem1}.
+The \lean{Formula}{modalOnly} fragment excludes spatial constructors
+and fixed points. Counting belongs to the richer logic of
+Section~\ref{sec:finite}.
+
+\subsection{A separating example}
+
+Suppose the atoms have constant truth values. In these two systems the
+roots are related, as are all three terminal states.
+\begin{center}
+\begin{tikzpicture}[>=Stealth,thick,
+  start/.style={draw=teal,fill=faint,circle,minimum size=7.5mm},
+  leaf/.style={draw=ink,circle,minimum size=7.5mm}]
+\node[start] (p) at (0,0) {$p$};
+\node[leaf] (a) at (2.1,0) {$a$};
+\node[start] (q) at (5.8,0) {$q$};
+\node[leaf] (b) at (7.9,.56) {$b$};
+\node[leaf] (c) at (7.9,-.56) {$c$};
+\draw[->] (p) -- (a);
+\draw[->] (q) -- (b);
+\draw[->] (q) -- (c);
+\end{tikzpicture}
+\end{center}
+Every move from $q$ can be matched by the same move from $p$.
+The reverse tests at the leaves also agree. Yet a type requiring
+two distinct successors separates the roots. This explains why
+the fragment in the theorem matters.
+
+\subsection{Why two finiteness conditions appear}
+
+Lean's \framework{PredFiniteSufficient}{LangPredFiniteSafe} gives
+sufficient matching and variable-preservation tests for a language of
+premise-free rules to have finitely many syntactic predecessors.
+Communication can erase information. Input and output can agree on
+infinitely many channels yet leave the same residual process. Lean
+constructs such a family in
+\framework{AssumptionNecessity}{infinite_predecessors_rhoStep}.
+Counting equation classes would need a separate argument. The
+adjunction of Theorem~\ref{thm:galois} needs neither finiteness assumption.
+
+\clearpage
+\section{Evaluating a generated formula}\label{sec:finite}
+
+The formula language in \logic{Formula}{GeneratedLogic.Formula} can
+refer to rule labels, constructor arguments, collections, binding
+structure, typed values and specified relations. It has forward and
+backward modalities, counting operators and least and greatest fixed
+points. A structure supplies the interpretations of these observations.
+A bound variable refers to a position in the fixed-point environment.
+
+\subsection{Counting targets}
+
+For a label test $\ell$ and a chosen identity relation $\sim$, define
+\[
+  x\models \langle\ell\rangle_{\ge k}P
+  \quad\Longleftrightarrow\quad
+  \begin{aligned}
+    &\text{there are }y_1,\ldots,y_k\text{ with }xR_\ell y_i
+       \text{ and }y_i\models P,\\
+    &\text{and }y_i\not\sim y_j\text{ whenever }i<j .
+  \end{aligned}
+\]
+The definition \logic{Semantics}{NativeStructure.AtLeast} uses a list
+of witnesses with a pairwise distinctness condition. To find $k+1$
+witnesses, choose the first and find $k$ more among those distinct
+from it. For $k=0$ the empty list suffices.
+
+To see the difference, add
+\code{Again : "Toss" ~> "H";} to the rewrite block in
+\code{Coins.module}. There are now three rule applications but only
+two distinct targets. CeTTa records both derivations of $\HH$ and
+refutes \code{(atLeast 3 top)}. A consumer that needs occurrences must retain that
+information. The truth of a modal formula need not determine the
+multiplicity or order of answers.
+
+\subsection{Fixed points}
+
+Let $F$ be the monotone operation on predicates defined by a positive
+formula body. The least fixed point $\mu F$ is the intersection of
+all $U$ with $F(U)\subseteq U$. The greatest fixed point $\nu F$ is
+the union of all $U$ with $U\subseteq F(U)$~\cite{Kozen1983}.
+For a predicate $B$, the formula $\mu X.(B\lor\fut X)$ expresses
+reachability in zero or more steps.
+
+\begin{theorem}[Finite evaluation]\label{thm:finite}
+Suppose a structure lists its entire carrier and supplies decision
+procedures for its relations. For every closed formula $P$ of the
+generated logic and every element $x$, the finite evaluator returns
+true exactly when $x$ satisfies $P$ in that structure.
+\end{theorem}
+
+\begin{proof}
+Induct on formulas and their argument lists. Completeness of the carrier
+list turns quantification into enumeration, including enumeration of
+tuples of the required arity. In the least fixed point case start at
+the empty predicate and iterate $F$. Each strict increase adds at least
+one entry of the list. A list of length $n$ permits at most $n$ such
+increases. The result is fixed and is contained in every pre-fixed point.
+Iteration from the full predicate gives the dual argument for $\nu$.
+\end{proof}
+
+Lean proves the stronger result with an environment in
+\logic{Finite}{FiniteStructure.eval_iff} and the closed version in
+\logic{Finite}{FiniteStructure.check_iff}. The substantial question for
+a program with an infinite term grammar is how to obtain adequate finite
+information.
+
+\clearpage
+\section{When can search give a definite answer?}\label{sec:coverage}
+
+A presentation with finitely many constructors can have infinitely many
+terms. Even the coin language includes the natural numbers $Z,S(Z),\ldots$.
+We need enough information for the particular formula at the particular
+subject. Enumerating all terms of the language would never finish.
+
+\subsection{Soundness before completeness}
+
+Lean's \logic{Search}{ask} tries evidence for a claim and for its
+refutation. For a fixed reading of the rules and equations, the theorems
+\logic{Search}{ask_proved} and \logic{Search}{ask_refuted} imply
+\[
+  \begin{aligned}
+    \mathsf{ask}(p,P)=\mathsf{proved}(e)&\ \Longrightarrow\ p\models P,\\
+    \mathsf{ask}(p,P)=\mathsf{refuted}(e)&\ \Longrightarrow\ p\not\models P .
+  \end{aligned}
+\]
+The remaining result, \code{unknown}, makes neither assertion.
+The reading used by these theorems is determined by the canonical forms
+supplied to the search, with a syntactic reading in their absence.
+
+A witness can suffice even with incomplete enumeration. One edge to
+$\TT$ refutes the claim that every successor is $\HH$. To establish
+that claim by listing successors we need a reason why none are missing.
+A finite model can give a different reason. The
+\logic{Certificates}{certificate theorems} use a structure-preserving map.
+For the admitted fragments it reflects truth of universal formulas and
+preserves truth of existential formulas. Thus failure of an existential
+in the model can refute it in the source. The model must respect the
+equations and the rule checks must cover the reference steps.
+
+\subsection{A sufficient bound}
+
+\begin{proposition}[Finite forward closure]\label{thm:closure}
+Let the presentation be equation-free and the closed formula belong
+to the forward fragment. Suppose a finite list $C$ contains the subject
+and is closed under the exploration operation, including the term parts
+it visits. Suppose the chosen fuel lists the steps of every state in
+$C$ completely. Given at least $|C|$ rounds, the Lean search returns
+a proof or a refutation of the formula.
+\end{proposition}
+
+\begin{proof}
+Exploration keeps a list without repetition. Every round either reaches
+a fixed list or adds a member of $C$. Starting with the subject leaves
+room for at most $|C|-1$ additions. One further round detects closure.
+Completeness of the local enumerations then permits finite evaluation.
+This is the argument of \logic{Completeness}{ask_decides}.
+\end{proof}
+
+With equations, \logic{CompletenessModulo}{ask_decides_modulo}
+requires coherent canonical forms, a finite closed region of admitted
+representatives and a behavioral formula supported by the covered labels.
+Normalizing a term and inspecting just its visible rules would need a
+separate proof that no transition is lost.
+
+Backward search can settle some questions with infinitely many
+reachable states. In \ce{tests/tcalc/modules/oslf/Halting.module}{Halting.module},
+a counter can always increment and can stop only at three.
+Starting at four it has an infinite forward path. Backward search
+from the halt state needs only the counters zero through three to
+exclude four.
+
+\lab{Limit}\quad
+The fixed formula $\mu X.(\neg\fut\top\lor\fut X)$ asks whether a
+finite path reaches a term with no successor. On a family of probes for
+a partial-recursive machine, this is equivalent to halting.
+\lean{SatisfactionUndecidable}{reachesIrreducible_probe_not_computable}
+rules out a total decision procedure even with this formula fixed.
+
+\clearpage
+\section{Substitution and change of base}\label{sec:base}
+
+The reduction span explains the modal operators. Native Type Theory
+\cite{WilliamsStay2021} asks a further question. How should predicates
+behave when terms live in a context and the context changes?
+
+For a small category $\mathcal C$ of contexts, a presheaf $X$ assigns a
+set $X(\Gamma)$ to each context and a restriction map to each
+substitution $\Delta\to\Gamma$. A predicate on $X$ is a family
+$U(\Gamma)\subseteq X(\Gamma)$ closed under restriction. An element
+of $U(\Gamma)$ must restrict to one of $U(\Delta)$.
+For a map $f:X\to Y$, the substitution operation on predicates again
+has adjoints $\exists_f\dashv f^*\dashv\forall_f$.
+
+\subsection{A law with a geometric hypothesis}
+
+Consider the square below. Starting with $U$ on $B$, we can either
+take an image along $g$ and restrict along $f$, or restrict along
+$\pi_2$ and take an image along $\pi_1$.
+\begin{center}
+\begin{tikzpicture}[baseline=(current bounding box.center),>=Stealth,thick]
+  \node (P) at (0,1.35) {$P$};
+  \node (B) at (2.1,1.35) {$B$};
+  \node (A) at (0,0) {$A$};
+  \node (D) at (2.1,0) {$D$};
+  \draw[->] (P) -- node[above]{$\pi_2$} (B);
+  \draw[->] (P) -- node[left]{$\pi_1$} (A);
+  \draw[->] (A) -- node[below]{$f$} (D);
+  \draw[->] (B) -- node[right]{$g$} (D);
+\end{tikzpicture}
+\qquad\qquad
+$\displaystyle f^*(\exists_g U)=\exists_{\pi_1}(\pi_2^*U)$
+\end{center}
+For sets, a point $a$ on the left has a witness $b\in U$ with
+$f(a)=g(b)$. A pullback supplies the required pair in $P$. The
+presheaf result \lean{PresheafNativeType/InternalLanguage}{prop12_beckChevalley}
+uses a pullback square with $f$ and $\pi_2$ monic, as specified by
+\href{\leanroot/GSLT/Topos/PredicateFibration.lean}{the predicate fibration}.
+
+\subsection{Why commutativity alone does not suffice}
+
+The \framework{ConstructorFibration}{constructor fibration} has raw
+pattern predicates over each sort and uses the functions induced by
+constructor paths. Take $\pi_1=\pi_2=\mathsf{NQuote}$ and
+$f=g=\mathsf{PDrop}$. Both routes compose the same functions, so the
+square commutes. At a free variable $x$ and $U=\top$, however,
+\[
+  \begin{aligned}
+  (f^*\exists_g\top)(x)
+    &\iff\exists y.\ \mathsf{PDrop}(y)=\mathsf{PDrop}(x),\\
+  (\exists_{\pi_1}\pi_2^*\top)(x)
+    &\iff\exists z.\ \mathsf{NQuote}(z)=x .
+  \end{aligned}
+\]
+The first has the witness $x$. The second is false by disjointness
+of constructors. The theorem \framework{BeckChevalleyOSLF}{strong_bc_fails}
+therefore rules out the law for arbitrary commuting squares.
+
+\subsection{Dependent products}
+
+There is a related issue for category-indexed families. A
+\href{\leanroot/TypeTheory/CategoryIndexedFamilyGeneralPi.lean}{right Kan extension}
+along the category-of-elements projection gives a right adjoint to
+weakening, with $\beta$ and $\eta$. Restricting a directed edge to its
+source can remove an argument available only at the target. In the
+\href{\leanroot/TypeTheory/CategoryIndexedFamilyGeneralPiBoundary.lean}{counterexample}
+the product at the source was empty and the product formed after
+restriction is inhabited. For the more structured case of natural
+substitutions of presheaf contexts, Lean constructs a
+\href{\leanroot/TypeTheory/PresheafPiIndexedCwfBridge.lean}{base-change isomorphism}.
+
+\clearpage
+\section{Three observations from ordinary rules}\label{sec:examples}
+
+\subsection{Can a process communicate without paying?}
+
+In \ce{examples/Purses.module}{Purses.module}, a receiver binds a name.
+A sender on the same channel supplies a process $Q$. Communication
+substitutes the quoted process $@Q$ for the bound name $x$ in the
+continuation $P$, leaving the rest $M$ of the parallel bag intact.
+The \code{PaidRho} resource layer adds a purse to the configuration.
+\[
+ \bigl(\mathsf{Receive}(a,x.P)\mid\mathsf{Send}(a,Q)\mid M,\,
+             \mathsf{Coin}(r)\bigr)
+ \xrightarrow{\mathsf{Comm}}
+ \bigl(P[@Q/x]\mid M,\, r\bigr).
+\]
+The step consumes the message and the coin together. There is no
+intermediate configuration in which a recipient already has the
+message and a second process can spend the same coin. With a matching
+send and receive and one coin, the query \code{(dia (rule Comm) top)}
+is \ok. With the same processes and an empty purse it is \noresult.
+Both answers identify the assumed equation \code{QuoteDrop}, which
+says that quoting the drop of a name returns that name.
+
+\subsection{How many voters do two groups share?}
+
+Give each group one outgoing step per member. The following rule
+makes common members observable as successors of a pair.
+\[
+  \frac{J\Step v\qquad K\Step v}
+       {\mathsf{Pair}(J,K)\xrightarrow{\mathsf{Common}}v}
+\]
+The \ce{examples/oslf/Quorums.module}{membership definition} and the
+\ce{examples/oslf/Consensus.module}{pair rule} give the following
+intersection sizes. Each cell counts distinct voters.
+
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Group and members & East & North & West\\
+\midrule
+East \quad Ann, Ben, Cid & 3 & 2 & 2\\
+North \quad Ben, Cid, Dot & 2 & 3 & 2\\
+West \quad Ann, Cid, Dot & 2 & 2 & 3\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The sentence \code{(everyOf PairSort (atLeast 2 top))} holds.
+Replacing $2$ by $3$ fails for East and North, whose common voters are
+Ben and Cid. This is a property of the specified family of groups.
+A consensus safety argument would also need rules about how voters act.
+
+\subsection{Is silence the same as opposition?}
+
+In \href{https://github.com/zariuq/MeTTapedia/blob/main/lean/mettapedia/artifacts/oslf-languages/world/WorldModel.module}{the forecast example},
+Dawn supports rain and Dusk opposes it. For wind, Dawn opposes and Dusk
+explicitly contributes zero. Combining the reports yields conflicting
+evidence for rain, but just opposition for wind.
+
+There is a useful finite test behind this example. For a closed ledger
+with additive contributions and zero outside its support, agreement of
+two worlds can be decided on the union of their finite supports. Outside
+the union both totals are zero. Inside it, a mismatch supplies a separating
+query. Lean proves this in
+\lean{NativeTypes/Consumers/WorldObservations}{distinguish_none_iff}.
+An unanswered query to an open relation offers no such zero guarantee.
+
+\clearpage
+\section{Running the coin experiment in CeTTa}\label{sec:native}
+
+The following commands use a
+\href{https://github.com/zariuq/CeTTa/tree/\cecommit}{specific CeTTa revision}~\cite{CeTTaOSLF}
+that includes Cesta and the examples. We used Linux on x86-64.
+The \ce{README.md}{build instructions} list the prerequisites, including
+a C toolchain, GNU Make~4.3 or later, \code{pkg-config}, Python~3 for build tools and
+the GMP development files. The standalone executable runs without Lean
+or a MeTTa evaluator.
+
+\begin{lstlisting}
+rev=2db69bfab3320ca5dfa77a7e2c5062777a4f76eb
+curl -fL "https://github.com/zariuq/CeTTa/archive/$rev.tar.gz" -o CeTTa.tar.gz
+tar -xzf CeTTa.tar.gz
+cd "CeTTa-$rev"
+make BUILD=core oslf
+p=tests/tcalc/modules/oslf/Coins.module
+runtime/oslf "$p" '(dia (is H))' Toss 1
+q='(box (is H))'
+runtime/oslf "$p" "$q" Toss 1 > runtime/toss.json
+runtime/oslf --replay "$p" "$q" Toss runtime/toss.json
+\end{lstlisting}
+
+The first record reports \code{established} in its \code{answer} field.
+The second query writes a refutation to a file. Replay prints
+\texttt{\{"checked":"refuted"\}}. A refutation is a successful result.
+The counterexample is the step from $\Toss$ to $\TT$.
+
+\subsection{Change one rule}
+
+Remove the rule that produces tails from a copy of the definition.
+Keep the original question and the previously saved evidence.
+
+\begin{lstlisting}
+sed '/TossT :/d' "$p" > runtime/Heads.module
+runtime/oslf runtime/Heads.module "$q" Toss 1
+runtime/oslf --replay runtime/Heads.module "$q" Toss runtime/toss.json
+\end{lstlisting}
+
+The universal answer changes to \ok. In the new result,
+\code{observations[0].complete} is true and the only target is $\HH$.
+The last command deliberately fails with exit status~2. Its evidence needs a step the edited language
+no longer supplies. A receiver must fix the intended presentation,
+question and interpretation independently of the submitted answer.
+
+\subsection{Change the budget}
+
+\begin{lstlisting}
+runtime/oslf tests/tcalc/modules/oslf/Levels.module '(reach High)' Low 0 1 2
+\end{lstlisting}
+
+The rules are $\mathsf{Low}\Step\mathsf{Mid}\Step\mathsf{High}$.
+For round limits $0,1,2$ the successive answers are \pending,
+\pending\ and \ok. Suspension indicates that this search has not settled
+the question. A malformed term, such as \code{(Show Z)} where \code{Z}
+is a number instead of a side, is a separate input error.
+
+\subsection{What the compiler exports}
+
+The \ce{docs/oslf.txt}{native interface} has three complementary outputs.
+\code{--ntt} lists the available operations as JSON.
+\code{--ntt-module} emits a sorted language for forming predicates.
+\code{--transform} emits the higher-order step program. Interpreting a
+query also requires the equation reading, assumptions and information
+about which parts of the search are complete.
+
+The default relation uses the declared rules. A selected evaluation
+strategy adds control states. Use the same selection for replay.
+
+\clearpage
+\section{Who chooses the next move?}\label{sec:control}
+
+We can supply an evaluation strategy and ask what it does. We can
+also ask which choices would guarantee an outcome.
+
+\subsection{Comparing two evaluation orders}
+
+The \ce{tests/tcalc/modules/cek/LocalStrategies.module}{LocalStrategies}
+example gives a lambda calculus two ways to evaluate an application.
+Consider $(\lambda x.\,\mathsf{Ok})\,(\mathsf{Ok}\ \mathsf{Ok})$.
+The function discards its argument. Should we evaluate it anyway?
+
+\begin{lstlisting}
+p=tests/tcalc/modules/cek/LocalStrategies.module
+t='(RunTerm (App (Lam (lam x Ok)) (App Ok Ok)))'
+q='(reach (ResultTerm Ok))'
+runtime/oslf "$p" "$q" "$t" 8 strategy=ByName
+runtime/oslf "$p" "$q" "$t" 8 strategy=ByValue
+\end{lstlisting}
+
+The first answer is \ok. The outer application reduces without
+inspecting the argument. The second answer is \noresult. It requires a
+value for $\mathsf{Ok}\ \mathsf{Ok}$, and the language has no rule for
+applying that constant. A change to the evaluator can thus change a
+reachability answer even with the same $\beta$ rule.
+
+\subsection{Finding a choice that works against every reply}
+
+A robot can walk to a door or wait in the hall. At the door a gust can
+blow it home or into a pit. In the hall the robot can go home or jump
+into the pit. A fortunate walk reaches home. Can the robot
+\emph{guarantee} it gets there?
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,thick,
+  point/.style={draw=teal,fill=faint,rounded corners=3pt,minimum width=17mm,minimum height=7mm},
+  move/.style={font=\small\sffamily,inner sep=2pt}]
+  \node[point] (s) at (0,0) {Start};
+  \node[point,draw=rust,fill=white] (d) at (4,1) {Door};
+  \node[point] (h) at (4,-1) {Hall};
+  \node[point,draw=ink,fill=white] (p) at (9,1) {Pit};
+  \node[point] (g) at (9,-1) {Home};
+  \draw[->] (s) -- node[move,above,sloped]{Walk} (d);
+  \draw[->,teal] (s) -- node[move,below,sloped]{Wait} (h);
+  \draw[->,rust] (d) -- node[move,above]{GustRight} (p);
+  \draw[->,rust] (d) -- node[move,below,sloped,pos=.22]{GustLeft} (g);
+  \draw[->] (h) -- node[move,above,sloped,pos=.8]{Jump} (p);
+  \draw[->,teal] (h) -- node[move,below]{Go} (g);
+\end{tikzpicture}
+\end{center}
+
+Write $R$ for a robot turn, $E$ for a weather turn and $G$ for home.
+For a fully observed turn-based game, the winning region is
+\[
+  \mu X.\ G\ \lor\ (R\land\fut X)\
+        \lor\ (E\land\fut\top\land\futbox X).
+\]
+The robot needs one good move. The weather must have a move, and all
+its moves must be good. The factor $\fut\top$ prevents an empty list
+of moves from counting as progress. This is the reachability case of
+strategic ability~\cite{AlurHenzingerKupferman2002}.
+
+Starting with the empty set, successive rounds admit Home, then Hall,
+then Start. Door never enters because of the gust to Pit. Keep one
+move to an earlier round at each winning robot turn, here \code{Wait}
+and \code{Go}. Keep \emph{both} gusts. In the restricted system
+the universal formula $\mu X.\ G\lor(\fut\top\land\futbox X)$ holds
+at Start. A missing move at Hall or a loop back to Hall would fail
+this test.
+
+This works for any set of states if exactly one player owns each
+enabled state and the turn and goal predicates stay fixed.
+Lean proves that \emph{one} \logic{ReachabilityPolicy}{positional policy}
+works from every winning state. A choice depends only on the current
+state. It selects a successor from an earlier approximation, possibly
+indexed by an ordinal. The set $\{\mathsf{Door},\mathsf{Pit}\}$
+illustrates the \logic{ReachabilityPolicy}{losing condition}. The
+environment can keep play inside it. The robot has no escape.
+
+\clearpage
+\section{Checking the same claims in Lean}\label{sec:lean}
+
+The example below uses the Lean definition of \code{coins} in
+\logic{JudgmentControls}{JudgmentControls}. It has the same
+\code{TossH}, \code{TossT} and \code{Reveal} rules as the native example.
+Prepare the dependencies with the
+\href{https://github.com/zariuq/MeTTapedia/blob/main/lean/mettapedia/README.md\#build}{Lean build guide}.
+Save the following as \code{Toss.lean} in \code{lean/mettapedia}.
+The package pins Lean~4.36.0.
+
+\begin{lstlisting}[literate={¬}{{$\neg$}}1]
+import Mettapedia.OSLF.Framework.TypeSynthesis
+import Mettapedia.OSLF.NativeTypes.GeneratedLogic.JudgmentControls
+
+open Mettapedia.OSLF.Framework.TypeSynthesis
+open Mettapedia.OSLF.NativeTypes.GeneratedLogic
+open Mettapedia.OSLF.NativeTypes.GeneratedLogic.JudgmentControls
+
+#check langGalois coins
+#eval judge [] (.possibly .any (.is heads)) toss
+#eval judge [] (.necessarily .any (.is heads)) toss
+
+example : OpenHolds Coins [] (.possibly .any (.is heads)) toss :=
+  askOpen_proved (show judge [] (.possibly .any (.is heads)) toss =
+    .proved (.instances 1) by decide +kernel)
+
+example : ¬ OpenHolds Coins [] (.necessarily .any (.is heads)) toss :=
+  askOpen_refuted (show judge [] (.necessarily .any (.is heads)) toss =
+    .refuted (.atInstance toss (.closedRegion 4)) by decide +kernel)
+\end{lstlisting}
+
+Run these two commands from the same directory.
+
+\begin{lstlisting}
+lake build Mettapedia.OSLF.Framework.TypeSynthesis \
+  Mettapedia.OSLF.NativeTypes.GeneratedLogic.JudgmentControls
+lake env lean Toss.lean
+\end{lstlisting}
+
+\code{langGalois coins} has type
+\code{GaloisConnection (langDiamond coins) (langBox coins)}.
+In the generated formula language, \code{.possibly} and
+\code{.necessarily} both look forward. They correspond to \code{dia}
+and \code{box} in CeTTa. The backward universal operator corresponding
+to \code{langBox} is \code{.alwaysBefore}.
+
+The two evaluations return \code{.proved} and \code{.refuted}.
+In the two proofs the kernel checks a concrete computation
+of each answer. The lemmas \logic{Judgments}{askOpen_proved} and
+\logic{Judgments}{askOpen_refuted} turn these results into propositions
+about satisfaction. The empty context has one valuation,
+which explains \code{.instances 1}. The argument $4$ records the
+exploration budget used by this Lean example. The Lean derivation and
+the native replay record use different evidence formats.
+
+\subsection{A question with a free variable}
+
+For $x:\mathsf{Side}$, the judgment
+$\Show(x):\fut(\mathsf{is}(\HH)\lor\mathsf{is}(\TT))$
+holds at every valuation. Replacing the disjunction by
+$\mathsf{is}(\HH)$ fails at $x=\TT$. Lean checks both in
+\logic{JudgmentControls}{show_judged} and
+\logic{JudgmentControls}{show_heads_not_judged}.
+The complete list of sides justifies the positive universal result.
+For a sort without such a list, a single well-typed counterexample can
+still settle a negative result.
+
+\clearpage
+\section{Evidence and scope}\label{sec:results}
+
+We built \code{runtime/oslf} and \code{./cetta --oslf} from the revision
+in Section~\ref{sec:native}. The \ce{tests/oslf/matrix.metta}{comparison}
+runs both \href{https://github.com/zariuq/MeTTapedia/tree/7dd93dbcecbd8990472d0472dddd3f518fd04f35/lean/mettapedia/artifacts/oslf-languages}{question tables}~\cite{MeTTapediaOSLF}
+with one standalone worker and four hosted workers. It compares answer
+records and replays them through both commands. Each question counts once.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Reference status & Established & Refuted & Total\\
+\midrule
+Prescribed answer & 472 & 465 & 937\\
+Originally open & 75 & 82 & 157\\
+\midrule
+All 23 selections & 547 & 547 & 1,094\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Every prescribed answer matched. The originally open rows have no
+independent expected answer. All 1,094 records agreed byte for byte
+and replayed successfully. To repeat the comparison, start in CeTTa.
+Skip the clone if MeTTapedia is already beside it.
+
+\begin{lstlisting}
+git clone https://github.com/zariuq/MeTTapedia.git ../MeTTapedia
+make BUILD=core cetta
+data=runtime/questions
+mkdir -p "$data"
+tables=7dd93dbcec:lean/mettapedia/artifacts/oslf-languages
+git -C ../MeTTapedia archive "$tables" | tar -xf - -C "$data"
+./cetta --quiet --lang petta --no-results tests/oslf/matrix.metta \
+  runtime/oslf "$PWD/cetta" "$data"
+\end{lstlisting}
+
+\subsection{What this establishes}
+
+\ce{docs/oslf-replay.txt}{Native replay} checks a submitted derivation
+against a fresh installation. It shares the presentation reader, equality
+operations and Transform machinery with search. A defect in those parts
+can affect both. The Lean results establish mathematical properties of
+their specified constructions. They make no claim of formal verification
+of the native implementation or its JSON format.
+
+The duplicate rules in Section~\ref{sec:finite} illustrate a separate
+limit. A witness establishes possibility. Enumerating distinct results
+and enumerating derivations require different treatment of duplicates,
+order and termination.
+
+\subsection{Where the mathematics remains open}
+
+The \framework{FULLStatus}{OSLF inventory} tracks the comparison
+between generated $\rho$ steps and quotient semantics, the presheaf and
+sorting questions for world models, and substitution for dependent
+products. The \framework{NTTClaimTracker}{Native Type Theory comparison}
+separately records gaps concerning rule formats, dependent syntax and
+the name-passing translation. These inventories overlap.
+
+\subsection{Conclusion}
+
+Deleting one rule changed a universal claim about the coin and invalidated
+its counterexample. An author can change the language, ask the same
+question again and inspect the derivation that accounts for the difference.
+
+\clearpage
+\section*{Running the examples}
+\begingroup
+\lstset{basicstyle=\ttfamily\footnotesize,aboveskip=5pt,belowskip=5pt}
+\setlength{\parskip}{3pt}
+\pdfbookmark[1]{Running the examples}{examples-run}
+
+Run from CeTTa, with MeTTapedia beside it as in Section~\ref{sec:results}.
+
+\subsection{Paying for a communication}
+
+\begin{lstlisting}
+p=examples/Purses.module#PaidRho
+r='(Par (bag (Receive (fvar a) (lam x (Drop x))) (Send (fvar a) Nil)))'
+runtime/oslf "$p" '(dia (rule Comm) top)' "(Paid $r (Coin None))" 4
+runtime/oslf "$p" '(dia (rule Comm) top)' "(Paid $r None)" 4
+\end{lstlisting}
+
+The first answer is \ok, the second \noresult. Look for
+\code{QuoteDrop} in the \code{assuming} field of both records.
+
+\subsection{Changing the threshold}
+
+\begin{lstlisting}
+p=examples/oslf/Consensus.module
+runtime/oslf --ask "$p" '(everyOf PairSort (atLeast 2 top))' 4
+runtime/oslf --ask "$p" '(everyOf PairSort (atLeast 3 top))' 4
+\end{lstlisting}
+
+The first answer is \ok, the second \noresult. The quantifier
+ranges over the pair sort, including pairs of a group with itself.
+
+\subsection{Two readings of the same reports}
+
+\begin{lstlisting}
+wm=../MeTTapedia/lean/mettapedia/artifacts/oslf-languages/world/WorldModel.module
+q='(reach (Combine Support Oppose))'
+runtime/oslf "$wm" "$q" '(Extract (Revise Dawn Dusk) Rain)' 6
+runtime/oslf "$wm" "$q" '(Extract (Revise Dawn Dusk) Wind)' 6
+\end{lstlisting}
+
+The conflict is reachable for rain and unreachable for wind.
+Changing the second goal to \code{(reach Oppose)} establishes it.
+
+\subsection{Who controls the outcome?}
+
+Save the game from Section~\ref{sec:control} as \code{Trip.module}.
+
+\begin{lstlisting}
+Module Journey { Theory Trip {
+    Types { Robot; Weather; End; }
+    Terms { Robot ::= "Start" | "Hall"; Weather ::= "Door"; End ::= "Home" | "Pit"; }
+    Rewrites {
+      Walk: Start ~> Door; Wait: Start ~> Hall;
+      GustLeft: Door ~> Home; GustRight: Door ~> Pit;
+      Go: Hall ~> Home; Jump: Hall ~> Pit;
+    }
+  } theory Trip
+}
+\end{lstlisting}
+
+\begin{lstlisting}
+q='(mu X (or (is Home) (or (and (typed Robot) (dia X))
+     (and (typed Weather) (and (dia top) (box X))))))'
+runtime/oslf Trip.module "$q" Start 12
+runtime/oslf Trip.module "$q" Door 12
+sed 's/Walk: Start ~> Door;//;s/Jump: Hall ~> Pit;//' Trip.module > Pick.module
+runtime/oslf Pick.module '(mu X (or (is Home) (and (dia top) (box X))))' Start 12
+\end{lstlisting}
+
+The answers are \ok, \noresult\ and \ok. Both gusts remain possible at Door.
+
+\endgroup
+
+\clearpage
+\section*{Embedding the observer in a program}\label{app:embed}
+\pdfbookmark[1]{Embedding the observer in a program}{embed}
+\subsection{C}
+
+The standalone build also produces \code{runtime/liboslf.a}.
+A client can ask for a verdict without serializing an evidence record.
+Save this example as \code{coin.c} in the CeTTa directory.
+
+\begin{lstlisting}
+#include "oslf.h"
+
+int main(void) {
+    CettaOslf *g = cetta_oslf_open(
+        "tests/tcalc/modules/oslf/Coins.module", stderr);
+    if (!g) return 2;
+    const size_t rounds[] = {1};
+    CettaOslfVerdict v = cetta_oslf_decide(
+        g, "(box (is H))", "Toss", rounds, 1, 100000, NULL, NULL, stderr);
+    cetta_oslf_close(g);
+    puts(cetta_oslf_verdict(v));
+    return v == CETTA_OSLF_REFUTED ? 0 : 1;
+}
+\end{lstlisting}
+
+\begin{lstlisting}
+cc -std=c11 -Inative/oslf coin.c runtime/liboslf.a \
+   -Wl,--gc-sections -pthread -o coin
+./coin
+\end{lstlisting}
+
+This prints \code{refuted} and exits successfully. The
+\ce{native/oslf/oslf.h}{C interface} distinguishes a refutation,
+a suspension and a call that failed. The last two arguments before
+\code{stderr} supply optional definitions and an evidence stream.
+Pass \code{stdout} for the stream to see the JSON record as well.
+
+For a service answering many questions, \code{cetta_oslf_decide_many}
+shares the installation and returns the verdicts in input order.
+A client with a typed presentation can use \code{cetta_oslf_from_gslt}
+to retain a reference to it. Keep the observer alive until the last
+query returns.
+
+\subsection{MeTTa}
+
+CeTTa also exposes the observer to programs. The PeTTa dialect accepts
+the source as a string, so a program can change a rule and ask again
+without writing another file. Save this example as \code{coin.metta}.
+
+\begin{lstlisting}
+!(import! &self oslf)
+!(import! &self fs)
+!(oslf:decide-many (fs:read-text "tests/tcalc/modules/oslf/Coins.module") ""
+    (("(dia (is H))" "Toss" 1) ("(box (is H))" "Toss" 1)) 2 ())
+\end{lstlisting}
+
+\begin{lstlisting}
+./cetta --quiet --lang petta coin.metta
+\end{lstlisting}
+
+The final line is \code{(established refuted)}. The empty selector uses
+the module's default theory, \code{2} gives the worker count and \code{()}
+supplies no extra options. To pass a derivation between programs, use
+\code{oslf:evidence} and \code{oslf:replay}. For an interpretation with
+declared equations, the result records the assumptions along with the
+verdict. The \ce{docs/oslf-replay.txt}{replay guide} describes the
+module catalogue and the options that must agree.
+
+\clearpage
+\begingroup
+\small
+\pdfbookmark[1]{References}{references}
+\bibliographystyle{plainurl}
+\bibliography{references}
+\endgroup
+
+\medskip
+{\small\textit{Acknowledgments.} The authors used Claude in preparing the
+earlier manuscript and Codex in revising the text and testing the
+executable examples.}
+
+\end{document}
